@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "epoch": "2000-01-01T00:45:45Z",
+  "step_s": 10,
+  "duration_s": 86400,
+  "window_s": 10800,
+  "samples": 8641,
+  "arrays": {
+    "pos_ecef": {
+      "offset": 0,
+      "shape": [
+        8641,
+        10,
+        3
+      ],
+      "length": 259230,
+      "dtype": "f8"
+    },
+    "pos_teme": {
+      "offset": 2073840,
+      "shape": [
+        8641,
+        10,
+        3
+      ],
+      "length": 259230,
+      "dtype": "f8"
+    },
+    "vel_teme": {
+      "offset": 4147680,
+      "shape": [
+        8641,
+        10,
+        3
+      ],
+      "length": 259230,
+      "dtype": "f8"
+    },
+    "geodetic": {
+      "offset": 6221520,
+      "shape": [
+        8641,
+        10,
+        3
+      ],
+      "length": 259230,
+      "dtype": "f8"
+    },
+    "teme_to_itrs": {
+      "offset": 8295360,
+      "shape": [
+        8641,
+        3,
+        3
+      ],
+      "length": 77769,
+      "dtype": "f8"
+    }
+  },
+  "bytes": 8917512,
+  "sha256": "b477a6a0a970a8fc4a7fee5c3250a1480bbcbaa8b29ffab0ea77e6acf619d940",
+  "source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "crosscheck_max_error_km": 0.0001529298729156946,
+  "propagation": "SGP4 / Skyfield WGS84 ITRS; unchanged original OMM elements",
+  "synthetic": true
+}

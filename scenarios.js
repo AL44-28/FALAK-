@@ -1,4 +1,4 @@
-import {PythonWorkspace} from './python-workspace.js';
+import {PythonWorkspace} from './python-workspace.js?v=probability-20261205';
 const resolve=value=>typeof value==='string'?document.getElementById(value.replace(/^#/,'')):value;
 
 /** Four independent research slots share one lazy browser Python runtime. */

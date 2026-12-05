@@ -1,0 +1,83 @@
+# FALAK probability dashboard · methods
+
+The GitHub Pages application is a static client. No local Python server is required. The original Earth, spacecraft, OMM elements and user coordinates are retained. `probability-simulation.js` extends the original model; `simulation.js` and the original 100-minute binary remain available as archival inputs.
+
+## Time and provenance
+
+`tools/build_probability_data.py` propagates the original synthetic OMM elements for 24 hours from the existing mission epoch, 2000-01-01 00:45:45 UTC. Skyfield / SGP4 supply positions and WGS84 geographic coordinates. There are 8,641 states at a 10 s cadence, including both endpoints. Eight disjoint windows contain 1,080 left-endpoint samples each, `[0,10800)`, …, `[75600,86400)`. The final endpoint is available for playback, not counted twice in summaries.
+
+The overlap with the original 6,001 one-second states is checked every 10 s: maximum position difference 0.000153 km. The browser verifies the binary SHA-256 before use. On-screen orbital paths use satellite.js SGP4 and a TEME-to-ITRS rotation from the same epoch; the current position on the curve agrees with the stored state to within 0.002 km in the regression tests. Neither orbit altitude nor phase is exaggerated to improve coverage.
+
+The user populations remain Riyadh 30, Jeddah 25, Madinah 15, Dammam 20 and Abha 10. Positions are synthetic clusters. Satellite names are project aliases, not claims of real telemetry.
+
+## Coverage and expected service
+
+The default minimum elevation is reduced from 10° to 5°. The original 8.832° beamwidth and original RF transmit parameters are retained. This expands geometric access, but low elevation can have poor SNR. Geometry and service must not be conflated.
+
+Optional beamwidth increases use an explicitly assumed fixed-total-power antenna approximation: both satellite G/T and EIRP density lose `20 log10(new_width / original_width)` dB when both angular dimensions widen. This is a study antenna model, not a manufacturer antenna pattern. Free-space/AWGN calculations omit terrain, atmospheric attenuation, interference, scheduling congestion and terminal implementation effects.
+
+A candidate is **eligible** when elevation and off-axis beam limits pass and the bottleneck UL/DL SNR is at least the selected threshold (default 3 dB). The 3 dB value is a scenario assumption, not a universal standard. The old RF design margin remains separately inspectable.
+
+The regional map allocates each satellite to at most one regional beam, greedily maximizing additional expected successful users. Multiple satellites may serve one region. Each user takes its best eligible allocated link. This is a lightweight beam-selection heuristic, not a bandwidth scheduler or recorded handover protocol.
+
+Map colors use **expected joint UL/DL packet success**, rather than replayed packet outcomes: Strong ≥ selected probability target (default 95%); Weak is eligible but below target; No connection has no allocated eligible link. Expected rates assume the existing offer of one unique 128-bit packet per second in each direction. The model does not claim measured throughput.
+
+## Three-satellite conditional probability
+
+For a user and time, A, B and C denote candidate eligibility **before allocation**. The joint table is the empirical PMF over all users in the selected region and all time samples in the selected 3-hour interval. Every state has equal weight. Nearby times and users are correlated; the count is not an iid sample size, and no binomial confidence interval is attached to it.
+
+`P(B | A=0) = count(A=0,B=1) / count(A=0)`; similarly for C and their union. A zero conditioning denominator displays unavailable, not zero. Third-satellite conditional gain is `P(A=0,B=0,C=1) / P(A=0)`. The comparison row uses unconditional two-satellite and three-satellite availability; their difference is `P(A=0,B=0,C=1)` in percentage points.
+
+The recommendation ranks B and C by conditional candidate availability in the observed window. “Set primary A” changes the analysis choice. It does not execute or validate a predictive handover protocol. These are descriptive replay statistics, not out-of-sample predictions. A longer reporting interval cannot physically improve the network.
+
+## Per-satellite SNR PDF / CDF
+
+These describe the selected user's bottleneck SNR over the selected 3-hour window, **conditioned on geometric access**. Inaccessible samples are excluded, never converted to zero SNR. The histogram is a density: total bin area equals one. The empirical CDF is a step function. Mean, population standard deviation and the fraction above the SNR threshold share this same conditioning set. Empty access windows have no distribution.
+
+This distribution helps compare signal variability and how often an in-view link clears the assumed threshold. It is not a Poisson model of satellite movement. Deterministic orbital passages do not justify assuming independent, homogeneous Poisson arrivals.
+
+## Time-varying process and autocorrelation
+
+`SNR(t) = orbital_link_SNR(t) + Z(t)` in dB. Z is an assumed stationary, zero-mean Gaussian AR(1) shadowing sequence with standard deviation σ (default 1.5 dB), correlation time τ (20 s) and transition coefficient `exp(-10/τ)`. These are user-controlled assumptions, not fitted field measurements. The reproducible seed defaults to 2026.
+
+The SNR plot shows the selected 3-hour interval and gaps outside geometric access. The ACF is computed from the simulated shadowing **residual**, removing the deterministic orbital trend. It uses the centered, fixed-denominator sample definition, so lag zero is one when variance is positive. Zero variance has undefined ACF. Residual values exist as a model even when a link is invisible; the ACF is not estimated from unobserved measurements.
+
+## Remaining time and Weibull
+
+At the selected eligible state, 2,000 independent seeded shadowing paths are simulated, conditioned on SNR being above threshold at the start. The orbital trend varies along each path. The first later sampled SNR below threshold is an event. Sampling is 10 s, so first-crossing times have up to one sample of timing resolution; sub-sample fades are not resolved.
+
+Each trial stops at the last geometrically accessible sample or the 30-minute/record limit. A trial with no crossing is right-censored, never counted as a failure at that limit. Geometry loss is reported separately and forces link-loss probability to one for a horizon reaching its first inaccessible sample. Horizons beyond the simulation limit but before a known geometry loss display unavailable.
+
+A two-parameter Weibull is fit by right-censored maximum likelihood, treating sampled crossing times as approximate event times. At least 20 observed crossings and three distinct event times are required. Sparse, constant or boundary solutions remain unavailable. This is an approximation to the simulated first-passage distribution, not an assertion that first passage must follow a Weibull law.
+
+The displayed fitted mean is `λ Γ(1 + 1/k)`. It extrapolates a threshold-crossing distribution beyond the observed contact; it is **not** a guaranteed remaining service time and is not automatically truncated at loss of geometry. PDF/CDF show this fitted distribution. “Loss within horizon” uses the Monte Carlo fraction and geometry limit, not a hardcoded number. No earlier 42.8 s result is reused.
+
+## Packet Bernoulli / binomial model
+
+Uncoded QPSK/AWGN BER comes from the existing physical model. With independent bit errors, a single L-bit packet succeeds with `(1−BER)^L`. For n independent copies at fixed per-copy probability p, `K ~ Binomial(n,p)` and `P(K≥1)=1−(1−p)^n`. The PMF selector chooses UL or DL.
+
+A successful two-direction exchange requires both directions: `[1−(1−pUL)^n] × [1−(1−pDL)^n]`, additionally assuming independence between directions. Minimum copies is the first n from 1 to 8 meeting the selected exchange target. No eligible link or unattainable target displays unavailable. Repeated packets in correlated fades need not be independent; these calculations are explicitly an independent-copy reference, not a diversity guarantee.
+
+## Random input, LTI filter and power spectral density
+
+This separate reference experiment implements the concepts on **Part 2A — Basics of Stochastic Processes, slides 35–36**: a zero-mean WSS input, an LTI system, `S_Y(f)=|H(f)|² S_X(f)`, Wiener–Khinchin, and average output power. It is not a fitted satellite RF spectrum or a claimed improvement to connectivity.
+
+X[n] is seeded independent Gaussian noise, variance 1, sampled at 1,000 Hz. Its two-sided PSD is `S_X=1/f_s=N_0/2` on the Nyquist band. An ideal low-pass response is one for `|f|≤B`, zero otherwise. The theoretical output power is `P_Y=N_0 B=2B/f_s`, and `R_Y[k]=P_Y sinc(2Bk/f_s)` with normalized sinc. Both ensemble means are zero. The plots use normalized amplitude (not volts or dBm); the PSD vertical scale is marked ×10⁻³ per Hz.
+
+A 16,384-sample periodic Gaussian realization is filtered by a conjugate-symmetric FFT mask. This is a finite, zero-phase illustration of an ideal brick-wall filter, not a causal hardware receiver. The finite-record expected power counts the included FFT bins; its difference from the continuous-band formula is less than two bins of input power. Spectral leakage at the passband edges is expected in the estimated PSD.
+
+The two-sided Welch estimate uses 512-sample periodic Hann windows with 50% overlap and no detrending (the ensemble input mean is known to be zero). It is normalized by `f_s sum(window²)`. Its frequency-bin area estimates mean-square output power. The Correlation view displays raw autocorrelation, not normalized ACF; lag zero equals the observed mean-square power. The Time view uses identical vertical scales for input and output. New sample changes only the seed; bandwidth changes the ideal filter. Neither modifies orbit data, SNR or the coverage engine.
+
+The JavaScript Welch output was independently compared with `scipy.signal.welch(..., window='hann', nperseg=512, noverlap=256, detrend=False, return_onesided=False, scaling='density')` on the same data; maximum absolute errors were 1.09×10⁻¹⁷ (input) and 8.90×10⁻¹⁸ (output). Reference: [SciPy Welch documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.welch.html).
+
+## Exports and Python
+
+JSON also includes the random-input experiment, settings, samples, PSD, correlation and theoretical powers. It captures source hash, model settings, selection, joint counts, SNR series, stochastic trace and any Monte Carlo/packet calculation with their own time/selection. CSV contains all ten satellites' selected-user samples for the chosen 3-hour window. `Python` retains all four existing code slots and the same storage keys/backup schema; code is saved in the browser, not back to GitHub. Python and plotting packages load only when Run is pressed.
+
+## Reproduce and validate
+
+- `npm test` — geometry, source integrity, disjoint windows, conditional events, normalized histograms/CDFs, autocorrelation, packet PMFs, censored Weibull fit unique beam allocation, FFT roundtrip/Parseval, Welch tone power, receiver-filter power/ACF and zero-input handling.
+- `python tools/build_probability_data.py` — rebuild with NumPy, Skyfield 1.55 and sgp4 2.27.
+- `npm run dev` — optional static development preview. Visitors use the GitHub Pages URL.
+
+Reference definitions: [NIST Weibull](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3668.htm), [NIST censored likelihood](https://www.itl.nist.gov/div898/handbook/apr/section4/apr412.htm), [NIST autocorrelation](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35c.htm). The implementation choices above are FALAK study assumptions.

@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#111a31">
+  <meta name="theme-color" content="#040908">
   <title>FALAK · Mission Control</title>
   <meta name="description" content="A connected perspective on a satellite constellation over Saudi Arabia.">
   <link rel="icon" type="image/png" href="./assets/falak-logo.png">
-  <link rel="stylesheet" href="./style.css?v=falak-2-2">
-  <link rel="stylesheet" href="./scenarios.css?v=falak-2-2">
-  <link rel="stylesheet" href="./dashboard-update.css?v=falak-2-2">
+  <link rel="stylesheet" href="./style.css?v=probability-20261205">
+  <link rel="stylesheet" href="./scenarios.css?v=probability-20261205">
+  <link rel="stylesheet" href="./dashboard-update.css?v=probability-20261205">
+  <link rel="stylesheet" href="./probability.css?v=20261205">
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -29,8 +30,8 @@
 
   <header class="app-header">
     <a class="wordmark" href="#dashboard" aria-label="FALAK Mission Control"><img class="brand-logo" src="./assets/falak-logo.png" width="953" height="411" alt="فلك · FALAK" decoding="async"></a>
-    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Dashboard</button><button id="navScenarios">Scenarios</button></nav>
-    <div class="header-clock"><svg class="icon"><use href="#i-clock"/></svg><span>Mission clock</span><strong id="simClock">00:00:00</strong><small>KSA</small></div>
+    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navNetwork">Network design</button><button id="navProbability">Probability engine</button><button id="navScenarios">Python</button></nav>
+
   </header>
 
   <main id="dashboardPage" class="dashboard-page">
@@ -49,24 +50,27 @@
         <div class="coordinate-line"><span>Position</span><strong id="satLatLon">—</strong></div>
         <div class="satellite-users"><div><strong id="satCovered">—</strong><span>Users covered</span></div><div><strong id="satConnected">—</strong><span>Link test</span></div></div>
         <div class="radio-row"><div><span>UL</span><strong id="radioUL">1.995 GHz</strong></div><div><span>DL</span><strong id="radioDL">2.185 GHz</strong></div><button id="radioInfo" class="icon-button" title="Radio settings" aria-label="Radio settings"><svg class="icon"><use href="#i-info"/></svg></button></div>
+        <button id="openDistribution" class="distribution-link">View distribution</button>
       </aside>
+    <section class="instrument-deck" aria-label="Regional users">
+      <article id="regionalUsers" class="panel region-panel"><div class="instrument-heading"><div><h2>Users</h2></div><div class="region-tools"><select id="regionSelect" aria-label="Select region"><option>Riyadh</option></select><button id="expandUserMap" aria-label="Expand user map" aria-expanded="false" title="Expand user map"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg></button></div></div><div class="region-visuals"><div class="saudi-outline"><svg id="saudiMap" viewBox="0 0 220 190" role="img" aria-label="Saudi Arabia with five user regions"></svg></div><div class="user-map-wrap"><canvas id="userMap" aria-label="User positions in selected region"></canvas></div></div><div class="region-footer"><div id="stateCounts" class="state-counts" aria-label="Expected regional two-direction packet delivery" title="Expected regional two-direction packet delivery"><span class="good">— Strong</span><span class="weak">— Weak</span><span class="bad">— No connection</span></div><div class="user-selection"><select id="userSelect" aria-label="Select user"><option>User 01</option></select><button id="userDetails" class="icon-button" title="User details" aria-label="Open user details"><svg class="icon"><use href="#i-arrow"/></svg></button></div></div></article>
+    </section>
     </section>
 
-    <section class="instrument-deck" aria-label="Regional users">
-      <article class="panel region-panel"><div class="instrument-heading"><div><h2>Regional Network</h2></div><select id="regionSelect" aria-label="Select region"><option>Riyadh</option></select></div><div class="region-visuals"><div class="saudi-outline"><svg id="saudiMap" viewBox="0 0 220 190" role="img" aria-label="Saudi Arabia with five user regions"></svg></div><div class="user-map-wrap"><canvas id="userMap" aria-label="User positions in selected region"></canvas></div></div><div class="region-footer"><div id="stateCounts" class="state-counts" aria-label="Automatic regional packet delivery over the last 10 seconds" title="Automatic regional packet delivery over the last 10 seconds"><span class="good">— Strong</span><span class="weak">— Weak</span><span class="bad">— No connection</span></div><div class="user-selection"><select id="userSelect" aria-label="Select user"><option>User 01</option></select><button id="userDetails" class="icon-button" title="User details" aria-label="Open user details"><svg class="icon"><use href="#i-arrow"/></svg></button></div></div></article>
-    </section>
+    <section id="probabilityDashboard" class="probability-dashboard" aria-label="Probability analysis"></section>
   </main>
 
-  <main id="scenariosPage" class="scenarios-page" hidden><div class="scenarios-heading"><div><span class="overline">EXPLORE THE NETWORK</span><h1>Scenarios<span class="heading-dot">.</span></h1></div><p>Four scenarios. Your code, data and results.</p></div><div id="scenarioTabs" class="scenario-tabs" role="tablist" aria-label="Scenario experiments"></div><div id="scenariosContent" class="scenarios-content"></div></main>
+  <main id="scenariosPage" class="scenarios-page" hidden><div class="scenarios-heading"><div><h1>Python<span class="heading-dot">.</span></h1></div></div><div id="scenarioTabs" class="scenario-tabs" role="tablist" aria-label="Python workspace"></div><div id="scenariosContent" class="scenarios-content"></div></main>
 
   <footer class="timeline-bar" aria-label="Simulation playback">
     <div class="playback-controls"><button id="reset" class="icon-button" title="Reset time" aria-label="Reset time"><svg class="icon"><use href="#i-reset"/></svg></button><button id="stepBack" class="icon-button step-button" title="Step backward" aria-label="Step backward"><svg class="icon"><use href="#i-back"/></svg></button><button id="play" class="play-button"><svg class="icon"><use href="#i-play"/></svg><span>Play</span></button><button id="stepForward" class="icon-button step-button" title="Step forward" aria-label="Step forward"><svg class="icon"><use href="#i-next"/></svg></button></div>
-    <strong id="timeReadout" class="time-readout">00:00</strong><input id="timeline" type="range" min="0" max="6000" value="0" step="1" aria-label="Mission time"><span id="timeEnd">100:00</span><div class="speed-control"><span id="passSpeed" class="pass-speed" aria-label="Effective playback speed"></span><label for="speed">Speed</label><select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100" selected>100×</option></select></div>
+    <strong id="timeReadout" class="time-readout">00:00</strong><input id="timeline" type="range" min="0" max="86400" value="0" step="10" aria-label="Mission time"><span id="timeEnd">24:00:00</span><div class="speed-control"><span id="passSpeed" class="pass-speed" aria-label="Effective playback speed"></span><label for="speed">Speed</label><select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100" selected>100×</option></select></div>
   </footer>
 
+  <dialog id="userMapDialog" aria-label="Regional users"></dialog>
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
   <div id="loading" class="loading-screen"><img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411"><div class="loading-orbit" aria-hidden="true"><i></i></div><p id="loadingText">Preparing the constellation…</p></div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=falak-2-2"></script>
+  <script type="module" src="./main.js?v=probability-20261205"></script>
 </body>
 </html>
