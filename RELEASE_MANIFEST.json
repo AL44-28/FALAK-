@@ -148,12 +148,12 @@
     "sha256": "6557aa0cd8bf79cc9bf1788b80f81f4e652fb6b9ee1f6c9a2908b65321dafbe6"
   },
   "docs/PROBABILITY_MODEL.md": {
-    "bytes": 13014,
-    "sha256": "4e1dde0165a6945254e336b259e3dd960e46e38a213fcbf466ebe679a81a8cb4"
+    "bytes": 13053,
+    "sha256": "c33db615368a2ab8997c8da6e8b9442e87efdcfa0fa298926f5a3f0c057c4ca4"
   },
   "index.html": {
-    "bytes": 9866,
-    "sha256": "9d110c5c17e61b0c29a4e5abbb67f3e710911bb765598fe23b21886098c6efb0"
+    "bytes": 9867,
+    "sha256": "cdc93f8e83ee1b5fd947d7909f9aed83dedc294b818e0ea132f0ed2ab9e4235e"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -180,16 +180,16 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14498,
-    "sha256": "5eea90e0dc68265b043bfe0aeecb2006363f550906ebf46bdf4651e7a28d80c8"
+    "bytes": 14500,
+    "sha256": "f50f26a4d6bf4c75b225517d568c5df69afe4daa624883c580d5ed78c83faed3"
   },
   "mesh-raster.js": {
     "bytes": 1664,
     "sha256": "7802d2746297a021a05614e9b75c0781253d6264cd32b4a07373cfa461c62922"
   },
   "orbit-view.js": {
-    "bytes": 961,
-    "sha256": "8381700506efa3225e1196ec700ecdc73f53d7809a135360c2ca586709e383b0"
+    "bytes": 560,
+    "sha256": "bd98342cf64640c3eea058c161c2e43c4a6f16223bb4a854769335af6889e4e8"
   },
   "package.json": {
     "bytes": 151,
@@ -216,8 +216,8 @@
     "sha256": "571d715c720881b1ba010dd8c62c9667aa3434401923f81ba7340b1b87312d04"
   },
   "probability-simulation.js": {
-    "bytes": 9325,
-    "sha256": "9aed509a7192282e1fc48607ed720361ff4a7b4e6f15e2ab8fb202d078c8edaa"
+    "bytes": 9326,
+    "sha256": "9b0bad027d10559eaff124752389cb072dd746d2940f9e26b840fe7474861688"
   },
   "probability-spectrum.js": {
     "bytes": 3557,
@@ -248,8 +248,8 @@
     "sha256": "c47a7bca9947fd52d24362075a23d9148494ae9690d099580bf21334fa02a159"
   },
   "scene.js": {
-    "bytes": 15907,
-    "sha256": "c373cd3b75ac55774b772a2de333d3a29a6946346f6b6785572623705a506faa"
+    "bytes": 15909,
+    "sha256": "ac000bb5efb7ed90458e616449b024ac709c3bd378afde5667a2a6fbd1cbe915"
   },
   "scope.js": {
     "bytes": 8277,
@@ -260,8 +260,8 @@
     "sha256": "717ff646544a96821482e59d878065e08b0462022c4d50742519c1b8e10d734f"
   },
   "software-scene.js": {
-    "bytes": 13732,
-    "sha256": "e20e2e9a5746065cf00a4304b243b693c6e9c80d446e66e628f04b174dcb404a"
+    "bytes": 14451,
+    "sha256": "30381d5dd3a6e92e0d79baa2712e62cd4ca606e6e0da2fa1088993d7ab7bc4ec"
   },
   "statistics.js": {
     "bytes": 6247,
@@ -272,8 +272,8 @@
     "sha256": "26199523449a9c1b7e8ce90bc79862ec559385ab596a0b4861c76b1a700c3cd9"
   },
   "tests/probability.test.mjs": {
-    "bytes": 9878,
-    "sha256": "6a4df8450898b91715484b37efac1a193ec3572b017feedcefb7338b5c98daf6"
+    "bytes": 10320,
+    "sha256": "c0fb598c9c2804cf4074e36c9521f6e828912602ba324633a775821b0faef6eb"
   },
   "tests/spectrum.test.mjs": {
     "bytes": 2157,

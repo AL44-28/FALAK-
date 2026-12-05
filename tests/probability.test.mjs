@@ -7,6 +7,7 @@ import {ProbabilitySimulation} from '../probability-simulation.js';
 import {advancePlayback,buildSaudiPlaybackProfile} from '../playback.js';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {GlobeScene,toWorld,surface} from '../scene.js';
+import {SoftwareScene} from '../software-scene.js';
 import {settings,radioFor,empirical,jointAvailability,autocorrelation,shadowing,binomial,exchange,recommendedCopies,estimateRemaining,crossingProbability,fitWeibull,random,analyzeWindow} from '../probability-core.js';
 const root=new URL('../',import.meta.url),json=p=>JSON.parse(fs.readFileSync(new URL(p,root))),raw=zlib.gunzipSync(fs.readFileSync(new URL('data/probability/states.bin.gz',root)));
 const manifest=json('data/probability/manifest.json'),meta=json('data/meta.json'),omm=json('data/probability/omm.json');
@@ -28,19 +29,14 @@ test('Broader geometry does not increase transmitter power or alter orbital elem
  assert.equal(r.sat_gt_dbk,sim.baseRadio.sat_gt_dbk);assert.equal(r.eirp_density_dbw_mhz,sim.baseRadio.eirp_density_dbw_mhz);assert.ok(wide.sat_gt_dbk<r.sat_gt_dbk);assert.ok(wide.eirp_density_dbw_mhz<r.eirp_density_dbw_mhz);
  for(const config of[narrow,broad]){const x=analyzeWindow({...sim.meta,radio:sim.baseRadio},sim.arr,{period:0,region:2,user:56,triple:[1,4,6]},config);for(const s of x.allStats)assert.ok(s.geometry>=s.baselineGeometry)}
 });
-test('Earth-fixed three-hour tracks stay fixed and contain the exact physical spacecraft positions',()=>{
- for(let window=0;window<8;window++){
-  const reference=sim.orbitView.at(window*1080),original=JSON.stringify(reference);
-  assert.equal(reference.frame,'earth-fixed-trajectories');assert.equal(reference.window_start_s,window*10800);assert.equal(reference.window_end_s,(window+1)*10800);
-  for(const offset of[0,1,60,600,1079]){
-   const k=window*1080+offset;assert.strictEqual(sim.orbitView.at(k),reference);
-   for(let sat=0;sat<10;sat++)assert.deepEqual(reference.orbits_xyz_km[sat][offset],sim.vec('pos_ecef',k,sat));
-  }
-  assert.equal(JSON.stringify(reference),original);
-  if(window<7)assert.notStrictEqual(sim.orbitView.at((window+1)*1080),reference);
+test('One Earth-fixed trajectory set spans all playback times and every reporting boundary',()=>{
+ const reference=sim.orbitView.at(0),original=JSON.stringify(reference);
+ assert.equal(reference.frame,'earth-fixed-record');assert.equal(reference.record_start_s,0);assert.equal(reference.record_end_s,86400);
+ for(let k=0;k<sim.N;k++){
+  assert.strictEqual(sim.orbitView.at(k),reference);
+  for(let sat=0;sat<10;sat++)assert.deepEqual(reference.orbits_xyz_km[sat][k],sim.vec('pos_ecef',k,sat));
  }
- const end=sim.orbitView.at(8640);assert.equal(end.window_start_s,75600);
- for(let sat=0;sat<10;sat++)assert.deepEqual(end.orbits_xyz_km[sat].at(-1),sim.vec('pos_ecef',8640,sat));
+ assert.equal(JSON.stringify(reference),original);
 });
 test('Faster playback changes only wall time; Saudi half-speed and sample geometry are retained',()=>{
  const profile=buildSaudiPlaybackProfile(sim,json('assets/saudi.geojson'));
@@ -53,6 +49,15 @@ test('Faster playback changes only wall time; Saudi half-speed and sample geomet
  near(advancePlayback(profile.times[k],.01,600,profile),profile.times[k]+3);
  assert.equal(JSON.stringify(sim.regionSnapshot(3600,2)),before);
 });
+test('CPU orbit layer is reused through all reporting boundaries and refreshed for camera changes',()=>{
+ const scene=Object.create(SoftwareScene.prototype),context={setTransform(){}};let lines=0,draws=0;
+ Object.assign(scene,{meta:sim.meta,state:{sat:6},snap:{display:sim.orbitView.at(0)},w:800,h:600,dpr:1,lon:44,lat:24,zoom:1,pan:[0,0],canvas:{width:800,height:600},orbitCanvas:{getContext(){return context}},ctx:{drawImage(){draws++}},line(){lines++}});
+ scene.orbitLayer();assert.equal(lines,10);
+ for(let k=1080;k<=8640;k+=1080){scene.snap.display=sim.orbitView.at(k);scene.orbitLayer()}
+ assert.equal(lines,10);assert.equal(draws,9);
+ scene.state.sat=1;scene.orbitLayer();assert.equal(lines,20);
+ scene.lon=45;scene.orbitLayer();assert.equal(lines,30);
+});
 test('WebGL keeps Earth and camera stationary, caches trajectories and renders true ECEF positions',()=>{
  const scene=Object.create(GlobeScene.prototype);
  Object.assign(scene,{sim,meta:sim.meta,mode:'earth',renderer:{domElement:{dataset:{}}},beamGroup:new THREE.Group(),userGroup:new THREE.Group(),camera:new THREE.PerspectiveCamera(),render(){}});
@@ -62,14 +67,14 @@ test('WebGL keeps Earth and camera stationary, caches trajectories and renders t
  scene.labels=scene.models.map(()=>({style:{}}));scene.accents=scene.models.map(()=>({style:{}}));
  const earth=scene.earth=new THREE.Group(),earthMatrix=earth.matrix.toArray(),camera=scene.camera.position.clone();
  const state={sat:6,region:0,page:'dashboard'};let saved;
- for(const k of[0,60,600,1079]){
+ for(const k of[0,60,600,1079,1080,1081,2160,4320,7560,8640]){
   scene.update({...sim.snapshot(sim.meta.times[k],0,6),footprint:[]},null,state);
   const curves=scene.orbits.map(x=>x.geometry);if(saved)curves.forEach((v,i)=>assert.strictEqual(v,saved[i]));saved=curves;
   scene.models.forEach((m,s)=>near(m.position.distanceTo(toWorld(sim.vec('pos_ecef',k,s))),0,1e-10));
   assert.deepEqual(earth.matrix.toArray(),earthMatrix);assert.deepEqual(scene.camera.position,camera);
  }
  scene.update({...sim.snapshot(10800,0,6),footprint:[]},null,state);
- scene.orbits.forEach((o,i)=>assert.notStrictEqual(o.geometry,saved[i]));
+ scene.orbits.forEach((o,i)=>assert.strictEqual(o.geometry,saved[i]));
  assert.deepEqual(scene.camera.position,camera);
 });
 test('Joint events, conditional union, third-satellite gain and zero denominator',()=>{
