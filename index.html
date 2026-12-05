@@ -64,13 +64,13 @@
 
   <footer class="timeline-bar" aria-label="Simulation playback">
     <div class="playback-controls"><button id="reset" class="icon-button" title="Reset time" aria-label="Reset time"><svg class="icon"><use href="#i-reset"/></svg></button><button id="stepBack" class="icon-button step-button" title="Step backward" aria-label="Step backward"><svg class="icon"><use href="#i-back"/></svg></button><button id="play" class="play-button"><svg class="icon"><use href="#i-play"/></svg><span>Play</span></button><button id="stepForward" class="icon-button step-button" title="Step forward" aria-label="Step forward"><svg class="icon"><use href="#i-next"/></svg></button></div>
-    <strong id="timeReadout" class="time-readout">00:00</strong><input id="timeline" type="range" min="0" max="86400" value="0" step="10" aria-label="Mission time"><span id="timeEnd">24:00:00</span><div class="speed-control"><span id="passSpeed" class="pass-speed" aria-label="Effective playback speed"></span><label for="speed">Speed</label><select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100" selected>100×</option></select></div>
+    <strong id="timeReadout" class="time-readout">00:00</strong><input id="timeline" type="range" min="0" max="86400" value="0" step="10" aria-label="Mission time"><span id="timeEnd">24:00:00</span><div class="speed-control"><span id="passSpeed" class="pass-speed" aria-label="Effective playback speed"></span><label for="speed">Speed</label><select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100">100×</option><option value="300">300×</option><option value="600" selected>600×</option><option value="1200">1,200×</option><option value="3600">3,600×</option></select></div>
   </footer>
 
   <dialog id="userMapDialog" aria-label="Regional users"></dialog>
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
   <div id="loading" class="loading-screen"><img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411"><div class="loading-orbit" aria-hidden="true"><i></i></div><p id="loadingText">Preparing the constellation…</p></div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=probability-20261205"></script>
+  <script type="module" src="./main.js?v=orbit-fixed-20261205"></script>
 </body>
 </html>

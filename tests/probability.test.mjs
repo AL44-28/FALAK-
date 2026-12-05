@@ -4,6 +4,10 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {ProbabilitySimulation} from '../probability-simulation.js';
+import {rotate,transpose} from '../orbit-view.js';
+import {advancePlayback,buildSaudiPlaybackProfile} from '../playback.js';
+import * as THREE from '../vendor/three/build/three.module.js';
+import {GlobeScene,toWorld,surface} from '../scene.js';
 import {settings,radioFor,empirical,jointAvailability,autocorrelation,shadowing,binomial,exchange,recommendedCopies,estimateRemaining,crossingProbability,fitWeibull,random,analyzeWindow} from '../probability-core.js';
 const root=new URL('../',import.meta.url),json=p=>JSON.parse(fs.readFileSync(new URL(p,root))),raw=zlib.gunzipSync(fs.readFileSync(new URL('data/probability/states.bin.gz',root)));
 const manifest=json('data/probability/manifest.json'),meta=json('data/meta.json'),omm=json('data/probability/omm.json');
@@ -24,6 +28,54 @@ test('Broader geometry does not increase transmitter power or alter orbital elem
  const narrow=settings({minElevation:10}),broad=settings({minElevation:5}),r=radioFor(sim.baseRadio,broad),wide=radioFor(sim.baseRadio,settings({beamwidth:16}));
  assert.equal(r.sat_gt_dbk,sim.baseRadio.sat_gt_dbk);assert.equal(r.eirp_density_dbw_mhz,sim.baseRadio.eirp_density_dbw_mhz);assert.ok(wide.sat_gt_dbk<r.sat_gt_dbk);assert.ok(wide.eirp_density_dbw_mhz<r.eirp_density_dbw_mhz);
  for(const config of[narrow,broad]){const x=analyzeWindow({...sim.meta,radio:sim.baseRadio},sim.arr,{period:0,region:2,user:56,triple:[1,4,6]},config);for(const s of x.allStats)assert.ok(s.geometry>=s.baselineGeometry)}
+});
+test('Fixed orbit guides do not move; one rigid display transform preserves physical geometry',()=>{
+ const reference=sim.orbitView.at(0).orbits_xyz_km,original=JSON.stringify(reference);
+ const distance=(p,a,b)=>{const d=b.map((v,i)=>v-a[i]),u=Math.max(0,Math.min(1,d.reduce((n,v,i)=>n+v*(p[i]-a[i]),0)/d.reduce((n,v)=>n+v*v,0)));return Math.hypot(...p.map((v,i)=>v-a[i]-u*d[i]))};
+ let maxError=0;
+ for(let k=0;k<sim.N;k+=30){
+  const view=sim.orbitView.at(k),m=view.ecef_to_view;
+  assert.strictEqual(view.orbits_xyz_km,reference);
+  for(let s=0;s<10;s++){
+   const physical=sim.vec('pos_ecef',k,s),p=rotate(m,physical),back=rotate(transpose(m),p),curve=reference[s];
+   physical.forEach((v,i)=>near(v,back[i],1e-8));
+   near(Math.hypot(...physical.map((v,i)=>v-sim.ground[0][i])),Math.hypot(...p.map((v,i)=>v-rotate(m,sim.ground[0])[i])),1e-8);
+   let gap=Infinity;for(let i=1;i<curve.length;i++)gap=Math.min(gap,distance(p,curve[i-1],curve[i]));maxError=Math.max(maxError,gap);
+  }
+ }
+ assert.equal(JSON.stringify(reference),original);assert.ok(maxError<.5,`Reference-guide residual: ${maxError} km`);
+ assert.notDeepEqual(sim.orbitView.at(0).ecef_to_view,sim.orbitView.at(1080).ecef_to_view);
+});
+test('Faster playback changes only wall time; Saudi half-speed and sample geometry are retained',()=>{
+ const profile=buildSaudiPlaybackProfile(sim,json('assets/saudi.geojson'));
+ const before=JSON.stringify(sim.regionSnapshot(3600,2));
+ for(const speed of[600,1200,3600]){
+  near(advancePlayback(0,1,speed,profile),advancePlayback(0,speed/100,100,profile));
+  const all=advancePlayback(0,100000,speed,profile);assert.equal(all,86400);
+ }
+ const k=Array.from(profile.passes).findIndex((x,i)=>x&&profile.passes[i+1]);assert.ok(k>=0);
+ near(advancePlayback(profile.times[k],.01,600,profile),profile.times[k]+3);
+ assert.equal(JSON.stringify(sim.regionSnapshot(3600,2)),before);
+});
+test('WebGL scene transforms Earth and craft together, caches guides and keeps region camera above ground',()=>{
+ // Exercise the actual update path without requiring a GPU or a browser DOM.
+ const scene=Object.create(GlobeScene.prototype);
+ Object.assign(scene,{sim,meta:sim.meta,mode:'earth',renderer:{domElement:{dataset:{}}},layers:new THREE.Group(),beamGroup:new THREE.Group(),userGroup:new THREE.Group(),camera:new THREE.PerspectiveCamera(),controls:{target:new THREE.Vector3(),update(){}},render(){}});
+ scene.layers.add(scene.beamGroup,scene.userGroup);
+ scene.models=Array.from({length:10},()=>new THREE.Group());scene.layers.add(...scene.models);
+ scene.orbits=Array.from({length:10},()=>new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({uniforms:{opacity:{value:0},width:{value:0}}})));
+ scene.labels=scene.models.map(()=>({style:{}}));scene.accents=scene.models.map(()=>({style:{}}));
+ const state={sat:6,region:0,page:'dashboard'};let saved;
+ for(const k of[0,600,1080,8639]){
+  scene.update({...sim.snapshot(sim.meta.times[k],0,6),footprint:[]},null,state);
+  const curves=scene.orbits.map(x=>x.geometry);if(saved)curves.forEach((v,i)=>assert.strictEqual(v,saved[i]));saved=curves;
+  scene.models.forEach((m,s)=>near(m.getWorldPosition(new THREE.Vector3()).distanceTo(toWorld(rotate(sim.orbitView.at(k).ecef_to_view,sim.vec('pos_ecef',k,s)))),0,1e-10));
+ }
+ scene.mode='region';const ground=surface(46.6753,24.7136),camera=ground.clone().normalize().multiplyScalar(ground.length()+.024);
+ scene.controls.target.copy(ground).applyMatrix4(scene.layers.matrix);scene.camera.position.copy(camera).applyMatrix4(scene.layers.matrix);
+ scene.update({...sim.snapshot(3600,0,6),footprint:[]},null,state);
+ near(scene.camera.position.clone().applyMatrix4(scene.inverseFrame).distanceTo(camera),0,1e-10);
+ near(scene.controls.target.clone().applyMatrix4(scene.inverseFrame).distanceTo(ground),0,1e-10);
 });
 test('Joint events, conditional union, third-satellite gain and zero denominator',()=>{
  const rows=Array.from({length:8},(_,i)=>[!!(i&4),!!(i&2),!!(i&1)]),r=jointAvailability(rows);near(r.b,.5);near(r.c,.5);near(r.either,.75);near(r.gain,.25);near(r.two,.75);near(r.three,.875);near(r.probability.reduce((a,b)=>a+b),1);

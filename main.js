@@ -1,13 +1,13 @@
-import {simulation} from './probability-simulation.js';
+import {simulation} from './probability-simulation.js?v=orbit-fixed-20261205';
 import {ProbabilityDashboard} from './probability-dashboard.js';
-import {createScene} from './scene.js';
+import {createScene} from './scene.js?v=orbit-fixed-20261205';
 import {createScope} from './scope.js';
 import {UsersViz} from './users-viz.js';
 import {Scenarios} from './scenarios.js?v=probability-20261205';
 import {buildSaudiPlaybackProfile, advancePlayback, isSaudiPass} from './playback.js';
 
 const $=id=>document.getElementById(id);
-const state={time:0,region:0,sat:3,user:1,play:false,speed:100,page:'dashboard',source:0,destination:1,failed:false,showLinks:false};
+const state={time:0,region:0,sat:3,user:1,play:false,speed:600,page:'dashboard',source:0,destination:1,failed:false,showLinks:false};
 let meta,snap,regionalSnap,network,scene,scope,usersViz,scenarios,probability,ready=false,drawing=false;
 let elapsed=0,last=performance.now(),playhead=0,playbackProfile;
 const colors={Good:'#4BDA8D',Weak:'#F59E0B',Outage:'#FF5B68'};

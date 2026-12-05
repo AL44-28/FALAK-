@@ -1,6 +1,7 @@
 import {Simulation, ecef, geometry} from './simulation.js';
 import {settings, radioFor, link, userGeometry, delivery} from './probability-core.js';
 import {json2satrec,sgp4} from './vendor/satellite/satellite.es.js';
+import {FixedOrbitView} from './orbit-view.js?v=orbit-fixed-20261205';
 
 const states=['Outage','Weak','Good'];
 async function read(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('Could not load '+url);return r}
@@ -16,7 +17,7 @@ export class ProbabilitySimulation extends Simulation{
   this.manifest=manifest;this.baseRadio={...meta.radio};this.meta={...meta,step_s:manifest.step_s,duration_s:manifest.duration_s,times:Array.from({length:manifest.samples},(_,i)=>i*manifest.step_s),service_policy:{basis:'Expected joint UL/DL packet success; Strong at the chosen probability target'},allocation_policy:{basis:'Greedy marginal packet delivery; one steerable regional beam per satellite; best allocated link per user'},provenance:{...meta.provenance,probability_dataset:manifest}};
   this.buffer=buffer;this.arr={};for(const [n,d]of Object.entries(manifest.arrays))this.arr[n]=new Float64Array(buffer,d.offset,d.length);
   this.omm=omm;this.records=omm.map(o=>json2satrec(o));this.N=manifest.samples;this.users=meta.users;this.userCount=this.users.length;
-  Object.assign(this,userGeometry(meta));this.regionCounts=this.groups.map(g=>g.length);this.regionOffsets=this.groups.map(g=>g[0]);this.cache=new Map();this.config=settings();this.radio=radioFor(this.baseRadio,this.config);return this;
+  Object.assign(this,userGeometry(meta));this.regionCounts=this.groups.map(g=>g.length);this.regionOffsets=this.groups.map(g=>g[0]);this.cache=new Map();this.config=settings();this.radio=radioFor(this.baseRadio,this.config);this.orbitView=new FixedOrbitView(this);return this;
  }
  configure(value){this.config=settings({...this.config,...value});this.radio=radioFor(this.baseRadio,this.config);this.cache.clear();this.frame=null;return this.config}
  idx(t){return Math.max(0,Math.min(this.N-1,Math.floor((Number(t)||0)/this.meta.step_s)))}
@@ -61,7 +62,7 @@ export class ProbabilitySimulation extends Simulation{
   const k=this.idx(t),f=this.frameAt(k),all=f.cells[r],users=all[s].map((v,j)=>this.userRecord(v,this.groups[r][j],s));
   const satellites=all.map((q,i)=>{const geo=this.vec('geodetic',k,i),mask=q.filter(v=>v.access),mean=(a,key)=>a.length?a.reduce((n,v)=>n+v[key],0)/a.length:null;return{...this.meta.satellites[i],xyz_km:this.vec('pos_ecef',k,i),lat:geo[0],lon:geo[1],altitude_km:geo[2],velocity_km_s:Math.hypot(...this.vec('vel_teme',k,i)),mean_elevation_deg:mean(q,'elevation'),mean_range_km:mean(q,'range'),access_users:mask.length,service_users:q.filter(v=>v.eligible).length,mean_margin_db:mean(mask,'margin'),mean_snr_db:mean(mask,'snr'),mean_ber:mean(mask,'ber'),mean_dl_bps:mean(q,'dl_bps'),remaining_access:null}});
   const orbits=Array.from({length:10},(_,i)=>this.orbitPoints(i,k));
-  return{time_s:this.meta.times[k],time_index:k,region_index:r,satellite_index:s,satellites,users,regions:this.meta.regions.map((region,i)=>({...region,geometric_coverage_pct:f.cells[i][s].filter(v=>v.access).length/this.regionCounts[i]*100,service_pct:f.cells[i][s].filter(v=>v.eligible).length/this.regionCounts[i]*100})),footprint:this.footprint(k,r,s),orbit_xyz_km:orbits[s],all_orbits_xyz_km:orbits,counts:Object.fromEntries(states.map(name=>[name,users.filter(u=>u.status===name).length]))};
+  return{time_s:this.meta.times[k],time_index:k,region_index:r,satellite_index:s,satellites,users,regions:this.meta.regions.map((region,i)=>({...region,geometric_coverage_pct:f.cells[i][s].filter(v=>v.access).length/this.regionCounts[i]*100,service_pct:f.cells[i][s].filter(v=>v.eligible).length/this.regionCounts[i]*100})),footprint:this.footprint(k,r,s),orbit_xyz_km:orbits[s],all_orbits_xyz_km:orbits,display:this.orbitView.at(k),counts:Object.fromEntries(states.map(name=>[name,users.filter(u=>u.status===name).length]))};
  }
  history(r,s,uid){
   const j=this.groups[r].findIndex(i=>this.users[i].id===uid);if(j<0)throw Error('User outside selected region');const key=`${r}:${s}:${uid}`;if(this.cache.has(key))return this.cache.get(key);
