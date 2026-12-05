@@ -1,7 +1,7 @@
 import {Simulation, ecef, geometry} from './simulation.js';
 import {settings, radioFor, link, userGeometry, delivery} from './probability-core.js';
 import {json2satrec,sgp4} from './vendor/satellite/satellite.es.js';
-import {FixedOrbitView} from './orbit-view.js?v=orbit-fixed-20261205';
+import {FixedOrbitView} from './orbit-view.js?v=earth-fixed-20261205';
 
 const states=['Outage','Weak','Good'];
 async function read(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('Could not load '+url);return r}
