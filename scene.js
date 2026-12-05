@@ -2,7 +2,7 @@ import * as THREE from './vendor/three/build/three.module.js';
 import {OrbitControls} from './vendor/three/examples/jsm/controls/OrbitControls.js';
 import {loadCraft,makeRenderer,orbitColor,orbitRepresentatives,addCraftAccent} from './craft-renderer.js';
 import {RoomEnvironment} from './vendor/three/examples/jsm/environments/RoomEnvironment.js';
-import {SoftwareScene} from './software-scene.js?v=record-fixed-20261205';
+import {SoftwareScene} from './software-scene.js?v=dataset-orbits-20261205';
 import {modelAxes} from './scope.js';
 
 export const EARTH_A=6378.137,EARTH_B=6356.752314245;
@@ -35,10 +35,9 @@ export class GlobeScene{
   const rings=geo.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.flat());for(const ring of rings)this.scene.add(line(ring.map(p=>surface(p[0],p[1],.7)),0xf9dfb2,.55));
   this.resize();this.running=true;const tick=()=>{if(!this.running)return;this.controls.update();this.raf=requestAnimationFrame(tick)};tick();return this;
  }
- update(snap,network,state){this.snap=snap;this.network=network;this.state={...state};this.renderer.domElement.dataset.time=String(snap.time_s);this.renderer.domElement.dataset.renderer='webgl';this.renderer.domElement.dataset.orbitFrame=snap.display?.frame||'earth-fixed';
-  const orbitPoints=snap.display?.orbits_xyz_km||snap.all_orbits_xyz_km;
-  const representatives=new Set(snap.display?this.meta.satellites.map(s=>s.index):orbitRepresentatives(this.meta,state.sat));
-  for(const [i,s]of snap.satellites.entries()){const m=this.models[i];m.position.copy(toWorld(s.xyz_km));m.quaternion.copy(attitude(this.sim,this.sim.idx(snap.time_s),i));const l=this.orbits[i];l.visible=state.showOrbits!==false&&representatives.has(i);if(l.visible){if(l.userData.points!==orbitPoints[i]){l.geometry.dispose();l.geometry=orbitRibbonGeometry(orbitPoints[i].map(toWorld));l.userData.points=orbitPoints[i];}l.material.uniforms.opacity.value=i===state.sat?.65:.08;l.material.uniforms.width.value=i===state.sat?1.1:.55;}this.labels[i].style.fontWeight=i===state.sat?'700':'500';this.accents[i].style.width=i===state.sat?'15px':'10px';}
+ update(snap,network,state){this.snap=snap;this.network=network;this.state={...state};this.renderer.domElement.dataset.time=String(snap.time_s);this.renderer.domElement.dataset.renderer='webgl';this.renderer.domElement.dataset.orbitSource='sgp4-source-elements';
+  const representatives=new Set(orbitRepresentatives(this.meta,state.sat));
+  for(const [i,s]of snap.satellites.entries()){const m=this.models[i];m.position.copy(toWorld(s.xyz_km));m.quaternion.copy(attitude(this.sim,this.sim.idx(snap.time_s),i));const l=this.orbits[i];l.visible=state.showOrbits!==false&&representatives.has(i);if(l.visible){l.geometry.dispose();l.geometry=orbitRibbonGeometry(snap.all_orbits_xyz_km[i].map(toWorld));l.material.uniforms.opacity.value=i===state.sat?.98:.75;l.material.uniforms.width.value=i===state.sat?2.8:1.75;}this.labels[i].style.fontWeight=i===state.sat?'700':'500';this.accents[i].style.width=i===state.sat?'15px':'10px';}
   this.clearGroup(this.beamGroup);const beams=snap.dual_footprints?.length?snap.dual_footprints:[{satellite_index:state.sat,color:orbitColor(this.meta,state.sat),points:snap.footprint}];
   for(const beam of beams){const b={...beam,color:orbitColor(this.meta,beam.satellite_index)};if(!b.points||b.points.length<3)continue;this.beamGroup.add(line(b.points.map(p=>surface(p[0],p[1],.8)),b.color,.75));const r=this.meta.regions[state.region];const from=toWorld(snap.satellites[b.satellite_index].xyz_km),to=surface(r.lon,r.lat,.7);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([from,to]),new THREE.LineDashedMaterial({color:b.color,transparent:true,opacity:.32,dashSize:.006,gapSize:.006}));l.computeLineDistances();this.beamGroup.add(l)}
   if(network&&(state.showLinks||state.page==='scenarios'))for(const e of network.edges){if(!e.earth_clear)continue;const inPath=network.path.some((s,i)=>i<network.path.length-1&&((s===e.a&&network.path[i+1]===e.b)||(s===e.b&&network.path[i+1]===e.a)));if(!inPath&&e.a!==state.source&&e.b!==state.source)continue;this.beamGroup.add(line([toWorld(snap.satellites[e.a].xyz_km),toWorld(snap.satellites[e.b].xyz_km)],e.failed?'#ff728c':inPath?'#ffd99c':'#98c7ff',inPath?.8:.25))}

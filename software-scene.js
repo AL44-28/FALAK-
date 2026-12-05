@@ -8,7 +8,7 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 const norm=a=>{const n=Math.hypot(...a);return a.map(x=>x/n)};
 const pos=(lon,lat,r=R)=>{const a=lat*rad,o=lon*rad,n=R/Math.sqrt(1-E2*Math.sin(a)**2),h=r-R;return[(n+h)*Math.cos(a)*Math.cos(o),(n+h)*Math.cos(a)*Math.sin(o),(n*B2+h)*Math.sin(a)]};
 export class SoftwareScene{
- constructor(id,meta,handlers,small=false){this.el=document.getElementById(id);this.el.innerHTML='';this.canvas=document.createElement('canvas');this.el.append(this.canvas);this.canvas.style.cssText='width:100%;height:100%;touch-action:none;cursor:grab';this.ctx=this.canvas.getContext('2d');this.meta=meta;this.handlers=handlers;this.small=small;this.lon=44;this.lat=24;this.zoom=small?.78:1;this.pan=[0,0];this.hits=[];this.mode='earth';this.cache=document.createElement('canvas');this.skyCache=document.createElement('canvas');this.orbitCanvas=document.createElement('canvas');this.dirty=true;
+ constructor(id,meta,handlers,small=false){this.el=document.getElementById(id);this.el.innerHTML='';this.canvas=document.createElement('canvas');this.el.append(this.canvas);this.canvas.style.cssText='width:100%;height:100%;touch-action:none;cursor:grab';this.ctx=this.canvas.getContext('2d');this.meta=meta;this.handlers=handlers;this.small=small;this.lon=44;this.lat=24;this.zoom=small?.78:1;this.pan=[0,0];this.hits=[];this.mode='earth';this.cache=document.createElement('canvas');this.skyCache=document.createElement('canvas');this.dirty=true;
  let down;this.canvas.onpointerdown=e=>{down={x:e.offsetX,y:e.offsetY,lon:this.lon,lat:this.lat,pan:[...this.pan],shift:e.shiftKey};this.canvas.setPointerCapture(e.pointerId)};
  this.canvas.onpointermove=e=>{if(!down){const hit=[...this.hits].reverse().find(h=>Math.hypot(h.x-e.offsetX,h.y-e.offsetY)<h.r),key=hit?hit.kind+':'+hit.id:null;if(key!==this.hover){this.hover=key;this.canvas.style.cursor=hit?'pointer':'grab';this.draw()}return;}const dx=e.offsetX-down.x,dy=e.offsetY-down.y;if(down.shift)this.pan=[down.pan[0]+dx,down.pan[1]+dy];else {this.lon=down.lon-dx/this.zoom*.12;this.lat=Math.max(-85,Math.min(85,down.lat+dy/this.zoom*.12));}this.dirty=true;this.draw()};
  this.canvas.onpointerup=e=>{if(down&&Math.hypot(e.offsetX-down.x,e.offsetY-down.y)<5){const hit=[...this.hits].reverse().find(h=>Math.hypot(h.x-e.offsetX,h.y-e.offsetY)<h.r);if(hit)this.handlers[hit.kind]?.(hit.id);else if(this.small)this.handlers.all?.()}down=null};
@@ -17,7 +17,7 @@ export class SoftwareScene{
  this.resizer=new ResizeObserver(()=>{this.dirty=true;this.draw()});this.resizer.observe(this.el);
  }
  async init(){const image=new Image();image.src='./assets/earth.jpg';await image.decode();const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const ctx=c.getContext('2d');ctx.drawImage(image,0,0);this.tex={data:ctx.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height};const cloud=new Image();cloud.src='./assets/earth-clouds.jpg';await cloud.decode();const cl=document.createElement('canvas');cl.width=cloud.width;cl.height=cloud.height;cl.getContext('2d').drawImage(cloud,0,0);this.cloud={data:cl.getContext('2d').getImageData(0,0,cl.width,cl.height).data,w:cl.width,h:cl.height};this.mesh=await(await fetch('./assets/satellite-mesh.json')).json();this.sprite=spacecraftSprite(this.mesh);this.geo=await(await fetch('./assets/saudi.geojson')).json();this.draw();return this}
- update(snap,network,state){this.snap=snap;this.network=network;this.state={...state};this.canvas.dataset.time=String(snap.time_s);this.canvas.dataset.renderer='cpu';this.canvas.dataset.orbitFrame=snap.display?.frame||'earth-fixed';this.draw()}
+ update(snap,network,state){this.snap=snap;this.network=network;this.state={...state};this.canvas.dataset.time=String(snap.time_s);this.canvas.dataset.renderer='cpu';this.canvas.dataset.orbitSource='sgp4-source-elements';this.draw()}
  home(){this.mode='earth';this.lon=44;this.lat=24;this.zoom=this.small?.78:1;this.pan=[0,0];this.dirty=true;this.draw()}
  region(index=this.state?.region??0){const r=this.meta.regions[index];this.mode='earth';this.lon=r.lon;this.lat=r.lat;this.zoom=1.35;this.pan=[0,0];this.dirty=true;this.draw()}
  satellite(index=this.state?.sat??0){this.mode='satellite';this.focusIndex=index;this.zoom=1;this.pan=[0,0];this.draw()}
@@ -60,26 +60,11 @@ export class SoftwareScene{
   }
  }
  ship(x,y,scale,angle=0){if(!this.sprite)return;const c=this.ctx,side=scale*10.6;c.save();c.translate(x,y);c.rotate(angle);c.drawImage(this.sprite,-side/2,-side/2,side,side);c.restore()}
- orbitLayer(){
-  if(this.state.showOrbits===false)return;
-  const points=this.snap.display?.orbits_xyz_km||this.snap.all_orbits_xyz_km;
-  const key=[this.w,this.h,this.dpr,this.lon,this.lat,this.zoom,...this.pan,this.state.sat].join(':');
-  if(this.orbitKey!==key||this.orbitPoints!==points){
-   const canvas=this.orbitCanvas;canvas.width=this.canvas.width;canvas.height=this.canvas.height;
-   const context=canvas.getContext('2d');context.setTransform(this.dpr,0,0,this.dpr,0,0);
-   const main=this.ctx;this.ctx=context;
-   const indices=this.snap.display?this.meta.satellites.map(s=>s.index):orbitRepresentatives(this.meta,this.state.sat);
-   for(const i of indices.filter(i=>i!==this.state.sat))this.line(points[i],orbitColor(this.meta,i)+'15',.55);
-   this.line(points[this.state.sat],orbitColor(this.meta,this.state.sat)+'a6',1.1);
-   this.ctx=main;this.orbitKey=key;this.orbitPoints=points;
-  }
-  this.ctx.drawImage(this.orbitCanvas,0,0,this.w,this.h);
- }
  person(x,y,col,id){const c=this.ctx;c.fillStyle=col;c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(x,y-7,2.7,0,7);c.fill();c.beginPath();c.moveTo(x,y-3);c.lineTo(x,y+5);c.moveTo(x-5,y+4);c.lineTo(x,y-2);c.lineTo(x+5,y+4);c.moveTo(x-3,y+11);c.lineTo(x,y+4);c.lineTo(x+3,y+11);c.stroke();if(id===this.state.user){c.strokeStyle='#e9f4ff';c.lineWidth=1;c.strokeRect(x-10,y-13,20,29)}this.hits.push({kind:'user',id,x,y,r:13})}
  draw(){const w=Math.round(this.el.clientWidth),h=Math.round(this.el.clientHeight);if(!w||!h)return;if(w!==this.w||h!==this.h){this.w=w;this.h=h;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(w*this.dpr);this.canvas.height=Math.round(h*this.dpr);this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0);this.dirty=true}const c=this.ctx;c.clearRect(0,0,w,h);this.stars();this.hits=[];this.labels=[];if(!this.snap)return;
  if(this.mode==='satellite'){const s=this.snap.satellites[this.state.sat];this.ship(w*.47,h*.47,Math.min(w,h)*.07*this.zoom,-.3);c.fillStyle=orbitColor(this.meta,s);c.textAlign='center';c.font='24px Segoe UI';c.fillText(s.name,w*.47,h*.7);return}
  this.eye=norm(pos(this.lon,this.lat));this.east=norm([-Math.sin(this.lon*rad),Math.cos(this.lon*rad),0]);this.north=cross(this.eye,this.east);this.cx=w*(this.small?.5:.49)+this.pan[0];this.cy=h*(this.small?.5:.52)+this.pan[1];this.radius=Math.min(w*.44,h*.435)*this.zoom;
- this.earth();const rings=this.geo?.features[0].geometry.coordinates||[];rings.forEach(r=>this.line(r.map(p=>pos(...p)),'#d7c89c99',.8));this.orbitLayer();if(this.snap.footprint.length&&!this.small){const p=this.snap.footprint.map(p=>this.project(pos(...p)));if(p.every(a=>a.visible)){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.fillStyle=orbitColor(this.meta,this.state.sat)+'22';c.strokeStyle=orbitColor(this.meta,this.state.sat)+'dd';c.fill();c.stroke()}}
+ this.earth();const rings=this.geo?.features[0].geometry.coordinates||[];rings.forEach(r=>this.line(r.map(p=>pos(...p)),'#d7c89c99',.8));if(this.state.showOrbits!==false)for(const i of orbitRepresentatives(this.meta,this.state.sat))this.line(this.snap.all_orbits_xyz_km[i],orbitColor(this.meta,i)+(i===this.state.sat?'ff':'c2'),i===this.state.sat?2.8:1.65);if(this.snap.footprint.length&&!this.small){const p=this.snap.footprint.map(p=>this.project(pos(...p)));if(p.every(a=>a.visible)){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.fillStyle=orbitColor(this.meta,this.state.sat)+'22';c.strokeStyle=orbitColor(this.meta,this.state.sat)+'dd';c.fill();c.stroke()}}
  // Allocated region beams are geometric footprints, not RF success claims.
  if(!this.small&&this.snap.dual_footprints?.length){
    const region=this.meta.regions[this.state.region];
