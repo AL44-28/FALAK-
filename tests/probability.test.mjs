@@ -18,7 +18,7 @@ test('24 hours, checksum, source OMM and exact 3-hour windows',()=>{
  assert.equal(sim.N,8641);assert.equal(sim.meta.times.at(-1),86400);assert.deepEqual(sim.regionCounts,[30,25,15,20,10]);
  for(let p=0;p<8;p++){const r=analyzeWindow({...sim.meta,radio:sim.baseRadio},sim.arr,{period:p,region:4,user:91,triple:[1,4,6]},sim.config);assert.equal(r.samples,1080);assert.equal(r.end-r.start,10800);assert.equal(r.joint.total,10800);assert.equal(r.series[0].time.at(-1),r.end-10)}
 });
-test('Original 100-minute positions preserved; rendered orbital paths cross each spacecraft',()=>{
+test('Original 100-minute positions preserved; current physical curves cross each spacecraft',()=>{
  const old=zlib.gunzipSync(fs.readFileSync(new URL('data/simulation.bin.gz',root))),d=meta.binary.arrays.pos_ecef,a=new Float64Array(old.buffer.slice(old.byteOffset,old.byteOffset+old.byteLength),d.offset,d.length);let error=0,orbitError=0;
  for(let k=0;k<=600;k++)for(let s=0;s<10;s++){const i=(k*10*10+s)*3,p=sim.vec('pos_ecef',k,s);error=Math.max(error,Math.hypot(...p.map((v,j)=>v-a[i+j])))}assert.ok(error<.002);
  for(const k of [0,60,600,8639])for(let s=0;s<10;s++){const p=sim.orbitPoints(s,k)[90],actual=sim.vec('pos_ecef',k,s);orbitError=Math.max(orbitError,Math.hypot(...p.map((v,i)=>v-actual[i])))}assert.ok(orbitError<.002);
@@ -28,18 +28,35 @@ test('Broader geometry does not increase transmitter power or alter orbital elem
  assert.equal(r.sat_gt_dbk,sim.baseRadio.sat_gt_dbk);assert.equal(r.eirp_density_dbw_mhz,sim.baseRadio.eirp_density_dbw_mhz);assert.ok(wide.sat_gt_dbk<r.sat_gt_dbk);assert.ok(wide.eirp_density_dbw_mhz<r.eirp_density_dbw_mhz);
  for(const config of[narrow,broad]){const x=analyzeWindow({...sim.meta,radio:sim.baseRadio},sim.arr,{period:0,region:2,user:56,triple:[1,4,6]},config);for(const s of x.allStats)assert.ok(s.geometry>=s.baselineGeometry)}
 });
-test('Faster playback changes only wall time; Saudi half-speed and sample geometry are retained',()=>{
+test('Epoch guides are derived once from source elements and shared per plane, independent of UI choices',()=>{
+ const reference=sim.referenceOrbits(),before=JSON.stringify(reference),canonical=new Map();
+ assert.equal(reference.kind,'fixed-epoch-reference');assert.equal(reference.time_s,0);assert.equal(reference.epoch,meta.epoch);
+ assert.equal(reference.source_omm_sha256,manifest.source_omm_sha256);
+ for(const [i,sat] of meta.satellites.entries()){
+  if(!canonical.has(sat.plane)){canonical.set(sat.plane,i);assert.deepEqual(reference.orbits_xyz_km[i],sim.orbitPoints(i,0))}
+  assert.strictEqual(reference.orbits_xyz_km[i],reference.orbits_xyz_km[canonical.get(sat.plane)]);
+ }
+ assert.equal(canonical.size,5);
+ for(const [t,r,s] of[[0,0,6],[10800,2,7],[21600,4,4],[86400,0,3],[0,3,1]]){
+  const snap=sim.snapshot(t,r,s);assert.strictEqual(snap.orbit_reference,reference);
+  for(let i=0;i<10;i++)assert.deepEqual(snap.satellites[i].xyz_km,sim.vec('pos_ecef',sim.idx(t),i));
+ }
+ const config={...sim.config};sim.configure({minElevation:10});assert.strictEqual(sim.referenceOrbits(),reference);sim.configure(config);
+ assert.equal(JSON.stringify(reference),before);assert.ok(Object.isFrozen(reference.orbits_xyz_km[0][0]));
+ assert.equal(createHash('sha256').update(new Uint8Array(sim.buffer)).digest('hex'),manifest.sha256);
+});
+test('Slower playback changes only wall time; Saudi half-speed and sample geometry are retained',()=>{
  const profile=buildSaudiPlaybackProfile(sim,json('assets/saudi.geojson'));
  const before=JSON.stringify(sim.regionSnapshot(3600,2));
- for(const speed of[600,1200,3600]){
+ for(const speed of[10,25,50,100]){
   near(advancePlayback(0,1,speed,profile),advancePlayback(0,speed/100,100,profile));
   const all=advancePlayback(0,100000,speed,profile);assert.equal(all,86400);
  }
  const k=Array.from(profile.passes).findIndex((x,i)=>x&&profile.passes[i+1]);assert.ok(k>=0);
- near(advancePlayback(profile.times[k],.01,600,profile),profile.times[k]+3);
+ near(advancePlayback(profile.times[k],.01,25,profile),profile.times[k]+.125);
  assert.equal(JSON.stringify(sim.regionSnapshot(3600,2)),before);
 });
-test('Scene draws dataset spacecraft positions and current SGP4 curves without relocating Earth',()=>{
+test('Scene freezes epoch guides across the full day while drawing exact dataset spacecraft positions',()=>{
  const scene=Object.create(GlobeScene.prototype);
  Object.assign(scene,{sim,meta:sim.meta,mode:'earth',renderer:{domElement:{dataset:{}}},beamGroup:new THREE.Group(),userGroup:new THREE.Group(),camera:new THREE.PerspectiveCamera(),render(){}});
  scene.camera.position.copy(surface(44,24).normalize().multiplyScalar(3.12));
@@ -47,12 +64,12 @@ test('Scene draws dataset spacecraft positions and current SGP4 curves without r
  scene.orbits=Array.from({length:10},()=>new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({uniforms:{opacity:{value:0},width:{value:0}}})));
  scene.labels=scene.models.map(()=>({style:{}}));scene.accents=scene.models.map(()=>({style:{}}));
  const earth=scene.earth=new THREE.Group(),earthMatrix=earth.matrix.toArray(),camera=scene.camera.position.clone();
- const state={sat:6,region:0,page:'dashboard'};
- for(const k of[0,60,600,1080,4320,8640]){
+ const state={sat:6,region:0,page:'dashboard'};let saved;
+ for(const k of[0,60,600,1079,1080,1081,2160,4320,8640]){
   const snap={...sim.snapshot(sim.meta.times[k],0,6),footprint:[]};scene.update(snap,null,state);
-  assert.equal(scene.orbits.filter(o=>o.visible).length,5);
+  assert.equal(scene.orbits.filter(o=>o.visible).length,5);const current=scene.orbits.map(o=>o.geometry);if(saved)current.forEach((geometry,i)=>assert.strictEqual(geometry,saved[i]));saved=current;
   scene.models.forEach((m,s)=>near(m.position.distanceTo(toWorld(sim.vec('pos_ecef',k,s))),0,1e-10));
-  for(const [i,o] of scene.orbits.entries())if(o.visible){const positions=o.geometry.getAttribute('position');for(let j=0;j<snap.all_orbits_xyz_km[i].length;j++){const actual=new THREE.Vector3().fromBufferAttribute(positions,j*2),expected=toWorld(snap.all_orbits_xyz_km[i][j]);near(actual.distanceTo(expected),0,1e-6)}}
+  for(const [i,o] of scene.orbits.entries())if(o.visible){const positions=o.geometry.getAttribute('position');for(let j=0;j<snap.orbit_reference.orbits_xyz_km[i].length;j++){const actual=new THREE.Vector3().fromBufferAttribute(positions,j*2),expected=toWorld(snap.orbit_reference.orbits_xyz_km[i][j]);near(actual.distanceTo(expected),0,1e-6)}}
   assert.deepEqual(earth.matrix.toArray(),earthMatrix);assert.deepEqual(scene.camera.position,camera);
   assert.equal(snap.display,undefined);
  }
