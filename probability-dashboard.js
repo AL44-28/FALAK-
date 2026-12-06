@@ -113,7 +113,8 @@ export class ProbabilityDashboard{
   const base=analyzeContinuity(this.result,this.triple),[a,b]=this.triple;
   const candidates=this.sim.meta.satellites.filter(s=>s.index!==a&&s.index!==b).map(s=>({sat:s.index,result:analyzeContinuity(this.result,[a,b,s.index])})).sort((x,y)=>y.result.gain-x.result.gain||x.result.three.longest_outage_s-y.result.three.longest_outage_s||x.sat-y.sat);
   const best=candidates[0];
-  if(best.sat!==this.triple[2]&&best.result.gain>base.gain+1e-12){this.selectCandidate(2,best.sat);this.thirdComparisonMessage=this.sim.meta.satellites[best.sat].name+' · most added eligible time in this recorded window';this.$('bestThirdNote').textContent=this.thirdComparisonMessage;}
+  const improves=best.result.gain>base.gain+1e-12||(Math.abs(best.result.gain-base.gain)<1e-12&&best.result.three.longest_outage_s<base.three.longest_outage_s);
+  if(best.sat!==this.triple[2]&&improves){this.selectCandidate(2,best.sat);this.thirdComparisonMessage=this.sim.meta.satellites[best.sat].name+' · most added eligible time in this recorded window';this.$('bestThirdNote').textContent=this.thirdComparisonMessage;}
   else{this.thirdComparisonMessage=base.gain?'C already provides the most added eligible time in this window':'No candidate adds eligible time in this window';this.$('bestThirdNote').textContent=this.thirdComparisonMessage;}
  }
  renderContinuity(){
