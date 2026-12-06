@@ -1,13 +1,13 @@
 import {Simulation, ecef, geometry} from './simulation.js';
 import {settings, radioFor, link, userGeometry, delivery} from './probability-core.js';
 import {json2satrec,sgp4} from './vendor/satellite/satellite.es.js';
-import {deriveOrbitalDesign} from './orbital-design.js?v=phase-design-20261206';
+import {deriveOrbitalDesign} from './orbital-design.js?v=phase-design-audit-20261206';
 
 const states=['Outage','Weak','Good'];
 async function read(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('Could not load '+url);return r}
 export class ProbabilitySimulation extends Simulation{
  async init(){
-  const [meta,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.json()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=phase-design-20261206').then(r=>r.json())]);
+  const [meta,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.json()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=phase-design-audit-20261206').then(r=>r.json())]);
   const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(buffer.byteLength!==manifest.bytes)throw Error('Incomplete orbital dataset');
   if(crypto.subtle){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');if(hash!==manifest.sha256)throw Error('Orbital data checksum mismatch')}

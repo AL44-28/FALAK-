@@ -29,8 +29,18 @@ export function deriveOrbitalDesign(meta,manifest,sourceBuffer,sourceOmm,design)
    arr.geodetic.set([lat/D,Math.atan2(y,x)/D,horizontal/Math.cos(lat)-n],i);
   }
  }
+ const fixtures=design.crosscheck_samples||[];
+ let maximumPositionError=0;
+ for(const point of fixtures){
+  const k=point.time_s/manifest.step_s,s=point.satellite_index;
+  if(!Number.isInteger(k)||k<0||k>=manifest.samples||!Number.isInteger(s)||s<0||s>=records.length||!Array.isArray(point.position_ecef_km)||point.position_ecef_km.length!==3||!point.position_ecef_km.every(Number.isFinite))throw Error('Invalid orbital design crosscheck');
+  const i=(k*records.length+s)*3;
+  maximumPositionError=Math.max(maximumPositionError,Math.hypot(...point.position_ecef_km.map((v,j)=>arr.pos_ecef[i+j]-v)));
+ }
+ if(maximumPositionError>.002)throw Error('Orbital design failed independent position crosscheck');
  const derivedManifest={...manifest,sha256:null,baseline_sha256:manifest.sha256,orbital_design:design,propagation:'SGP4 / satellite.js; phase-only design, original TEME-to-ITRS rotations',baseline_crosscheck_max_error_km:manifest.crosscheck_max_error_km};
  delete derivedManifest.crosscheck_max_error_km;
+ if(fixtures.length)derivedManifest.design_crosscheck={samples:fixtures.length,maximum_position_error_km:maximumPositionError,tolerance_km:.002,basis:'Independent Python SGP4 fixtures'};
  const satellites=meta.satellites.map((sat,i)=>{
   const j=i*3,p=arr.pos_teme.subarray(j,j+3),v=arr.vel_teme.subarray(j,j+3);
   const h=[p[1]*v[2]-p[2]*v[1],p[2]*v[0]-p[0]*v[2],p[0]*v[1]-p[1]*v[0]];

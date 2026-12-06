@@ -78,7 +78,7 @@ export class ProbabilityDashboard{
   this.$('backupDecision').textContent=this.recommended==null?(j.absent?'No eligible backup in sampled states':'Primary always eligible in this window'):`Best conditional backup · ${this.sim.meta.satellites[this.recommended].name}`;
   this.$('jointBasis').textContent=`${fmt(j.absent,0)} / ${fmt(j.total,0)} user-time states: ${names[0]} unavailable. Conditional third gain: ${j.gain==null?'—':fmt(j.gain*100)+' pp'}. Before allocation.`;
   const totals=r.allStats.reduce((o,v)=>({g:o.g+v.geometry,b:o.b+v.baselineGeometry,n:o.n+v.total}),{g:0,b:0,n:0});
-  this.$('coverageAudit').textContent=`Geometry audit for this region/window: ${pct(totals.g/totals.n)} of candidate user-time states pass the configured limits, versus ${pct(totals.b/totals.n)} at 10° minimum elevation with the same beamwidth. This does not imply continuous service. Dataset SHA-256: ${this.sim.manifest.sha256}.`;
+  this.$('coverageAudit').textContent=`Geometry audit for this region/window: ${pct(totals.g/totals.n)} of candidate user-time states pass the configured limits, versus ${pct(totals.b/totals.n)} at 10° minimum elevation with the same beamwidth. This does not imply continuous service. ${this.sim.manifest.design_crosscheck?'Orbit check: '+this.sim.manifest.design_crosscheck.samples+' independent positions, max error '+fmt(this.sim.manifest.design_crosscheck.maximum_position_error_km*1000,3)+' m. ':''}Active data SHA-256: ${this.sim.manifest.sha256}.`;
  }
  renderDistribution(){
   const s=this.cb.state(),r=this.result,valid=r&&r.selection.user===s.user&&r.selection.region===s.region,series=valid?r.series[s.sat]:null,values=series?series.snr.filter((v,i)=>series.access[i]):[],d=empirical(values);this.distribution=d;

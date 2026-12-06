@@ -23,6 +23,8 @@ test('Reject source mismatch and invalid phase vectors before changing any orbit
 test('Optimized phases retain orbital planes, radio settings, fixed rendering and analysis duration',()=>{
  const design=json('data/orbit-design.json');assert.equal(design.enabled,true);
  const d=deriveOrbitalDesign(meta,manifest,buffer,omm,design),sim=new ProbabilitySimulation().loadData(d.meta,d.manifest,d.buffer,d.omm),replay=new OrbitPlayback(sim);
+ assert.equal(d.manifest.design_crosscheck.samples,40);assert.ok(d.manifest.design_crosscheck.maximum_position_error_km<.002);
+ assert.throws(()=>deriveOrbitalDesign(meta,manifest,buffer,omm,{...design,crosscheck_samples:[{time_s:0,satellite_index:0,position_ecef_km:[0,0,0]}]}),/crosscheck/);
  assert.equal(replay.duration,6000);assert.equal(sim.meta.times.at(-1),86400);
  const provenance=sim.meta.provenance;
  assert.equal(provenance.start_utc,meta.epoch);

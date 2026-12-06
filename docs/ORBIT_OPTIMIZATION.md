@@ -167,9 +167,12 @@ from orbital phase choices under the same connection and allocation rules.
 actual JavaScript link and allocation engine. Its baseline and optimized outage
 fractions match the independent Python report exactly for the overall day,
 all five regions and all eight reporting windows. Expected packet exchange
-failure agrees within 2e-10. The selected design's active binary SHA-256 is
+failure agrees within 2e-10. In the audited Node runtime, the selected design's binary SHA-256 is
 `dba5678f49231155f78aea375d26c089087a318968f20ef9bd33f7e6241c89bf`.
-The phase integration tests check all 40 independent position fixtures within
+Derived floating-point bytes can differ between JavaScript runtimes. Exports
+record the hash of the actual buffer used. At startup the browser checks all
+40 independent position fixtures and rejects errors above 2 metres; the maximum
+error is available in Model & data. The phase integration tests check all 40 independent position fixtures within
 2 metres, preserve original input files, and ensure replay paths remain fixed.
 
 ## Interpretation and limits
