@@ -115,8 +115,12 @@ node tools/audit_orbit_design.mjs data/orbit-design.json data/orbit-design-befor
 npm test
 ```
 
-`allocation-schedule.json` is bound to the design, propagated buffer hash and RF
-configuration. Configuration changes invalidate the schedule and recompute the
+`allocation-schedule.json` is bound to the source checksum, exact orbital
+elements, user checksum, sample clock, RF configuration and independent SGP4
+position checks. The audit's propagated-buffer hash and the runtime hash are
+retained separately: recomputed floating-point arrays need not be byte-identical
+across JavaScript engines. The downloaded source and allocation bytes still pass
+strict SHA-256 checks. Configuration changes invalidate the schedule and recompute the
 chronological allocator. Seeking backwards cannot borrow allocation history from
 later times. `connectivity-improvement.json` preserves regional/user results,
 outage boundaries and switching counts; it is also included in the UI export.

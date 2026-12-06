@@ -1,4 +1,4 @@
-import {simulation} from './probability-simulation.js?v=markov-orbit-20261206';
+import {simulation} from './probability-simulation.js?v=markov-orbit-20261206b';
 import {ProbabilityDashboard} from './probability-dashboard.js?v=markov-orbit-20261206';
 import {ContextPanels} from './context-panels.js?v=markov-orbit-20261206';
 import {createScene} from './scene.js?v=recorded-replay-20261206b';

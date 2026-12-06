@@ -7,6 +7,17 @@ import {decodeAllocationFrame} from './allocation-schedule.js?v=markov-orbit-202
 
 const states=['Outage','Weak','Good'];
 async function read(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('Could not load '+url);return r}
+export function validateScheduleBinding(policy,audit,design,manifest,omm){
+ // Recomputed floating-point SGP4 buffers need not be byte-identical across
+ // JavaScript engines. Bind the schedule to exact inputs and independently
+ // checked positions, while retaining both runtime and audit buffer hashes.
+ if(policy.design_id!==design.id||audit.design_id!==design.id||policy.active_data_sha256!==audit.active_data_sha256)throw Error('Allocation schedule design identity mismatch');
+ if(policy.baseline_probability_sha256!==manifest.baseline_sha256||policy.source_omm_sha256!==manifest.source_omm_sha256)throw Error('Allocation schedule source mismatch');
+ if(policy.samples!==manifest.samples||policy.step_s!==manifest.step_s||policy.satellite_count!==omm.length)throw Error('Allocation schedule clock mismatch');
+ const actual={mean_anomaly_deg:omm.map(o=>Number(o.MEAN_ANOMALY)),raan_deg:omm.map(o=>Number(o.RA_OF_ASC_NODE)),inclination_deg:omm.map(o=>Number(o.INCLINATION))};
+ if(JSON.stringify(actual)!==JSON.stringify(audit.adopted.active_design_parameters))throw Error('Allocation schedule orbital elements mismatch');
+ if(!(manifest.design_crosscheck?.samples>=40)||manifest.design_crosscheck.maximum_position_error_km>.002)throw Error('Allocation schedule requires independent SGP4 position checks');
+}
 export class ProbabilitySimulation extends Simulation{
  async init(){
   const [meta,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.json()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=markov-orbit-20261206').then(r=>r.json())]);
@@ -21,7 +32,10 @@ export class ProbabilitySimulation extends Simulation{
   this.design=design;
   if(design.allocation_policy_file){
    const [policy,audit]=await Promise.all([read('./'+design.allocation_policy_file+'?v='+encodeURIComponent(design.id)).then(r=>r.json()),read('./'+design.audit_file+'?v='+encodeURIComponent(design.id)).then(r=>r.json())]);
-   if(policy.design_id!==design.id||policy.active_data_sha256!==this.manifest.sha256||audit.design_id!==design.id)throw Error('Allocation schedule does not match the active orbital design');
+   validateScheduleBinding(policy,audit,design,this.manifest,this.omm);
+   if(crypto.subtle){const userHash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(this.users))))].map(b=>b.toString(16).padStart(2,'0')).join('');if(userHash!==policy.source_users_sha256)throw Error('Allocation schedule user coordinates mismatch')}
+   this.manifest.allocation_audit_data_sha256=policy.active_data_sha256;
+   this.manifest.allocation_binding='Verified source checksum, exact orbital elements, user checksum, clock, RF and independent SGP4 fixtures; audit and runtime floating-point hashes are retained separately.';
    if(JSON.stringify(settings(policy.settings))!==JSON.stringify(this.config))throw Error('Allocation schedule settings mismatch');
    const bytes=Uint8Array.from(atob(policy.assignments_gzip_base64),c=>c.charCodeAt(0));
    const unpacked=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();

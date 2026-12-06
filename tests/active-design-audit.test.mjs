@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {ProbabilitySimulation} from '../probability-simulation.js';
+import {ProbabilitySimulation,validateScheduleBinding} from '../probability-simulation.js';
 
 const root=new URL('../',import.meta.url),json=p=>JSON.parse(fs.readFileSync(new URL(p,root)));
 test('Published design loads its verified schedule and reproduces the reported Riyadh interruption',async()=>{
@@ -12,6 +12,13 @@ test('Published design loads its verified schedule and reproduces the reported R
  const audit=json('data/connectivity-improvement.json'),policy=json('data/allocation-schedule.json');
  assert.equal(sim.design.id,audit.design_id);assert.equal(sim.manifest.sha256,policy.active_data_sha256);
  assert.equal(sim.savedAllocation.length,86410);assert.equal(policy.quality_floor_ratio,1);assert.equal(policy.exact_frames,8641);
+ // Different engines can round transcendental operations differently. Reject
+ // changed physical inputs, not a byte-level difference in a recomputed buffer.
+ assert.doesNotThrow(()=>validateScheduleBinding(policy,audit,sim.design,{...sim.manifest,sha256:'different-runtime-hash'},sim.omm));
+ const changed=sim.omm.map((o,i)=>i?o:{...o,MEAN_ANOMALY:Number(o.MEAN_ANOMALY)+1});
+ assert.throws(()=>validateScheduleBinding(policy,audit,sim.design,sim.manifest,changed),/orbital elements/);
+ assert.throws(()=>validateScheduleBinding({...policy,baseline_probability_sha256:'wrong'},audit,sim.design,sim.manifest,sim.omm),/source mismatch/);
+ assert.throws(()=>validateScheduleBinding(policy,audit,sim.design,{...sim.manifest,design_crosscheck:null},sim.omm),/independent/);
  const count=new Array(30).fill(0),runs=new Array(30).fill(0),longest=new Array(30).fill(0);
  for(let t=2370;t<3990;t+=10){
   const users=sim.regionSnapshot(t,0).users;

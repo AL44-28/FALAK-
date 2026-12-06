@@ -248,8 +248,8 @@
     "sha256": "9b606e79f292e8f21814360727829dd3b1b19c0d6c6f15097174a8c8b3b15be7"
   },
   "docs/ORBIT_GAP_REPAIR.md": {
-    "bytes": 7369,
-    "sha256": "8a5540356a5fae7d3632ab6120d5ccf66137da7cac75f70549d19aa98ffb04b7"
+    "bytes": 7686,
+    "sha256": "17ba894dfc65f77f45707706a9daeddbb021ae9aa361ff92a6ecb554c293629f"
   },
   "docs/ORBIT_OPTIMIZATION.md": {
     "bytes": 14384,
@@ -260,8 +260,8 @@
     "sha256": "6ca2f84b0addbc8f0d5a2529fd176f3c2e2417500736d872dcb26847a612dd13"
   },
   "index.html": {
-    "bytes": 13351,
-    "sha256": "77ef23270a41330027891701528b3e36179732cdcc199953bb332c2730d3fce8"
+    "bytes": 13352,
+    "sha256": "94047a90fb027bef1577b67f1b167b200ccba021840e5b48afe8c0e5aa5251f3"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -288,8 +288,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14723,
-    "sha256": "eb7c088e807fad2bafea5dcd599b32d6a565dde2ea7dc716e2eb8a47ac1efc13"
+    "bytes": 14724,
+    "sha256": "5efd94e76c4fa10f1318f92f7c8ea1e19209e96acf03862e111aa63083455ebb"
   },
   "markov-analysis.js": {
     "bytes": 2061,
@@ -340,8 +340,8 @@
     "sha256": "ae5b5220c7a1cb396807b2f15d0fcc537f5e6208ee41a7940c3936a50976bedb"
   },
   "probability-simulation.js": {
-    "bytes": 13051,
-    "sha256": "4554ef93f41ff31204da184910ea44a00b49849354ed6e1d79ee26bf98a92f32"
+    "bytes": 14825,
+    "sha256": "0fed2239ffaf6071c6fe6345f53f222146b3ef05d2381ed60fc84494775dc3a8"
   },
   "probability-spectrum.js": {
     "bytes": 3557,
@@ -408,8 +408,8 @@
     "sha256": "26199523449a9c1b7e8ce90bc79862ec559385ab596a0b4861c76b1a700c3cd9"
   },
   "tests/active-design-audit.test.mjs": {
-    "bytes": 2179,
-    "sha256": "0ebaf78a8ed0632e331c4f0114a77825cb221d9e54699e839aee3e7c06535103"
+    "bytes": 2974,
+    "sha256": "b49d87a4763262c8007dfb1165e531c2dd97f576446c9003a76755a485256de8"
   },
   "tests/allocation-policy.test.mjs": {
     "bytes": 7558,
@@ -496,8 +496,8 @@
     "sha256": "3d8e0c570182454669cb630e5aa7e387d9f1ad07f2522cb2e7e94883130c1f05"
   },
   "tools/probe_inclination_design.py": {
-    "bytes": 8123,
-    "sha256": "c4d3464e27d9ee16f69aaada7e995c609783bea0e807a708ca9aaa4a5cbeb9d0"
+    "bytes": 8199,
+    "sha256": "3f21b0e088557e7d7dd1076047ba48c151b3c6468e139b07ecfa4d43562700e7"
   },
   "tools/refine_orbit_angles.py": {
     "bytes": 8287,
