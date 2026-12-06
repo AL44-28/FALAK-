@@ -1,0 +1,28 @@
+// Fixed Earth-relative tracks for the ORIGINAL replay interval. These are
+// sampled trajectories, not closed decorative rings or time-zero guide lines.
+// Probability summaries keep the separate propagated 24-hour record.
+export function cameraClipping(distance) {
+  return {near: Math.max(.00005, Math.min(.05, distance * .02)), far: 30};
+}
+
+export class OrbitPlayback {
+  constructor(simulation) {
+    this.sim = simulation;
+    this.duration = simulation.replayDuration;
+    this.endIndex = simulation.idx(this.duration);
+    this.orbits = Object.freeze(simulation.meta.satellites.map((_, s) =>
+      Object.freeze(Array.from({length: this.endIndex + 1}, (_, k) =>
+        Object.freeze(simulation.vec('pos_ecef', k, s))))));
+  }
+
+  at(time) {
+    const sim = this.sim, t = Math.max(0, Math.min(this.duration, time));
+    const k = Math.min(this.endIndex, sim.idx(t)), next = Math.min(k + 1, this.endIndex);
+    const dt = sim.meta.times[next] - sim.meta.times[k];
+    const u = dt ? (t - sim.meta.times[k]) / dt : 0;
+    // Linear interpolation stays exactly on the recorded polyline. It only
+    // smooths presentation between samples; it never feeds RF calculations.
+    const positions = this.orbits.map(points => points[k].map((x, j) => x + u * (points[next][j] - x)));
+    return {time_s: t, positions, orbits: this.orbits, mode: 'recorded-replay-tracks'};
+  }
+}

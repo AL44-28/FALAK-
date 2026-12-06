@@ -5,6 +5,8 @@ import zlib from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {ProbabilitySimulation} from '../probability-simulation.js';
 import {advancePlayback,buildSaudiPlaybackProfile} from '../playback.js';
+import {OrbitPlayback,cameraClipping} from '../orbit-playback.js';
+import {ProbabilityDashboard} from '../probability-dashboard.js';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {GlobeScene,toWorld,surface} from '../scene.js';
 import {settings,radioFor,empirical,jointAvailability,autocorrelation,shadowing,binomial,exchange,recommendedCopies,estimateRemaining,crossingProbability,fitWeibull,random,analyzeWindow} from '../probability-core.js';
@@ -28,36 +30,48 @@ test('Broader geometry does not increase transmitter power or alter orbital elem
  assert.equal(r.sat_gt_dbk,sim.baseRadio.sat_gt_dbk);assert.equal(r.eirp_density_dbw_mhz,sim.baseRadio.eirp_density_dbw_mhz);assert.ok(wide.sat_gt_dbk<r.sat_gt_dbk);assert.ok(wide.eirp_density_dbw_mhz<r.eirp_density_dbw_mhz);
  for(const config of[narrow,broad]){const x=analyzeWindow({...sim.meta,radio:sim.baseRadio},sim.arr,{period:0,region:2,user:56,triple:[1,4,6]},config);for(const s of x.allStats)assert.ok(s.geometry>=s.baselineGeometry)}
 });
-test('Epoch guides are derived once from source elements and shared per plane, independent of UI choices',()=>{
- const reference=sim.referenceOrbits(),before=JSON.stringify(reference),canonical=new Map();
- assert.equal(reference.kind,'fixed-epoch-reference');assert.equal(reference.time_s,0);assert.equal(reference.epoch,meta.epoch);
- assert.equal(reference.source_omm_sha256,manifest.source_omm_sha256);
- for(const [i,sat] of meta.satellites.entries()){
-  if(!canonical.has(sat.plane)){canonical.set(sat.plane,i);assert.deepEqual(reference.orbits_xyz_km[i],sim.orbitPoints(i,0))}
-  assert.strictEqual(reference.orbits_xyz_km[i],reference.orbits_xyz_km[canonical.get(sat.plane)]);
+test('Fixed replay paths use every recorded position, preserve the end and stay independent of RF choices',()=>{
+ const replay=new OrbitPlayback(sim),paths=replay.orbits,before=JSON.stringify(paths);
+ assert.equal(replay.duration,6000);assert.equal(replay.endIndex,600);assert.equal(paths.length,10);
+ for(let sat=0;sat<10;sat++){
+  assert.equal(paths[sat].length,601);
+  for(let k=0;k<=600;k++)assert.deepEqual(paths[sat][k],sim.vec('pos_ecef',k,sat));
+  assert.notDeepEqual(paths[sat][0],paths[sat].at(-1),'Do not create a fake closed segment');
+  assert.ok(Object.isFrozen(paths[sat][0]));
  }
- assert.equal(canonical.size,5);
- for(const [t,r,s] of[[0,0,6],[10800,2,7],[21600,4,4],[86400,0,3],[0,3,1]]){
-  const snap=sim.snapshot(t,r,s);assert.strictEqual(snap.orbit_reference,reference);
-  for(let i=0;i<10;i++)assert.deepEqual(snap.satellites[i].xyz_km,sim.vec('pos_ecef',sim.idx(t),i));
+ for(const t of [-100,0,123.4,600,3001.25,5999.9,6000,10800]){
+  const frame=replay.at(t);assert.strictEqual(frame.orbits,paths);
+  assert.equal(frame.time_s,Math.max(0,Math.min(6000,t)));
+  const k=sim.idx(frame.time_s),u=(frame.time_s-sim.meta.times[k])/10;
+  for(let sat=0;sat<10;sat++){
+   const p=frame.positions[sat],a=paths[sat][k],b=paths[sat][Math.min(k+1,600)];
+   // The marker lies on its own rendered segment, with no orbital relocation.
+   const ab=b.map((v,j)=>v-a[j]),ap=p.map((v,j)=>v-a[j]);
+   near(Math.hypot(...ap),u*Math.hypot(...ab),1e-9);
+   near(Math.hypot(...p.map((v,j)=>v-b[j])),(1-u)*Math.hypot(...ab),1e-9);
+   if(!u)assert.deepEqual(p,sim.vec('pos_ecef',k,sat));
+  }
  }
- const config={...sim.config};sim.configure({minElevation:10});assert.strictEqual(sim.referenceOrbits(),reference);sim.configure(config);
- assert.equal(JSON.stringify(reference),before);assert.ok(Object.isFrozen(reference.orbits_xyz_km[0][0]));
+ const config={...sim.config};sim.configure({minElevation:10});assert.strictEqual(replay.at(120).orbits,paths);sim.configure(config);
+ assert.equal(JSON.stringify(paths),before);
  assert.equal(createHash('sha256').update(new Uint8Array(sim.buffer)).digest('hex'),manifest.sha256);
 });
-test('Slower playback changes only wall time; Saudi half-speed and sample geometry are retained',()=>{
+test('100x playback retains Saudi half-speed, fractional progress and unchanged physical results',()=>{
  const profile=buildSaudiPlaybackProfile(sim,json('assets/saudi.geojson'));
  const before=JSON.stringify(sim.regionSnapshot(3600,2));
  for(const speed of[10,25,50,100]){
   near(advancePlayback(0,1,speed,profile),advancePlayback(0,speed/100,100,profile));
-  const all=advancePlayback(0,100000,speed,profile);assert.equal(all,86400);
+  assert.equal(advancePlayback(0,100000,speed,profile),86400);
  }
  const k=Array.from(profile.passes).findIndex((x,i)=>x&&profile.passes[i+1]);assert.ok(k>=0);
- near(advancePlayback(profile.times[k],.01,25,profile),profile.times[k]+.125);
+ near(advancePlayback(profile.times[k],.01,100,profile),profile.times[k]+.5);
+ let t=123.4;for(let i=0;i<60;i++)t=advancePlayback(t,1/60,100,profile);
+ near(t,advancePlayback(123.4,1,100,profile),1e-9);
+ near(advancePlayback(123.4,0,100,profile),123.4);
  assert.equal(JSON.stringify(sim.regionSnapshot(3600,2)),before);
 });
-test('Scene freezes epoch guides across the full day while drawing exact dataset spacecraft positions',()=>{
- const scene=Object.create(GlobeScene.prototype);
+test('Scene keeps all tracks fixed and every spacecraft on its track across playback and selection',()=>{
+ const replay=new OrbitPlayback(sim),scene=Object.create(GlobeScene.prototype);
  Object.assign(scene,{sim,meta:sim.meta,mode:'earth',renderer:{domElement:{dataset:{}}},beamGroup:new THREE.Group(),userGroup:new THREE.Group(),camera:new THREE.PerspectiveCamera(),render(){}});
  scene.camera.position.copy(surface(44,24).normalize().multiplyScalar(3.12));
  scene.models=Array.from({length:10},()=>new THREE.Group());
@@ -65,14 +79,46 @@ test('Scene freezes epoch guides across the full day while drawing exact dataset
  scene.labels=scene.models.map(()=>({style:{}}));scene.accents=scene.models.map(()=>({style:{}}));
  const earth=scene.earth=new THREE.Group(),earthMatrix=earth.matrix.toArray(),camera=scene.camera.position.clone();
  const state={sat:6,region:0,page:'dashboard'};let saved;
- for(const k of[0,60,600,1079,1080,1081,2160,4320,8640]){
-  const snap={...sim.snapshot(sim.meta.times[k],0,6),footprint:[]};scene.update(snap,null,state);
-  assert.equal(scene.orbits.filter(o=>o.visible).length,5);const current=scene.orbits.map(o=>o.geometry);if(saved)current.forEach((geometry,i)=>assert.strictEqual(geometry,saved[i]));saved=current;
-  scene.models.forEach((m,s)=>near(m.position.distanceTo(toWorld(sim.vec('pos_ecef',k,s))),0,1e-10));
-  for(const [i,o] of scene.orbits.entries())if(o.visible){const positions=o.geometry.getAttribute('position');for(let j=0;j<snap.orbit_reference.orbits_xyz_km[i].length;j++){const actual=new THREE.Vector3().fromBufferAttribute(positions,j*2),expected=toWorld(snap.orbit_reference.orbits_xyz_km[i][j]);near(actual.distanceTo(expected),0,1e-6)}}
+ for(const [t,sat] of [[0,6],[123.4,3],[600,4],[1500,6],[5700,1],[5999.9,0],[6000,6],[0,6]]){
+  state.sat=sat;const frame=replay.at(t),snap={...sim.snapshot(t,0,sat),footprint:[],render_frame:frame};scene.update(snap,null,state);
+  assert.equal(scene.orbits.filter(o=>o.visible).length,10);
+  const current=scene.orbits.map(o=>o.geometry);if(saved)current.forEach((g,i)=>assert.strictEqual(g,saved[i]));saved=current;
+  scene.models.forEach((m,s)=>near(m.position.distanceTo(toWorld(frame.positions[s])),0,1e-10));
+  for(const [i,o] of scene.orbits.entries()){
+   const positions=o.geometry.getAttribute('position');assert.equal(positions.count,601*2);
+   for(let j=0;j<601;j++)near(new THREE.Vector3().fromBufferAttribute(positions,j*2).distanceTo(toWorld(replay.orbits[i][j])),0,1e-6);
+   assert.equal(o.geometry.index.count,600*6,'Only join adjacent recorded points');
+  }
   assert.deepEqual(earth.matrix.toArray(),earthMatrix);assert.deepEqual(scene.camera.position,camera);
-  assert.equal(snap.display,undefined);
+  assert.equal(scene.renderer.domElement.dataset.orbitMode,'recorded-replay-tracks');
  }
+ // Animation between data refreshes shares exactly the same rendered path.
+ for(const t of [321.123,321.456,321.456,321.8]){
+  const frame=replay.at(t);scene.animate(frame);
+  scene.models.forEach((m,i)=>near(m.position.distanceTo(toWorld(frame.positions[i])),0,1e-10));
+  scene.orbits.forEach((o,i)=>assert.strictEqual(o.geometry,saved[i]));
+  assert.deepEqual(earth.matrix.toArray(),earthMatrix);assert.deepEqual(scene.camera.position,camera);
+ }
+});
+test('Camera depth distinguishes the cloud shell from Earth while allowing close regional views',()=>{
+ const depth=(z,near,far)=>far/(far-near)-far*near/((far-near)*z),cloud=11/6378.137;
+ for(const distance of [1.06,3.12,12]){
+  const {near,far}=cameraClipping(distance),front=distance-1;
+  assert.ok(near>0&&near<front&&far>distance+1);
+  const steps=(depth(front,near,far)-depth(front-cloud,near,far))*(2**24-1);
+  assert.ok(steps>10,`Cloud/Earth separation only ${steps} depth steps`);
+ }
+ for(const distance of [.001,.024,.045]){const c=cameraClipping(distance);assert.ok(c.near<distance*.1)}
+});
+test('Three-hour reporting windows remain independent of the original replay clock',()=>{
+ const elements=new Map(),host={querySelector(id){if(!elements.has(id))elements.set(id,{setAttribute(){}});return elements.get(id)}};
+ const state={time:0,region:2,user:56,sat:1},messages=[];
+ const dashboard=new ProbabilityDashboard(host,sim,{state:()=>state});
+ Object.assign(dashboard,{worker:{postMessage:m=>messages.push(m)},renderEstimate(){},renderPackets(){},renderDistribution(){},renderSignal(){}});
+ dashboard.period=4;dashboard.sync();assert.equal(messages.at(-1).selection.period,4);
+ state.time=6000;dashboard.sync();assert.equal(messages.length,1);assert.equal(dashboard.period,4);
+ dashboard.period=7;dashboard.sync();assert.equal(messages.length,2);assert.equal(messages.at(-1).selection.period,7);assert.equal(state.time,6000);
+ assert.equal(sim.meta.times.at(-1),86400);assert.equal(new OrbitPlayback(sim).duration,6000);
 });
 test('Joint events, conditional union, third-satellite gain and zero denominator',()=>{
  const rows=Array.from({length:8},(_,i)=>[!!(i&4),!!(i&2),!!(i&1)]),r=jointAvailability(rows);near(r.b,.5);near(r.c,.5);near(r.either,.75);near(r.gain,.25);near(r.two,.75);near(r.three,.875);near(r.probability.reduce((a,b)=>a+b),1);

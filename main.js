@@ -1,15 +1,16 @@
-import {simulation} from './probability-simulation.js?v=epoch-guides-slow-20261205';
-import {ProbabilityDashboard} from './probability-dashboard.js';
-import {createScene} from './scene.js?v=epoch-guides-slow-20261205';
+import {simulation} from './probability-simulation.js?v=recorded-replay-20261206';
+import {ProbabilityDashboard} from './probability-dashboard.js?v=recorded-replay-20261206';
+import {createScene} from './scene.js?v=recorded-replay-20261206';
+import {OrbitPlayback} from './orbit-playback.js?v=recorded-replay-20261206';
 import {createScope} from './scope.js';
 import {UsersViz} from './users-viz.js';
 import {Scenarios} from './scenarios.js?v=probability-20261205';
 import {buildSaudiPlaybackProfile, advancePlayback, isSaudiPass} from './playback.js';
 
 const $=id=>document.getElementById(id);
-const state={time:0,region:0,sat:3,user:1,play:false,speed:25,page:'dashboard',source:0,destination:1,failed:false,showLinks:false};
+const state={time:0,region:0,sat:3,user:1,play:false,speed:100,page:'dashboard',source:0,destination:1,failed:false,showLinks:false};
 let meta,snap,regionalSnap,network,scene,scope,usersViz,scenarios,probability,ready=false,drawing=false;
-let elapsed=0,last=performance.now(),playhead=0,playbackProfile;
+let last=performance.now(),playhead=0,playbackProfile,orbitPlayback;
 const colors={Good:'#4BDA8D',Weak:'#F59E0B',Outage:'#FF5B68'};
 const labels={Good:'Strong',Weak:'Weak',Outage:'No connection'};
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,14 +22,14 @@ function run(action){try{const r=action();r?.catch?.(error)}catch(e){error(e)}}
 function playback(){
  $('play').querySelector('span').textContent=state.play?'Pause':'Play';$('play').setAttribute('aria-label',state.play?'Pause simulation':'Play simulation');
  $('play').classList.toggle('playing',state.play);$('play').querySelector('svg').innerHTML=state.play?'<path d="M8 5v14M16 5v14"/>':'<use href="#i-play"/>';
- $('timeline').value=state.time;$('timeReadout').textContent=clock(state.time);$('speed').value=String(state.speed);
+ $('timeline').value=state.time;$('timeReadout').textContent=clock(playhead);$('speed').value=String(state.speed);
  const saudiPass=playbackProfile&&isSaudiPass(state.time,playbackProfile);
  $('passSpeed').textContent=saudiPass?`Saudi pass · ${format(state.speed/2)}×`:`${format(state.speed)}×`;
  $('passSpeed').classList.toggle('is-saudi',!!saudiPass);
  $('passSpeed').title=saudiPass?'Playback slows to half speed while a satellite is above Saudi Arabia.':'Selected playback speed. Saudi overpasses play at half speed.';
  if(meta&&$('simClock'))$('simClock').textContent=new Date(Date.parse(meta.epoch)+state.time*1000).toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour12:false});
 }
-function stop(){state.play=false;elapsed=0;playhead=state.time;last=performance.now();playback()}
+function stop(){state.play=false;last=performance.now();playback()}
 function fillUsers(){
  $('userSelect').innerHTML=meta.users.filter(u=>u.region_index===state.region).map(u=>`<option value="${u.id}">User ${String(u.id).padStart(2,'0')}</option>`).join('');$('userSelect').value=String(state.user);
 }
@@ -62,12 +63,12 @@ function refresh(){
   const beams=regionalSnap.allocated_satellites;
   snap.dual_footprints=beams.map(i=>({satellite_index:i,color:meta.satellites[i].color,points:simulation.footprint(snap.time_index,state.region,i)}));
   playback();info();
-  if(state.page==='dashboard'){scene.update({...snap,footprint:[],users:regionalSnap.users,counts:regionalSnap.counts},network,state);scope.update(snap,state);usersViz.update(regionalSnap,state)}
+  if(state.page==='dashboard'){scene.update({...snap,render_frame:orbitPlayback.at(playhead),footprint:[],users:regionalSnap.users,counts:regionalSnap.counts},network,state);scope.update(snap,state);usersViz.update(regionalSnap,state)}
   else scenarios.update(snap,network,state);
   if(!$('selectedPanel').hidden)showUser();probability?.sync();
  }finally{drawing=false}
 }
-function setTime(t,fromPlayback=false){state.time=Math.max(meta.times[0],Math.min(meta.times.at(-1),simulation.meta.times[simulation.idx(t)]));if(!fromPlayback)playhead=state.time;refresh()}
+function setTime(t,fromPlayback=false){state.time=Math.max(meta.times[0],Math.min(orbitPlayback.duration,simulation.meta.times[simulation.idx(t)]));if(!fromPlayback)playhead=state.time;refresh()}
 function chooseRegion(index,focus=true){if(!ready)return;stop();state.region=Number(index);state.user=meta.users.find(u=>u.region_index===state.region).id;fillUsers();refresh();if(focus&&state.page==='dashboard')scene.region(state.region)}
 function chooseSat(index){if(!ready)return;stop();state.sat=(Number(index)+meta.satellites.length)%meta.satellites.length;refresh()}
 function chooseUser(id,open=true){if(!ready)return;stop();const u=meta.users.find(x=>x.id===+id);if(!u)return;state.region=u.region_index;state.user=u.id;fillUsers();refresh();if(open)showUser()}
@@ -78,9 +79,9 @@ function bind(){
  $('satSelect').onchange=e=>run(()=>chooseSat(+e.target.value));$('prevSat').onclick=()=>run(()=>chooseSat(state.sat-1));$('nextSat').onclick=()=>run(()=>chooseSat(state.sat+1));
  $('regionSelect').onchange=e=>run(()=>chooseRegion(+e.target.value));$('userSelect').onchange=e=>run(()=>chooseUser(+e.target.value,false));$('userDetails').onclick=showUser;$('closeUser').onclick=()=>$('selectedPanel').hidden=true;
  $('focusSaudi').onclick=()=>scene.home();$('focusRegion').onclick=()=>scene.region(state.region);$('focusSat').onclick=()=>scene.satellite(state.sat);
- $('play').onclick=()=>{if(state.time>=meta.times.at(-1))setTime(0);state.play=!state.play;elapsed=0;playhead=state.time;last=performance.now();playback()};
+ $('play').onclick=()=>{if(state.time>=orbitPlayback.duration)setTime(0);state.play=!state.play;last=performance.now();playback()};
  $('reset').onclick=()=>run(()=>{stop();setTime(0)});$('stepBack').onclick=()=>run(()=>{stop();setTime(state.time-meta.step_s)});$('stepForward').onclick=()=>run(()=>{stop();setTime(state.time+meta.step_s)});
- $('timeline').oninput=e=>{const value=Number(e.target.value);run(()=>{stop();setTime(value)})};$('speed').onchange=e=>{state.speed=Number(e.target.value);elapsed=0;last=performance.now();playback()};
+ $('timeline').oninput=e=>{const value=Number(e.target.value);run(()=>{stop();setTime(value)})};$('speed').onchange=e=>{state.speed=Number(e.target.value);last=performance.now();playback()};
  $('openDistribution').onclick=()=>{page('dashboard');probability.selectAnalysis('distribution');$('probabilityDashboard').scrollIntoView({behavior:'smooth',block:'start'})};
  $('navProbability').onclick=()=>{page('dashboard');activeNav('navProbability');$('probabilityDashboard').scrollIntoView({behavior:'smooth'})};
  $('navNetwork').onclick=()=>{page('dashboard');activeNav('navNetwork');$('networkDesign').querySelector('details').open=true;$('networkDesign').scrollIntoView({behavior:'smooth',block:'start'})};
@@ -89,16 +90,16 @@ function bind(){
  mapDialog.onclose=()=>{mapHost.append(userCard);expand.innerHTML='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg>';expand.setAttribute('aria-label','Expand user map');expand.setAttribute('aria-expanded','false');usersViz.resize()};
  mapDialog.onclick=e=>{if(e.target===mapDialog){const r=mapDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)mapDialog.close()}};
  $('radioInfo').onclick=()=>toast(`QPSK · ${meta.radio.phy_rate_bps/1000} kbit/s · UE ${meta.radio.ue_power_dbm} dBm · EIRP ${meta.radio.eirp_density_dbw_mhz} dBW/MHz`);
- addEventListener('keydown',e=>{if(e.key==='Escape')$('selectedPanel').hidden=true});document.addEventListener('visibilitychange',()=>{elapsed=0;last=performance.now()});
+ addEventListener('keydown',e=>{if(e.key==='Escape')$('selectedPanel').hidden=true});document.addEventListener('visibilitychange',()=>{last=performance.now()});
 }
 async function init(){
- await simulation.init();meta=simulation.meta;state.time=Math.min(state.time,meta.times.at(-1));
+ await simulation.init();orbitPlayback=new OrbitPlayback(simulation);meta=simulation.meta;state.time=Math.min(state.time,meta.times.at(-1));
  const boundaryResponse=await fetch(new URL('./assets/saudi.geojson',import.meta.url));
  if(!boundaryResponse.ok)throw Error('Saudi boundary could not load. Please reload the dashboard.');
  playbackProfile=buildSaudiPlaybackProfile(simulation,await boundaryResponse.json());playhead=state.time;
  $('totalSatellites').textContent=meta.satellites.length;$('totalRegions').textContent=meta.regions.length;$('totalUsers').textContent=meta.users.length;
  const opening=simulation.snapshot(state.time,state.region,state.sat);const available=opening.satellites.filter(s=>s.access_users>0).sort((a,b)=>(b.mean_margin_db??-Infinity)-(a.mean_margin_db??-Infinity));if(available.length)state.sat=available[0].index;
- $('loadingText').textContent='Preparing Earth and spacecraft…';$('timeline').step=meta.step_s;$('timeline').max=meta.times.at(-1);$('timeEnd').textContent=clock(meta.times.at(-1));
+ $('loadingText').textContent='Preparing Earth and spacecraft…';$('timeline').step=meta.step_s;$('timeline').max=orbitPlayback.duration;$('timeEnd').textContent=clock(orbitPlayback.duration);
  $('regionSelect').innerHTML=meta.regions.map((r,i)=>`<option value="${i}">${escape(r.name)}</option>`).join('');
  $('satSelect').innerHTML=meta.satellites.map(s=>`<option value="${s.index}">${escape(s.name)}</option>`).join('');fillUsers();
  const handlers={sat:i=>run(()=>chooseSat(i)),region:i=>run(()=>chooseRegion(i)),user:id=>run(()=>chooseUser(id))};
@@ -107,5 +108,16 @@ async function init(){
  scenarios=await new Scenarios({tabs:'scenarioTabs',content:'scenariosContent'},simulation,{getState:()=>state,onTime:t=>run(()=>{stop();setTime(t)}),onSatellite:i=>run(()=>chooseSat(i)),onRegion:i=>run(()=>chooseRegion(i,false)),onUser:id=>run(()=>chooseUser(id,false)),onError:error,onNetworkChange:changes=>{Object.assign(state,changes);run(refresh)}}).init();
  bind();ready=true;probability=new ProbabilityDashboard($('probabilityDashboard'),simulation,{state:()=>state,error,region:i=>chooseRegion(i,false),user:i=>chooseUser(i,false),satellite:chooseSat,time:t=>{stop();setTime(t)},configure:c=>{stop();simulation.configure(c);refresh()}}).init();refresh();$('loading').remove();document.body.dataset.ready='true';document.body.dataset.renderer=scene.kind||'webgl';scene.resize?.();scope.resize?.();
 }
-setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;if(!ready||!state.play||document.hidden)return;run(()=>{playhead=advancePlayback(playhead,dt,state.speed,playbackProfile);const next=simulation.meta.times[simulation.idx(playhead+1e-9)];if(next!==state.time)setTime(next,true);if(playhead>=meta.times.at(-1))stop()})},100);
+function animate(now){
+ const dt=Math.min((now-last)/1000,.25);last=now;requestAnimationFrame(animate);
+ if(!ready||!state.play||document.hidden)return;
+ run(()=>{playhead=Math.min(orbitPlayback.duration,advancePlayback(playhead,dt,state.speed,playbackProfile));
+  const next=simulation.meta.times[simulation.idx(playhead+1e-9)];
+  if(next!==state.time)setTime(next,true);
+  else if(state.page==='dashboard')scene.animate?.(orbitPlayback.at(playhead));
+  $('timeReadout').textContent=clock(playhead);
+  if(playhead>=orbitPlayback.duration)stop();
+ });
+}
+requestAnimationFrame(animate);
 init().catch(e=>{console.error(e);$('loadingText').textContent=e.message||String(e);const button=document.createElement('button');button.textContent='Reload';button.onclick=()=>location.reload();$('loading').append(button)});
