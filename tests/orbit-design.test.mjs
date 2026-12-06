@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {deriveOrbitalDesign} from '../orbital-design.js';
+import {ProbabilitySimulation} from '../probability-simulation.js';
+import {OrbitPlayback} from '../orbit-playback.js';
+const root=new URL('../',import.meta.url),json=p=>JSON.parse(fs.readFileSync(new URL(p,root)));
+const meta=json('data/meta.json'),manifest=json('data/probability/manifest.json'),omm=json('data/probability/omm.json'),raw=zlib.gunzipSync(fs.readFileSync(new URL('data/probability/states.bin.gz',root))),buffer=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);
+const hash=b=>createHash('sha256').update(new Uint8Array(b)).digest('hex');
+const identity={schema:1,enabled:true,baseline_source_omm_sha256:manifest.source_omm_sha256,mean_anomaly_deg:omm.map(o=>o.MEAN_ANOMALY)};
+test('Phase propagation with original phases reproduces baseline states and never mutates source data',()=>{
+ const before=JSON.stringify({meta,manifest,omm}),d=deriveOrbitalDesign(meta,manifest,buffer,omm,identity),a=new Float64Array(buffer,manifest.arrays.pos_ecef.offset,manifest.arrays.pos_ecef.length),b=new Float64Array(d.buffer,manifest.arrays.pos_ecef.offset,manifest.arrays.pos_ecef.length);
+ let error=0;for(let i=0;i<a.length;i+=3)error=Math.max(error,Math.hypot(...[0,1,2].map(j=>a[i+j]-b[i+j])));
+ assert.ok(error<.002);assert.equal(hash(buffer),manifest.sha256);assert.equal(JSON.stringify({meta,manifest,omm}),before);
+ assert.deepEqual(d.meta.radio,meta.radio);assert.deepEqual(d.meta.users,meta.users);
+});
+test('Reject source mismatch and invalid phase vectors before changing any orbital states',()=>{
+ for(const invalid of [{...identity,baseline_source_omm_sha256:'invalid'},{...identity,baseline_probability_sha256:'invalid'},{...identity,mean_anomaly_deg:[]},{...identity,mean_anomaly_deg:Array(10).fill(NaN)},{...identity,mean_anomaly_deg:Array(10).fill(360)}])assert.throws(()=>deriveOrbitalDesign(meta,manifest,buffer,omm,invalid));
+});
+// A separately propagated Python fixture audits the selected design once written.
+test('Optimized phases retain orbital planes, radio settings, fixed rendering and analysis duration',()=>{
+ const design=json('data/orbit-design.json');assert.equal(design.enabled,true);
+ const d=deriveOrbitalDesign(meta,manifest,buffer,omm,design),sim=new ProbabilitySimulation().loadData(d.meta,d.manifest,d.buffer,d.omm),replay=new OrbitPlayback(sim);
+ assert.equal(replay.duration,6000);assert.equal(sim.meta.times.at(-1),86400);
+ const provenance=sim.meta.provenance;
+ assert.equal(provenance.start_utc,meta.epoch);
+ assert.equal(Date.parse(provenance.end_utc)-Date.parse(provenance.start_utc),86400*1000);
+ assert.equal(provenance.duration_s,86400);assert.equal(provenance.cadence_s,10);assert.equal(provenance.samples,8641);
+ assert.match(provenance.propagator,/satellite\.js/);
+ assert.deepEqual(provenance.replay,{start_s:0,end_s:6000,duration_s:6000,cadence_s:10,samples:601});
+ assert.deepEqual(provenance.baseline_provenance,meta.provenance);
+ assert.equal(provenance.baseline_omm_sha256,manifest.source_omm_sha256);
+ assert.equal(provenance.baseline_probability_sha256,manifest.sha256);
+ assert.deepEqual(provenance.orbital_design,design);
+ assert.deepEqual(provenance.probability_dataset,d.manifest);
+ assert.equal(provenance.omm_sha256,undefined,'The baseline OMM hash must not identify the active elements');
+ assert.equal(provenance.generation_checks,undefined,'Baseline generation checks must remain historical');
+ assert.doesNotMatch(JSON.stringify({...provenance,baseline_provenance:undefined}),/audited three-satellite Saudi opening pass|Three simultaneous Saudi passes are demonstrated|6001 samples at1s/);
+ for(let s=0;s<10;s++)for(const key of Object.keys(omm[s]))if(key!=='MEAN_ANOMALY')assert.equal(d.omm[s][key],omm[s][key]);
+ assert.deepEqual(d.meta.radio,meta.radio);assert.deepEqual(d.meta.users,meta.users);
+ assert.equal(hash(buffer),manifest.sha256);assert.notEqual(hash(d.buffer),manifest.sha256);
+ for(const t of [0,123.4,1800,5999.9,6000])assert.strictEqual(replay.at(t).orbits,replay.orbits);
+ const report=json('data/orbit-optimization-report.json');
+ assert.ok(report.crosscheck_samples?.length>=40,'Require independent SGP4 fixture for every satellite');
+ for(const point of report.crosscheck_samples){
+  const actual=sim.vec('pos_ecef',sim.idx(point.time_s),point.satellite_index);
+  assert.ok(Math.hypot(...actual.map((v,i)=>v-point.position_ecef_km[i]))<.002);
+ }
+});

@@ -1,5 +1,5 @@
-import {simulation} from './probability-simulation.js?v=recorded-replay-20261206b';
-import {ProbabilityDashboard} from './probability-dashboard.js?v=recorded-replay-20261206b';
+import {simulation} from './probability-simulation.js?v=phase-design-20261206';
+import {ProbabilityDashboard} from './probability-dashboard.js?v=phase-design-20261206';
 import {createScene} from './scene.js?v=recorded-replay-20261206b';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=recorded-replay-20261206b';
 import {createScope} from './scope.js';

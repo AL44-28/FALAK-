@@ -1,0 +1,2449 @@
+{
+  "schema": 1,
+  "id": "phase-search-20261206",
+  "baseline_source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "baseline_probability_sha256": "b477a6a0a970a8fc4a7fee5c3250a1480bbcbaa8b29ffab0ea77e6acf619d940",
+  "users_sha256": "6557aa0cd8bf79cc9bf1788b80f81f4e652fb6b9ee1f6c9a2908b65321dafbe6",
+  "source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "crosscheck_samples": [
+    {
+      "time_s": 0,
+      "satellite_index": 0,
+      "position_ecef_km": [
+        4826.486265997099,
+        -4673.96094732118,
+        -1990.6663763549388
+      ],
+      "velocity_teme_km_s": [
+        -6.240652130865754,
+        3.4097594042613157,
+        2.5198745638111175
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 0,
+      "position_ecef_km": [
+        3494.782050496956,
+        -5880.095019641641,
+        -1519.5531929302745
+      ],
+      "velocity_teme_km_s": [
+        -6.634221073377179,
+        2.155958561924054,
+        2.876200535904453
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 0,
+      "position_ecef_km": [
+        1183.357624722579,
+        -6262.788298958484,
+        2898.9280386334476
+      ],
+      "velocity_teme_km_s": [
+        3.6038711296152446,
+        -6.545009964660441,
+        -1.0827427733314445
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 0,
+      "position_ecef_km": [
+        -2852.14397374045,
+        -5650.05958666164,
+        -3009.4047633330074
+      ],
+      "velocity_teme_km_s": [
+        0.2598983010431286,
+        7.5096281063301165,
+        -0.6569246655324628
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 1,
+      "position_ecef_km": [
+        6477.052883315837,
+        472.60860467113525,
+        2618.5055110822454
+      ],
+      "velocity_teme_km_s": [
+        -6.296144032572563,
+        -3.792134065872319,
+        1.7245604190217334
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 1,
+      "position_ecef_km": [
+        6291.3475975644915,
+        -1097.2503475372077,
+        2870.910759042563
+      ],
+      "velocity_teme_km_s": [
+        -5.6584441449427585,
+        -4.8599094691158005,
+        1.1664404638215626
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 1,
+      "position_ecef_km": [
+        5955.296406993846,
+        -3396.609945566078,
+        -1447.3541964464252
+      ],
+      "velocity_teme_km_s": [
+        6.9502094818343,
+        -0.3286969872600523,
+        -2.9191806650646113
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 1,
+      "position_ecef_km": [
+        3358.573965186247,
+        -6146.645008242192,
+        -134.66153068262145
+      ],
+      "velocity_teme_km_s": [
+        -5.239977835493351,
+        4.308983995285697,
+        3.3072109073918767
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 2,
+      "position_ecef_km": [
+        6705.9713550394645,
+        -2003.5235817481966,
+        297.8379377918953
+      ],
+      "velocity_teme_km_s": [
+        -6.753328614879786,
+        -0.7118824217890056,
+        3.2947664520433055
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 2,
+      "position_ecef_km": [
+        5868.718839010133,
+        -3725.2463738492465,
+        862.851382208281
+      ],
+      "velocity_teme_km_s": [
+        -6.5328159317132934,
+        -2.0514705908272335,
+        3.1767790219473375
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 2,
+      "position_ecef_km": [
+        4607.471936751588,
+        -5114.897661514494,
+        1290.6645144929214
+      ],
+      "velocity_teme_km_s": [
+        5.95185670577659,
+        -3.541152968253089,
+        -3.0031771797317344
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 2,
+      "position_ecef_km": [
+        945.803473329016,
+        -6466.33034250031,
+        -2530.134006103544
+      ],
+      "velocity_teme_km_s": [
+        -3.0944879404039973,
+        6.619381182613315,
+        1.8749536508164242
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 3,
+      "position_ecef_km": [
+        5575.427219584017,
+        3080.7776504045814,
+        2906.871988945566
+      ],
+      "velocity_teme_km_s": [
+        -5.131697514382806,
+        -5.435481713416372,
+        -1.057651069319486
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 3,
+      "position_ecef_km": [
+        6253.710263339847,
+        1667.0793473953267,
+        2672.663383814683
+      ],
+      "velocity_teme_km_s": [
+        -4.102249589971233,
+        -6.125945140687621,
+        -1.6249283904502443
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 3,
+      "position_ecef_km": [
+        6260.833672485623,
+        -943.2438942377219,
+        -3004.432172842231
+      ],
+      "velocity_teme_km_s": [
+        7.226880735109257,
+        2.0493141255935163,
+        -0.6828436136956064
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 3,
+      "position_ecef_km": [
+        4716.184585906309,
+        -4656.060843584388,
+        2262.234399925183
+      ],
+      "velocity_teme_km_s": [
+        -6.927631691821401,
+        2.000517969080259,
+        2.235875504127965
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 4,
+      "position_ecef_km": [
+        -5989.334993757197,
+        3590.867228528089,
+        550.1231648162335
+      ],
+      "velocity_teme_km_s": [
+        6.667929674645287,
+        -1.3804880241019202,
+        -3.2567439758940036
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 4,
+      "position_ecef_km": [
+        -4798.248406324198,
+        5104.332831535055,
+        -23.227717083225706
+      ],
+      "velocity_teme_km_s": [
+        6.782731992866526,
+        -0.02377828372914214,
+        -3.3102991358148692
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 4,
+      "position_ecef_km": [
+        -3012.5971380260426,
+        5998.114306748072,
+        -2012.6533425952234
+      ],
+      "velocity_teme_km_s": [
+        -4.815904031601236,
+        5.24223374581388,
+        2.4994894975694444
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 4,
+      "position_ecef_km": [
+        953.5455077693325,
+        6297.5451920143305,
+        2908.2835251145557
+      ],
+      "velocity_teme_km_s": [
+        1.312672873213598,
+        -7.3597052611111184,
+        -1.0531209339740422
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 5,
+      "position_ecef_km": [
+        -6647.332994800233,
+        2203.3492109340586,
+        -196.76729481088046
+      ],
+      "velocity_teme_km_s": [
+        6.770472488500686,
+        0.45614777348856367,
+        -3.3035802597760675
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 5,
+      "position_ecef_km": [
+        -5764.620194596665,
+        3907.9790711438163,
+        -765.0875398523406
+      ],
+      "velocity_teme_km_s": [
+        6.589562039685287,
+        1.8028267657909198,
+        -3.2058560709759316
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 5,
+      "position_ecef_km": [
+        -4419.2781055640635,
+        5256.254390223526,
+        -1392.2147401700165
+      ],
+      "velocity_teme_km_s": [
+        -5.82907482188333,
+        3.775539058350991,
+        2.9502106036210636
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 5,
+      "position_ecef_km": [
+        -715.0662149608343,
+        6468.107991335709,
+        2585.5631963130477
+      ],
+      "velocity_teme_km_s": [
+        2.887102769621795,
+        -6.74436041935529,
+        -1.7815003918308663
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 6,
+      "position_ecef_km": [
+        -6372.312587010354,
+        1332.5449695899597,
+        -2593.888803741438
+      ],
+      "velocity_teme_km_s": [
+        7.0783478859390945,
+        1.9148689831309327,
+        -1.7708452751948256
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 6,
+      "position_ecef_km": [
+        -5755.850606558397,
+        2798.732673164185,
+        -2854.8547365219893
+      ],
+      "velocity_teme_km_s": [
+        6.76001800109706,
+        3.117082095625301,
+        -1.2182469865298546
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 6,
+      "position_ecef_km": [
+        -4791.540814942055,
+        4914.32752584303,
+        1394.7506952658239
+      ],
+      "velocity_teme_km_s": [
+        -6.577791117634289,
+        2.2414105821424246,
+        2.948492161955977
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 6,
+      "position_ecef_km": [
+        -1557.3856296615972,
+        6827.598722340228,
+        182.42661732223152
+      ],
+      "velocity_teme_km_s": [
+        3.845094668840156,
+        -5.591321695143641,
+        -3.3045376749235413
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 7,
+      "position_ecef_km": [
+        6140.458791768269,
+        1747.4557822320637,
+        2875.450558827587
+      ],
+      "velocity_teme_km_s": [
+        -5.602660783467791,
+        -4.927200377441963,
+        1.1533449964850835
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 7,
+      "position_ecef_km": [
+        6310.339256509724,
+        237.1575803403698,
+        3024.4710957389984
+      ],
+      "velocity_teme_km_s": [
+        -4.770666564874725,
+        -5.825153933000395,
+        0.553509191574762
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 7,
+      "position_ecef_km": [
+        6359.93122282582,
+        -2213.9446018591543,
+        -1937.2410830756567
+      ],
+      "velocity_teme_km_s": [
+        7.012763850132757,
+        1.0726564630486555,
+        -2.5678196321474074
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 7,
+      "position_ecef_km": [
+        4356.61329047328,
+        -5466.737070853633,
+        452.93376604326215
+      ],
+      "velocity_teme_km_s": [
+        -6.048547636539693,
+        3.1092292120143576,
+        3.274129316502746
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 8,
+      "position_ecef_km": [
+        1050.3356360006194,
+        -6259.591068761843,
+        -2971.245864478828
+      ],
+      "velocity_teme_km_s": [
+        -3.517197569807535,
+        6.6202391143746535,
+        0.8346096950284548
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 8,
+      "position_ecef_km": [
+        -489.5192925821111,
+        -6416.678224432597,
+        -2774.644943012605
+      ],
+      "velocity_teme_km_s": [
+        -4.502215430243363,
+        5.884049516114388,
+        1.4172525470083395
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 8,
+      "position_ecef_km": [
+        -2979.6867690065455,
+        -5607.60735048615,
+        2949.8736789426753
+      ],
+      "velocity_teme_km_s": [
+        -0.36804187183364284,
+        -7.485780120915652,
+        0.9084860461767044
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 8,
+      "position_ecef_km": [
+        -5980.635521168765,
+        -2976.194279673073,
+        -2116.4770727247324
+      ],
+      "velocity_teme_km_s": [
+        4.106985180106712,
+        5.85679869009756,
+        -2.397730727998644
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 9,
+      "position_ecef_km": [
+        5922.662613254223,
+        -3692.981985542841,
+        -608.3709680033962
+      ],
+      "velocity_teme_km_s": [
+        -6.642746533893823,
+        1.5163501416041718,
+        3.244689849335986
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 9,
+      "position_ecef_km": [
+        4708.82512240424,
+        -5186.868043257296,
+        -36.08465000742448
+      ],
+      "velocity_teme_km_s": [
+        -6.78088716475048,
+        0.162588201404473,
+        3.310171664806688
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 9,
+      "position_ecef_km": [
+        2911.0975023211067,
+        -6031.005125238424,
+        2048.3318425339303
+      ],
+      "velocity_teme_km_s": [
+        4.738127373867196,
+        -5.3355939293622345,
+        -2.4643294541366476
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 9,
+      "position_ecef_km": [
+        -1076.5214776238186,
+        -6275.460871016956,
+        -2928.0155585165307
+      ],
+      "velocity_teme_km_s": [
+        -1.193114091390364,
+        7.381043659001085,
+        0.9963703621907246
+      ]
+    }
+  ],
+  "baseline_mean_anomaly_deg": [
+    290.0,
+    20.0,
+    150.0,
+    317.0,
+    340.0,
+    30.0,
+    298.0,
+    279.0,
+    160.0,
+    310.0
+  ],
+  "mean_anomaly_deg": [
+    150.0,
+    249.0,
+    196.0,
+    299.0,
+    0.0,
+    14.0,
+    68.0,
+    260.0,
+    115.0,
+    179.0
+  ],
+  "search": {
+    "seed": 20261206,
+    "random_candidates": 6000,
+    "random_candidates_passing_distance": 1866,
+    "random_candidates_passing_regional_constraint": 91,
+    "phase_grid_deg": 10,
+    "phase_distribution": "U_s independently Uniform[0,360); candidate M_s=10 floor(U_s/10) degrees",
+    "search_step_s": 10,
+    "final_step_s": 10,
+    "finalists_audited": 12,
+    "fine_candidates_evaluated": 120,
+    "method": "Seeded Monte Carlo grid proposals, coordinate refinement, exact 10-second audit and fine coordinate refinement",
+    "objective": "Minimize allocated user-time outage count, then expected exchange failure; each region no worse than baseline",
+    "global_optimum_claim": false,
+    "random_candidates_scored": 1866
+  },
+  "constraints": {
+    "satellite_count": 10,
+    "region_counts": [
+      30,
+      25,
+      15,
+      20,
+      10
+    ],
+    "fixed_raan_deg": [
+      105.0,
+      60.0,
+      90.0,
+      30.0,
+      90.0,
+      90.0,
+      45.0,
+      60.0,
+      105.0,
+      90.0
+    ],
+    "fixed_inclination_deg": [
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0
+    ],
+    "minimum_accepted_sampled_pair_separation_km": 500,
+    "regional_outage_no_worsening": true,
+    "unchanged": [
+      "Every OMM field except MEAN_ANOMALY",
+      "mission epoch",
+      "user coordinates and populations",
+      "radio parameters",
+      "default probability settings",
+      "greedy one-regional-beam-per-satellite allocation",
+      "100-minute replay duration"
+    ],
+    "separation_interpretation": "Minimum over the sampled study day; not continuous-time conjunction certification",
+    "regional_constraint_scope": "Optimized study day only; next-day regional changes are reported without a no-worsening guarantee"
+  },
+  "evaluation": {
+    "epoch": "2000-01-01T00:45:45Z",
+    "duration_s": 86400,
+    "step_s": 10,
+    "sample_interval": "[0,86400)",
+    "windows": 8,
+    "samples_per_window": 1080,
+    "settings": {
+      "minElevation": 5,
+      "beamwidth": 8.832,
+      "threshold": 3,
+      "copies": 4,
+      "target": 0.95,
+      "sigma": 1.5,
+      "tau": 20,
+      "seed": 2026
+    }
+  },
+  "metrics": {
+    "baseline": {
+      "samples": 8640,
+      "user_time_states": 864000,
+      "outage_user_time_states": 809210,
+      "outage_fraction": 0.9365856481481482,
+      "expected_exchange_failure_fraction": 0.9633213285009374,
+      "strong_fraction": 0.01991087962962963,
+      "weak_fraction": 0.04350347222222222,
+      "regions": [
+        {
+          "index": 0,
+          "name": "Riyadh",
+          "users": 30,
+          "outage_user_time_states": 242585,
+          "outage_fraction": 0.9358989197530864,
+          "expected_exchange_failure_fraction": 0.9454905887665918
+        },
+        {
+          "index": 1,
+          "name": "Jeddah",
+          "users": 25,
+          "outage_user_time_states": 197187,
+          "outage_fraction": 0.9129027777777777,
+          "expected_exchange_failure_fraction": 0.9482364188585065
+        },
+        {
+          "index": 2,
+          "name": "Madinah",
+          "users": 15,
+          "outage_user_time_states": 125673,
+          "outage_fraction": 0.9696990740740741,
+          "expected_exchange_failure_fraction": 0.9909965386611224
+        },
+        {
+          "index": 3,
+          "name": "Dammam",
+          "users": 20,
+          "outage_user_time_states": 162120,
+          "outage_fraction": 0.9381944444444444,
+          "expected_exchange_failure_fraction": 0.9778965150552918
+        },
+        {
+          "index": 4,
+          "name": "Abha",
+          "users": 10,
+          "outage_user_time_states": 81645,
+          "outage_fraction": 0.9449652777777777,
+          "expected_exchange_failure_fraction": 0.9838626334610658
+        }
+      ],
+      "windows": [
+        {
+          "index": 0,
+          "start_s": 0,
+          "end_exclusive_s": 10800,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 91149,
+          "outage_fraction": 0.8439722222222222,
+          "expected_exchange_failure_fraction": 0.8977287476450356,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 26409,
+              "outage_fraction": 0.8150925925925926,
+              "expected_exchange_failure_fraction": 0.8271749893278526
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 22075,
+              "outage_fraction": 0.8175925925925925,
+              "expected_exchange_failure_fraction": 0.8782965829904308
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 14475,
+              "outage_fraction": 0.8935185185185185,
+              "expected_exchange_failure_fraction": 0.9720301054806693
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 17740,
+              "outage_fraction": 0.8212962962962963,
+              "expected_exchange_failure_fraction": 0.9306677463797843
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10450,
+              "outage_fraction": 0.9675925925925926,
+              "expected_exchange_failure_fraction": 0.9806404000101506
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 10800,
+          "end_exclusive_s": 21600,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 96159,
+          "outage_fraction": 0.8903611111111112,
+          "expected_exchange_failure_fraction": 0.9374702587697401,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 29550,
+              "outage_fraction": 0.9120370370370371,
+              "expected_exchange_failure_fraction": 0.9269643474616037
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 21725,
+              "outage_fraction": 0.8046296296296296,
+              "expected_exchange_failure_fraction": 0.8807455945731372
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 15228,
+              "outage_fraction": 0.94,
+              "expected_exchange_failure_fraction": 0.983629499986195
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 20260,
+              "outage_fraction": 0.937962962962963,
+              "expected_exchange_failure_fraction": 0.9836704016259901
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 9396,
+              "outage_fraction": 0.87,
+              "expected_exchange_failure_fraction": 0.9491605056484735
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 21600,
+          "end_exclusive_s": 32400,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 106476,
+          "outage_fraction": 0.9858888888888889,
+          "expected_exchange_failure_fraction": 0.999010253752633,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 26296,
+              "outage_fraction": 0.973925925925926,
+              "expected_exchange_failure_fraction": 0.9989118489354077
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 9980,
+              "outage_fraction": 0.924074074074074,
+              "expected_exchange_failure_fraction": 0.9928229151878102
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 32400,
+          "end_exclusive_s": 43200,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 108000,
+          "outage_fraction": 1.0,
+          "expected_exchange_failure_fraction": 1.0,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10800,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 43200,
+          "end_exclusive_s": 54000,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 108000,
+          "outage_fraction": 1.0,
+          "expected_exchange_failure_fraction": 1.0,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10800,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "start_s": 54000,
+          "end_exclusive_s": 64800,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 107310,
+          "outage_fraction": 0.9936111111111111,
+          "expected_exchange_failure_fraction": 0.9989091772174369,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32250,
+              "outage_fraction": 0.9953703703703703,
+              "expected_exchange_failure_fraction": 0.9999870304637813
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21400,
+              "outage_fraction": 0.9907407407407407,
+              "expected_exchange_failure_fraction": 0.9999943510111554
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10460,
+              "outage_fraction": 0.9685185185185186,
+              "expected_exchange_failure_fraction": 0.9891419787607133
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "start_s": 64800,
+          "end_exclusive_s": 75600,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 99961,
+          "outage_fraction": 0.9255648148148148,
+          "expected_exchange_failure_fraction": 0.9576442382786611,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 29996,
+              "outage_fraction": 0.9258024691358024,
+              "expected_exchange_failure_fraction": 0.9403486031561114
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 24550,
+              "outage_fraction": 0.9092592592592592,
+              "expected_exchange_failure_fraction": 0.9390366937303884
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 15705,
+              "outage_fraction": 0.9694444444444444,
+              "expected_exchange_failure_fraction": 0.9910989336889882
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 20020,
+              "outage_fraction": 0.9268518518518518,
+              "expected_exchange_failure_fraction": 0.965896213316284
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 9690,
+              "outage_fraction": 0.8972222222222223,
+              "expected_exchange_failure_fraction": 0.9893640118262548
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "start_s": 75600,
+          "end_exclusive_s": 86400,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 92155,
+          "outage_fraction": 0.853287037037037,
+          "expected_exchange_failure_fraction": 0.9158079523439936,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 27180,
+              "outage_fraction": 0.8388888888888889,
+              "expected_exchange_failure_fraction": 0.8694497397233855
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 21541,
+              "outage_fraction": 0.7978148148148149,
+              "expected_exchange_failure_fraction": 0.8889006306386884
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 15465,
+              "outage_fraction": 0.9546296296296296,
+              "expected_exchange_failure_fraction": 0.9812137701331272
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 17900,
+              "outage_fraction": 0.8287037037037037,
+              "expected_exchange_failure_fraction": 0.9429434081091218
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10069,
+              "outage_fraction": 0.9323148148148148,
+              "expected_exchange_failure_fraction": 0.9697712562551238
+            }
+          ]
+        }
+      ],
+      "minimum_sampled_pair_separation": {
+        "distance_km": 669.31711645154,
+        "satellite_indices": [
+          6,
+          7
+        ],
+        "time_s": 61040
+      }
+    },
+    "optimized": {
+      "samples": 8640,
+      "user_time_states": 864000,
+      "outage_user_time_states": 801979,
+      "outage_fraction": 0.9282164351851852,
+      "expected_exchange_failure_fraction": 0.9593787352272078,
+      "strong_fraction": 0.021805555555555557,
+      "weak_fraction": 0.04997800925925926,
+      "regions": [
+        {
+          "index": 0,
+          "name": "Riyadh",
+          "users": 30,
+          "outage_user_time_states": 239250,
+          "outage_fraction": 0.9230324074074074,
+          "expected_exchange_failure_fraction": 0.9356891333298467
+        },
+        {
+          "index": 1,
+          "name": "Jeddah",
+          "users": 25,
+          "outage_user_time_states": 194880,
+          "outage_fraction": 0.9022222222222223,
+          "expected_exchange_failure_fraction": 0.9422768609953572
+        },
+        {
+          "index": 2,
+          "name": "Madinah",
+          "users": 15,
+          "outage_user_time_states": 125665,
+          "outage_fraction": 0.9696373456790124,
+          "expected_exchange_failure_fraction": 0.9929586385017405
+        },
+        {
+          "index": 3,
+          "name": "Dammam",
+          "users": 20,
+          "outage_user_time_states": 160608,
+          "outage_fraction": 0.9294444444444444,
+          "expected_exchange_failure_fraction": 0.9793370552917234
+        },
+        {
+          "index": 4,
+          "name": "Abha",
+          "users": 10,
+          "outage_user_time_states": 81576,
+          "outage_fraction": 0.9441666666666667,
+          "expected_exchange_failure_fraction": 0.9829157314580882
+        }
+      ],
+      "windows": [
+        {
+          "index": 0,
+          "start_s": 0,
+          "end_exclusive_s": 10800,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 85127,
+          "outage_fraction": 0.788212962962963,
+          "expected_exchange_failure_fraction": 0.8668439994843161,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 23460,
+              "outage_fraction": 0.7240740740740741,
+              "expected_exchange_failure_fraction": 0.7591393845320439
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 20142,
+              "outage_fraction": 0.746,
+              "expected_exchange_failure_fraction": 0.8385313423891744
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 14005,
+              "outage_fraction": 0.8645061728395061,
+              "expected_exchange_failure_fraction": 0.9668738812130615
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 17160,
+              "outage_fraction": 0.7944444444444444,
+              "expected_exchange_failure_fraction": 0.9287337850016637
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10360,
+              "outage_fraction": 0.9592592592592593,
+              "expected_exchange_failure_fraction": 0.9869150934511746
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 10800,
+          "end_exclusive_s": 21600,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 97071,
+          "outage_fraction": 0.8988055555555555,
+          "expected_exchange_failure_fraction": 0.9463927879253949,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 30450,
+              "outage_fraction": 0.9398148148148148,
+              "expected_exchange_failure_fraction": 0.9486768803040243
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 21219,
+              "outage_fraction": 0.7858888888888889,
+              "expected_exchange_failure_fraction": 0.8833864910508659
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 15570,
+              "outage_fraction": 0.9611111111111111,
+              "expected_exchange_failure_fraction": 0.9936183723704531
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 20440,
+              "outage_fraction": 0.9462962962962963,
+              "expected_exchange_failure_fraction": 0.9892635613687977
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 9392,
+              "outage_fraction": 0.8696296296296296,
+              "expected_exchange_failure_fraction": 0.9404763294214374
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 21600,
+          "end_exclusive_s": 32400,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 107048,
+          "outage_fraction": 0.9911851851851852,
+          "expected_exchange_failure_fraction": 0.999993770092389,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 26748,
+              "outage_fraction": 0.9906666666666667,
+              "expected_exchange_failure_fraction": 0.9999997852650646
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10100,
+              "outage_fraction": 0.9351851851851852,
+              "expected_exchange_failure_fraction": 0.9999382377612294
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 32400,
+          "end_exclusive_s": 43200,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 108000,
+          "outage_fraction": 1.0,
+          "expected_exchange_failure_fraction": 1.0,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10800,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 43200,
+          "end_exclusive_s": 54000,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 108000,
+          "outage_fraction": 1.0,
+          "expected_exchange_failure_fraction": 1.0,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10800,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "start_s": 54000,
+          "end_exclusive_s": 64800,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 107343,
+          "outage_fraction": 0.9939166666666667,
+          "expected_exchange_failure_fraction": 0.998735525837298,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32250,
+              "outage_fraction": 0.9953703703703703,
+              "expected_exchange_failure_fraction": 0.9999651012964927
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21380,
+              "outage_fraction": 0.9898148148148148,
+              "expected_exchange_failure_fraction": 0.9999841244810819
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10513,
+              "outage_fraction": 0.9734259259259259,
+              "expected_exchange_failure_fraction": 0.9874917055213384
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "start_s": 64800,
+          "end_exclusive_s": 75600,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 101156,
+          "outage_fraction": 0.9366296296296296,
+          "expected_exchange_failure_fraction": 0.9675584379303512,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 30270,
+              "outage_fraction": 0.9342592592592592,
+              "expected_exchange_failure_fraction": 0.9536582041449343
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 24900,
+              "outage_fraction": 0.9222222222222223,
+              "expected_exchange_failure_fraction": 0.953683346099518
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 15990,
+              "outage_fraction": 0.987037037037037,
+              "expected_exchange_failure_fraction": 0.9968836819327852
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 20225,
+              "outage_fraction": 0.9363425925925926,
+              "expected_exchange_failure_fraction": 0.9835593845638959
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 9771,
+              "outage_fraction": 0.9047222222222222,
+              "expected_exchange_failure_fraction": 0.9679571095929445
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "start_s": 75600,
+          "end_exclusive_s": 86400,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 88234,
+          "outage_fraction": 0.8169814814814815,
+          "expected_exchange_failure_fraction": 0.8955053605479139,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 25620,
+              "outage_fraction": 0.7907407407407407,
+              "expected_exchange_failure_fraction": 0.8240734963612778
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 20871,
+              "outage_fraction": 0.773,
+              "expected_exchange_failure_fraction": 0.862613923158235
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 15300,
+              "outage_fraction": 0.9444444444444444,
+              "expected_exchange_failure_fraction": 0.9862931724976236
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 16603,
+              "outage_fraction": 0.7686574074074074,
+              "expected_exchange_failure_fraction": 0.9331555869183497
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 9840,
+              "outage_fraction": 0.9111111111111111,
+              "expected_exchange_failure_fraction": 0.9805473759165818
+            }
+          ]
+        }
+      ],
+      "minimum_sampled_pair_separation": {
+        "distance_km": 1342.1044614325463,
+        "satellite_indices": [
+          1,
+          7
+        ],
+        "time_s": 84890
+      }
+    }
+  },
+  "validation_next_day": {
+    "baseline": {
+      "samples": 8640,
+      "user_time_states": 864000,
+      "outage_user_time_states": 808648,
+      "outage_fraction": 0.9359351851851851,
+      "expected_exchange_failure_fraction": 0.9630523454690356,
+      "strong_fraction": 0.020819444444444446,
+      "weak_fraction": 0.04324537037037037,
+      "regions": [
+        {
+          "index": 0,
+          "name": "Riyadh",
+          "users": 30,
+          "outage_user_time_states": 242876,
+          "outage_fraction": 0.9370216049382716,
+          "expected_exchange_failure_fraction": 0.9468017234831954
+        },
+        {
+          "index": 1,
+          "name": "Jeddah",
+          "users": 25,
+          "outage_user_time_states": 197014,
+          "outage_fraction": 0.9121018518518519,
+          "expected_exchange_failure_fraction": 0.9455110538153313
+        },
+        {
+          "index": 2,
+          "name": "Madinah",
+          "users": 15,
+          "outage_user_time_states": 125425,
+          "outage_fraction": 0.9677854938271605,
+          "expected_exchange_failure_fraction": 0.9910006711368464
+        },
+        {
+          "index": 3,
+          "name": "Dammam",
+          "users": 20,
+          "outage_user_time_states": 161960,
+          "outage_fraction": 0.9372685185185186,
+          "expected_exchange_failure_fraction": 0.9790523894189541
+        },
+        {
+          "index": 4,
+          "name": "Abha",
+          "users": 10,
+          "outage_user_time_states": 81373,
+          "outage_fraction": 0.9418171296296296,
+          "expected_exchange_failure_fraction": 0.9817348641592647
+        }
+      ],
+      "windows": [
+        {
+          "index": 0,
+          "start_s": 0,
+          "end_exclusive_s": 10800,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 90534,
+          "outage_fraction": 0.8382777777777778,
+          "expected_exchange_failure_fraction": 0.8955058398598306,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 26520,
+              "outage_fraction": 0.8185185185185185,
+              "expected_exchange_failure_fraction": 0.8341775046249706
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 21748,
+              "outage_fraction": 0.8054814814814815,
+              "expected_exchange_failure_fraction": 0.8660844044105548
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 14173,
+              "outage_fraction": 0.8748765432098765,
+              "expected_exchange_failure_fraction": 0.9625062294954105
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 17963,
+              "outage_fraction": 0.8316203703703704,
+              "expected_exchange_failure_fraction": 0.9354249474709492
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10130,
+              "outage_fraction": 0.937962962962963,
+              "expected_exchange_failure_fraction": 0.9727056345119937
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 10800,
+          "end_exclusive_s": 21600,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 97033,
+          "outage_fraction": 0.8984537037037037,
+          "expected_exchange_failure_fraction": 0.9503802975688866,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 30180,
+              "outage_fraction": 0.9314814814814815,
+              "expected_exchange_failure_fraction": 0.9440349560550199
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 21566,
+              "outage_fraction": 0.7987407407407408,
+              "expected_exchange_failure_fraction": 0.896353846654794
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 15477,
+              "outage_fraction": 0.9553703703703704,
+              "expected_exchange_failure_fraction": 0.9940215645711095
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 20560,
+              "outage_fraction": 0.9518518518518518,
+              "expected_exchange_failure_fraction": 0.9959994926378575
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 9250,
+              "outage_fraction": 0.8564814814814815,
+              "expected_exchange_failure_fraction": 0.9477821587544424
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 21600,
+          "end_exclusive_s": 32400,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 107690,
+          "outage_fraction": 0.9971296296296296,
+          "expected_exchange_failure_fraction": 0.9999996230070133,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10490,
+              "outage_fraction": 0.9712962962962963,
+              "expected_exchange_failure_fraction": 0.9999962300701335
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 32400,
+          "end_exclusive_s": 43200,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 108000,
+          "outage_fraction": 1.0,
+          "expected_exchange_failure_fraction": 1.0,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10800,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 43200,
+          "end_exclusive_s": 54000,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 108000,
+          "outage_fraction": 1.0,
+          "expected_exchange_failure_fraction": 1.0,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10800,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "start_s": 54000,
+          "end_exclusive_s": 64800,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 106010,
+          "outage_fraction": 0.981574074074074,
+          "expected_exchange_failure_fraction": 0.9941731849479021,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 31830,
+              "outage_fraction": 0.9824074074074074,
+              "expected_exchange_failure_fraction": 0.9931853420879037
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 26400,
+              "outage_fraction": 0.9777777777777777,
+              "expected_exchange_failure_fraction": 0.9897704956617686
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21237,
+              "outage_fraction": 0.9831944444444445,
+              "expected_exchange_failure_fraction": 0.9975984795336069
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10343,
+              "outage_fraction": 0.9576851851851852,
+              "expected_exchange_failure_fraction": 0.9925526249936748
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "start_s": 64800,
+          "end_exclusive_s": 75600,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 100815,
+          "outage_fraction": 0.9334722222222223,
+          "expected_exchange_failure_fraction": 0.9684740127626866,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 30300,
+              "outage_fraction": 0.9351851851851852,
+              "expected_exchange_failure_fraction": 0.9597475422076668
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 25350,
+              "outage_fraction": 0.9388888888888889,
+              "expected_exchange_failure_fraction": 0.9593084427678711
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16065,
+              "outage_fraction": 0.9916666666666667,
+              "expected_exchange_failure_fraction": 0.9995300594088709
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 19940,
+              "outage_fraction": 0.9231481481481482,
+              "expected_exchange_failure_fraction": 0.9794593101815252
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 9160,
+              "outage_fraction": 0.8481481481481481,
+              "expected_exchange_failure_fraction": 0.9490126846078312
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "start_s": 75600,
+          "end_exclusive_s": 86400,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 90566,
+          "outage_fraction": 0.838574074074074,
+          "expected_exchange_failure_fraction": 0.8958858056059665,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 26846,
+              "outage_fraction": 0.8285802469135802,
+              "expected_exchange_failure_fraction": 0.843268442890002
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 20950,
+              "outage_fraction": 0.7759259259259259,
+              "expected_exchange_failure_fraction": 0.8525712410276621
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 14910,
+              "outage_fraction": 0.9203703703703704,
+              "expected_exchange_failure_fraction": 0.971947515619381
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 17460,
+              "outage_fraction": 0.8083333333333333,
+              "expected_exchange_failure_fraction": 0.9239368855276947
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10400,
+              "outage_fraction": 0.9629629629629629,
+              "expected_exchange_failure_fraction": 0.9918295803360416
+            }
+          ]
+        }
+      ],
+      "minimum_sampled_pair_separation": {
+        "distance_km": 669.3163661802766,
+        "satellite_indices": [
+          3,
+          6
+        ],
+        "time_s": 50070
+      }
+    },
+    "optimized": {
+      "samples": 8640,
+      "user_time_states": 864000,
+      "outage_user_time_states": 805756,
+      "outage_fraction": 0.932587962962963,
+      "expected_exchange_failure_fraction": 0.9620702024058512,
+      "strong_fraction": 0.020155092592592593,
+      "weak_fraction": 0.04725694444444444,
+      "regions": [
+        {
+          "index": 0,
+          "name": "Riyadh",
+          "users": 30,
+          "outage_user_time_states": 241380,
+          "outage_fraction": 0.93125,
+          "expected_exchange_failure_fraction": 0.9416460921384139
+        },
+        {
+          "index": 1,
+          "name": "Jeddah",
+          "users": 25,
+          "outage_user_time_states": 194837,
+          "outage_fraction": 0.9020231481481481,
+          "expected_exchange_failure_fraction": 0.942801360554902
+        },
+        {
+          "index": 2,
+          "name": "Madinah",
+          "users": 15,
+          "outage_user_time_states": 126209,
+          "outage_fraction": 0.9738348765432099,
+          "expected_exchange_failure_fraction": 0.9936272451193497
+        },
+        {
+          "index": 3,
+          "name": "Dammam",
+          "users": 20,
+          "outage_user_time_states": 161799,
+          "outage_fraction": 0.9363368055555555,
+          "expected_exchange_failure_fraction": 0.9811983299290201
+        },
+        {
+          "index": 4,
+          "name": "Abha",
+          "users": 10,
+          "outage_user_time_states": 81531,
+          "outage_fraction": 0.9436458333333333,
+          "expected_exchange_failure_fraction": 0.9859228187189509
+        }
+      ],
+      "windows": [
+        {
+          "index": 0,
+          "start_s": 0,
+          "end_exclusive_s": 10800,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 90143,
+          "outage_fraction": 0.8346574074074075,
+          "expected_exchange_failure_fraction": 0.8923255889302469,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 26460,
+              "outage_fraction": 0.8166666666666667,
+              "expected_exchange_failure_fraction": 0.8265984815799419
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 21325,
+              "outage_fraction": 0.7898148148148149,
+              "expected_exchange_failure_fraction": 0.8556841835671617
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 14264,
+              "outage_fraction": 0.8804938271604938,
+              "expected_exchange_failure_fraction": 0.966807656513336
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 18080,
+              "outage_fraction": 0.837037037037037,
+              "expected_exchange_failure_fraction": 0.9397628060575873
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10014,
+              "outage_fraction": 0.9272222222222222,
+              "expected_exchange_failure_fraction": 0.9745128887595604
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "start_s": 10800,
+          "end_exclusive_s": 21600,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 98299,
+          "outage_fraction": 0.9101759259259259,
+          "expected_exchange_failure_fraction": 0.9581028164894841,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 30420,
+              "outage_fraction": 0.9388888888888889,
+              "expected_exchange_failure_fraction": 0.9540515324898645
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 22154,
+              "outage_fraction": 0.8205185185185185,
+              "expected_exchange_failure_fraction": 0.904520356421541
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 15750,
+              "outage_fraction": 0.9722222222222222,
+              "expected_exchange_failure_fraction": 0.9985859796431714
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 20939,
+              "outage_fraction": 0.9693981481481482,
+              "expected_exchange_failure_fraction": 0.9993913810341497
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 9036,
+              "outage_fraction": 0.8366666666666667,
+              "expected_exchange_failure_fraction": 0.9609109448383385
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "start_s": 21600,
+          "end_exclusive_s": 32400,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 107341,
+          "outage_fraction": 0.9938981481481481,
+          "expected_exchange_failure_fraction": 0.9987010679245915,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 26575,
+              "outage_fraction": 0.9842592592592593,
+              "expected_exchange_failure_fraction": 0.9981891159892623
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10566,
+              "outage_fraction": 0.9783333333333334,
+              "expected_exchange_failure_fraction": 0.9915378892727589
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "start_s": 32400,
+          "end_exclusive_s": 43200,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 108000,
+          "outage_fraction": 1.0,
+          "expected_exchange_failure_fraction": 1.0,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10800,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "start_s": 43200,
+          "end_exclusive_s": 54000,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 108000,
+          "outage_fraction": 1.0,
+          "expected_exchange_failure_fraction": 1.0,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32400,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 27000,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21600,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10800,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "start_s": 54000,
+          "end_exclusive_s": 64800,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 106044,
+          "outage_fraction": 0.9818888888888889,
+          "expected_exchange_failure_fraction": 0.994127353417501,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 32040,
+              "outage_fraction": 0.9888888888888889,
+              "expected_exchange_failure_fraction": 0.9920632614478915
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 26400,
+              "outage_fraction": 0.9777777777777777,
+              "expected_exchange_failure_fraction": 0.9885099987968634
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 21280,
+              "outage_fraction": 0.9851851851851852,
+              "expected_exchange_failure_fraction": 0.996925933264825
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10124,
+              "outage_fraction": 0.9374074074074074,
+              "expected_exchange_failure_fraction": 0.9999568863095276
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "start_s": 64800,
+          "end_exclusive_s": 75600,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 100361,
+          "outage_fraction": 0.9292685185185185,
+          "expected_exchange_failure_fraction": 0.966766505744613,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 30120,
+              "outage_fraction": 0.9296296296296296,
+              "expected_exchange_failure_fraction": 0.951149284030092
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 24250,
+              "outage_fraction": 0.8981481481481481,
+              "expected_exchange_failure_fraction": 0.9470670473035081
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 16200,
+              "outage_fraction": 1.0,
+              "expected_exchange_failure_fraction": 1.0
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 19780,
+              "outage_fraction": 0.9157407407407407,
+              "expected_exchange_failure_fraction": 0.9817483164067552
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10011,
+              "outage_fraction": 0.9269444444444445,
+              "expected_exchange_failure_fraction": 0.9830529542835723
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "start_s": 75600,
+          "end_exclusive_s": 86400,
+          "samples": 1080,
+          "user_time_states": 108000,
+          "outage_user_time_states": 87568,
+          "outage_fraction": 0.8108148148148148,
+          "expected_exchange_failure_fraction": 0.8865382867403734,
+          "regions": [
+            {
+              "index": 0,
+              "name": "Riyadh",
+              "outage_user_time_states": 25140,
+              "outage_fraction": 0.7759259259259259,
+              "expected_exchange_failure_fraction": 0.8093061775595202
+            },
+            {
+              "index": 1,
+              "name": "Jeddah",
+              "outage_user_time_states": 20133,
+              "outage_fraction": 0.7456666666666667,
+              "expected_exchange_failure_fraction": 0.8484401823608806
+            },
+            {
+              "index": 2,
+              "name": "Madinah",
+              "outage_user_time_states": 15195,
+              "outage_fraction": 0.937962962962963,
+              "expected_exchange_failure_fraction": 0.9836243247982907
+            },
+            {
+              "index": 3,
+              "name": "Dammam",
+              "outage_user_time_states": 16920,
+              "outage_fraction": 0.7833333333333333,
+              "expected_exchange_failure_fraction": 0.9317582026688431
+            },
+            {
+              "index": 4,
+              "name": "Abha",
+              "outage_user_time_states": 10180,
+              "outage_fraction": 0.9425925925925925,
+              "expected_exchange_failure_fraction": 0.9774109862878504
+            }
+          ]
+        }
+      ],
+      "minimum_sampled_pair_separation": {
+        "distance_km": 1342.1042106170637,
+        "satellite_indices": [
+          1,
+          7
+        ],
+        "time_s": 85880
+      }
+    },
+    "evaluation": {
+      "epoch": "2000-01-02T00:45:45Z",
+      "mission_offset_s": 86400,
+      "duration_s": 86400,
+      "step_s": 10,
+      "sample_interval": "[0,86400)",
+      "time_origin": "All window and separation time_s values are relative to this validation-day epoch",
+      "used_for_optimization": false
+    }
+  },
+  "baseline_propagation_crosscheck_max_error_km": 8.215363864927775e-06,
+  "limitations": [
+    "Best tested feasible phase design, not a certified global optimum.",
+    "Optimization day is in-sample; the next day is a separately reported audit and was not optimized.",
+    "Outage means no allocated eligible link, not failure of every transmitted packet.",
+    "Uniform user-time sampling defines the reported empirical probability; adjacent times and nearby users are dependent.",
+    "Fixed clustered orbital planes can leave long common gaps that phase changes cannot eliminate.",
+    "The original free-space/AWGN assumptions exclude terrain, weather, interference, beam slew, acquisition, bandwidth scheduling and handover delay.",
+    "The 500 km separation condition is sampled and is not a collision-avoidance certification."
+  ],
+  "enabled": true,
+  "report_file": "data/orbit-optimization-report.json",
+  "methodology_file": "docs/ORBIT_OPTIMIZATION.md"
+}
