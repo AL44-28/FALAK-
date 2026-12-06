@@ -19,6 +19,23 @@ test('Phase propagation with original phases reproduces baseline states and neve
 test('Reject source mismatch and invalid phase vectors before changing any orbital states',()=>{
  for(const invalid of [{...identity,baseline_source_omm_sha256:'invalid'},{...identity,baseline_probability_sha256:'invalid'},{...identity,mean_anomaly_deg:[]},{...identity,mean_anomaly_deg:Array(10).fill(NaN)},{...identity,mean_anomaly_deg:Array(10).fill(360)}])assert.throws(()=>deriveOrbitalDesign(meta,manifest,buffer,omm,invalid));
 });
+test('Optional RAAN design rotates physical planes while preserving the altitude, speed and all other source elements',()=>{
+ const angle=20*Math.PI/180,nodes=omm.map(o=>(Number(o.RA_OF_ASC_NODE)+20)%360);
+ for(const bad of [[],Array(10).fill(NaN),Array(10).fill(360)])assert.throws(()=>deriveOrbitalDesign(meta,manifest,buffer,omm,{...identity,raan_deg:bad}),/ascending nodes/);
+ const base=deriveOrbitalDesign(meta,manifest,buffer,omm,identity),d=deriveOrbitalDesign(meta,manifest,buffer,omm,{...identity,raan_deg:nodes});
+ for(const key of ['pos_teme','vel_teme']){
+  const spec=manifest.arrays[key],a=new Float64Array(base.buffer,spec.offset,spec.length),b=new Float64Array(d.buffer,spec.offset,spec.length);
+  for(let i=0;i<a.length;i+=3*233){
+   const expected=[Math.cos(angle)*a[i]-Math.sin(angle)*a[i+1],Math.sin(angle)*a[i]+Math.cos(angle)*a[i+1],a[i+2]];
+   assert.ok(Math.hypot(...expected.map((v,j)=>v-b[i+j]))<1e-7);
+  }
+ }
+ for(let s=0;s<10;s++)for(const key of Object.keys(omm[s]))if(key!=='RA_OF_ASC_NODE')assert.equal(d.omm[s][key],omm[s][key]);
+ assert.deepEqual(d.meta.satellites.map(s=>s.raan_deg),nodes);
+ assert.equal(new Set(d.meta.satellites.map(s=>s.plane)).size,5);
+ assert.deepEqual(d.meta.users,meta.users);assert.deepEqual(d.meta.radio,meta.radio);
+ assert.equal(hash(buffer),manifest.sha256);
+});
 // A separately propagated Python fixture audits the selected design once written.
 test('Optimized phases retain orbital planes, radio settings, fixed rendering and analysis duration',()=>{
  const design=json('data/orbit-design.json');assert.equal(design.enabled,true);

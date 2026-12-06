@@ -1,0 +1,2243 @@
+{
+  "schema": 1,
+  "id": "coverage-diagnostic-before-plane-search-20261206",
+  "scope": "Historical audit of the published phase-only design before any orbital-plane optimization. Not a result for later designs.",
+  "model_commit": "b7c012319d2f66d4e3bd4c2fe4213842df160d97",
+  "phase_design_id": "phase-search-20261206",
+  "phase_design_file_sha256": "8d574745fb898379b09aba05f9d8c45dc9afed9eb41c4d5292d029849859c234",
+  "baseline_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "baseline_probability_sha256": "b477a6a0a970a8fc4a7fee5c3250a1480bbcbaa8b29ffab0ea77e6acf619d940",
+  "users_sha256": "6557aa0cd8bf79cc9bf1788b80f81f4e652fb6b9ee1f6c9a2908b65321dafbe6",
+  "mean_anomaly_deg": [
+    150.0,
+    249.0,
+    196.0,
+    299.0,
+    0.0,
+    14.0,
+    68.0,
+    260.0,
+    115.0,
+    179.0
+  ],
+  "raan_deg": [
+    105.0,
+    60.0,
+    90.0,
+    30.0,
+    90.0,
+    90.0,
+    45.0,
+    60.0,
+    105.0,
+    90.0
+  ],
+  "evaluation": {
+    "epoch": "2000-01-01T00:45:45Z",
+    "duration_s": 86400,
+    "step_s": 10,
+    "sample_interval": "[0,86400)",
+    "windows": 8,
+    "samples_per_window": 1080,
+    "settings": {
+      "minElevation": 5,
+      "beamwidth": 8.832,
+      "threshold": 3,
+      "copies": 4,
+      "target": 0.95,
+      "sigma": 1.5,
+      "tau": 20,
+      "seed": 2026
+    }
+  },
+  "radio": {
+    "ul_hz": 1995000000.0,
+    "dl_hz": 2185000000.0,
+    "ue_power_dbm": 23.0,
+    "ue_gain_dbi": 0.0,
+    "sat_gt_dbk": -4.9,
+    "eirp_density_dbw_mhz": 28.0,
+    "ue_nf_db": 7.0,
+    "phy_rate_bps": 200000.0,
+    "modulation": "Coherent uncoded QPSK",
+    "packet_bits": 128,
+    "copies": 4,
+    "packets_per_second_per_user": 1,
+    "beamwidth_deg": 8.832,
+    "min_elevation_deg": 10.0,
+    "required_ebno_db": 8.55,
+    "good_margin_db": 3.0,
+    "weak_margin_db": 0.0,
+    "seed": 27,
+    "channel": "Free-space / AWGN reference; no clutter, fading or interference"
+  },
+  "count_definitions": {
+    "n": "Regional user-time states; all 100 users at 8,640 left-endpoint ten-second instants.",
+    "elevation": "At least one satellite has elevation >= 5 degrees.",
+    "geometry": "At least one satellite satisfies both elevation and beam off-axis limits.",
+    "eligible": "At least one geometric candidate also has bottleneck SNR >= 3 dB, before beam allocation.",
+    "allocated": "At least one eligible candidate is assigned to the region under the published expected-delivery allocator.",
+    "coverGreedy": "Counterfactual coverage-first allocation: prioritize new eligible users, then expected delivery. Rejected because it worsens regions.",
+    "strong4": "Published allocation: best-link two-direction delivery probability >= 95%, with four copies per direction.",
+    "strong8": "Counterfactual same published allocation: best-link two-direction delivery probability >= 95%, with eight copies per direction.",
+    "success4": "Sum of expected two-direction delivery probability over user-time states, four copies.",
+    "success8": "Counterfactual sum of expected two-direction delivery probability, eight copies, without reallocating beams.",
+    "accessULbottleneck": "Best-SNR geometric candidate has uplink BER greater than downlink BER.",
+    "accessDLbottleneck": "Best-SNR geometric candidate has downlink BER greater than or equal to uplink BER."
+  },
+  "findings": {
+    "overall": {
+      "n": 864000,
+      "elevation": 267826,
+      "geometry": 267826,
+      "eligible": 144635,
+      "allocated": 62021,
+      "coverGreedy": 73311,
+      "strong4": 18840,
+      "strong8": 29184,
+      "success4": 35096.77276230856,
+      "success8": 39854.95215283642,
+      "accessULbottleneck": 0,
+      "accessDLbottleneck": 267826,
+      "availability_pct": 7.178356481481482,
+      "geometry_pct": 30.99837962962963,
+      "eligible_pct": 16.740162037037038,
+      "coverage_first_pct": 8.485069444444445,
+      "strong4_pct": 2.180555555555556,
+      "strong8_pct": 3.3777777777777773,
+      "expected_success4_pct": 4.062126477119047,
+      "expected_success8_pct": 4.612841684356067,
+      "outage_causes": {
+        "no_geometric_candidate": {
+          "states": 596174,
+          "fraction": 0.6900162037037038
+        },
+        "geometry_but_no_snr_eligible_candidate": {
+          "states": 123191,
+          "fraction": 0.14258217592592592
+        },
+        "eligible_but_no_allocated_link": {
+          "states": 82614,
+          "fraction": 0.09561805555555555
+        }
+      },
+      "conditional_snr_eligibility_given_geometry": 0.5400334545563165,
+      "conditional_allocation_given_eligibility": 0.4288104539011996
+    },
+    "regions": [
+      {
+        "name": "Riyadh",
+        "n": 259200,
+        "elevation": 79203,
+        "geometry": 79203,
+        "eligible": 41658,
+        "allocated": 19950,
+        "coverGreedy": 41601,
+        "strong4": 11032,
+        "strong8": 15458,
+        "success4": 16669.376555761755,
+        "success8": 17971.92725153721,
+        "accessULbottleneck": 0,
+        "accessDLbottleneck": 79203,
+        "availability_pct": 7.696759259259259,
+        "geometry_pct": 30.556712962962962,
+        "eligible_pct": 16.07175925925926,
+        "coverage_first_pct": 16.04976851851852,
+        "strong4_pct": 4.256172839506172,
+        "strong8_pct": 5.963734567901235,
+        "expected_success4_pct": 6.431086634167343,
+        "expected_success8_pct": 6.933613908772072,
+        "outage_causes": {
+          "no_geometric_candidate": {
+            "states": 179997,
+            "fraction": 0.6944328703703704
+          },
+          "geometry_but_no_snr_eligible_candidate": {
+            "states": 37545,
+            "fraction": 0.14484953703703704
+          },
+          "eligible_but_no_allocated_link": {
+            "states": 21708,
+            "fraction": 0.08375
+          }
+        },
+        "conditional_snr_eligibility_given_geometry": 0.525964925571001,
+        "conditional_allocation_given_eligibility": 0.4788996111191128
+      },
+      {
+        "name": "Jeddah",
+        "n": 216000,
+        "elevation": 69555,
+        "geometry": 69555,
+        "eligible": 39098,
+        "allocated": 21120,
+        "coverGreedy": 22164,
+        "strong4": 6111,
+        "strong8": 9957,
+        "success4": 12468.198274406035,
+        "success8": 14343.51986219465,
+        "accessULbottleneck": 0,
+        "accessDLbottleneck": 69555,
+        "availability_pct": 9.777777777777779,
+        "geometry_pct": 32.201388888888886,
+        "eligible_pct": 18.100925925925925,
+        "coverage_first_pct": 10.261111111111111,
+        "strong4_pct": 2.8291666666666666,
+        "strong8_pct": 4.609722222222222,
+        "expected_success4_pct": 5.77231401592872,
+        "expected_success8_pct": 6.640518454719745,
+        "outage_causes": {
+          "no_geometric_candidate": {
+            "states": 146445,
+            "fraction": 0.6779861111111111
+          },
+          "geometry_but_no_snr_eligible_candidate": {
+            "states": 30457,
+            "fraction": 0.14100462962962962
+          },
+          "eligible_but_no_allocated_link": {
+            "states": 17978,
+            "fraction": 0.08323148148148148
+          }
+        },
+        "conditional_snr_eligibility_given_geometry": 0.5621163108331536,
+        "conditional_allocation_given_eligibility": 0.5401810834313776
+      },
+      {
+        "name": "Madinah",
+        "n": 129600,
+        "elevation": 39100,
+        "geometry": 39100,
+        "eligible": 21096,
+        "allocated": 3935,
+        "coverGreedy": 440,
+        "strong4": 73,
+        "strong8": 502,
+        "success4": 912.5604986607581,
+        "success8": 1228.0214796270525,
+        "accessULbottleneck": 0,
+        "accessDLbottleneck": 39100,
+        "availability_pct": 3.0362654320987654,
+        "geometry_pct": 30.169753086419753,
+        "eligible_pct": 16.27777777777778,
+        "coverage_first_pct": 0.3395061728395062,
+        "strong4_pct": 0.05632716049382716,
+        "strong8_pct": 0.3873456790123457,
+        "expected_success4_pct": 0.7041361872382392,
+        "expected_success8_pct": 0.9475474379838369,
+        "outage_causes": {
+          "no_geometric_candidate": {
+            "states": 90500,
+            "fraction": 0.6983024691358025
+          },
+          "geometry_but_no_snr_eligible_candidate": {
+            "states": 18004,
+            "fraction": 0.13891975308641974
+          },
+          "eligible_but_no_allocated_link": {
+            "states": 17161,
+            "fraction": 0.13241512345679013
+          }
+        },
+        "conditional_snr_eligibility_given_geometry": 0.539539641943734,
+        "conditional_allocation_given_eligibility": 0.18652825180128935
+      },
+      {
+        "name": "Dammam",
+        "n": 172800,
+        "elevation": 50796,
+        "geometry": 50796,
+        "eligible": 26349,
+        "allocated": 12192,
+        "coverGreedy": 6892,
+        "strong4": 1338,
+        "strong8": 2383,
+        "success4": 3570.5566658267844,
+        "success8": 4434.49047667119,
+        "accessULbottleneck": 0,
+        "accessDLbottleneck": 50796,
+        "availability_pct": 7.055555555555555,
+        "geometry_pct": 29.395833333333332,
+        "eligible_pct": 15.248263888888888,
+        "coverage_first_pct": 3.9884259259259256,
+        "strong4_pct": 0.7743055555555556,
+        "strong8_pct": 1.379050925925926,
+        "expected_success4_pct": 2.0662943667979077,
+        "expected_success8_pct": 2.56625606288842,
+        "outage_causes": {
+          "no_geometric_candidate": {
+            "states": 122004,
+            "fraction": 0.7060416666666667
+          },
+          "geometry_but_no_snr_eligible_candidate": {
+            "states": 24447,
+            "fraction": 0.14147569444444444
+          },
+          "eligible_but_no_allocated_link": {
+            "states": 14157,
+            "fraction": 0.08192708333333333
+          }
+        },
+        "conditional_snr_eligibility_given_geometry": 0.5187219466099693,
+        "conditional_allocation_given_eligibility": 0.4627120573835819
+      },
+      {
+        "name": "Abha",
+        "n": 86400,
+        "elevation": 29172,
+        "geometry": 29172,
+        "eligible": 16434,
+        "allocated": 4824,
+        "coverGreedy": 2214,
+        "strong4": 286,
+        "strong8": 884,
+        "success4": 1476.0807676532263,
+        "success8": 1876.9930828063184,
+        "accessULbottleneck": 0,
+        "accessDLbottleneck": 29172,
+        "availability_pct": 5.583333333333333,
+        "geometry_pct": 33.763888888888886,
+        "eligible_pct": 19.020833333333336,
+        "coverage_first_pct": 2.5625,
+        "strong4_pct": 0.3310185185185185,
+        "strong8_pct": 1.0231481481481481,
+        "expected_success4_pct": 1.7084268144134565,
+        "expected_success8_pct": 2.172445697692498,
+        "outage_causes": {
+          "no_geometric_candidate": {
+            "states": 57228,
+            "fraction": 0.6623611111111111
+          },
+          "geometry_but_no_snr_eligible_candidate": {
+            "states": 12738,
+            "fraction": 0.14743055555555556
+          },
+          "eligible_but_no_allocated_link": {
+            "states": 11610,
+            "fraction": 0.134375
+          }
+        },
+        "conditional_snr_eligibility_given_geometry": 0.5633484162895928,
+        "conditional_allocation_given_eligibility": 0.29353778751369114
+      }
+    ],
+    "windows": [
+      {
+        "start_h": 0,
+        "regions": [
+          {
+            "name": "Riyadh",
+            "n": 32400,
+            "elevation": 21870,
+            "geometry": 21870,
+            "eligible": 15471,
+            "allocated": 8940,
+            "coverGreedy": 15450,
+            "strong4": 5165,
+            "strong8": 7440,
+            "success4": 7803.883845246399,
+            "success8": 8358.63160274688,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 21870,
+            "availability_pct": 27.59259259259259,
+            "geometry_pct": 67.5,
+            "eligible_pct": 47.75,
+            "coverage_first_pct": 47.68518518518518,
+            "strong4_pct": 15.941358024691358,
+            "strong8_pct": 22.962962962962962,
+            "expected_success4_pct": 24.08606125076049,
+            "expected_success8_pct": 25.798245687490372,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 10530,
+                "fraction": 0.325
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 6399,
+                "fraction": 0.1975
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 6531,
+                "fraction": 0.20157407407407407
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.7074074074074074,
+            "conditional_allocation_given_eligibility": 0.577855342253248
+          },
+          {
+            "name": "Jeddah",
+            "n": 27000,
+            "elevation": 18212,
+            "geometry": 18212,
+            "eligible": 13825,
+            "allocated": 6858,
+            "coverGreedy": 7208,
+            "strong4": 2064,
+            "strong8": 3385,
+            "success4": 4359.653864603034,
+            "success8": 4982.833220859353,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 18212,
+            "availability_pct": 25.4,
+            "geometry_pct": 67.45185185185186,
+            "eligible_pct": 51.20370370370371,
+            "coverage_first_pct": 26.696296296296296,
+            "strong4_pct": 7.644444444444444,
+            "strong8_pct": 12.537037037037038,
+            "expected_success4_pct": 16.14686616519642,
+            "expected_success8_pct": 18.45493785503464,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 8788,
+                "fraction": 0.3254814814814815
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 4387,
+                "fraction": 0.16248148148148148
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 6967,
+                "fraction": 0.25803703703703706
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.7591148693169338,
+            "conditional_allocation_given_eligibility": 0.49605786618444847
+          },
+          {
+            "name": "Madinah",
+            "n": 16200,
+            "elevation": 11010,
+            "geometry": 11010,
+            "eligible": 8318,
+            "allocated": 2195,
+            "coverGreedy": 275,
+            "strong4": 73,
+            "strong8": 315,
+            "success4": 536.6431564090669,
+            "success8": 711.7707740636487,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 11010,
+            "availability_pct": 13.549382716049383,
+            "geometry_pct": 67.96296296296296,
+            "eligible_pct": 51.34567901234568,
+            "coverage_first_pct": 1.6975308641975309,
+            "strong4_pct": 0.4506172839506173,
+            "strong8_pct": 1.9444444444444444,
+            "expected_success4_pct": 3.3126120765991787,
+            "expected_success8_pct": 4.393646753479312,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 5190,
+                "fraction": 0.32037037037037036
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 2692,
+                "fraction": 0.16617283950617284
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 6123,
+                "fraction": 0.37796296296296295
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.7554950045413261,
+            "conditional_allocation_given_eligibility": 0.2638855494109161
+          },
+          {
+            "name": "Dammam",
+            "n": 21600,
+            "elevation": 14489,
+            "geometry": 14489,
+            "eligible": 10080,
+            "allocated": 4440,
+            "coverGreedy": 2700,
+            "strong4": 681,
+            "strong8": 1139,
+            "success4": 1539.3502078338836,
+            "success8": 1847.3550450786165,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 14489,
+            "availability_pct": 20.555555555555554,
+            "geometry_pct": 67.0787037037037,
+            "eligible_pct": 46.666666666666664,
+            "coverage_first_pct": 12.5,
+            "strong4_pct": 3.152777777777778,
+            "strong8_pct": 5.273148148148148,
+            "expected_success4_pct": 7.126621332564276,
+            "expected_success8_pct": 8.552569653141743,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 7111,
+                "fraction": 0.329212962962963
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 4409,
+                "fraction": 0.20412037037037037
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 5640,
+                "fraction": 0.2611111111111111
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.6957001863482642,
+            "conditional_allocation_given_eligibility": 0.44047619047619047
+          },
+          {
+            "name": "Abha",
+            "n": 10800,
+            "elevation": 7180,
+            "geometry": 7180,
+            "eligible": 5070,
+            "allocated": 440,
+            "coverGreedy": 280,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 141.31699504003228,
+            "success8": 206.90006453770008,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 7180,
+            "availability_pct": 4.074074074074074,
+            "geometry_pct": 66.48148148148148,
+            "eligible_pct": 46.94444444444444,
+            "coverage_first_pct": 2.5925925925925926,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 1.3084906948151138,
+            "expected_success8_pct": 1.9157413383120376,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 3620,
+                "fraction": 0.3351851851851852
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 2110,
+                "fraction": 0.19537037037037036
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 4630,
+                "fraction": 0.4287037037037037
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.7061281337047354,
+            "conditional_allocation_given_eligibility": 0.08678500986193294
+          }
+        ],
+        "start_s": 0,
+        "end_exclusive_s": 10800,
+        "overall": {
+          "n": 108000,
+          "elevation": 72761,
+          "geometry": 72761,
+          "eligible": 52764,
+          "allocated": 22873,
+          "coverGreedy": 25913,
+          "strong4": 7983,
+          "strong8": 12279,
+          "success4": 14380.848069132415,
+          "success8": 16107.490707286199,
+          "accessULbottleneck": 0,
+          "accessDLbottleneck": 72761,
+          "outage_causes": {
+            "no_geometric_candidate": {
+              "states": 35239,
+              "fraction": 0.32628703703703704
+            },
+            "geometry_but_no_snr_eligible_candidate": {
+              "states": 19997,
+              "fraction": 0.1851574074074074
+            },
+            "eligible_but_no_allocated_link": {
+              "states": 29891,
+              "fraction": 0.2767685185185185
+            }
+          },
+          "conditional_snr_eligibility_given_geometry": 0.7251687030139773,
+          "conditional_allocation_given_eligibility": 0.43349632325070125
+        }
+      },
+      {
+        "start_h": 3,
+        "regions": [
+          {
+            "name": "Riyadh",
+            "n": 32400,
+            "elevation": 16152,
+            "geometry": 16152,
+            "eligible": 7288,
+            "allocated": 1950,
+            "coverGreedy": 7254,
+            "strong4": 1080,
+            "strong8": 1563,
+            "success4": 1662.8690943396568,
+            "success8": 1800.2092661558715,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 16152,
+            "availability_pct": 6.018518518518518,
+            "geometry_pct": 49.851851851851855,
+            "eligible_pct": 22.493827160493826,
+            "coverage_first_pct": 22.38888888888889,
+            "strong4_pct": 3.3333333333333335,
+            "strong8_pct": 4.824074074074074,
+            "expected_success4_pct": 5.132312019566842,
+            "expected_success8_pct": 5.55620143875269,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 16248,
+                "fraction": 0.5014814814814815
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 8864,
+                "fraction": 0.27358024691358024
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 5338,
+                "fraction": 0.1647530864197531
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.45121347201584944,
+            "conditional_allocation_given_eligibility": 0.267563117453348
+          },
+          {
+            "name": "Jeddah",
+            "n": 27000,
+            "elevation": 15311,
+            "geometry": 15311,
+            "eligible": 8997,
+            "allocated": 5781,
+            "coverGreedy": 5238,
+            "strong4": 1676,
+            "strong8": 2458,
+            "success4": 3148.5648088897747,
+            "success8": 3684.039128418445,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 15311,
+            "availability_pct": 21.41111111111111,
+            "geometry_pct": 56.70740740740741,
+            "eligible_pct": 33.32222222222222,
+            "coverage_first_pct": 19.400000000000002,
+            "strong4_pct": 6.207407407407407,
+            "strong8_pct": 9.103703703703705,
+            "expected_success4_pct": 11.661351144036203,
+            "expected_success8_pct": 13.644589364512761,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 11689,
+                "fraction": 0.43292592592592594
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 6314,
+                "fraction": 0.23385185185185184
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 3216,
+                "fraction": 0.11911111111111111
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.5876167461302332,
+            "conditional_allocation_given_eligibility": 0.6425475158386129
+          },
+          {
+            "name": "Madinah",
+            "n": 16200,
+            "elevation": 8699,
+            "geometry": 8699,
+            "eligible": 4995,
+            "allocated": 630,
+            "coverGreedy": 105,
+            "strong4": 0,
+            "strong8": 48,
+            "success4": 103.38237237967903,
+            "success8": 144.98895086627437,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 8699,
+            "availability_pct": 3.888888888888889,
+            "geometry_pct": 53.69753086419753,
+            "eligible_pct": 30.833333333333336,
+            "coverage_first_pct": 0.6481481481481481,
+            "strong4_pct": 0,
+            "strong8_pct": 0.2962962962962963,
+            "expected_success4_pct": 0.6381627924671545,
+            "expected_success8_pct": 0.8949935238658911,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 7501,
+                "fraction": 0.4630246913580247
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 3704,
+                "fraction": 0.22864197530864197
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 4365,
+                "fraction": 0.26944444444444443
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.5742039314863777,
+            "conditional_allocation_given_eligibility": 0.12612612612612611
+          },
+          {
+            "name": "Dammam",
+            "n": 21600,
+            "elevation": 10560,
+            "geometry": 10560,
+            "eligible": 3897,
+            "allocated": 1160,
+            "coverGreedy": 460,
+            "strong4": 0,
+            "strong8": 114,
+            "success4": 231.9070488893746,
+            "success8": 315.79507601345375,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 10560,
+            "availability_pct": 5.37037037037037,
+            "geometry_pct": 48.888888888888886,
+            "eligible_pct": 18.041666666666668,
+            "coverage_first_pct": 2.1296296296296298,
+            "strong4_pct": 0,
+            "strong8_pct": 0.5277777777777778,
+            "expected_success4_pct": 1.0736437448582157,
+            "expected_success8_pct": 1.4620142408030268,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 11040,
+                "fraction": 0.5111111111111111
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 6663,
+                "fraction": 0.3084722222222222
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 2737,
+                "fraction": 0.12671296296296297
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.3690340909090909,
+            "conditional_allocation_given_eligibility": 0.2976648704131383
+          },
+          {
+            "name": "Abha",
+            "n": 10800,
+            "elevation": 6230,
+            "geometry": 6230,
+            "eligible": 3558,
+            "allocated": 1408,
+            "coverGreedy": 548,
+            "strong4": 170,
+            "strong8": 513,
+            "success4": 642.8556119063422,
+            "success8": 769.0857952861253,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 6230,
+            "availability_pct": 13.037037037037036,
+            "geometry_pct": 57.68518518518518,
+            "eligible_pct": 32.94444444444444,
+            "coverage_first_pct": 5.0740740740740735,
+            "strong4_pct": 1.574074074074074,
+            "strong8_pct": 4.75,
+            "expected_success4_pct": 5.952366776910576,
+            "expected_success8_pct": 7.121164771167826,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 4570,
+                "fraction": 0.42314814814814816
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 2672,
+                "fraction": 0.2474074074074074
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 2150,
+                "fraction": 0.19907407407407407
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.571107544141252,
+            "conditional_allocation_given_eligibility": 0.39572793704328274
+          }
+        ],
+        "start_s": 10800,
+        "end_exclusive_s": 21600,
+        "overall": {
+          "n": 108000,
+          "elevation": 56952,
+          "geometry": 56952,
+          "eligible": 28735,
+          "allocated": 10929,
+          "coverGreedy": 13605,
+          "strong4": 2926,
+          "strong8": 4696,
+          "success4": 5789.578936404828,
+          "success8": 6714.11821674017,
+          "accessULbottleneck": 0,
+          "accessDLbottleneck": 56952,
+          "outage_causes": {
+            "no_geometric_candidate": {
+              "states": 51048,
+              "fraction": 0.4726666666666667
+            },
+            "geometry_but_no_snr_eligible_candidate": {
+              "states": 28217,
+              "fraction": 0.2612685185185185
+            },
+            "eligible_but_no_allocated_link": {
+              "states": 17806,
+              "fraction": 0.16487037037037036
+            }
+          },
+          "conditional_snr_eligibility_given_geometry": 0.5045476892822025,
+          "conditional_allocation_given_eligibility": 0.3803375674264834
+        }
+      },
+      {
+        "start_h": 6,
+        "regions": [
+          {
+            "name": "Riyadh",
+            "n": 32400,
+            "elevation": 4215,
+            "geometry": 4215,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 4215,
+            "availability_pct": 0,
+            "geometry_pct": 13.00925925925926,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 28185,
+                "fraction": 0.8699074074074075
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 4215,
+                "fraction": 0.1300925925925926
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.0,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Jeddah",
+            "n": 27000,
+            "elevation": 6225,
+            "geometry": 6225,
+            "eligible": 638,
+            "allocated": 252,
+            "coverGreedy": 627,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0.005797844272950211,
+            "success8": 0.021771284365638268,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 6225,
+            "availability_pct": 0.9333333333333335,
+            "geometry_pct": 23.055555555555557,
+            "eligible_pct": 2.3629629629629627,
+            "coverage_first_pct": 2.322222222222222,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 2.1473497307223003e-05,
+            "expected_success8_pct": 8.063438653940099e-05,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 20775,
+                "fraction": 0.7694444444444445
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 5587,
+                "fraction": 0.20692592592592593
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 386,
+                "fraction": 0.014296296296296297
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.10248995983935744,
+            "conditional_allocation_given_eligibility": 0.3949843260188088
+          },
+          {
+            "name": "Madinah",
+            "n": 16200,
+            "elevation": 3346,
+            "geometry": 3346,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 3346,
+            "availability_pct": 0,
+            "geometry_pct": 20.65432098765432,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 12854,
+                "fraction": 0.7934567901234568
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 3346,
+                "fraction": 0.2065432098765432
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.0,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Dammam",
+            "n": 21600,
+            "elevation": 1164,
+            "geometry": 1164,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 1164,
+            "availability_pct": 0,
+            "geometry_pct": 5.388888888888889,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 20436,
+                "fraction": 0.9461111111111111
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 1164,
+                "fraction": 0.05388888888888889
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.0,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Abha",
+            "n": 10800,
+            "elevation": 2700,
+            "geometry": 2700,
+            "eligible": 760,
+            "allocated": 700,
+            "coverGreedy": 550,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0.6670322245801399,
+            "success8": 2.0482426148886623,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 2700,
+            "availability_pct": 6.481481481481481,
+            "geometry_pct": 25,
+            "eligible_pct": 7.037037037037037,
+            "coverage_first_pct": 5.092592592592593,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0.0061762243016679624,
+            "expected_success8_pct": 0.018965209397117242,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 8100,
+                "fraction": 0.75
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 1940,
+                "fraction": 0.17962962962962964
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 60,
+                "fraction": 0.005555555555555556
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.2814814814814815,
+            "conditional_allocation_given_eligibility": 0.9210526315789473
+          }
+        ],
+        "start_s": 21600,
+        "end_exclusive_s": 32400,
+        "overall": {
+          "n": 108000,
+          "elevation": 17650,
+          "geometry": 17650,
+          "eligible": 1398,
+          "allocated": 952,
+          "coverGreedy": 1177,
+          "strong4": 0,
+          "strong8": 0,
+          "success4": 0.67283006885309,
+          "success8": 2.0700138992543007,
+          "accessULbottleneck": 0,
+          "accessDLbottleneck": 17650,
+          "outage_causes": {
+            "no_geometric_candidate": {
+              "states": 90350,
+              "fraction": 0.836574074074074
+            },
+            "geometry_but_no_snr_eligible_candidate": {
+              "states": 16252,
+              "fraction": 0.1504814814814815
+            },
+            "eligible_but_no_allocated_link": {
+              "states": 446,
+              "fraction": 0.00412962962962963
+            }
+          },
+          "conditional_snr_eligibility_given_geometry": 0.07920679886685553,
+          "conditional_allocation_given_eligibility": 0.6809728183118741
+        }
+      },
+      {
+        "start_h": 9,
+        "regions": [
+          {
+            "name": "Riyadh",
+            "n": 32400,
+            "elevation": 0,
+            "geometry": 0,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 0,
+            "availability_pct": 0,
+            "geometry_pct": 0,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 32400,
+                "fraction": 1.0
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 0,
+                "fraction": 0.0
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": null,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Jeddah",
+            "n": 27000,
+            "elevation": 0,
+            "geometry": 0,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 0,
+            "availability_pct": 0,
+            "geometry_pct": 0,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 27000,
+                "fraction": 1.0
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 0,
+                "fraction": 0.0
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": null,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Madinah",
+            "n": 16200,
+            "elevation": 0,
+            "geometry": 0,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 0,
+            "availability_pct": 0,
+            "geometry_pct": 0,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 16200,
+                "fraction": 1.0
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 0,
+                "fraction": 0.0
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": null,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Dammam",
+            "n": 21600,
+            "elevation": 0,
+            "geometry": 0,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 0,
+            "availability_pct": 0,
+            "geometry_pct": 0,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 21600,
+                "fraction": 1.0
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 0,
+                "fraction": 0.0
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": null,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Abha",
+            "n": 10800,
+            "elevation": 71,
+            "geometry": 71,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 71,
+            "availability_pct": 0,
+            "geometry_pct": 0.6574074074074074,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 10729,
+                "fraction": 0.9934259259259259
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 71,
+                "fraction": 0.006574074074074074
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.0,
+            "conditional_allocation_given_eligibility": null
+          }
+        ],
+        "start_s": 32400,
+        "end_exclusive_s": 43200,
+        "overall": {
+          "n": 108000,
+          "elevation": 71,
+          "geometry": 71,
+          "eligible": 0,
+          "allocated": 0,
+          "coverGreedy": 0,
+          "strong4": 0,
+          "strong8": 0,
+          "success4": 0,
+          "success8": 0,
+          "accessULbottleneck": 0,
+          "accessDLbottleneck": 71,
+          "outage_causes": {
+            "no_geometric_candidate": {
+              "states": 107929,
+              "fraction": 0.9993425925925926
+            },
+            "geometry_but_no_snr_eligible_candidate": {
+              "states": 71,
+              "fraction": 0.0006574074074074074
+            },
+            "eligible_but_no_allocated_link": {
+              "states": 0,
+              "fraction": 0.0
+            }
+          },
+          "conditional_snr_eligibility_given_geometry": 0.0,
+          "conditional_allocation_given_eligibility": null
+        }
+      },
+      {
+        "start_h": 12,
+        "regions": [
+          {
+            "name": "Riyadh",
+            "n": 32400,
+            "elevation": 0,
+            "geometry": 0,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 0,
+            "availability_pct": 0,
+            "geometry_pct": 0,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 32400,
+                "fraction": 1.0
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 0,
+                "fraction": 0.0
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": null,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Jeddah",
+            "n": 27000,
+            "elevation": 0,
+            "geometry": 0,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 0,
+            "availability_pct": 0,
+            "geometry_pct": 0,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 27000,
+                "fraction": 1.0
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 0,
+                "fraction": 0.0
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": null,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Madinah",
+            "n": 16200,
+            "elevation": 0,
+            "geometry": 0,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 0,
+            "availability_pct": 0,
+            "geometry_pct": 0,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 16200,
+                "fraction": 1.0
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 0,
+                "fraction": 0.0
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": null,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Dammam",
+            "n": 21600,
+            "elevation": 0,
+            "geometry": 0,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 0,
+            "availability_pct": 0,
+            "geometry_pct": 0,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 21600,
+                "fraction": 1.0
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 0,
+                "fraction": 0.0
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": null,
+            "conditional_allocation_given_eligibility": null
+          },
+          {
+            "name": "Abha",
+            "n": 10800,
+            "elevation": 0,
+            "geometry": 0,
+            "eligible": 0,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 0,
+            "availability_pct": 0,
+            "geometry_pct": 0,
+            "eligible_pct": 0,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 10800,
+                "fraction": 1.0
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 0,
+                "fraction": 0.0
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 0,
+                "fraction": 0.0
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": null,
+            "conditional_allocation_given_eligibility": null
+          }
+        ],
+        "start_s": 43200,
+        "end_exclusive_s": 54000,
+        "overall": {
+          "n": 108000,
+          "elevation": 0,
+          "geometry": 0,
+          "eligible": 0,
+          "allocated": 0,
+          "coverGreedy": 0,
+          "strong4": 0,
+          "strong8": 0,
+          "success4": 0,
+          "success8": 0,
+          "accessULbottleneck": 0,
+          "accessDLbottleneck": 0,
+          "outage_causes": {
+            "no_geometric_candidate": {
+              "states": 108000,
+              "fraction": 1.0
+            },
+            "geometry_but_no_snr_eligible_candidate": {
+              "states": 0,
+              "fraction": 0.0
+            },
+            "eligible_but_no_allocated_link": {
+              "states": 0,
+              "fraction": 0.0
+            }
+          },
+          "conditional_snr_eligibility_given_geometry": null,
+          "conditional_allocation_given_eligibility": null
+        }
+      },
+      {
+        "start_h": 15,
+        "regions": [
+          {
+            "name": "Riyadh",
+            "n": 32400,
+            "elevation": 4585,
+            "geometry": 4585,
+            "eligible": 720,
+            "allocated": 150,
+            "coverGreedy": 720,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 1.1307177896021228,
+            "success8": 3.0228714647138455,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 4585,
+            "availability_pct": 0.4629629629629629,
+            "geometry_pct": 14.151234567901236,
+            "eligible_pct": 2.2222222222222223,
+            "coverage_first_pct": 2.2222222222222223,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0.003489869720994206,
+            "expected_success8_pct": 0.009329850199734091,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 27815,
+                "fraction": 0.8584876543209876
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 3865,
+                "fraction": 0.11929012345679012
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 570,
+                "fraction": 0.017592592592592594
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.15703380588876772,
+            "conditional_allocation_given_eligibility": 0.20833333333333334
+          },
+          {
+            "name": "Jeddah",
+            "n": 27000,
+            "elevation": 3543,
+            "geometry": 3543,
+            "eligible": 600,
+            "allocated": 0,
+            "coverGreedy": 325,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 3543,
+            "availability_pct": 0,
+            "geometry_pct": 13.122222222222222,
+            "eligible_pct": 2.2222222222222223,
+            "coverage_first_pct": 1.2037037037037037,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 23457,
+                "fraction": 0.8687777777777778
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 2943,
+                "fraction": 0.109
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 600,
+                "fraction": 0.022222222222222223
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.1693480101608806,
+            "conditional_allocation_given_eligibility": 0.0
+          },
+          {
+            "name": "Madinah",
+            "n": 16200,
+            "elevation": 885,
+            "geometry": 885,
+            "eligible": 105,
+            "allocated": 0,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0,
+            "success8": 0,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 885,
+            "availability_pct": 0,
+            "geometry_pct": 5.462962962962963,
+            "eligible_pct": 0.6481481481481481,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0,
+            "expected_success8_pct": 0,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 15315,
+                "fraction": 0.9453703703703704
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 780,
+                "fraction": 0.04814814814814815
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 105,
+                "fraction": 0.006481481481481481
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.11864406779661017,
+            "conditional_allocation_given_eligibility": 0.0
+          },
+          {
+            "name": "Dammam",
+            "n": 21600,
+            "elevation": 3029,
+            "geometry": 3029,
+            "eligible": 440,
+            "allocated": 220,
+            "coverGreedy": 100,
+            "strong4": 0,
+            "strong8": 0,
+            "success4": 0.34291119233864154,
+            "success8": 1.0211304197922464,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 3029,
+            "availability_pct": 1.0185185185185186,
+            "geometry_pct": 14.023148148148149,
+            "eligible_pct": 2.037037037037037,
+            "coverage_first_pct": 0.4629629629629629,
+            "strong4_pct": 0,
+            "strong8_pct": 0,
+            "expected_success4_pct": 0.0015875518163825997,
+            "expected_success8_pct": 0.004727455647186326,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 18571,
+                "fraction": 0.8597685185185185
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 2589,
+                "fraction": 0.11986111111111111
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 220,
+                "fraction": 0.010185185185185186
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.14526246285902938,
+            "conditional_allocation_given_eligibility": 0.5
+          },
+          {
+            "name": "Abha",
+            "n": 10800,
+            "elevation": 1980,
+            "geometry": 1980,
+            "eligible": 339,
+            "allocated": 287,
+            "coverGreedy": 27,
+            "strong4": 28,
+            "strong8": 92,
+            "success4": 135.08958476599727,
+            "success8": 166.17016104382742,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 1980,
+            "availability_pct": 2.6574074074074074,
+            "geometry_pct": 18.333333333333332,
+            "eligible_pct": 3.138888888888889,
+            "coverage_first_pct": 0.25,
+            "strong4_pct": 0.25925925925925924,
+            "strong8_pct": 0.8518518518518519,
+            "expected_success4_pct": 1.2508294885740487,
+            "expected_success8_pct": 1.5386126022576612,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 8820,
+                "fraction": 0.8166666666666667
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 1641,
+                "fraction": 0.15194444444444444
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 52,
+                "fraction": 0.004814814814814815
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.1712121212121212,
+            "conditional_allocation_given_eligibility": 0.8466076696165191
+          }
+        ],
+        "start_s": 54000,
+        "end_exclusive_s": 64800,
+        "overall": {
+          "n": 108000,
+          "elevation": 14022,
+          "geometry": 14022,
+          "eligible": 2204,
+          "allocated": 657,
+          "coverGreedy": 1172,
+          "strong4": 28,
+          "strong8": 92,
+          "success4": 136.56321374793805,
+          "success8": 170.2141629283335,
+          "accessULbottleneck": 0,
+          "accessDLbottleneck": 14022,
+          "outage_causes": {
+            "no_geometric_candidate": {
+              "states": 93978,
+              "fraction": 0.8701666666666666
+            },
+            "geometry_but_no_snr_eligible_candidate": {
+              "states": 11818,
+              "fraction": 0.10942592592592593
+            },
+            "eligible_but_no_allocated_link": {
+              "states": 1547,
+              "fraction": 0.014324074074074074
+            }
+          },
+          "conditional_snr_eligibility_given_geometry": 0.15718157181571815,
+          "conditional_allocation_given_eligibility": 0.2980943738656987
+        }
+      },
+      {
+        "start_h": 18,
+        "regions": [
+          {
+            "name": "Riyadh",
+            "n": 32400,
+            "elevation": 11235,
+            "geometry": 11235,
+            "eligible": 4949,
+            "allocated": 2130,
+            "coverGreedy": 4947,
+            "strong4": 1080,
+            "strong8": 1470,
+            "success4": 1501.4741919088654,
+            "success8": 1581.0820187175075,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 11235,
+            "availability_pct": 6.5740740740740735,
+            "geometry_pct": 34.675925925925924,
+            "eligible_pct": 15.274691358024691,
+            "coverage_first_pct": 15.268518518518517,
+            "strong4_pct": 3.3333333333333335,
+            "strong8_pct": 4.537037037037037,
+            "expected_success4_pct": 4.634179604656992,
+            "expected_success8_pct": 4.8798827738194674,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 21165,
+                "fraction": 0.6532407407407408
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 6286,
+                "fraction": 0.19401234567901235
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 2819,
+                "fraction": 0.08700617283950618
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.4404984423676013,
+            "conditional_allocation_given_eligibility": 0.4303899777732875
+          },
+          {
+            "name": "Jeddah",
+            "n": 27000,
+            "elevation": 9127,
+            "geometry": 9127,
+            "eligible": 4446,
+            "allocated": 2100,
+            "coverGreedy": 2740,
+            "strong4": 842,
+            "strong8": 1087,
+            "success4": 1250.5496798091847,
+            "success8": 1384.6195837881482,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 9127,
+            "availability_pct": 7.777777777777778,
+            "geometry_pct": 33.803703703703704,
+            "eligible_pct": 16.466666666666665,
+            "coverage_first_pct": 10.148148148148147,
+            "strong4_pct": 3.1185185185185182,
+            "strong8_pct": 4.025925925925926,
+            "expected_success4_pct": 4.631665480774759,
+            "expected_success8_pct": 5.128220680696845,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 17873,
+                "fraction": 0.661962962962963
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 4681,
+                "fraction": 0.17337037037037037
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 2346,
+                "fraction": 0.08688888888888889
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.4871261093458968,
+            "conditional_allocation_given_eligibility": 0.47233468286099867
+          },
+          {
+            "name": "Madinah",
+            "n": 16200,
+            "elevation": 4976,
+            "geometry": 4976,
+            "eligible": 1918,
+            "allocated": 210,
+            "coverGreedy": 0,
+            "strong4": 0,
+            "strong8": 30,
+            "success4": 50.48436293380484,
+            "success8": 67.41495571693878,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 4976,
+            "availability_pct": 1.2962962962962963,
+            "geometry_pct": 30.716049382716047,
+            "eligible_pct": 11.839506172839506,
+            "coverage_first_pct": 0,
+            "strong4_pct": 0,
+            "strong8_pct": 0.1851851851851852,
+            "expected_success4_pct": 0.31163186996175823,
+            "expected_success8_pct": 0.4161417019564122,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 11224,
+                "fraction": 0.6928395061728395
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 3058,
+                "fraction": 0.18876543209876542
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 1708,
+                "fraction": 0.1054320987654321
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.3854501607717042,
+            "conditional_allocation_given_eligibility": 0.10948905109489052
+          },
+          {
+            "name": "Dammam",
+            "n": 21600,
+            "elevation": 7346,
+            "geometry": 7346,
+            "eligible": 3095,
+            "allocated": 1375,
+            "coverGreedy": 695,
+            "strong4": 145,
+            "strong8": 260,
+            "success4": 355.1172773066562,
+            "success8": 426.95397207619584,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 7346,
+            "availability_pct": 6.365740740740741,
+            "geometry_pct": 34.00925925925926,
+            "eligible_pct": 14.328703703703704,
+            "coverage_first_pct": 3.2175925925925926,
+            "strong4_pct": 0.6712962962962963,
+            "strong8_pct": 1.2037037037037037,
+            "expected_success4_pct": 1.6440614690122972,
+            "expected_success8_pct": 1.9766387596120176,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 14254,
+                "fraction": 0.6599074074074074
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 4251,
+                "fraction": 0.19680555555555557
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 1720,
+                "fraction": 0.07962962962962963
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.4213177239313912,
+            "conditional_allocation_given_eligibility": 0.44426494345718903
+          },
+          {
+            "name": "Abha",
+            "n": 10800,
+            "elevation": 4121,
+            "geometry": 4121,
+            "eligible": 2059,
+            "allocated": 1029,
+            "coverGreedy": 369,
+            "strong4": 58,
+            "strong8": 199,
+            "success4": 346.06320444766504,
+            "success8": 446.3264485044354,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 4121,
+            "availability_pct": 9.527777777777779,
+            "geometry_pct": 38.157407407407405,
+            "eligible_pct": 19.064814814814817,
+            "coverage_first_pct": 3.4166666666666665,
+            "strong4_pct": 0.537037037037037,
+            "strong8_pct": 1.8425925925925926,
+            "expected_success4_pct": 3.2042889300709727,
+            "expected_success8_pct": 4.132652300966995,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 6679,
+                "fraction": 0.6184259259259259
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 2062,
+                "fraction": 0.19092592592592592
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 1030,
+                "fraction": 0.09537037037037037
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.4996360106770201,
+            "conditional_allocation_given_eligibility": 0.49975716367168527
+          }
+        ],
+        "start_s": 64800,
+        "end_exclusive_s": 75600,
+        "overall": {
+          "n": 108000,
+          "elevation": 36805,
+          "geometry": 36805,
+          "eligible": 16467,
+          "allocated": 6844,
+          "coverGreedy": 8751,
+          "strong4": 2125,
+          "strong8": 3046,
+          "success4": 3503.688716406176,
+          "success8": 3906.396978803226,
+          "accessULbottleneck": 0,
+          "accessDLbottleneck": 36805,
+          "outage_causes": {
+            "no_geometric_candidate": {
+              "states": 71195,
+              "fraction": 0.659212962962963
+            },
+            "geometry_but_no_snr_eligible_candidate": {
+              "states": 20338,
+              "fraction": 0.18831481481481482
+            },
+            "eligible_but_no_allocated_link": {
+              "states": 9623,
+              "fraction": 0.08910185185185185
+            }
+          },
+          "conditional_snr_eligibility_given_geometry": 0.44741203640809674,
+          "conditional_allocation_given_eligibility": 0.4156191170219226
+        }
+      },
+      {
+        "start_h": 21,
+        "regions": [
+          {
+            "name": "Riyadh",
+            "n": 32400,
+            "elevation": 21146,
+            "geometry": 21146,
+            "eligible": 13230,
+            "allocated": 6780,
+            "coverGreedy": 13230,
+            "strong4": 3707,
+            "strong8": 4985,
+            "success4": 5700.01870647719,
+            "success8": 6228.98149245212,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 21146,
+            "availability_pct": 20.925925925925924,
+            "geometry_pct": 65.26543209876543,
+            "eligible_pct": 40.833333333333336,
+            "coverage_first_pct": 40.833333333333336,
+            "strong4_pct": 11.441358024691358,
+            "strong8_pct": 15.385802469135804,
+            "expected_success4_pct": 17.5926503286333,
+            "expected_success8_pct": 19.22525151991395,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 11254,
+                "fraction": 0.3473456790123457
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 7916,
+                "fraction": 0.24432098765432098
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 6450,
+                "fraction": 0.19907407407407407
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.625650241180365,
+            "conditional_allocation_given_eligibility": 0.5124716553287982
+          },
+          {
+            "name": "Jeddah",
+            "n": 27000,
+            "elevation": 17137,
+            "geometry": 17137,
+            "eligible": 10592,
+            "allocated": 6129,
+            "coverGreedy": 6026,
+            "strong4": 1529,
+            "strong8": 3027,
+            "success4": 3709.424123259789,
+            "success8": 4292.006157844394,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 17137,
+            "availability_pct": 22.7,
+            "geometry_pct": 63.47037037037037,
+            "eligible_pct": 39.22962962962963,
+            "coverage_first_pct": 22.31851851851852,
+            "strong4_pct": 5.662962962962963,
+            "strong8_pct": 11.21111111111111,
+            "expected_success4_pct": 13.738607863925145,
+            "expected_success8_pct": 15.896319103127384,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 9863,
+                "fraction": 0.3652962962962963
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 6545,
+                "fraction": 0.2424074074074074
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 4463,
+                "fraction": 0.1652962962962963
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.6180778432631149,
+            "conditional_allocation_given_eligibility": 0.5786442598187311
+          },
+          {
+            "name": "Madinah",
+            "n": 16200,
+            "elevation": 10184,
+            "geometry": 10184,
+            "eligible": 5760,
+            "allocated": 900,
+            "coverGreedy": 60,
+            "strong4": 0,
+            "strong8": 109,
+            "success4": 222.05060693820838,
+            "success8": 303.8467989801895,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 10184,
+            "availability_pct": 5.555555555555555,
+            "geometry_pct": 62.864197530864196,
+            "eligible_pct": 35.55555555555556,
+            "coverage_first_pct": 0.3703703703703704,
+            "strong4_pct": 0,
+            "strong8_pct": 0.6728395061728395,
+            "expected_success4_pct": 1.3706827588778294,
+            "expected_success8_pct": 1.8755975245690708,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 6016,
+                "fraction": 0.37135802469135804
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 4424,
+                "fraction": 0.2730864197530864
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 4860,
+                "fraction": 0.3
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.565593087195601,
+            "conditional_allocation_given_eligibility": 0.15625
+          },
+          {
+            "name": "Dammam",
+            "n": 21600,
+            "elevation": 14208,
+            "geometry": 14208,
+            "eligible": 8837,
+            "allocated": 4997,
+            "coverGreedy": 2937,
+            "strong4": 512,
+            "strong8": 870,
+            "success4": 1443.8392206045387,
+            "success8": 1843.365253083142,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 14208,
+            "availability_pct": 23.13425925925926,
+            "geometry_pct": 65.77777777777779,
+            "eligible_pct": 40.91203703703704,
+            "coverage_first_pct": 13.597222222222221,
+            "strong4_pct": 2.3703703703703702,
+            "strong8_pct": 4.027777777777778,
+            "expected_success4_pct": 6.684440836132123,
+            "expected_success8_pct": 8.534098393903436,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 7392,
+                "fraction": 0.3422222222222222
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 5371,
+                "fraction": 0.2486574074074074
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 3840,
+                "fraction": 0.17777777777777778
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.621973536036036,
+            "conditional_allocation_given_eligibility": 0.5654633925540342
+          },
+          {
+            "name": "Abha",
+            "n": 10800,
+            "elevation": 6890,
+            "geometry": 6890,
+            "eligible": 4648,
+            "allocated": 960,
+            "coverGreedy": 440,
+            "strong4": 30,
+            "strong8": 80,
+            "success4": 210.08833926860999,
+            "success8": 286.46237081934026,
+            "accessULbottleneck": 0,
+            "accessDLbottleneck": 6890,
+            "availability_pct": 8.88888888888889,
+            "geometry_pct": 63.7962962962963,
+            "eligible_pct": 43.03703703703704,
+            "coverage_first_pct": 4.074074074074074,
+            "strong4_pct": 0.2777777777777778,
+            "strong8_pct": 0.7407407407407408,
+            "expected_success4_pct": 1.9452624006352777,
+            "expected_success8_pct": 2.652429359438336,
+            "outage_causes": {
+              "no_geometric_candidate": {
+                "states": 3910,
+                "fraction": 0.36203703703703705
+              },
+              "geometry_but_no_snr_eligible_candidate": {
+                "states": 2242,
+                "fraction": 0.2075925925925926
+              },
+              "eligible_but_no_allocated_link": {
+                "states": 3688,
+                "fraction": 0.3414814814814815
+              }
+            },
+            "conditional_snr_eligibility_given_geometry": 0.6746008708272859,
+            "conditional_allocation_given_eligibility": 0.20654044750430292
+          }
+        ],
+        "start_s": 75600,
+        "end_exclusive_s": 86400,
+        "overall": {
+          "n": 108000,
+          "elevation": 69565,
+          "geometry": 69565,
+          "eligible": 43067,
+          "allocated": 19766,
+          "coverGreedy": 22693,
+          "strong4": 5778,
+          "strong8": 9071,
+          "success4": 11285.420996548337,
+          "success8": 12954.662073179185,
+          "accessULbottleneck": 0,
+          "accessDLbottleneck": 69565,
+          "outage_causes": {
+            "no_geometric_candidate": {
+              "states": 38435,
+              "fraction": 0.35587962962962966
+            },
+            "geometry_but_no_snr_eligible_candidate": {
+              "states": 26498,
+              "fraction": 0.24535185185185185
+            },
+            "eligible_but_no_allocated_link": {
+              "states": 23301,
+              "fraction": 0.21575
+            }
+          },
+          "conditional_snr_eligibility_given_geometry": 0.6190900596564364,
+          "conditional_allocation_given_eligibility": 0.45895929598068125
+        }
+      }
+    ]
+  },
+  "protected_local_reallocation": {
+    "constraints": "For every region at each instant, preserve at least the baseline eligible-user count and baseline expected-delivery sum. Consider single-satellite region moves and pairwise satellite region swaps.",
+    "acceptance": "Maximize allocated eligible-user count, then summed expected delivery; no hardware, radio or geometry change.",
+    "maximum_passes_per_frame": 20,
+    "results": {
+      "changedSamples": 0,
+      "overall": {
+        "base": 0.07178356481481482,
+        "refined": 0.07178356481481482,
+        "pBase": 0.040621264771190414,
+        "pRefined": 0.040621264771190414
+      },
+      "regions": [
+        {
+          "name": "Riyadh",
+          "base": 0.07696759259259259,
+          "refined": 0.07696759259259259,
+          "pBase": 0.06431086634167324,
+          "pRefined": 0.06431086634167324
+        },
+        {
+          "name": "Jeddah",
+          "base": 0.09777777777777778,
+          "refined": 0.09777777777777778,
+          "pBase": 0.05772314015928721,
+          "pRefined": 0.05772314015928721
+        },
+        {
+          "name": "Madinah",
+          "base": 0.030362654320987656,
+          "refined": 0.030362654320987656,
+          "pBase": 0.007041361872382403,
+          "pRefined": 0.007041361872382403
+        },
+        {
+          "name": "Dammam",
+          "base": 0.07055555555555555,
+          "refined": 0.07055555555555555,
+          "pBase": 0.0206629436679791,
+          "pRefined": 0.0206629436679791
+        },
+        {
+          "name": "Abha",
+          "base": 0.05583333333333333,
+          "refined": 0.05583333333333333,
+          "pBase": 0.017084268144134586,
+          "pRefined": 0.017084268144134586
+        }
+      ]
+    },
+    "interpretation": "No improving move or swap was found; this is not a proof of global allocator optimality."
+  },
+  "limits": [
+    "Geometry and preallocation eligibility fractions are upper bounds under the specified positions and settings, not achieved network availability.",
+    "Availability is instantaneous sampled user-time availability, not packet delivery by a deadline.",
+    "Adjacent times and nearby users are not assumed independent; no binomial confidence interval is reported.",
+    "Copied packets use an independent-copy and independent-UL/DL reference model.",
+    "The eight-copy counterfactual does not create coverage and omits aggregate capacity, queues and overhead.",
+    "Historical results apply to the specified phase-only design and cannot be used as later plane-optimized design results."
+  ]
+}

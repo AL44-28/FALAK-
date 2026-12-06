@@ -196,3 +196,50 @@ packet-copy reference model also does not represent correlated fading.
 The 100-minute visual replay is only a view of the selected design. The
 optimization uses the entire day and all five populations; selecting an
 attractive opening frame cannot improve its reported score.
+
+## Subsequent RAAN-and-phase search: no additional design adopted
+
+The subsequent authorized search also varied the five plane RAANs, preserving
+inclination, mean motion, other OMM inputs, users, RF settings and the allocator.
+It tested both the existing plane populations and two satellites per plane.
+Seed 20261207 generated 6,000 Uniform grid proposals; 2,281 passed the sampled
+500 km spacing filter and were scored at 60-second cadence. Four refinement
+sweeps scored another 1,441 spacing-safe candidates. Twenty-four finalists were
+audited at 10 seconds, followed by 108 exact local RAAN/phase proposals around
+the retained design.
+
+**No additional candidate passed both total improvement and no regional
+worsening against the published phase design.** The active design remains
+unchanged: 92.8216435% exact study-day outage, with the same regional and
+following-day results above. This negative search result does not prove that
+the current design is globally optimal. The disabled, unadopted trial is saved
+separately in [orbit-plane-search-report.json](../data/orbit-plane-search-report.json).
+
+The best unconstrained random proposal illustrates why aggregate geometry or
+plane dispersion is insufficient. The following comparison uses the **same
+60-second screening cadence** for both designs; these are not final 10-second
+adoption results.
+
+| Population | Published phase design | Best unconstrained random proposal |
+|---|---:|---:|
+| Riyadh | 92.2917% | 92.3611% |
+| Jeddah | 90.2000% | 90.0000% |
+| Madinah | 96.9444% | 97.5694% |
+| Dammam | 93.1944% | 93.0729% |
+| Abha | 94.3194% | 95.1389% |
+| All users | 92.8500% | 92.9722% |
+
+On the 1,304-state screening catalog, a single satellite can serve at most
+0.916667 eligible users on average, even if it always chooses the region with
+the most eligible users. Adding ten such individual maxima gives a relaxed
+**9.1667% availability upper bound on that sampled catalog**. This calculation
+ignores overlapping service and separation constraints and even relaxes the
+actual expected-packet allocator. It is an optimistic catalog bound, not a
+continuous-angle, all-time or general hardware capacity theorem.
+
+`tools/optimize_planes.py` preserves a resumable temporary catalog and writes a
+review-only trial by default. Its separate `--adopt` path requires exact overall
+improvement and regional non-worsening. The reported run used 6,000 proposals,
+60-second screening and 12 retained grid finalists plus diverse random
+finalists. No baseline or active orbital data was replaced by this rejected
+experiment.

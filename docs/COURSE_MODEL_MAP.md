@@ -45,7 +45,7 @@ For a fixed allocation interval of duration $\Delta$, model a user's unique
 packet arrivals as
 
 \[
-A_u\sim\operatorname{Poisson}$\mu_u$,\qquad
+A_u\sim\operatorname{Poisson}(\mu_u),\qquad
 \mu_u=\int_t^{t+\Delta}\lambda_u(\tau)\,d\tau.
 \]
 
