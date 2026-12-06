@@ -60,14 +60,14 @@ class Evaluator:
   return dict(sampled_separation_guard_passed=bool(v[0]>=0),minimum_user_availability=float(v[0]),maximum_user_gap_s=float(v[1]*86400),mean_availability=float(v[2]),regional_mean_availability=v[3:8].tolist(),mean_expected_exchange=float(v[8]),regional_mean_expected_exchange=v[9:14].tolist())
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--output',default='/tmp/falak-inclination-probe.json');ap.add_argument('--finalists',type=int,default=8);args=ap.parse_args()
- begin=time.time();model=Model();active=json.loads((ROOT/'data/orbit-design.json').read_text());old=json.loads(Path('/tmp/new-allocation-baseline-audit.json').read_text())['baseline']
+ ap=argparse.ArgumentParser();ap.add_argument('--output',required=True);ap.add_argument('--baseline-audit',required=True,type=Path);ap.add_argument('--protected-designs',required=True,type=Path);ap.add_argument('--joint-designs',required=True,type=Path);ap.add_argument('--finalists',type=int,default=8);args=ap.parse_args()
+ begin=time.time();model=Model();active=json.loads((ROOT/'data/orbit-design.json').read_text());old=json.loads(args.baseline_audit.read_text())['baseline']
  assert all(abs(float(r['MEAN_MOTION'])-14.8)<1e-8 for r in model.rows)
  floors=np.array([r['mean_availability']for r in old['regions']]);expected_floor=old['mean_expected_exchange'];maxgap=old['maximum_observed_gap_s']
  designs=[dict(name='active',raan_deg=active.get('raan_deg',model.raans.tolist()),mean_anomaly_deg=active['mean_anomaly_deg'])]
- protected=json.loads(Path('/tmp/falak-protected-orbits-2.json').read_text())['candidate']
+ protected=json.loads(args.protected_designs.read_text())['candidate']
  designs.extend(dict(name=f'protected-{i}',raan_deg=r['raan_deg'],mean_anomaly_deg=r['mean_anomaly_deg']) for i,r in enumerate(protected[1:3],1))
- joint=json.loads(Path('/tmp/falak-joint-orbit-candidates.json').read_text())['candidates']
+ joint=json.loads(args.joint_designs.read_text())['candidates']
  designs.extend(dict(name=f'joint-{i}',raan_deg=r['raan_deg'],mean_anomaly_deg=r['mean_anomaly_deg'])for i,r in enumerate(joint[1:4],1))
  def propagate(design,inclination,step):
   _,jd,rot=model.times_rotation(step)
