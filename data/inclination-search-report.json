@@ -1,0 +1,791 @@
+{
+  "schema": 1,
+  "id": "deterministic-inclination-feasibility-20261206",
+  "enabled": false,
+  "adopted": false,
+  "source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "users_sha256": "6557aa0cd8bf79cc9bf1788b80f81f4e652fb6b9ee1f6c9a2908b65321dafbe6",
+  "active_design_id": "phase-search-20261206",
+  "target": {
+    "minimum_each_user_availability_fraction": 0.95,
+    "maximum_each_user_outage_fraction": 0.05,
+    "geometric_coverage_floor_fraction": 0.9
+  },
+  "method": "Deterministic inclination/phase grid; continuous RAAN interval-overlap maximization; regional envelope and union bounds",
+  "numerical_boundary_tolerance": {
+    "cosine_outward": 1e-12,
+    "purpose": "Conservative inclusion of touching interval endpoints"
+  },
+  "grid": {
+    "inclination_step_deg": 2.5,
+    "phase_step_deg": 5.0,
+    "inclination_range_deg": [
+      0,
+      180
+    ],
+    "phase_range_deg": [
+      0,
+      360
+    ],
+    "configurations": 5256,
+    "sgp4_errors": 0
+  },
+  "evaluation": {
+    "epoch": "2000-01-01T00:45:45Z",
+    "duration_s": 86400,
+    "step_s": 10,
+    "samples": 8640,
+    "sample_interval": "[0,86400)"
+  },
+  "fixed_inputs": {
+    "mean_motion_rev_day": 14.8,
+    "eccentricity": 1e-07,
+    "satellite_count": 10,
+    "settings": {
+      "minElevation": 5,
+      "beamwidth": 8.832,
+      "threshold": 3,
+      "copies": 4,
+      "target": 0.95,
+      "sigma": 1.5,
+      "tau": 20,
+      "seed": 2026
+    },
+    "note": "All source elements except tested inclination, RAAN and phase remain fixed. No altitude or RF setting changes."
+  },
+  "rf_range_bound": {
+    "ul_boresight_max_range_km": 1830.738427488453,
+    "dl_boresight_max_range_km": 1370.6253417586615,
+    "limiting_max_range_km": 1370.6253417586615,
+    "bottleneck": "downlink",
+    "snr_threshold_db": 3
+  },
+  "regions": [
+    {
+      "index": 0,
+      "name": "Riyadh",
+      "users": 30,
+      "envelope_radius_km": 6.538633758770232,
+      "geometry_bound": {
+        "available_samples": 476,
+        "single_satellite_availability_fraction": 0.055092592592592596,
+        "ten_satellite_union_upper_bound_fraction": 0.5509259259259259,
+        "inclination_deg": 35.0,
+        "mean_anomaly_deg": 0.0,
+        "raan_deg": 130.5522073538046
+      },
+      "rf_bound": {
+        "available_samples": 190,
+        "single_satellite_availability_fraction": 0.02199074074074074,
+        "ten_satellite_union_upper_bound_fraction": 0.2199074074074074,
+        "inclination_deg": 30.0,
+        "mean_anomaly_deg": 0.0,
+        "raan_deg": 105.75319076900297
+      }
+    },
+    {
+      "index": 1,
+      "name": "Jeddah",
+      "users": 25,
+      "envelope_radius_km": 6.494182296076106,
+      "geometry_bound": {
+        "available_samples": 497,
+        "single_satellite_availability_fraction": 0.05752314814814815,
+        "ten_satellite_union_upper_bound_fraction": 0.5752314814814815,
+        "inclination_deg": 30.0,
+        "mean_anomaly_deg": 5.0,
+        "raan_deg": 122.55402070984321
+      },
+      "rf_bound": {
+        "available_samples": 196,
+        "single_satellite_availability_fraction": 0.022685185185185187,
+        "ten_satellite_union_upper_bound_fraction": 0.22685185185185186,
+        "inclination_deg": 25.0,
+        "mean_anomaly_deg": 0.0,
+        "raan_deg": 98.80350653169747
+      }
+    },
+    {
+      "index": 2,
+      "name": "Madinah",
+      "users": 15,
+      "envelope_radius_km": 5.3789997995595,
+      "geometry_bound": {
+        "available_samples": 477,
+        "single_satellite_availability_fraction": 0.05520833333333333,
+        "ten_satellite_union_upper_bound_fraction": 0.5520833333333334,
+        "inclination_deg": 35.0,
+        "mean_anomaly_deg": 0.0,
+        "raan_deg": 123.87103613463614
+      },
+      "rf_bound": {
+        "available_samples": 190,
+        "single_satellite_availability_fraction": 0.02199074074074074,
+        "ten_satellite_union_upper_bound_fraction": 0.2199074074074074,
+        "inclination_deg": 30.0,
+        "mean_anomaly_deg": 0.0,
+        "raan_deg": 100.57029032293173
+      }
+    },
+    {
+      "index": 3,
+      "name": "Dammam",
+      "users": 20,
+      "envelope_radius_km": 4.173279121293326,
+      "geometry_bound": {
+        "available_samples": 466,
+        "single_satellite_availability_fraction": 0.05393518518518518,
+        "ten_satellite_union_upper_bound_fraction": 0.5393518518518519,
+        "inclination_deg": 37.5,
+        "mean_anomaly_deg": 5.0,
+        "raan_deg": 132.5895120278636
+      },
+      "rf_bound": {
+        "available_samples": 186,
+        "single_satellite_availability_fraction": 0.021527777777777778,
+        "ten_satellite_union_upper_bound_fraction": 0.2152777777777778,
+        "inclination_deg": 32.5,
+        "mean_anomaly_deg": 0.0,
+        "raan_deg": 107.89721178469682
+      }
+    },
+    {
+      "index": 4,
+      "name": "Abha",
+      "users": 10,
+      "envelope_radius_km": 2.425597321658281,
+      "geometry_bound": {
+        "available_samples": 515,
+        "single_satellite_availability_fraction": 0.05960648148148148,
+        "ten_satellite_union_upper_bound_fraction": 0.5960648148148148,
+        "inclination_deg": 25.0,
+        "mean_anomaly_deg": 0.0,
+        "raan_deg": 127.63715466148234
+      },
+      "rf_bound": {
+        "available_samples": 202,
+        "single_satellite_availability_fraction": 0.02337962962962963,
+        "ten_satellite_union_upper_bound_fraction": 0.2337962962962963,
+        "inclination_deg": 22.5,
+        "mean_anomaly_deg": 0.0,
+        "raan_deg": 101.38861066620188
+      }
+    }
+  ],
+  "active_actual_audit": {
+    "mean_availability_fraction": 0.07178356481481482,
+    "worst_user_availability_fraction": 0.03009259259259259,
+    "best_user_availability_fraction": 0.09814814814814815,
+    "users": [
+      {
+        "id": 1,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16064814814814815
+      },
+      {
+        "id": 2,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16087962962962962
+      },
+      {
+        "id": 3,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.1607638888888889
+      },
+      {
+        "id": 4,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16087962962962962
+      },
+      {
+        "id": 5,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16064814814814815
+      },
+      {
+        "id": 6,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16064814814814815
+      },
+      {
+        "id": 7,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.1607638888888889
+      },
+      {
+        "id": 8,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16064814814814815
+      },
+      {
+        "id": 9,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16087962962962962
+      },
+      {
+        "id": 10,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16087962962962962
+      },
+      {
+        "id": 11,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16087962962962962
+      },
+      {
+        "id": 12,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16064814814814815
+      },
+      {
+        "id": 13,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16087962962962962
+      },
+      {
+        "id": 14,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16064814814814815
+      },
+      {
+        "id": 15,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16041666666666668
+      },
+      {
+        "id": 16,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16064814814814815
+      },
+      {
+        "id": 17,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.1605324074074074
+      },
+      {
+        "id": 18,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16064814814814815
+      },
+      {
+        "id": 19,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16041666666666668
+      },
+      {
+        "id": 20,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16041666666666668
+      },
+      {
+        "id": 21,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16064814814814815
+      },
+      {
+        "id": 22,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16099537037037037
+      },
+      {
+        "id": 23,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16099537037037037
+      },
+      {
+        "id": 24,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16087962962962962
+      },
+      {
+        "id": 25,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.1605324074074074
+      },
+      {
+        "id": 26,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16087962962962962
+      },
+      {
+        "id": 27,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16041666666666668
+      },
+      {
+        "id": 28,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.1607638888888889
+      },
+      {
+        "id": 29,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.1607638888888889
+      },
+      {
+        "id": 30,
+        "region_index": 0,
+        "availability_fraction": 0.07696759259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16087962962962962
+      },
+      {
+        "id": 31,
+        "region_index": 1,
+        "availability_fraction": 0.0980324074074074,
+        "optimistic_any_satellite_eligible_fraction": 0.1806712962962963
+      },
+      {
+        "id": 32,
+        "region_index": 1,
+        "availability_fraction": 0.09791666666666667,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 33,
+        "region_index": 1,
+        "availability_fraction": 0.09791666666666667,
+        "optimistic_any_satellite_eligible_fraction": 0.18078703703703702
+      },
+      {
+        "id": 34,
+        "region_index": 1,
+        "availability_fraction": 0.09814814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.18078703703703702
+      },
+      {
+        "id": 35,
+        "region_index": 1,
+        "availability_fraction": 0.09791666666666667,
+        "optimistic_any_satellite_eligible_fraction": 0.18113425925925927
+      },
+      {
+        "id": 36,
+        "region_index": 1,
+        "availability_fraction": 0.09791666666666667,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 37,
+        "region_index": 1,
+        "availability_fraction": 0.09791666666666667,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 38,
+        "region_index": 1,
+        "availability_fraction": 0.0980324074074074,
+        "optimistic_any_satellite_eligible_fraction": 0.18078703703703702
+      },
+      {
+        "id": 39,
+        "region_index": 1,
+        "availability_fraction": 0.09791666666666667,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 40,
+        "region_index": 1,
+        "availability_fraction": 0.0980324074074074,
+        "optimistic_any_satellite_eligible_fraction": 0.18090277777777777
+      },
+      {
+        "id": 41,
+        "region_index": 1,
+        "availability_fraction": 0.0980324074074074,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 42,
+        "region_index": 1,
+        "availability_fraction": 0.09745370370370371,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 43,
+        "region_index": 1,
+        "availability_fraction": 0.09756944444444444,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 44,
+        "region_index": 1,
+        "availability_fraction": 0.09745370370370371,
+        "optimistic_any_satellite_eligible_fraction": 0.18125
+      },
+      {
+        "id": 45,
+        "region_index": 1,
+        "availability_fraction": 0.09733796296296296,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 46,
+        "region_index": 1,
+        "availability_fraction": 0.09745370370370371,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 47,
+        "region_index": 1,
+        "availability_fraction": 0.09733796296296296,
+        "optimistic_any_satellite_eligible_fraction": 0.18090277777777777
+      },
+      {
+        "id": 48,
+        "region_index": 1,
+        "availability_fraction": 0.09791666666666667,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 49,
+        "region_index": 1,
+        "availability_fraction": 0.0980324074074074,
+        "optimistic_any_satellite_eligible_fraction": 0.18113425925925927
+      },
+      {
+        "id": 50,
+        "region_index": 1,
+        "availability_fraction": 0.09791666666666667,
+        "optimistic_any_satellite_eligible_fraction": 0.18113425925925927
+      },
+      {
+        "id": 51,
+        "region_index": 1,
+        "availability_fraction": 0.09791666666666667,
+        "optimistic_any_satellite_eligible_fraction": 0.18113425925925927
+      },
+      {
+        "id": 52,
+        "region_index": 1,
+        "availability_fraction": 0.09814814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.18125
+      },
+      {
+        "id": 53,
+        "region_index": 1,
+        "availability_fraction": 0.09745370370370371,
+        "optimistic_any_satellite_eligible_fraction": 0.18113425925925927
+      },
+      {
+        "id": 54,
+        "region_index": 1,
+        "availability_fraction": 0.09733796296296296,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 55,
+        "region_index": 1,
+        "availability_fraction": 0.09733796296296296,
+        "optimistic_any_satellite_eligible_fraction": 0.18101851851851852
+      },
+      {
+        "id": 56,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16273148148148148
+      },
+      {
+        "id": 57,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16296296296296298
+      },
+      {
+        "id": 58,
+        "region_index": 2,
+        "availability_fraction": 0.030324074074074073,
+        "optimistic_any_satellite_eligible_fraction": 0.16296296296296298
+      },
+      {
+        "id": 59,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16284722222222223
+      },
+      {
+        "id": 60,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16261574074074073
+      },
+      {
+        "id": 61,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16284722222222223
+      },
+      {
+        "id": 62,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16261574074074073
+      },
+      {
+        "id": 63,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.1625
+      },
+      {
+        "id": 64,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16261574074074073
+      },
+      {
+        "id": 65,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16261574074074073
+      },
+      {
+        "id": 66,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16261574074074073
+      },
+      {
+        "id": 67,
+        "region_index": 2,
+        "availability_fraction": 0.03009259259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16296296296296298
+      },
+      {
+        "id": 68,
+        "region_index": 2,
+        "availability_fraction": 0.03009259259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16296296296296298
+      },
+      {
+        "id": 69,
+        "region_index": 2,
+        "availability_fraction": 0.03009259259259259,
+        "optimistic_any_satellite_eligible_fraction": 0.16296296296296298
+      },
+      {
+        "id": 70,
+        "region_index": 2,
+        "availability_fraction": 0.030439814814814815,
+        "optimistic_any_satellite_eligible_fraction": 0.16284722222222223
+      },
+      {
+        "id": 71,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15243055555555557
+      },
+      {
+        "id": 72,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15231481481481482
+      },
+      {
+        "id": 73,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15243055555555557
+      },
+      {
+        "id": 74,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15231481481481482
+      },
+      {
+        "id": 75,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.1525462962962963
+      },
+      {
+        "id": 76,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15266203703703704
+      },
+      {
+        "id": 77,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15243055555555557
+      },
+      {
+        "id": 78,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15243055555555557
+      },
+      {
+        "id": 79,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.1525462962962963
+      },
+      {
+        "id": 80,
+        "region_index": 3,
+        "availability_fraction": 0.07025462962962963,
+        "optimistic_any_satellite_eligible_fraction": 0.15208333333333332
+      },
+      {
+        "id": 81,
+        "region_index": 3,
+        "availability_fraction": 0.07025462962962963,
+        "optimistic_any_satellite_eligible_fraction": 0.15208333333333332
+      },
+      {
+        "id": 82,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15231481481481482
+      },
+      {
+        "id": 83,
+        "region_index": 3,
+        "availability_fraction": 0.07037037037037037,
+        "optimistic_any_satellite_eligible_fraction": 0.15219907407407407
+      },
+      {
+        "id": 84,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15243055555555557
+      },
+      {
+        "id": 85,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.1527777777777778
+      },
+      {
+        "id": 86,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.1528935185185185
+      },
+      {
+        "id": 87,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.1528935185185185
+      },
+      {
+        "id": 88,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.1528935185185185
+      },
+      {
+        "id": 89,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.15243055555555557
+      },
+      {
+        "id": 90,
+        "region_index": 3,
+        "availability_fraction": 0.07060185185185185,
+        "optimistic_any_satellite_eligible_fraction": 0.1525462962962963
+      },
+      {
+        "id": 91,
+        "region_index": 4,
+        "availability_fraction": 0.05590277777777778,
+        "optimistic_any_satellite_eligible_fraction": 0.19027777777777777
+      },
+      {
+        "id": 92,
+        "region_index": 4,
+        "availability_fraction": 0.05590277777777778,
+        "optimistic_any_satellite_eligible_fraction": 0.19027777777777777
+      },
+      {
+        "id": 93,
+        "region_index": 4,
+        "availability_fraction": 0.05590277777777778,
+        "optimistic_any_satellite_eligible_fraction": 0.19027777777777777
+      },
+      {
+        "id": 94,
+        "region_index": 4,
+        "availability_fraction": 0.05590277777777778,
+        "optimistic_any_satellite_eligible_fraction": 0.19016203703703705
+      },
+      {
+        "id": 95,
+        "region_index": 4,
+        "availability_fraction": 0.05578703703703704,
+        "optimistic_any_satellite_eligible_fraction": 0.19016203703703705
+      },
+      {
+        "id": 96,
+        "region_index": 4,
+        "availability_fraction": 0.05578703703703704,
+        "optimistic_any_satellite_eligible_fraction": 0.19016203703703705
+      },
+      {
+        "id": 97,
+        "region_index": 4,
+        "availability_fraction": 0.055671296296296295,
+        "optimistic_any_satellite_eligible_fraction": 0.1900462962962963
+      },
+      {
+        "id": 98,
+        "region_index": 4,
+        "availability_fraction": 0.05590277777777778,
+        "optimistic_any_satellite_eligible_fraction": 0.19039351851851852
+      },
+      {
+        "id": 99,
+        "region_index": 4,
+        "availability_fraction": 0.055671296296296295,
+        "optimistic_any_satellite_eligible_fraction": 0.19016203703703705
+      },
+      {
+        "id": 100,
+        "region_index": 4,
+        "availability_fraction": 0.05590277777777778,
+        "optimistic_any_satellite_eligible_fraction": 0.19016203703703705
+      }
+    ]
+  },
+  "interpretation": "Each user is bounded by its regional envelope. For any ten satellites from the tested inclination/phase family, even independently optimal continuous RAANs cannot exceed the reported union bound. Beam limits, overlap, scheduling and separation are relaxed.",
+  "continuous_angle_scope": "RAAN is maximized continuously at the sampled times. Inclination and mean anomaly remain a finite deterministic grid; this is not a certified global bound over all continuous angles.",
+  "limitations": [
+    "Bounds use 10-second samples, not continuous time.",
+    "No random proposals or stochastic orbital motion.",
+    "The regional envelope deliberately increases the admissible range to cover all stored users.",
+    "No new constellation is adopted; active source data and configuration remain unchanged."
+  ],
+  "runtime_seconds": 98.742
+}

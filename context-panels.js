@@ -1,5 +1,5 @@
 const names={
- orbits:{title:'Orbital design',concept:'UNIFORM · EXPECTED VALUE',tabs:['phases'],first:'phases'},
+ orbits:{title:'Orbital design',concept:'BERNOULLI · EXPECTED VALUE',tabs:['phases'],first:'phases'},
  satellite:{title:'Satellite link',concept:'SNR · SIGNAL STATISTICS',tabs:['distribution','remaining','signal'],first:'distribution'},
  users:{title:'Regional users',concept:'CATEGORICAL PMF',tabs:['users'],first:'users'},
  packets:{title:'Packet delivery',concept:'BERNOULLI · BINOMIAL',tabs:['packet','spectrum'],first:'packet'},
@@ -56,6 +56,13 @@ export class ContextPanels{
   element('insightOrbitValue').textContent=metric?`+${((metric.baseline.outage_fraction-metric.optimized.outage_fraction)*100).toFixed(2)} pp`:'10 satellites';
   element('insightOrbitDetail').textContent=metric?'24 h availability gain · default RF':'Active orbital design';
   element('insightOrbitStatus').textContent=design?.enabled?'Adopted':'Recorded';
+  const study=this.sim.availabilityStudy;
+  if(study){
+   element('insightOrbitValue').textContent=percent(study.baseline.minimum_user_availability);
+   element('insightOrbitDetail').textContent='Lowest user availability · 24 h · default RF';
+   element('insightOrbitStatus').textContent='Target 95%';
+  }
+
   const r=this.analysis.result,j=r?.joint,valid=r?.selection.region===s.region&&r?.selection.period===this.analysis.period&&r?.selection.triple[0]===s.sat;
   const recommendation=valid?this.analysis.recommended:null;
   element('insightHandoverValue').textContent=recommendation==null?(valid?(j?.absent?'No backup':'Not required'):'Evaluating…'):m.satellites[recommendation].name;

@@ -1,64 +1,223 @@
-/* Results live with their objects; lecture-style plots open only on request. */
+/* FALAK contextual research surfaces. Category accents do not encode service status. */
+:root{
+ --falak-space:#03060a;
+ --falak-surface:#0b121c;
+ --falak-edge:#7890aa35;
+ --falak-white:#edf3fa;
+ --falak-muted:#a0afc1;
+ --falak-blue:#8bbfff;
+ --falak-mint:#9aebc4;
+ --falak-gold:#e9ca82;
+ --falak-coral:#eda69e;
+}
+body{background-color:var(--falak-space);color:var(--falak-white);background-image:radial-gradient(circle at 21% 38%,#d9e7ff91 .6px,transparent .95px),radial-gradient(circle at 77% 63%,#c4daff61 .65px,transparent 1px),radial-gradient(circle at 42% 17%,#edf4ff70 .45px,transparent .8px);background-size:197px 223px,317px 281px,419px 379px;background-position:0 0,49px 79px,115px 36px}
+.app-header{background:#050910ed;border-bottom-color:#7990b331}
+.primary-nav button{color:#a8b6ca}
+.primary-nav button.active{color:#b7f2d4}
+.primary-nav button.active:after{height:2px;background:#9aebc4}
 .dashboard-page{min-height:0;padding-bottom:88px}
 .mission-hero{height:max(510px,calc(100dvh - 350px));min-height:510px}
-.decision-strip{padding:0 26px 18px;max-width:1900px;margin:0 auto}
-.decision-strip-header{display:flex;justify-content:space-between;align-items:center;padding:0 1px 11px;color:#8fa79a;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
-.decision-strip-header label{display:flex;align-items:center;gap:10px;letter-spacing:0;text-transform:none;font-size:12px}
-.decision-strip-header select{min-height:28px;padding:3px 9px;font-size:12px}
-.decision-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.decision-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;position:relative;gap:9px;min-width:0;min-height:120px;padding:15px 18px;border:1px solid #7ca68b3b;border-radius:12px;background:#0b1612e8;color:#e4f0e9;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
-.decision-card:hover{border-color:#a4edbf;background:#13241b;transform:translateY(-2px)}
-.decision-card:focus-visible,.context-trigger:focus-visible{outline:2px solid #b0f5ca;outline-offset:3px}
-.decision-topline{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:12px;font-weight:500;color:#c6dfd1}
-.decision-topline svg{width:16px;height:16px;stroke:#99d7b0;stroke-width:1.3;fill:none;flex:none}
-.decision-topline>span:first-child{display:flex;align-items:center;gap:7px}
-.decision-badge{font-size:9px;letter-spacing:.6px;padding:3px 6px;border-radius:4px;background:#9aefbd10;color:#a7cbb4;font-weight:400}
-.decision-value{font-size:27px;line-height:1.1;letter-spacing:-.6px;font-weight:550;min-height:30px;color:#e5f3e9}
-.decision-value.applied{color:#a4edbf}
-.decision-detail{font-size:10px;letter-spacing:.05px;color:#91aa9a;line-height:1.5;white-space:normal;padding-right:12px}
-.decision-arrow{position:absolute;bottom:13px;right:14px;font-size:16px;color:#8ab99b}
-.mission-totals button{appearance:none;border:0;padding:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
-.mission-totals button:hover dd{color:#b6f5cd}
-.mission-totals [data-insight]{cursor:pointer;border-radius:5px}
-.mission-totals [data-insight]:hover dd{color:#b6f5cd}
-.mission-totals [data-insight]:focus-visible{outline:2px solid #b0f5ca;outline-offset:5px}
-.region-tools button.context-trigger{display:flex;align-items:center;justify-content:center;width:27px;border:1px solid #64847144;border-radius:5px;background:#14261b}
+.hero-heading .overline{color:#9bb7db;letter-spacing:1.7px;font-size:11px}
+.hero-heading h1{font-weight:560;letter-spacing:-1.25px;color:#f1f5fb}
+.hero-heading #regionSummary,.mission-totals dt{color:#a7b6c9}
+.mission-totals dd{color:#eef4fc;font-variant-numeric:tabular-nums}
+.heading-dot{color:var(--falak-mint)}
+.camera-controls button{background:#101a28dc;border-color:#718fb13f;color:#c1cfe0;border-radius:8px}
+.camera-controls button:hover{background:#192b3d;border-color:#88b6e882}
+.scene-legend button{background:#0a121fe8;border-color:#5b719543;color:#bfcbdd}
+.scene-legend button.active{background:#172437;border-color:var(--satellite-color,#9aebc4)}
+.scene-instructions{color:#96a7bd}
+.satellite-panel{background:#0c1420ec;border-color:#759acb48;box-shadow:0 12px 35px #0003}
+.satellite-panel .overline{color:#9bb8df;font-size:10px;letter-spacing:1.6px}
+.satellite-viewport{background:#07101b;border:1px solid #7b9dc329;border-radius:10px}
+.satellite-panel .orbit-facts span,.satellite-panel .coordinate-line span,.satellite-panel .satellite-users span,.satellite-panel .radio-row span{color:#9dacc3}
+.satellite-panel .orbit-facts strong,.satellite-panel .coordinate-line strong,.satellite-panel .radio-row strong{color:#e2ebf8}
+.satellite-panel .distribution-link{background:#12263a;border-color:#84baff5c;color:#c3e0ff;font-size:12px;min-height:34px}
+.satellite-panel .distribution-link:hover{background:#1b3550;border-color:#8bbfff}
+.mission-hero .instrument-deck .region-panel{background:#0c1718eb;border-color:#79b49b45;box-shadow:0 12px 35px #0003}
+.region-panel .instrument-heading h2{color:#dfefe9}
+.region-tools button.context-trigger{display:flex;align-items:center;justify-content:center;width:29px;height:29px;border:1px solid #7cba9c55;border-radius:7px;background:#18332a;color:#b7eed1}
 .region-tools button.context-trigger svg{width:16px;height:16px}
 #userMap{cursor:pointer}
+.timeline-bar{background:#080e18f5;border-color:#6e89b13b}
+.timeline-bar .play-button{background:#a4eec8;color:#10291d}
+.timeline-bar .speed-control select{background:#142135;border-color:#667fa35e;color:#dce6f5}
+
+/* Four compact launchers. Color identifies the model, never a favorable result. */
+.decision-strip{padding:0 26px 20px;max-width:1900px;margin:0 auto}
+.decision-strip-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 1px 12px;color:#b5c2d4;font-size:10px;font-weight:600;letter-spacing:1.65px;text-transform:uppercase}
+.decision-strip-header>span{display:flex;align-items:center;gap:10px}
+.decision-strip-header>span:before{content:"";display:block;width:20px;height:1px;background:#9aebc4}
+.decision-strip-header label{display:flex;align-items:center;gap:10px;color:#9eaec3;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none}
+.decision-strip-header select{min-height:30px;padding:4px 10px;background:#0c1522;border-color:#7390b141;color:#dce8f5;font-size:12px}
+.decision-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.decision-card{
+ --card-accent:var(--falak-blue);--card-rgb:139,191,255;
+ display:flex;flex-direction:column;align-items:stretch;position:relative;min-width:0;min-height:140px;gap:10px;overflow:hidden;
+ padding:18px 19px 17px;text-align:left;border:1px solid rgba(var(--card-rgb),.24);border-radius:13px;
+ background:linear-gradient(115deg,rgba(var(--card-rgb),.075),transparent 76%),#0b111a;
+ color:var(--falak-white);cursor:pointer;box-shadow:0 10px 26px #0002;
+ transition:border-color .18s,background-color .18s,box-shadow .18s;
+}
+.decision-card[data-insight=users]{--card-accent:var(--falak-mint);--card-rgb:154,235,196}
+.decision-card[data-insight=packets]{--card-accent:var(--falak-gold);--card-rgb:233,202,130}
+.decision-card[data-insight=handover]{--card-accent:var(--falak-coral);--card-rgb:237,166,158}
+.decision-card:before{content:"";position:absolute;left:19px;right:19px;top:0;height:2px;background:var(--card-accent);opacity:.8}
+.decision-card:hover{border-color:rgba(var(--card-rgb),.7);background-color:#101a25;box-shadow:0 12px 32px #0004}
+.decision-card:focus-visible,.context-trigger:focus-visible{outline:2px solid var(--card-accent,#9aebc4);outline-offset:4px}
+.decision-topline{display:flex;align-items:center;justify-content:space-between;gap:9px;color:#d9e4f1;font-size:13px;font-weight:550;line-height:1.35}
+.decision-topline>span:first-child{display:flex;align-items:center;gap:8px}
+.decision-topline svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--card-accent);stroke-width:1.35}
+.decision-badge{flex:none;padding:4px 7px;border:1px solid rgba(var(--card-rgb),.2);border-radius:5px;background:rgba(var(--card-rgb),.07);color:var(--card-accent);font-size:9px;font-weight:500;letter-spacing:.3px;white-space:nowrap}
+.decision-value,.decision-value.applied{min-height:35px;color:#edf4fc;font-size:clamp(25px,2.15vw,34px);font-weight:580;line-height:1.15;letter-spacing:-.65px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.decision-detail{padding-right:28px;color:#a9b8cc;font-size:11px;line-height:1.55;letter-spacing:.03px;white-space:normal}
+.decision-arrow{position:absolute;right:16px;bottom:17px;display:grid;place-items:center;width:22px;height:22px;border:1px solid rgba(var(--card-rgb),.2);border-radius:6px;color:var(--card-accent)}
+.decision-arrow svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5}
+.mission-totals button{appearance:none;border:0;padding:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.mission-totals [data-insight]{cursor:pointer;border-radius:5px}
+.mission-totals [data-insight]:hover dd,.mission-totals button:hover dd{color:#bcecd8}
+.mission-totals [data-insight]:focus-visible{outline:2px solid #a8d5ff;outline-offset:5px}
+
+/* One research surface. Large paired plots keep familiar lecture axes. */
 .analysis-open{overflow:hidden}
-.analysis-dialog{width:min(1230px,94vw);max-width:94vw;max-height:90dvh;padding:0;border:1px solid #77988870;border-radius:16px;background:#07100d;color:#e4f0e9;box-shadow:0 30px 120px #000b;overflow:auto;scrollbar-width:thin;scrollbar-color:#4d6c5c #07100d}
-.analysis-dialog::backdrop{background:#000b;backdrop-filter:blur(7px)}
-.analysis-dialog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:22px 27px 18px;border-bottom:1px solid #6c907b36;position:sticky;top:0;z-index:3;background:#09130ff5;backdrop-filter:blur(10px)}
-.analysis-dialog-header h2{font-size:27px;line-height:1.3;font-weight:550;letter-spacing:-.5px;margin:3px 0 6px}
-.analysis-dialog-header .overline{font-size:10px;color:#d8c777;letter-spacing:1.5px}
-.analysis-dialog-header p{font-size:11px;color:#93ab9e;margin:0}
-#closeAnalysis{width:34px;height:34px;min-width:34px;border:1px solid #789b813f;border-radius:8px;background:#13261a;color:#c9edd6;cursor:pointer;font-size:24px;line-height:1}
-.analysis-dialog .probability-dashboard{padding:16px 26px 8px;max-width:none;margin:0}
+.analysis-dialog{
+ --analysis-accent:var(--falak-blue);--analysis-rgb:139,191,255;
+ width:min(1280px,94vw);max-width:94vw;max-height:90dvh;padding:0;
+ border:1px solid #7f9bb05e;border-radius:16px;background:#080e17;color:var(--falak-white);
+ box-shadow:0 32px 120px #000b;overflow:auto;scrollbar-width:thin;scrollbar-color:#50647c #080e17;
+}
+.analysis-dialog[data-context=users]{--analysis-accent:var(--falak-mint);--analysis-rgb:154,235,196}
+.analysis-dialog[data-context=packets]{--analysis-accent:var(--falak-gold);--analysis-rgb:233,202,130}
+.analysis-dialog[data-context=handover]{--analysis-accent:var(--falak-coral);--analysis-rgb:237,166,158}
+.analysis-dialog::backdrop{background:#01040bc9;backdrop-filter:blur(7px)}
+.analysis-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;position:sticky;top:0;z-index:3;padding:23px 29px 20px;border-bottom:1px solid #7c95b335;border-top:3px solid var(--analysis-accent);background:#0b1421fa;backdrop-filter:blur(10px)}
+.analysis-dialog-header h2{margin:4px 0 7px;color:#f0f5fc;font-size:29px;font-weight:570;line-height:1.3;letter-spacing:-.6px}
+.analysis-dialog-header .overline{color:var(--analysis-accent);font-size:10px;font-weight:550;letter-spacing:1.7px}
+.analysis-dialog-header p{margin:0;color:#a3b4cc;font-size:12px;line-height:1.5}
+#closeAnalysis{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid #7e9aba44;border-radius:9px;background:#142033;color:#d7e5f4;font-size:25px;line-height:1;cursor:pointer}
+#closeAnalysis:hover{border-color:#b4d2f4;background:#1d3048}
+.analysis-dialog .probability-dashboard{max-width:none;margin:0;padding:16px 29px 10px}
 .analysis-dialog .analysis-heading{margin:0;justify-content:flex-end}
 .analysis-dialog .analysis-heading h2{display:none}
-.analysis-dialog .prob-actions button{font-size:10px;padding:5px 10px}
-.analysis-dialog .prob-filters{margin-top:10px;gap:14px;font-size:12px;padding:12px 0}
-.analysis-dialog .prob-filters label{font-size:11px;gap:7px}
-.analysis-dialog .prob-filters select{font-size:12px;min-width:95px;min-height:32px}
+.analysis-dialog .prob-actions{gap:7px}
+.analysis-dialog .prob-actions button{padding:6px 11px;border-color:#7a93b245;background:#111e2f;color:#bfcfe5;font-size:10px;font-weight:500;letter-spacing:.6px}
+.analysis-dialog .prob-filters{margin:10px 0 13px;padding:13px 0;gap:15px;border-color:#7e95b22e;font-size:12px}
+.analysis-dialog .prob-filters label{gap:7px;color:#aabbd1;font-size:11px}
+.analysis-dialog select,.analysis-dialog input[type=number]{background:#101c2c;border-color:#768fa650;color:#e4edf9;border-radius:7px;min-height:35px}
+.analysis-dialog select option{background:#101c2c}
+.analysis-dialog .prob-filters select{min-width:95px;font-size:12px}
 .analysis-dialog #probPeriod{min-width:150px}
-.analysis-dialog .prob-card{border:0;background:transparent;border-radius:0;padding:14px 0 5px}
-.analysis-dialog .prob-card-heading h3{font-size:20px}
-.analysis-dialog .prob-card-heading>span{font-size:10px}
-.analysis-dialog .lecture-chart{max-height:none;min-height:0;width:100%}
-.analysis-dialog .lecture-chart text{font-size:14px}
-.analysis-dialog .lecture-chart .axis-label{font-size:15px}
+.analysis-dialog #summaryStatus{color:#9eafc5;font-size:11px;line-height:1.5}
+.analysis-dialog .probability-dashboard button{background:#142437;border-color:#7796ba4d;color:#c6dcf3;min-height:34px}
+.analysis-dialog .probability-dashboard button:hover{background:#1e344c;border-color:#98bbdf}
+.analysis-dialog .probability-dashboard button:focus-visible{outline-color:var(--analysis-accent)}
+.analysis-dialog .probability-dashboard .mint-button{background:var(--analysis-accent);border-color:var(--analysis-accent);color:#0c1925;font-weight:650}
+.analysis-dialog .probability-dashboard .mint-button:hover{filter:brightness(1.1)}
+.analysis-dialog .probability-dashboard .analysis-tabs{gap:6px;border-color:#7896b62f;margin-bottom:8px}
+.analysis-dialog .probability-dashboard .analysis-tabs button{flex:none;padding:10px 14px;background:transparent;border-color:transparent;color:#aabbd2;font-size:12px}
+.analysis-dialog .probability-dashboard .analysis-tabs button.active{color:var(--analysis-accent);border-color:rgba(var(--analysis-rgb),.38);background:rgba(var(--analysis-rgb),.08)}
+.analysis-dialog .prob-card{padding:16px 0 6px;border:0;border-radius:0;background:transparent}
+.analysis-dialog .prob-card-heading{margin-bottom:17px;gap:12px}
+.analysis-dialog .prob-card-heading h3{color:#e5edf7;font-size:21px;font-weight:550;letter-spacing:-.3px}
+.analysis-dialog .prob-card-heading>span{color:var(--analysis-accent);font-size:10px;letter-spacing:.8px}
 .analysis-dialog .plot-pair{gap:20px}
-.analysis-dialog .analysis-figure figcaption{font-size:12px;padding-left:5px}
-.analysis-dialog .probability-dashboard .analysis-tabs button{flex:none;padding:11px 15px;font-size:12px}
-.analysis-dialog .analysis-method{border-top:1px solid #62866e35;padding-top:12px;margin-top:18px}
-.analysis-dialog .prob-metric strong{font-size:25px}
+.analysis-dialog .analysis-figure{min-width:0;padding:14px 10px 9px;border:1px solid #7189a12e;border-radius:10px;background:#0b1522}
+.analysis-dialog .plot-pair .analysis-figure+figure{padding:14px 10px 9px;border-left:1px solid #7189a12e}
+.analysis-dialog .analysis-figure figcaption{margin:0 0 8px;padding-left:8px;color:#c9d8ec;font-size:12px;font-weight:500;line-height:1.5}
+.analysis-dialog .lecture-chart{max-height:none;min-height:0;width:100%}
+.analysis-dialog .lecture-chart text{fill:#b5c5db;font-size:15px}
+.analysis-dialog .lecture-chart .axis-label{fill:#d7e3f3;font-size:16px}
+.analysis-dialog .lecture-chart .plot-empty{fill:#9dafc8;font-size:16px}
+.analysis-dialog .plot-axis{stroke:#adbed4;stroke-width:1}
+.analysis-dialog .plot-grid{stroke:#7e98bc26;stroke-width:1}
+.analysis-dialog .plot-legend{gap:14px;margin-top:9px;color:#b7c7dc;font-size:11px}
+.analysis-dialog .plot-legend i{height:3px;border-radius:2px}
+.analysis-dialog .prob-metrics{gap:12px;margin-top:18px}
+.analysis-dialog .prob-metric{min-height:94px;padding:14px;border-color:#7a93ac37;border-radius:9px;background:#0d1725;gap:8px}
+.analysis-dialog .prob-metric span{color:#a9bad1;font-size:12px;line-height:1.45}
+.analysis-dialog .prob-metric strong{color:#ecf3fd;font-size:27px;line-height:1.15;font-weight:550;letter-spacing:-.6px;overflow-wrap:anywhere}
+.analysis-dialog .prob-comparison{border-color:#7694b132;gap:22px;padding:16px 0;margin-top:18px}
+.analysis-dialog .prob-comparison span{color:#a4b7cf;font-size:12px;line-height:1.5}
+.analysis-dialog .prob-comparison strong{color:#dfebfa;font-size:25px;font-weight:550;overflow-wrap:anywhere}
+.analysis-dialog .prob-note,.analysis-dialog .plot-toolbar>span,.analysis-dialog .prob-bottom>span{color:#a3b3c9;font-size:12px;line-height:1.6}
+.analysis-dialog .probability-dashboard label{color:#afc0d6}
+.analysis-dialog .joint-table th,.analysis-dialog .joint-table caption,.analysis-dialog .copies-table th,.analysis-dialog .copies-table caption{color:#acbfd8}
+.analysis-dialog .joint-table td,.analysis-dialog .copies-table td{color:#e1ebf8;font-variant-numeric:tabular-nums}
+.analysis-dialog .joint-table th,.analysis-dialog .joint-table td,.analysis-dialog .copies-table th,.analysis-dialog .copies-table td{border-color:#7794b42e}
+.analysis-dialog .joint-table tbody tr:first-child td{background:#6b9cc610;color:#d4e5f7}
+.analysis-dialog .copies-table .meets-target{color:#a4eec5;background:#71cb9a13}
+.analysis-dialog .prob-model details{background:#0c1928;border-color:#7c9cbb35;padding:15px 17px}
+.analysis-dialog .prob-model summary{color:#d4e4f7;font-size:13px}
+.analysis-dialog .prob-model summary span{color:#a4b8cf}
+.analysis-dialog .analysis-method{margin-top:20px;padding-top:14px;border-top:1px solid #7d97b436;color:#9eb0c7;font-size:12px}
+.analysis-dialog .analysis-method summary{color:#c5d7eb}
+.analysis-dialog .analysis-method a{color:#a6ccf4}
+.availability-target{margin-top:22px;padding-top:20px;border-top:1px solid #7d97b436}
+.target-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#dce9f9;font-size:14px;font-weight:550}
+.target-status{padding:5px 10px;border-radius:6px;font-size:11px;letter-spacing:.3px}
+.target-status.unmet{background:#bb794219;border:1px solid #dfb27555;color:#ebc892}
+.target-status.met{background:#539f6d19;border:1px solid #89d3a355;color:#a4eec5}
+.availability-target .joint-table{overflow-x:auto}
+.availability-target .joint-table caption{text-align:left;padding:18px 0 8px;font-size:11px}
+.availability-target .joint-table td,.availability-target .joint-table th{font-size:12px}
+.design-audit-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.analysis-dialog .spectrum-equation{border-color:#7899bb36;background:#102034;color:#deebfa}
+.analysis-dialog .segmented{border-color:#7998b04d}
+.analysis-dialog .probability-dashboard .segmented button.active{color:#102019;background:#a9e5c7}
 .analysis-dialog[data-context=users] .prob-filters label:nth-child(3),.analysis-dialog[data-context=orbits] .prob-filters,.analysis-dialog[data-context=network] .prob-filters{display:none}
 .analysis-dialog[data-context=users] .prob-filters label:nth-child(4),.analysis-dialog[data-context=packets] .prob-filters label:nth-child(4),.analysis-dialog[data-context=users] #summaryStatus,.analysis-dialog[data-context=packets] #summaryStatus{display:none}
 .analysis-dialog[data-context=orbits] .prob-actions,.analysis-dialog[data-context=network] .prob-actions{display:none}
 .analysis-dialog[data-context=orbits] .analysis-heading,.analysis-dialog[data-context=network] .analysis-heading{display:none}
-@media(min-width:1700px){.decision-strip{padding-inline:30px}.decision-card{padding:18px 22px;min-height:134px}.decision-value{font-size:32px}.decision-detail{font-size:12px}}
-@media(max-width:1000px){.decision-strip{padding-inline:20px}.decision-cards{gap:9px}.decision-card{padding:12px;min-height:122px}.decision-value{font-size:23px}.decision-topline{font-size:11px}.decision-badge{font-size:8px}.analysis-dialog .prob-filters{flex-wrap:wrap}.analysis-dialog .prob-filters #summaryStatus{margin-left:auto}}
-@media(max-width:820px){.mission-hero{height:auto;min-height:0}.decision-strip{padding-top:20px}.decision-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-dialog .plot-pair,.analysis-dialog .backup-layout,.analysis-dialog .packet-layout{grid-template-columns:1fr}.analysis-dialog .plot-pair .analysis-figure+figure{padding:16px 0 0;border-left:0;border-top:1px solid #65877630}.analysis-dialog .lecture-chart{max-height:350px}.analysis-dialog .prob-filters{display:grid;grid-template-columns:1fr 1fr}.analysis-dialog .prob-filters label{display:flex;flex-direction:column;align-items:stretch}.analysis-dialog #summaryStatus{grid-column:1/-1;margin:0!important}}
-@media(max-width:580px){.decision-strip{padding-inline:16px}.decision-strip-header>span{font-size:9px}.decision-strip-header label{font-size:10px}.decision-card{min-height:130px}.decision-value{font-size:24px}.decision-badge{display:none}.analysis-dialog{width:96vw;max-width:96vw;max-height:94dvh;border-radius:12px}.analysis-dialog-header{padding:16px}.analysis-dialog-header h2{font-size:23px}.analysis-dialog .probability-dashboard{padding:12px 15px}.analysis-dialog .lecture-chart text{font-size:17px}.analysis-dialog .lecture-chart .axis-label{font-size:18px}.analysis-dialog .prob-metrics.three{grid-template-columns:1fr 1fr 1fr}.analysis-dialog .prob-metric strong{font-size:21px}.analysis-dialog .prob-metric span{font-size:10px}}
 
-.decision-arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4}
+@media(min-width:1700px){
+ .decision-strip{padding-inline:30px}
+ .decision-card{min-height:150px;padding:20px 23px}
+ .decision-card:before{left:23px;right:23px}
+ .decision-topline{font-size:14px}.decision-value{font-size:35px}.decision-detail{font-size:12px}
+}
+@media(max-width:1100px){
+ .decision-strip{padding-inline:20px}.decision-cards{gap:10px}
+ .decision-card{padding:16px 13px;min-height:144px;gap:11px}.decision-card:before{left:13px;right:13px}
+ .decision-topline{font-size:12px;flex-wrap:wrap;gap:6px}.decision-topline svg{width:17px;height:17px}
+ .decision-badge{font-size:8px;padding:3px 5px}.decision-value{font-size:26px}.decision-detail{font-size:10px;line-height:1.55}
+ .analysis-dialog .prob-filters{flex-wrap:wrap}.analysis-dialog .prob-filters #summaryStatus{margin-left:auto}
+}
+@media(max-width:820px){
+ .mission-hero{height:auto;min-height:0}.decision-strip{padding-top:21px}
+ .decision-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .decision-card{min-height:142px;padding:17px 18px}.decision-card:before{left:18px;right:18px}
+ .decision-topline{font-size:13px;flex-wrap:nowrap}.decision-badge{font-size:9px}.decision-value{font-size:29px}.decision-detail{font-size:11px}
+ .analysis-dialog{width:96vw;max-width:96vw;max-height:93dvh}
+ .analysis-dialog-header{padding:20px 22px 17px}.analysis-dialog .probability-dashboard{padding:14px 22px 8px}
+ .analysis-dialog .plot-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .analysis-dialog .backup-layout,.analysis-dialog .packet-layout{grid-template-columns:1fr}
+ .analysis-dialog .analysis-figure,.analysis-dialog .plot-pair .analysis-figure+figure{padding:12px 6px 6px;border:1px solid #7189a12e}
+ .analysis-dialog .lecture-chart{max-height:none}.analysis-dialog .prob-filters{display:grid;grid-template-columns:1fr 1fr}
+ .analysis-dialog .prob-filters label{display:flex;flex-direction:column;align-items:stretch}
+ .analysis-dialog #summaryStatus{grid-column:1/-1;margin:0!important}
+}
+@media(max-width:580px){
+ .decision-strip{padding-inline:16px}.decision-strip-header{gap:10px;align-items:center}
+ .decision-strip-header>span{font-size:9px;letter-spacing:1.1px;gap:7px}.decision-strip-header>span:before{width:12px}
+ .decision-strip-header label{font-size:10px;gap:6px}.decision-strip-header select{font-size:11px;min-height:30px;padding-inline:6px}
+ .decision-cards{gap:10px}.decision-card{min-height:149px;padding:16px 13px;gap:11px}.decision-card:before{left:13px;right:13px}
+ .decision-topline{font-size:12px;line-height:1.4}.decision-topline>span:first-child{gap:6px}.decision-topline svg{width:16px;height:16px}
+ .decision-value{font-size:25px;min-height:31px;letter-spacing:-.5px}.decision-badge{display:none}.decision-detail{font-size:10px;padding-right:17px}
+ .decision-arrow{right:10px;bottom:13px;width:19px;height:19px}.decision-arrow svg{width:11px;height:11px}
+ .analysis-dialog{border-radius:12px;max-height:94dvh}.analysis-dialog-header{padding:17px 17px 15px;gap:10px}
+ .analysis-dialog-header h2{font-size:24px}.analysis-dialog-header .overline{font-size:9px;letter-spacing:1.2px}.analysis-dialog-header p{font-size:11px}
+ #closeAnalysis{width:32px;height:32px;font-size:23px}.analysis-dialog .probability-dashboard{padding:12px 15px 8px}
+ .analysis-dialog .prob-filters{gap:12px}.analysis-dialog .prob-filters select{min-width:0;font-size:12px}
+ .analysis-dialog .prob-card-heading{flex-wrap:wrap;gap:7px}.analysis-dialog .prob-card-heading h3{font-size:20px}
+ .analysis-dialog .prob-card-heading>span{font-size:9px}.analysis-dialog .plot-pair{grid-template-columns:1fr;gap:14px}
+ .analysis-dialog .analysis-figure,.analysis-dialog .plot-pair .analysis-figure+figure{padding:12px 8px 8px}
+ .analysis-dialog .lecture-chart text{font-size:22px}.analysis-dialog .lecture-chart .axis-label{font-size:24px}
+ .analysis-dialog .analysis-figure figcaption{font-size:12px;margin-bottom:7px}.analysis-dialog .prob-metrics.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .analysis-dialog .prob-metric{padding:10px 8px;min-height:90px}.analysis-dialog .prob-metric strong{font-size:21px}.analysis-dialog .prob-metric span{font-size:10px}
+ .analysis-dialog .prob-comparison{gap:12px}.analysis-dialog .prob-comparison strong{font-size:21px}.analysis-dialog .prob-comparison span{font-size:10px}
+ .analysis-dialog .prob-note,.analysis-dialog .prob-bottom>span{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .decision-card,.camera-controls button,.analysis-dialog button{transition:none}
+ html{scroll-behavior:auto}
+}
