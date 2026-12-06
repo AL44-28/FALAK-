@@ -88,8 +88,8 @@
     "sha256": "1e4acd3116f34c04f5be8d0ab9170984c18938f9fed1e32531716f156dfcd612"
   },
   "context-panels.js": {
-    "bytes": 5475,
-    "sha256": "099e5ba63162a0146a2cb3cd4fa84ddf632cd395c7297d55a3f9afb1b1bae981"
+    "bytes": 5486,
+    "sha256": "ffcbe38791eba77089cb57d947a8853b1575072392d36200bf1da5300408d315"
   },
   "contextual-distributions.js": {
     "bytes": 4524,
@@ -208,8 +208,8 @@
     "sha256": "15b7aa69816c80b390d64fca054db4e76771e8496171d64c2a667ef197fa89ba"
   },
   "docs/COURSE_MODEL_MAP.md": {
-    "bytes": 9507,
-    "sha256": "4438cbe68f0f4d83c6092c59df96057b7d0773a071f41c49ffe07dcc3ed2b02e"
+    "bytes": 11489,
+    "sha256": "c42f0a0ee398a6a91dd46d0df0c52563127b3027ac77956157949d73905bc2b3"
   },
   "docs/COVERAGE_DIAGNOSTIC.md": {
     "bytes": 5312,
@@ -224,12 +224,12 @@
     "sha256": "703174b2ad2c2c8b76322f61bf7c8005a15aec3abb224f87e2b60b78b3462e63"
   },
   "docs/PROBABILITY_MODEL.md": {
-    "bytes": 16898,
-    "sha256": "d5590c1a75c57f820e683a9558a2c8036d3b08a737eccb22b8b59a738e3c58e2"
+    "bytes": 18982,
+    "sha256": "6ca2f84b0addbc8f0d5a2529fd176f3c2e2417500736d872dcb26847a612dd13"
   },
   "index.html": {
-    "bytes": 13199,
-    "sha256": "5803c7e10d90df68c39634026603c50bdcf7e83f75a8c1a77efc4a099faa2521"
+    "bytes": 13270,
+    "sha256": "8280125a2d8d592742c2cd8b9670402078054bdd505f911fc41a608ca7400da2"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -256,8 +256,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14720,
-    "sha256": "e59b90a282f81684b0b9e0d87e271a78b6985caceb95db5c447d4d354e936ea0"
+    "bytes": 14711,
+    "sha256": "ef1e5121f5e349176c291d280adbb1583c4698f32ed292fcb36e287e0f941069"
   },
   "mesh-raster.js": {
     "bytes": 1664,
@@ -284,20 +284,20 @@
     "sha256": "c0c47c821b5193a3c16b069a9145008afe6ad38fa80cb1f4cd26c3e6d96557ee"
   },
   "probability-core.js": {
-    "bytes": 8895,
-    "sha256": "f05a09dc9efe051bf2db8cc915390b9225ff083e3be44563119b885b5728e099"
+    "bytes": 8915,
+    "sha256": "706692fa6917be6a3a440a72eb3d533e0cfeebfca57b9585da9f23b162fa96a8"
   },
   "probability-dashboard.js": {
-    "bytes": 40842,
-    "sha256": "13e3d639b7b3b1ccbb107ded66c939067ccbccfcff8d8422f93a71bf88797bd3"
+    "bytes": 49803,
+    "sha256": "d54c270467245b411269c221e8f3d42d4b7cb31d3cbd80ece998d729c55a9245"
   },
   "probability-plots.js": {
     "bytes": 4136,
     "sha256": "ae5b5220c7a1cb396807b2f15d0fcc537f5e6208ee41a7940c3936a50976bedb"
   },
   "probability-simulation.js": {
-    "bytes": 9841,
-    "sha256": "6f6889b08dc1f1869d7376279f1ecaaa178eea27c5249897607986c3a62e9746"
+    "bytes": 9861,
+    "sha256": "a6d6b19bcaa0f8679ff9697f5133b75ddfee140051aef9b24569b3864693a7ca"
   },
   "probability-spectrum.js": {
     "bytes": 3557,
@@ -319,6 +319,18 @@
     "bytes": 27334,
     "sha256": "1e1ff89044ea947700160d71e2a437d79fb44afb0c3bea5343db564a1a89903b"
   },
+  "qpsk-receiver-worker.js": {
+    "bytes": 672,
+    "sha256": "bb66b472ff6f947cecf03fad832a19225cd0988656dc7b508fcfab977db041d6"
+  },
+  "qpsk-receiver.js": {
+    "bytes": 11698,
+    "sha256": "5363042b3d613ccaefce4106c38f93dff97fa2eff74156757ec52d6161ab6353"
+  },
+  "receiver-panel.css": {
+    "bytes": 5092,
+    "sha256": "2c640847c00ff2923e783f371f260e49f5a133e5ad2e34d74b5468fb33be72ad"
+  },
   "scenarios.css": {
     "bytes": 11373,
     "sha256": "d31dbf15bb19e9cff991f06956d56c6893690238cc7ea41e4ac66dec01346186"
@@ -336,8 +348,8 @@
     "sha256": "e8a89f1cb9efd2b5e89395cebffe1f3d95dfb76e4f1cea1e08d58861d3bdd461"
   },
   "simulation.js": {
-    "bytes": 19687,
-    "sha256": "717ff646544a96821482e59d878065e08b0462022c4d50742519c1b8e10d734f"
+    "bytes": 19715,
+    "sha256": "26674634b5d34c690de19bbf3b9df2dc7f9924b76fb243c5b2cedf4b4e04fe07"
   },
   "software-scene.js": {
     "bytes": 14121,
@@ -364,8 +376,16 @@
     "sha256": "e614c6c1cabfefcbcd1e4ca38da85c0511875ec5d3990aaf78a475be463edbd0"
   },
   "tests/probability.test.mjs": {
-    "bytes": 13605,
-    "sha256": "5a5df421e49f31d42622c08f9a701c92b34416eb8c48f1778a1122aed7c7488c"
+    "bytes": 13624,
+    "sha256": "867750b253628859236283a78f470ade3533dbedd3bb2b6415c7f40c356fcdcf"
+  },
+  "tests/qpsk-receiver.test.mjs": {
+    "bytes": 4800,
+    "sha256": "ea52760d9a7d98a42d2049d0a878f1df0da84fa0eaf0284ef6fb48d191dbfb54"
+  },
+  "tests/receiver-panel.test.mjs": {
+    "bytes": 2982,
+    "sha256": "4e00e78fe6c52def170e994fbe00fc3728654fd9617090c264d734510e711d79"
   },
   "tests/spectrum.test.mjs": {
     "bytes": 2157,

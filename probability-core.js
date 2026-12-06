@@ -1,4 +1,4 @@
-import {geometry, budget, ecef} from './simulation.js';
+import {geometry, budget, ecef} from './simulation.js?v=receiver-20261206';
 
 export const DEFAULT_SETTINGS=Object.freeze({minElevation:5,beamwidth:8.832,threshold:3,copies:4,target:.95,sigma:1.5,tau:20,seed:2026});
 export function settings(value={}){

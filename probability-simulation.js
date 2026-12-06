@@ -1,5 +1,5 @@
 import {Simulation, ecef, geometry} from './simulation.js';
-import {settings, radioFor, link, userGeometry, delivery} from './probability-core.js';
+import {settings, radioFor, link, userGeometry, delivery} from './probability-core.js?v=receiver-20261206';
 import {json2satrec,sgp4} from './vendor/satellite/satellite.es.js';
 import {deriveOrbitalDesign} from './orbital-design.js?v=orbital-angle-audit-20261206';
 

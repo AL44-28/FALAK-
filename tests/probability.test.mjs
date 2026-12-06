@@ -121,7 +121,7 @@ test('Three-hour reporting windows remain independent of the original replay clo
  const elements=new Map(),host={querySelector(id){if(!elements.has(id))elements.set(id,{setAttribute(){}});return elements.get(id)}};
  const state={time:0,region:2,user:56,sat:1},messages=[];
  const dashboard=new ProbabilityDashboard(host,sim,{state:()=>state});
- Object.assign(dashboard,{worker:{postMessage:m=>messages.push(m)},renderEstimate(){},renderPackets(){},renderDistribution(){},renderSignal(){}});
+ Object.assign(dashboard,{worker:{postMessage:m=>messages.push(m)},renderEstimate(){},renderPackets(){},renderDistribution(){},renderSignal(){},renderSpectrum(){}});
  dashboard.period=4;dashboard.sync();assert.equal(messages.at(-1).selection.period,4);
  state.time=6000;dashboard.sync();assert.equal(messages.length,1);assert.equal(dashboard.period,4);
  dashboard.period=7;dashboard.sync();assert.equal(messages.length,2);assert.equal(messages.at(-1).selection.period,7);assert.equal(state.time,6000);

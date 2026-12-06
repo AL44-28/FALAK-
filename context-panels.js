@@ -1,6 +1,6 @@
 const names={
  continuity:{title:'Connection continuity',concept:'CONDITIONAL PROBABILITY',tabs:['continuity','backup'],first:'continuity'},
- satellite:{title:'Satellite link',concept:'SNR · SIGNAL STATISTICS',tabs:['distribution','remaining','signal'],first:'distribution'},
+ satellite:{title:'Satellite link',concept:'SNR · SIGNAL STATISTICS',tabs:['distribution','remaining','signal','spectrum'],first:'distribution'},
  users:{title:'Regional users',concept:'CATEGORICAL PMF',tabs:['users'],first:'users'},
  packets:{title:'Packet delivery',concept:'BERNOULLI · BINOMIAL',tabs:['packet','spectrum'],first:'packet'},
  handover:{title:'Handover candidates',concept:'CONDITIONAL PROBABILITY',tabs:['backup','remaining'],first:'backup'},

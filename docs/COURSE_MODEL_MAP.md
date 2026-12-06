@@ -94,7 +94,7 @@ copy workload, admitted packets and expected delivered unique packets separately
 | **SNR distributions** | Empirical PDF/CDF, mean and standard deviation describe the selected user's SNR conditional on geometric access. | These are conditional sampled distributions; inaccessible times are not zero-SNR observations. |
 | **Backup selection** | The joint availability PMF and $P(B\text{ available}\mid A\text{ unavailable})$ apply conditional probability and joint distributions: *Part 1A*, p. 6; *Part 1C*, pp. 3, 5, 11. | Candidate availability is measured before beam allocation. Satellite events are dependent, so their outage probabilities are not multiplied as independent events. The recommendation is descriptive, not a validated handover protocol. |
 | **Remaining connection time** | Seeded channel trials estimate threshold-crossing risk; a censored Weibull fit summarizes suitable simulated samples. Weibull lifetime modeling appears in *Part 2A*, p. 19. | That course example does not establish that an orbital contact must follow a Weibull law. Geometry loss is separate; acquisition delay, switching cost and a predictive handover policy remain unmodeled. |
-| **Receiver spectrum** | The separate random-input/filter experiment connects linear systems and WSS processes to *Part 2A*, pp. 35–36. | Its normalized PSD/power illustration does not change transmit power, orbit geometry or network capacity. |
+| **Receiver spectrum** | The selected-link QPSK + AWGN study applies random-input LTI filtering, PSD and raw autocorrelation from *Part 2A*, pp. 35–36. Input/output signal and noise powers are checked alongside observed bits and packet errors after matched filtering. | It is a synthetic short-block receiver experiment. The matched receiver is the reference; a finite-record filter choice does not establish general BER gain or change network coverage. |
 
 The implementation order is: expose the model/assumption behind each existing
 KPI; add and validate packet-arrival accounting; define capacity and evaluate
@@ -102,3 +102,14 @@ overload tails; then introduce admission or handover policies with explicit
 costs. Re-run common before/after scenarios after each substantive model change.
 Existing phase-search results remain results of the current fixed-offer model,
 and must not be relabeled as congestion-aware optimization.
+
+
+## Next orbital-design and Markov study
+
+This is a proposal; the deployed orbit file and allocation policy are unchanged by the receiver release. The existing phase-search provenance above is historical and must not be relabeled as a deterministic search.
+
+For a new study, enumerate a fixed grid of permitted RAAN/initial-phase choices and re-propagate each candidate with SGP4 at the fixed altitude and RF parameters. Evaluate the empirical **joint** event that all candidate links are unavailable, then run the actual one-beam allocator. The Bernoulli outage indicator's expected value is the allocated outage fraction. Select on worst-user availability, regional non-regression and longest outage as well as the population-weighted mean. Even spacing is a design candidate, not a random Uniform law or a guarantee of continuous service. Do not multiply satellite outage probabilities as if orbital passes were independent.
+
+A Markov model can describe conditional transitions among Strong, Weak and Outage and help rank feasible handover candidates. It does not generate a new orbit or make a below-horizon satellite available. A current quality label alone need not contain enough history: elevation, rising/setting phase and recent signal trend may matter. Fit transition counts at a stated time step, preserve zero-count uncertainty, and validate on a separate time period before using transition forecasts. Do not apply one stationary transition matrix throughout a day without checking that assumption. Feasibility and beam conflicts remain hard constraints.
+
+Reference: [MIT — finite-state Markov chains and the Markov property](https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/f02929e77a4e43c43c97fcd78d114674_hsQnmrHbbms.pdf).

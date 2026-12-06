@@ -1,7 +1,6 @@
 import {analyzeContinuity} from './continuity-analysis.js?v=continuity-20261206';
 import {renderContinuityTimeline} from './continuity-plot.js?v=continuity-20261206';
 import {empirical,autocorrelation,shadowing,binomial,exchange,recommendedCopies,estimateRemaining,crossingProbability,weibullPDF,weibullCDF} from './probability-core.js';
-import {receiverExperiment} from './probability-spectrum.js';
 import {chart,saveText} from './probability-plots.js?v=continuity-20261206';
 import {populationDistribution,connectionDistribution,categoricalPMF} from './contextual-distributions.js?v=course-target-20261206';
 const fmt=(x,n=1)=>x==null||!Number.isFinite(x)?'—':x.toLocaleString('en',{maximumFractionDigits:n});
@@ -21,7 +20,7 @@ export class ProbabilityDashboard{
    <div class="analysis-heading"><h2>Connection decisions<span class="heading-dot">.</span></h2><div class="prob-actions"><button id="exportAnalysis">JSON</button><button id="exportSamples">CSV</button></div></div>
    <div class="prob-filters"><label>Region<select id="probRegion">${regionOptions}</select></label><label>User<select id="probUser"></select></label><label>Satellite<select id="distributionSat">${satOptions}</select></label><label>Summary<select id="probPeriod">${Array.from({length:8},(_,i)=>`<option value="${i}">T+${String(i*3).padStart(2,'0')}–${String(i*3+3).padStart(2,'0')} h</option>`).join('')}</select></label><span id="summaryStatus" role="status">Calculating…</span></div>
 
-   <div class="analysis-tabs" role="tablist" aria-label="Probability analysis">${[['continuity','Continuity'],['users','Users'],['distribution','SNR distribution'],['backup','Satellite backup'],['remaining','Remaining time'],['signal','Signal & ACF'],['spectrum','Random input · PSD'],['packet','Packet delivery']].map(([id,label])=>`<button id="analysis-tab-${id}" data-analysis="${id}" role="tab" aria-controls="analysis-${id}" aria-selected="false">${label}</button>`).join('')}</div>
+   <div class="analysis-tabs" role="tablist" aria-label="Probability analysis">${[['continuity','Continuity'],['users','Users'],['distribution','SNR distribution'],['backup','Satellite backup'],['remaining','Remaining time'],['signal','Signal & ACF'],['spectrum','Receiver · PSD'],['packet','Packet delivery']].map(([id,label])=>`<button id="analysis-tab-${id}" data-analysis="${id}" role="tab" aria-controls="analysis-${id}" aria-selected="false">${label}</button>`).join('')}</div>
    <div id="candidateControls" class="continuity-controls" hidden>${['Satellite A','Satellite B','Satellite C'].map((x,i)=>`<label>${x}<select id="candidate${i}">${satOptions}</select></label>`).join('')}<button id="findThird" class="mint-button" title="Compare the other eight satellites in this recorded window">Find best C</button></div>
    <div class="prob-grid">
     <article id="analysis-continuity" class="prob-card" data-panel="continuity" role="tabpanel" aria-labelledby="analysis-tab-continuity" hidden><div class="prob-card-heading"><h3>Two satellites → three</h3><span>CONDITIONAL PROBABILITY</span></div><div class="continuity-layout"><figure class="analysis-figure continuity-signal"><figcaption>SNR over time <span id="continuityContext"></span></figcaption><div id="continuitySignal"></div></figure><figure class="analysis-figure"><figcaption>Eligible-link timeline</figcaption><div id="continuityTimeline"></div></figure></div><div class="prob-metrics three continuity-metrics">${metric('Eligible time · two → three','continuityAvailable')}${metric('P(C available | A and B unavailable)','continuityRescue')}${metric('Longest outage · two → three','continuityOutage')}</div><p class="continuity-basis"><strong id="continuityGain"></strong><span id="continuityBasis"></span></p><p class="prob-note" id="bestThirdNote" role="status"></p></article>
@@ -30,21 +29,51 @@ export class ProbabilityDashboard{
     <article id="analysis-backup" class="prob-card" data-panel="backup" role="tabpanel" aria-labelledby="analysis-tab-backup" hidden><div class="prob-card-heading"><h3>Three-satellite backup</h3><span>CONDITIONAL PROBABILITY</span></div><div class="backup-layout"><div><div class="joint-table" id="jointTable"></div></div><div><div class="prob-metrics three">${metric('P(B | A unavailable)','conditionalB')}${metric('P(C | A unavailable)','conditionalC')}${metric('P(B or C | A unavailable)','conditionalEither')}</div><div class="prob-comparison"><div><span>Two satellites</span><strong id="twoAvailability">—</strong></div><div><span>Three satellites</span><strong id="threeAvailability">—</strong></div><div><span>Third-satellite gain</span><strong id="thirdGain">—</strong></div></div></div></div><div class="prob-bottom"><span id="backupDecision">Evaluating candidates…</span><button id="useBackup" title="Change A in this candidate comparison">Set primary A</button></div><p class="prob-note" id="jointBasis"></p></article>
     <article id="analysis-remaining" class="prob-card" data-panel="remaining" role="tabpanel" aria-labelledby="analysis-tab-remaining" hidden><div class="prob-card-heading"><h3>Remaining connection time</h3><span>WEIBULL</span></div><div class="plot-toolbar"><span id="estimateContext">Selected satellite · current time</span><div class="estimate-actions"><button id="nextContact">Next contact</button><button id="runEstimate" class="mint-button">Estimate</button></div></div><div class="plot-pair">${figure('PDF · time to threshold','remainingPlot')}${figure('CDF · crossing probability','remainingCDFPlot')}</div><div class="prob-metrics three">${metric('Expected time · fitted mean','remainingMean')}${metric('Loss within horizon · Monte Carlo','horizonRisk')}<label class="horizon-control">Horizon<select id="estimateHorizon"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">120 s</option></select></label></div><p class="prob-note" id="estimateBasis">2,000 trials · conditional estimate</p></article>
     <article id="analysis-signal" class="prob-card" data-panel="signal" role="tabpanel" aria-labelledby="analysis-tab-signal" hidden><div class="prob-card-heading"><h3>Signal stability</h3><span>STOCHASTIC PROCESS</span></div><div class="plot-toolbar"><span id="signalContext">Selected satellite · 3-hour trace</span><button id="runSignal">Analyze</button></div><div class="plot-pair">${figure('SNR · orbital trend + shadowing','signalPlot')}${figure('ACF · shadowing residual','acfPlot')}</div><p class="prob-note" id="signalBasis"></p></article>
-    <article id="analysis-spectrum" class="prob-card" data-panel="spectrum" role="tabpanel" aria-labelledby="analysis-tab-spectrum" hidden><div class="prob-card-heading"><h3>Random input → receiver filter</h3><span>WSS · LTI · PSD</span></div><div class="plot-toolbar spectrum-toolbar"><label>Bandwidth B<select id="psdBandwidth"><option value="25">25 Hz</option><option value="50">50 Hz</option><option value="100" selected>100 Hz</option><option value="200">200 Hz</option></select></label><div class="segmented" role="group" aria-label="Random input view"><button data-spectrum-view="psd" class="active">PSD</button><button data-spectrum-view="acf">Correlation</button><button data-spectrum-view="time">Time</button></div><button id="runSpectrum">New sample</button></div><div class="plot-pair">${figure('<span id="spectrumInputTitle">Input X · white noise</span>','spectrumInput')}${figure('<span id="spectrumOutputTitle">Output Y · ideal low-pass</span>','spectrumOutput')}</div><div class="spectrum-equation" id="spectrumEquation">Sᵧ(f) = |H(f)|² Sₓ(f)</div><div class="prob-metrics three">${metric('Input power · theory','inputPower')}${metric('Output power · N₀B','outputPower')}${metric('Output power · PSD area','psdArea')}</div><p class="prob-note" id="spectrumBasis"></p></article>
+    <article id="analysis-spectrum" class="prob-card receiver-panel" data-panel="spectrum" role="tabpanel" aria-labelledby="analysis-tab-spectrum" hidden>
+     <div class="prob-card-heading"><h3>Receiver filter</h3><span>RANDOM INPUT · LTI · PSD</span></div>
+     <div class="receiver-context"><span id="spectrumContext"></span><span id="spectrumLinkState" class="receiver-link-state"></span></div>
+     <div class="receiver-toolbar">
+      <label>Direction<select id="receiverDirection"><option value="UL">Uplink</option><option value="DL">Downlink</option></select></label>
+      <label>LPF cutoff B<select id="psdBandwidth"></select></label>
+      <div class="segmented" role="group" aria-label="Receiver plot view"><button data-spectrum-view="psd" class="active" aria-pressed="true">PSD</button><button data-spectrum-view="acf" aria-pressed="false">ACF</button></div>
+      <button id="receiverNextContact" hidden>Next contact</button><button id="runSpectrum" class="mint-button">Run comparison</button>
+     </div>
+     <div class="receiver-plots">
+      ${figure('<span id="spectrumInputTitle">Input · signal + noise</span>','spectrumInput')}
+      ${figure('Filter · |H(f)|²','spectrumFilter')}
+      ${figure('<span id="spectrumOutputTitle">Output · signal + noise</span>','spectrumOutput')}
+     </div>
+     <div class="receiver-equation" id="spectrumEquation">Sᵧ(f) = |H(f)|² Sₓ(f)</div>
+     <div class="receiver-metrics">
+      ${metric('Noise power · vs baseline','receiverNoise')}${metric('Signal retained','receiverSignal')}${metric('Observed BER','receiverBER')}${metric('Packets delivered','receiverPackets')}
+     </div>
+     <div class="receiver-decision"><p id="receiverRecommendation" role="status">Run a comparison at the selected link.</p><button id="useReceiverFilter" disabled>Use recommended filter</button></div>
+     <div id="receiverComparison" class="receiver-comparison"></div>
+     <div class="receiver-footer"><span id="spectrumBasis"></span><button id="exportReceiver" disabled>Export study</button></div>
+     <details class="receiver-method"><summary>Method</summary><p>Random QPSK symbols → RRC pulse shaping → AWGN → candidate FIR low-pass → matched RRC receiver. The selected link supplies Eᵦ/N₀; each filter receives the same bits and noise. BER and packet counts are measured after symbol decisions.</p><p>The short waveform holds the link budget fixed. PSDs use normalized complex baseband power per Hz; ACFs show the real part of complex signal and noise autocorrelation separately. The reference receiver already uses a matched filter. A narrower front-end can remove noise and also distort the signal; lower noise alone does not establish better delivery.</p><p>The recommendation uses signal-retention and ISI limits, not the luckiest bit-error count. A study selection changes this experiment only. It does not change antenna coverage, satellite allocation, or deployed hardware. Zero observed errors are a finite-sample result.</p></details>
+    </article>
     <article id="analysis-packet" class="prob-card" data-panel="packet" role="tabpanel" aria-labelledby="analysis-tab-packet" hidden><div class="prob-card-heading"><h3>Packet delivery</h3><span>BERNOULLI · BINOMIAL</span></div><div class="packet-layout"><div><div class="packet-controls"><label>Copies<select id="packetCopies">${Array.from({length:8},(_,i)=>`<option value="${i+1}" ${i===3?'selected':''}>${i+1}</option>`).join('')}</select></label><label>Target<select id="packetTarget"><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label><label>Direction<select id="packetDirection"><option value="UL">Uplink</option><option value="DL">Downlink</option></select></label></div><div class="prob-metrics three">${metric('UL / DL exchange','packetProbability')}${metric('Minimum copies','packetRecommended')}${metric('Extra copies / direction','packetExtra')}</div><div class="prob-bottom"><button id="compareCopies">Compare copies</button><button id="applyCopies" class="mint-button">Apply network copies</button></div><p class="prob-note" id="packetBasis"></p></div>${figure('PMF · successful copies','packetPlot')}</div><div id="copiesComparison"></div></article>
    </div>
    <section id="networkDesign" class="prob-model"><details><summary>Link settings <span id="designSummary">Elevation ≥5° · SNR ≥3 dB</span></summary><div class="model-controls"><label>Minimum elevation<select id="minElevation"><option value="5">5°</option><option value="10">10°</option><option value="15">15°</option><option value="20">20°</option></select></label><label>Beamwidth<select id="beamwidth"><option value="8.832">8.832°</option><option value="12">12°</option><option value="16">16°</option></select></label><label>SNR threshold (dB)<input id="threshold" type="number" min="-10" max="20" step=".5" value="3"></label><label>Shadowing σ (dB)<input id="sigma" type="number" min="0" max="6" step=".1" value="1.5"></label><label>Correlation time (s)<input id="tau" type="number" min="1" max="120" value="20"></label><button id="applyModel" class="mint-button">Apply</button></div><p class="prob-note">Fixed power · wider beams reduce gain · assumed shadowing parameters</p></details></section>
-   <details class="analysis-method"><summary>Model & data</summary><p>100-minute animation; fixed SGP4 tracks from the active phase design. Summaries independently use the 24-hour synthetic SGP4 record: 10 s samples, 1,080 per 3-hour summary. Continuity compares the same selected user and full three-hour window; the third satellite adds candidate eligibility, not a completed handover. Timelines hold each stored state for 10 s and omit switching delay and beam allocation. Backup probabilities pool regional user-time states before beam allocation; adjacent samples are not independent. The map uses one regional beam per satellite and expected two-direction packet delivery. SNR distributions condition on geometric access.</p><p>Shadowing is an assumed stationary Gaussian AR(1) residual. Weibull fits simulated SNR crossings with right-censoring; its mean is a statistical extrapolation, not a guaranteed disconnection time. Geometry loss is handled separately. Packet copies and UL/DL successes are assumed independent.</p><p>The PSD experiment follows Part 2A, slides 35–36: zero-mean WSS Gaussian input through an ideal low-pass filter. It uses normalized amplitude, not measured satellite RF power. A finite periodic FFT implements the ideal filter; Welch estimates use a periodic Hann window, 50% overlap, no detrending. PSD area, R(0), and mean-square power can be compared. This reference experiment does not change the communication link budget.</p><p id="coverageAudit"></p><a href="./docs/CONTINUITY_COMPARISON.md" target="_blank" rel="noopener">Continuity method</a> · <a href="./docs/PROBABILITY_MODEL.md" target="_blank" rel="noopener">Methods & validation</a> · <a href="./docs/COURSE_MODEL_MAP.md" target="_blank" rel="noopener">Course concepts</a></details>`;
+   <details class="analysis-method"><summary>Model & data</summary><p>100-minute animation; fixed SGP4 tracks from the active phase design. Summaries independently use the 24-hour synthetic SGP4 record: 10 s samples, 1,080 per 3-hour summary. Continuity compares the same selected user and full three-hour window; the third satellite adds candidate eligibility, not a completed handover. Timelines hold each stored state for 10 s and omit switching delay and beam allocation. Backup probabilities pool regional user-time states before beam allocation; adjacent samples are not independent. The map uses one regional beam per satellite and expected two-direction packet delivery. SNR distributions condition on geometric access.</p><p>Shadowing is an assumed stationary Gaussian AR(1) residual. Weibull fits simulated SNR crossings with right-censoring; its mean is a statistical extrapolation, not a guaranteed disconnection time. Geometry loss is handled separately. Packet copies and UL/DL successes are assumed independent.</p><p>The receiver study applies the LTI PSD relation to modeled random QPSK and AWGN at the selected link Eᵦ/N₀. A causal FIR front-end is compared with a matched-receiver baseline using the same bits and noise. PSDs and autocorrelation refer to the front-end input/output; BER and packet outcomes are measured after matched filtering and symbol decisions. This short waveform holds the link budget fixed and does not change geometric coverage. See the receiver Method for assumptions.</p><p id="coverageAudit"></p><a href="./docs/CONTINUITY_COMPARISON.md" target="_blank" rel="noopener">Continuity method</a> · <a href="./docs/PROBABILITY_MODEL.md" target="_blank" rel="noopener">Methods & validation</a> · <a href="./docs/COURSE_MODEL_MAP.md" target="_blank" rel="noopener">Course concepts</a></details>`;
   this.host.querySelectorAll('[data-analysis]').forEach(button=>{
    button.onclick=()=>this.selectAnalysis(button.dataset.analysis);
    button.onkeydown=e=>{const tabs=[...this.host.querySelectorAll('[data-analysis]')].filter(b=>!b.hidden&&b.getClientRects().length),i=tabs.indexOf(button);let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=tabs.length-1;if(next!=null){e.preventDefault();this.selectAnalysis(tabs[next].dataset.analysis);tabs[next].focus()}};
   });
   this.selectAnalysis('continuity',false);
-  this.spectrumView='psd';this.spectrumSeed=2026;
-  this.$('psdBandwidth').onchange=this.act(()=>this.renderSpectrum(true));
-  this.$('runSpectrum').onclick=this.act(()=>{this.spectrumSeed++;this.renderSpectrum(true)});
+  this.spectrumView='psd';this.spectrumSeed=2026;this.receiverJob=0;this.receiverBusy=false;
+  const rate=this.sim.radio?.phy_rate_bps??this.sim.meta.radio.phy_rate_bps;
+  this.$('psdBandwidth').innerHTML=[.25,.5,.675,1,2].map(q=>`<option value="${q*rate/2}" ${q===.675?'selected':''}>${fmt(q*rate/2000,3)} kHz</option>`).join('');
+  this.receiverWorker=new Worker(new URL('./qpsk-receiver-worker.js?v=receiver-20261206',import.meta.url),{type:'module'});
+  this.receiverWorker.onmessage=e=>this.acceptReceiverResult(e.data);
+  this.receiverWorker.onerror=e=>{this.receiverBusy=false;this.receiverError=e.message||'Receiver worker could not start';this.renderSpectrum()};
+  for(const id of ['psdBandwidth','receiverDirection'])this.$(id).onchange=this.act(()=>this.renderSpectrum());
+  this.$('runSpectrum').onclick=this.act(()=>this.runSpectrum());
+  this.$('useReceiverFilter').onclick=this.act(()=>{if(!this.spectrum||!Number.isFinite(this.spectrum.recommendedBandwidth))return;this.$('psdBandwidth').value=this.spectrum.recommendedBandwidth;this.runSpectrum()});
+  this.$('receiverNextContact').onclick=this.act(()=>this.nextReceiverContact());
+  this.$('exportReceiver').onclick=this.act(()=>this.exportReceiver());
   this.host.querySelectorAll('[data-spectrum-view]').forEach(b=>b.onclick=this.act(()=>{this.spectrumView=b.dataset.spectrumView;this.renderSpectrum()}));
-  this.renderSpectrum(true);
+  this.renderSpectrum();
   this.triple.forEach((sat,i)=>{this.$('candidate'+i).value=sat;this.$('candidate'+i).onchange=this.act(()=>this.selectCandidate(i,+this.$('candidate'+i).value))});
   this.$('findThird').onclick=this.act(()=>this.findThird());
   this.$('probRegion').onchange=this.act(()=>this.cb.region(+this.$('probRegion').value));this.$('probUser').onchange=this.act(()=>this.cb.user(+this.$('probUser').value));
@@ -98,6 +127,7 @@ export class ProbabilityDashboard{
    this.worker.postMessage({type:'window',id:this.id,selection,settings:c});this.cb.onPending?.(this);
   }else if(changed){this.renderDistribution();this.renderSignal()}
   if(changed||this.lastPacketTime!==s.time)this.renderPackets();
+  if(this.invalidateReceiver(this.receiverContext())&&this.activeAnalysis==='spectrum')this.renderSpectrum();
   if(this.activeAnalysis==='users')this.renderUsers();
   if(this.activeAnalysis==='continuity'&&changed)this.renderContinuity();
  }
@@ -196,30 +226,84 @@ export class ProbabilityDashboard{
   chart(this.$('acfPlot'),{series:acf.length?[{x:acf.map((_,i)=>i*t.dt),y:acf,mode:'stem',color:'#649bd3',name:'Estimated'},{x:acf.map((_,i)=>i*t.dt),y:acf.map((_,i)=>Math.exp(-i*t.dt/c.tau)),color:'#e8ca65',name:'AR(1) theory',dash:true}]:[],xLabel:'Lag (s)',yLabel:'Autocorrelation',height:300,yRange:[-1,1],empty:'Zero residual variance'});
   this.$('signalContext').textContent=`${this.sim.meta.satellites[t.state.sat].name} · T+${hh(r.start)}–${hh(r.end)}`;this.$('signalBasis').textContent=`Simulated residual · σ=${c.sigma} dB · τ=${c.tau} s · seed ${c.seed}`;
  }
- renderSpectrum(regenerate=false){
-  if(regenerate||!this.spectrum)this.spectrum=receiverExperiment({bandwidth:+this.$('psdBandwidth').value,seed:this.spectrumSeed});
-  const e=this.spectrum,mode=this.spectrumView,range=[-e.fs/2,e.fs/2],level=e.variance/e.fs;
-  this.host.querySelectorAll('[data-spectrum-view]').forEach(b=>{b.classList.toggle('active',b.dataset.spectrumView===mode);b.setAttribute('aria-pressed',String(b.dataset.spectrumView===mode))});
-  const common={height:300};
-  this.$('spectrumInputTitle').textContent='Input X · white noise';this.$('spectrumOutputTitle').textContent='Output Y · ideal low-pass';
-  if(mode==='psd'){
-   const yRange=[0,Math.max(...e.inputPSD.psd,...e.outputPSD.psd,level)*1100];
-   chart(this.$('spectrumInput'),{...common,series:[{x:e.inputPSD.f,y:e.inputPSD.psd.map(v=>v*1000),color:'#649bd3',name:'Welch estimate'},{x:range,y:[level*1000,level*1000],color:'#e8ca65',name:'Theory',dash:true}],xRange:range,yRange,xLabel:'Frequency (Hz)',yLabel:'PSD (×10⁻³ /Hz)'});
-   chart(this.$('spectrumOutput'),{...common,series:[{x:e.outputPSD.f,y:e.outputPSD.psd.map(v=>v*1000),color:'#9aefbd',name:'Welch estimate'},{x:[range[0],-e.bandwidth,-e.bandwidth,e.bandwidth,e.bandwidth,range[1]],y:[0,0,level*1000,level*1000,0,0],color:'#e8ca65',name:'Theory',dash:true}],xRange:range,yRange,xLabel:'Frequency (Hz)',yLabel:'PSD (×10⁻³ /Hz)'});
-   this.$('spectrumEquation').textContent='Sᵧ(f) = |H(f)|² Sₓ(f)';
-  }else if(mode==='acf'){
-   const x=e.lagSeconds.map(t=>t*1000);
-   chart(this.$('spectrumInput'),{...common,series:[{x,y:e.inputCorrelation,mode:'stem',color:'#649bd3',name:'Estimated Rₓ'},{x,y:e.theoryInputCorrelation,color:'#e8ca65',name:'Theory',dash:true}],xLabel:'Lag (ms)',yLabel:'Rₓ(τ) (amplitude²)',yRange:[-.1,1.1]});
-   chart(this.$('spectrumOutput'),{...common,series:[{x,y:e.outputCorrelation,color:'#9aefbd',name:'Estimated Rᵧ'},{x,y:e.theoryOutputCorrelation,color:'#e8ca65',name:'Theory',dash:true}],xLabel:'Lag (ms)',yLabel:'Rᵧ(τ) (amplitude²)'});
-   this.$('spectrumEquation').textContent='Pᵧ = Rᵧ(0) = ∫ Sᵧ(f) df';
-  }else{
-   const x=Array.from({length:400},(_,i)=>1000*i/e.fs),input=e.input.slice(0,400),output=e.output.slice(0,400),m=Math.max(...input.map(Math.abs),...output.map(Math.abs))*1.05;
-   chart(this.$('spectrumInput'),{...common,series:[{x,y:input,color:'#649bd3'}],xLabel:'Time (ms)',yLabel:'X(t) (amplitude)',yRange:[-m,m]});
-   chart(this.$('spectrumOutput'),{...common,series:[{x,y:output,color:'#9aefbd'}],xLabel:'Time (ms)',yLabel:'Y(t) (amplitude)',yRange:[-m,m]});
-   this.$('spectrumEquation').textContent='Y = X ∗ h · zero-mean WSS input';
+ receiverContext(){
+  const {v,state}=this.packet(),radio=this.sim.radio||this.sim.meta.radio,direction=this.$('receiverDirection').value;
+  const parameters={bitRate:radio.phy_rate_bps,packetBits:radio.packet_bits,ebN0Db:direction==='UL'?v.ul_ebno_db:v.dl_ebno_db,bandwidth:+this.$('psdBandwidth').value,seed:this.spectrumSeed,symbols:8192};
+  const selection={region:state.region,user:state.user,sat:state.sat,time:state.time,direction};
+  const key=JSON.stringify({selection,parameters,radio,settings:this.sim.config});
+  return{v,state,selection,parameters,key};
+ }
+ nextReceiverContact(){
+  this.invalidateReceiver(this.receiverContext());
+  const state=this.cb.state(),j=this.sim.groups[state.region].findIndex(i=>this.sim.users[i].id===state.user),field=this.$('receiverDirection').value==='UL'?'ul_ebno_db':'dl_ebno_db';
+  const last=Math.min(this.sim.meta.times.length-1,this.sim.idx(this.sim.replayDuration));
+  for(let k=this.sim.idx(state.time)+1;k<=last;k++){
+   const cell=this.sim.cell(k,state.region,state.sat,j);
+   if(cell.access&&Number.isFinite(cell[field])){this.cb.time(this.sim.meta.times[k]);this.renderSpectrum();return}
   }
-  this.$('inputPower').textContent=fmt(e.theoryInputPower,4);this.$('outputPower').textContent=fmt(e.theoryOutputPower,4);this.$('psdArea').textContent=fmt(e.outputPSD.power,4);
-  this.$('spectrumBasis').textContent=`Normalized receiver-noise model · fₛ = ${e.fs.toLocaleString('en')} Hz · ${e.n.toLocaleString('en')} samples · seed ${e.seed}`;
+  this.receiverError='No later geometric contact in the replay.';this.renderSpectrum();
+ }
+ runSpectrum(){
+  // Freeze the selected snapshot through the existing time callback; never run on playback ticks.
+  this.cb.time(this.cb.state().time);
+  this.renderSpectrum();const scope=this.receiverContext();
+  if(!scope.v.access||!Number.isFinite(scope.parameters.ebN0Db)||this.receiverBusy)return;
+  this.receiverBusy=true;this.receiverError=null;this.spectrum=null;this.receiverScope={selection:scope.selection,settings:{...this.sim.config},radio:{...this.sim.radio},provenance:{manifest:structuredClone(this.sim.manifest??null),selectedOMM:structuredClone(this.sim.omm?.[scope.selection.sat]??null),activeOrbitDesign:this.sim.design?{id:this.sim.design.id,enabled:this.sim.design.enabled,source_omm_sha256:this.sim.design.source_omm_sha256,baseline_probability_sha256:this.sim.design.baseline_probability_sha256,mean_anomaly_deg:[...(this.sim.design.mean_anomaly_deg||[])]}:null}};
+  const id=++this.receiverJob;this.renderSpectrum();
+  this.receiverWorker.postMessage({type:'run',id,key:scope.key,parameters:scope.parameters});
+ }
+ acceptReceiverResult(message){
+  if(message.id!==this.receiverJob||message.key!==this.receiverContext().key)return;
+  this.receiverBusy=false;
+  if(message.type==='error'){this.receiverError=message.message;this.spectrum=null;this.renderSpectrum();return}
+  if(message.type!=='result')return;
+  this.spectrum={...message.result,scope:this.receiverScope};this.receiverError=null;if(this.activeAnalysis==='spectrum')this.renderSpectrum();
+ }
+ invalidateReceiver(scope){
+  if(scope.key===this.receiverKey)return false;
+  this.receiverKey=scope.key;this.receiverJob=(this.receiverJob||0)+1;this.receiverBusy=false;this.receiverError=null;this.spectrum=null;this.receiverScope=null;
+  this.$('exportReceiver').disabled=true;return true;
+ }
+ renderSpectrum(){
+  const scope=this.receiverContext(),{v,state,parameters}=scope;this.invalidateReceiver(scope);
+  const e=this.spectrum,mode=this.spectrumView||'psd',ready=!!e,canRun=v.access&&Number.isFinite(parameters.ebN0Db),busy=this.receiverBusy;
+  const selected=e?.selected,formatBER=m=>m.bitErrors===0?`0 / ${fmt(m.totalBits,0)}`:`${m.ber.toExponential(2)} · ${fmt(m.bitErrors,0)} / ${fmt(m.totalBits,0)}`;
+  this.host.querySelectorAll('[data-spectrum-view]').forEach(b=>{b.classList.toggle('active',b.dataset.spectrumView===mode);b.setAttribute('aria-pressed',String(b.dataset.spectrumView===mode))});
+  this.$('spectrumContext').textContent=`${this.sim.meta.regions[state.region].name} · User ${state.user} · ${this.sim.meta.satellites[state.sat].name} · T+${hh(state.time)}`;
+  this.$('spectrumLinkState').textContent=!v.access?'No geometric link':!Number.isFinite(parameters.ebN0Db)?'Link budget unavailable':`${scope.selection.direction} Eᵦ/N₀ ${fmt(parameters.ebN0Db)} dB${v.eligible?'':' · Below service threshold'}`;
+  this.$('spectrumLinkState').dataset.available=String(canRun);
+  this.$('runSpectrum').disabled=!canRun||busy;this.$('runSpectrum').textContent=busy?'Comparing…':'Run comparison';
+  this.$('receiverNextContact').hidden=v.access;
+  this.$('exportReceiver').disabled=!ready;this.$('useReceiverFilter').disabled=!ready||busy||!Number.isFinite(e?.recommendedBandwidth)||parameters.bandwidth===e?.recommendedBandwidth;
+  const empty=this.receiverError?'Study unavailable':(!v.access?'No geometric link':busy?'Comparing filters…':'Run comparison'),common={height:290,width:470,empty};
+  const xRange=[-parameters.bitRate,parameters.bitRate].map(x=>x/1000);
+  const signalColor='#55d6a0',noiseColor='#e8ca65';
+  const curves=(data,acf=false)=>!data?[]:acf?[{x:data.correlation.lag_s.map(x=>x*1e6),y:data.correlation.signal,color:signalColor,name:'Signal'},{x:data.correlation.lag_s.map(x=>x*1e6),y:data.correlation.noise,color:noiseColor,name:'Noise'}]:[{x:data.signalPSD.f.map(f=>f/1000),y:data.signalPSD.psd.map(p=>10*Math.log10(Math.max(p,1e-20))),color:signalColor,name:'Signal'},{x:data.noisePSD.f.map(f=>f/1000),y:data.noisePSD.psd.map(p=>10*Math.log10(Math.max(p,1e-20))),color:noiseColor,name:'Noise'}];
+  this.$('spectrumInputTitle').textContent=mode==='acf'?'Input · autocorrelation':'Input · signal + noise';
+  this.$('spectrumOutputTitle').textContent=mode==='acf'?'Output · autocorrelation':'Output · signal + noise';
+  let bounds={xRange,yRange:[-100,-30]};
+  if(ready&&mode==='psd'){
+   const levels=[e.input,e.output].flatMap(d=>[d.signalPSD,d.noisePSD].flatMap(p=>p.psd.filter((_,i)=>Math.abs(p.f[i])<=parameters.bitRate).map(y=>10*Math.log10(Math.max(y,1e-20)))));
+   const top=Math.ceil(Math.max(...levels)/10)*10;bounds={xRange,yRange:[top-75,top]};
+  }
+  if(mode==='acf')bounds={};
+  chart(this.$('spectrumInput'),{...common,...bounds,series:curves(e?.input,mode==='acf'),xLabel:mode==='acf'?'Lag (µs)':'Frequency (kHz)',yLabel:mode==='acf'?'Re Rₓ(τ)':'PSD (dB / Hz)'});
+  chart(this.$('spectrumFilter'),{...common,series:ready?[{x:e.filter.f.map(f=>f/1000),y:e.filter.gainPower,color:'#649bd3',name:'Power response'}]:[],xRange,yRange:[0,1.15],xLabel:'Frequency (kHz)',yLabel:'|H(f)|²'});
+  chart(this.$('spectrumOutput'),{...common,...bounds,series:curves(e?.output,mode==='acf'),xLabel:mode==='acf'?'Lag (µs)':'Frequency (kHz)',yLabel:mode==='acf'?'Re Rᵧ(τ)':'PSD (dB / Hz)'});
+  this.$('spectrumEquation').textContent=mode==='acf'?'Rᵧ(τ) ↔ Sᵧ(f) · Rᵧ(0) = ∫ Sᵧ(f) df':'Sᵧ(f) = |H(f)|² Sₓ(f) · signal and noise';
+  this.$('receiverNoise').textContent=ready?`${fmt(10*Math.log10(selected.noisePower/e.baseline.noisePower))} dB`:'—';
+  this.$('receiverSignal').textContent=ready?`${fmt(selected.signalRetention*100,1)}%`:'—';
+  this.$('receiverBER').textContent=ready?formatBER(selected):'—';
+  this.$('receiverPackets').textContent=ready?`${fmt(selected.totalPackets-selected.packetErrors,0)} / ${fmt(selected.totalPackets,0)}`:'—';
+  this.$('receiverBER').title=ready?`${selected.bitErrors} observed errors in ${selected.totalBits} bits. Zero errors does not establish zero error probability.`:'';
+  this.$('receiverPackets').title=ready?'Observed error-free packets in this finite experiment.':'';
+  this.$('receiverRecommendation').textContent=this.receiverError||(!canRun?'Select a contact to compare receiver filters.':busy?'Same bits and noise · comparing five cutoffs':ready?`Front-end choice: ${fmt(parameters.bandwidth/1000,3)} kHz · ${Number.isFinite(e.recommendedBandwidth)?'recommended '+fmt(e.recommendedBandwidth/1000,3)+' kHz':'no candidate meets the signal guard'}`:'Compare filter bandwidths at this link.');
+  this.$('receiverComparison').innerHTML=ready?`<table><caption>Matched receiver baseline + candidate front-end filters</caption><thead><tr><th scope="col">Front-end</th><th scope="col">Signal retained</th><th scope="col">Observed BER · errors / bits</th><th scope="col">Packets delivered</th><th scope="col">Signal guard</th></tr></thead><tbody>${[e.baseline,...e.comparisons].map((m,i)=>`<tr class="${i&&m.bandwidth===parameters.bandwidth?'receiver-selected':''}"><th scope="row">${i?fmt(m.bandwidth/1000,3)+' kHz':'Baseline · no extra LPF'}${i&&m.bandwidth===e.recommendedBandwidth?'<span class="receiver-recommended">Recommended</span>':''}</th><td>${fmt(m.signalRetention*100,1)}%</td><td>${formatBER(m)}</td><td>${fmt(m.totalPackets-m.packetErrors,0)} / ${fmt(m.totalPackets,0)}</td><td>${i?(m.validGuard?'Within limits':'Distortion risk'):'Reference'}</td></tr>`).join('')}</tbody></table>`:'';
+  this.$('spectrumBasis').textContent=ready?`QPSK · ${fmt(parameters.bitRate/1000)} kbit/s · ${parameters.packetBits}-bit packets · seed ${parameters.seed} · finite observed counts`:`QPSK · ${fmt(parameters.bitRate/1000)} kbit/s · matched RRC receiver`;
+ }
+ exportReceiver(){
+  if(!this.spectrum||this.receiverContext().key!==this.receiverKey)return;
+  saveText('falak-receiver-study.json',JSON.stringify({schema:'falak.receiver.v1',created_at:new Date().toISOString(),study:this.spectrum},null,2));
  }
  packet(){const s=this.cb.state(),k=this.sim.idx(s.time),j=this.sim.groups[s.region].findIndex(i=>this.sim.users[i].id===s.user);return{v:this.sim.cell(k,s.region,s.sat,j),state:{...s,time:this.sim.meta.times[k]},n:+this.$('packetCopies').value,target:+this.$('packetTarget').value}}
  renderPackets(){
