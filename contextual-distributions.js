@@ -21,7 +21,7 @@ export function categoricalPMF(host,entries,{title='Probability mass function',x
  entries.forEach((entry,i)=>{
   const x=L+(i+.5)*slot;
   svg+=`<text x="${x}" y="${H-B+25}" text-anchor="middle">${esc(entry.label)}</text>`;
-  series.forEach((group,j)=>{const p=group.values[i];if(!Number.isFinite(p)||p<0||p>1)return;const cx=x+(j-(series.length-1)/2)*(bar+3),color=group.color||entry.color||'#9aefbd';svg+=`<rect x="${cx-bar/2}" y="${Y(p)}" width="${bar}" height="${p*h}" fill="${color}" fill-opacity=".75"><title>${esc(group.name||entry.label)}: ${number(p*100,4)}%${entry.count!=null&&!groups?' · '+entry.count+' users':''}</title></rect><text x="${cx}" y="${Math.max(T+4,Y(p)-9)}" text-anchor="middle" fill="${color}">${number(p*100,1)}%</text>`});
+  series.forEach((group,j)=>{const p=group.values[i];if(!Number.isFinite(p)||p<0||p>1)return;const cx=x+(j-(series.length-1)/2)*(bar+3),color=group.color||entry.color||'#9aefbd';svg+=`<rect x="${cx-bar/2}" y="${Y(p)}" width="${bar}" height="${p*h}" fill="${color}" fill-opacity=".75"><title>${esc(group.name||entry.label)}: ${number(p*100,4)}%${entry.count!=null&&!groups?' · '+entry.count+' users':''}</title></rect><text x="${cx}" y="${Math.max(16,Y(p)-9)}" text-anchor="middle" fill="${color}">${number(p*100,1)}%</text>`});
  });
  svg+=`<text class="axis-label" x="${L+w/2}" y="${H-10}" text-anchor="middle">${esc(xLabel)}</text><text class="axis-label" transform="translate(18 ${T+h/2}) rotate(-90)" text-anchor="middle">P(X = x)</text></svg>`;
  const legend=series.filter(s=>s.name).map(s=>`<span><i style="background:${esc(s.color||'#9aefbd')}"></i>${esc(s.name)}</span>`).join('');

@@ -80,16 +80,16 @@
     "sha256": "4e21da9435222251b9179a36b3c92b60894f78edd826856ae09d91a3121b3fe7"
   },
   "context-panels.css": {
-    "bytes": 7691,
-    "sha256": "c91513c189089bcb15b0e1a11c20d38f3913190bf83b9225f488d0c9c06fc236"
+    "bytes": 7783,
+    "sha256": "8c3f008ec2f97b6c0a2b0432b8544e50ccdf05f207d816f0d0563e907bc11fb5"
   },
   "context-panels.js": {
-    "bytes": 5273,
-    "sha256": "d4821c4bb50386f753756a546b2fcbf39995cb0574629c8283ac867f34fa5cf6"
+    "bytes": 5315,
+    "sha256": "ee972738ce67f10e2f50cfd7a92e0a38b2d8df58e76877a6fffb0f94e19c8725"
   },
   "contextual-distributions.js": {
-    "bytes": 4525,
-    "sha256": "49a9d03d70f6e87540fbc0559edae5335b271c6b23fe9648155ba34a2840d95c"
+    "bytes": 4524,
+    "sha256": "483d722e954398a40338b54a0b48217f718ba4dcd0d15ee45d6d2e33479cd834"
   },
   "craft-renderer.js": {
     "bytes": 2987,
@@ -192,8 +192,8 @@
     "sha256": "d5590c1a75c57f820e683a9558a2c8036d3b08a737eccb22b8b59a738e3c58e2"
   },
   "index.html": {
-    "bytes": 12898,
-    "sha256": "3748d02e8025b39b00d28753a932155f4f3ab245a36f3dc8c3bbafc8548dd77c"
+    "bytes": 13140,
+    "sha256": "c4e454cb292a8d5af29e0c7cf29c39df221b6c365ec88afa50a811e7bb29df12"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -220,8 +220,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14784,
-    "sha256": "e73d99e7baed540571c9a546cc685b42837ebd53d01a7b654876cd3917778863"
+    "bytes": 14787,
+    "sha256": "045dd779e2169fef9db22aca6c3b638d0374ae3b30f76ed424f3723c50889517"
   },
   "mesh-raster.js": {
     "bytes": 1664,
@@ -252,8 +252,8 @@
     "sha256": "f05a09dc9efe051bf2db8cc915390b9225ff083e3be44563119b885b5728e099"
   },
   "probability-dashboard.js": {
-    "bytes": 38700,
-    "sha256": "4071ee9daa88b3bd091b359d70e31acc2bfa4ac8daa8085f984411da3003fffe"
+    "bytes": 38725,
+    "sha256": "4c0fd6ac71758900dcbb16455d38f28a27f6dbcb31a9ff36f3a4dc28f9bca8b7"
   },
   "probability-plots.js": {
     "bytes": 4124,

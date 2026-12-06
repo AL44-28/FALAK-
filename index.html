@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./scenarios.css?v=probability-20261205">
   <link rel="stylesheet" href="./dashboard-update.css?v=probability-20261205">
   <link rel="stylesheet" href="./probability.css?v=20261205">
-  <link rel="stylesheet" href="./context-panels.css?v=context-20261206">
+  <link rel="stylesheet" href="./context-panels.css?v=context-20261206b">
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -61,10 +61,10 @@
     <section class="decision-strip" aria-label="Probability decisions">
       <div class="decision-strip-header"><span>Model decisions</span><label>Analysis window<select id="insightPeriod" aria-label="Decision summary window"></select></label></div>
       <div class="decision-cards">
-        <button id="openOrbitalDesign" class="decision-card" data-insight="orbits"><span class="decision-topline"><span><svg><use href="#i-globe"/></svg>Orbital design</span><span id="insightOrbitStatus" class="decision-badge">Adopted</span></span><strong id="insightOrbitValue" class="decision-value applied">—</strong><span id="insightOrbitDetail" class="decision-detail">Expected value · design study</span><span class="decision-arrow" aria-hidden="true">↗</span></button>
-        <button class="decision-card" data-insight="users"><span class="decision-topline"><span><svg><use href="#i-pin"/></svg>Users</span><span class="decision-badge">PMF</span></span><strong id="insightUserValue" class="decision-value">—</strong><span id="insightUserDetail" class="decision-detail">Regional connection states</span><span class="decision-arrow" aria-hidden="true">↗</span></button>
-        <button class="decision-card" data-insight="packets"><span class="decision-topline"><span><svg><use href="#i-arrow"/></svg>Packet delivery</span><span id="insightCopies" class="decision-badge">4 copies</span></span><strong id="insightPacketValue" class="decision-value">—</strong><span id="insightPacketDetail" class="decision-detail">Selected user's allocated link</span><span class="decision-arrow" aria-hidden="true">↗</span></button>
-        <button class="decision-card" data-insight="handover"><span class="decision-topline"><span><svg><use href="#i-sat"/></svg>Handover candidates</span><span class="decision-badge">Conditional</span></span><strong id="insightHandoverValue" class="decision-value">—</strong><span id="insightHandoverDetail" class="decision-detail">Candidate eligibility</span><span class="decision-arrow" aria-hidden="true">↗</span></button>
+        <button id="openOrbitalDesign" class="decision-card" data-insight="orbits"><span class="decision-topline"><span><svg><use href="#i-globe"/></svg>Orbital design</span><span id="insightOrbitStatus" class="decision-badge">Adopted</span></span><strong id="insightOrbitValue" class="decision-value applied">—</strong><span id="insightOrbitDetail" class="decision-detail">Expected value · design study</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
+        <button class="decision-card" data-insight="users"><span class="decision-topline"><span><svg><use href="#i-pin"/></svg>Users</span><span class="decision-badge">PMF</span></span><strong id="insightUserValue" class="decision-value">—</strong><span id="insightUserDetail" class="decision-detail">Regional connection states</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
+        <button class="decision-card" data-insight="packets"><span class="decision-topline"><span><svg><use href="#i-arrow"/></svg>Packet delivery</span><span id="insightCopies" class="decision-badge">4 copies</span></span><strong id="insightPacketValue" class="decision-value">—</strong><span id="insightPacketDetail" class="decision-detail">Selected user's allocated link</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
+        <button class="decision-card" data-insight="handover"><span class="decision-topline"><span><svg><use href="#i-sat"/></svg>Handover candidates</span><span class="decision-badge">Conditional</span></span><strong id="insightHandoverValue" class="decision-value">—</strong><span id="insightHandoverDetail" class="decision-detail">Candidate eligibility</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
       </div>
     </section>
   </main>
@@ -81,6 +81,6 @@
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
   <div id="loading" class="loading-screen"><img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411"><div class="loading-orbit" aria-hidden="true"><i></i></div><p id="loadingText">Preparing the constellation…</p></div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=context-20261206"></script>
+  <script type="module" src="./main.js?v=context-20261206b"></script>
 </body>
 </html>

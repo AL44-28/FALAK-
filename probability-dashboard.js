@@ -1,7 +1,7 @@
 import {empirical,autocorrelation,shadowing,binomial,exchange,recommendedCopies,estimateRemaining,crossingProbability,weibullPDF,weibullCDF} from './probability-core.js';
 import {receiverExperiment} from './probability-spectrum.js';
 import {chart,saveText} from './probability-plots.js';
-import {populationDistribution,connectionDistribution,categoricalPMF,phasePlacement} from './contextual-distributions.js?v=context-20261206';
+import {populationDistribution,connectionDistribution,categoricalPMF,phasePlacement} from './contextual-distributions.js?v=context-20261206b';
 const fmt=(x,n=1)=>x==null||!Number.isFinite(x)?'—':x.toLocaleString('en',{maximumFractionDigits:n});
 const pct=x=>x==null?'—':x>0&&x<.001?'<0.1%':x<1&&x>.999?'>99.9%':fmt(100*x)+'%';
 const hh=t=>`${String(Math.floor(t/3600)).padStart(2,'0')}:${String(Math.floor(t/60)%60).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
@@ -194,7 +194,7 @@ export class ProbabilityDashboard{
   const {v,state,n,target}=this.packet(),direction=this.$('packetDirection').value,p=direction==='UL'?v.pUL:v.pDL,rec=v.eligible?recommendedCopies(v.pUL,v.pDL,target):null,pmf=binomial(n,p);
   this.lastPacketTime=state.time;this.packetResult={selection:state,n,target,eligible:v.eligible,pUL:v.pUL,pDL:v.pDL,recommended:rec,joint:v.eligible?exchange(v.pUL,v.pDL,n):0,pmf,direction};
   chart(this.$('packetPlot'),{series:v.eligible?[{x:pmf.map((_,i)=>i),y:pmf,mode:'stem',color:'#649bd3'}]:[],xLabel:`Successful ${direction} copies · k`,yLabel:'P(K = k)',height:300,xRange:[-.5,n+.5],xTicks:pmf.map((_,i)=>i),yRange:[0,1],empty:'No eligible link at selected time'});
-  this.$('packetProbability').textContent=pct(this.packetResult.joint);this.$('packetRecommended').textContent=rec??'Unavailable';this.$('packetExtra').textContent=n-1;this.$('applyCopies').disabled=!v.eligible;
+  this.$('packetProbability').textContent=pct(this.packetResult.joint);this.$('packetRecommended').textContent=rec??(v.eligible?'Target unmet':'No link');this.$('packetExtra').textContent=n-1;this.$('applyCopies').disabled=!v.eligible;
   this.$('packetBasis').textContent=`${this.sim.meta.satellites[state.sat].name} · T+${hh(state.time)} · ${v.eligible?'pUL='+pct(v.pUL)+' · pDL='+pct(v.pDL):'Link unavailable'} · candidate link · independent copies. Apply changes the network copy setting.`;
   if(this.showCopies)this.compareCopies();this.cb.onPacket?.(this);
  }

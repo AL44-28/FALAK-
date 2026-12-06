@@ -7,7 +7,7 @@ const names={
  network:{title:'Network design',concept:'MODEL PARAMETERS',tabs:['phases'],first:'phases'},
  engine:{title:'Probability engine',concept:'MODEL RESULTS',tabs:['phases','users','distribution','backup','remaining','signal','spectrum','packet'],first:'phases'}
 };
-const percent=v=>Number.isFinite(v)?`${(v*100).toFixed(1)}%`:'—';
+const percent=v=>!Number.isFinite(v)?'—':v>0&&v<.001?'<0.1%':v<1&&v>.999?'>99.9%':`${(v*100).toFixed(1)}%`;
 const time=t=>`${String(Math.floor(t/3600)).padStart(2,'0')}:${String(Math.floor(t/60)%60).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
 
 /** One analysis surface, opened from the physical object or its decision card. */
