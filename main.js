@@ -1,7 +1,7 @@
-import {simulation} from './probability-simulation.js?v=recorded-replay-20261206';
-import {ProbabilityDashboard} from './probability-dashboard.js?v=recorded-replay-20261206';
-import {createScene} from './scene.js?v=recorded-replay-20261206';
-import {OrbitPlayback} from './orbit-playback.js?v=recorded-replay-20261206';
+import {simulation} from './probability-simulation.js?v=recorded-replay-20261206b';
+import {ProbabilityDashboard} from './probability-dashboard.js?v=recorded-replay-20261206b';
+import {createScene} from './scene.js?v=recorded-replay-20261206b';
+import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=recorded-replay-20261206b';
 import {createScope} from './scope.js';
 import {UsersViz} from './users-viz.js';
 import {Scenarios} from './scenarios.js?v=probability-20261205';
@@ -109,7 +109,7 @@ async function init(){
  bind();ready=true;probability=new ProbabilityDashboard($('probabilityDashboard'),simulation,{state:()=>state,error,region:i=>chooseRegion(i,false),user:i=>chooseUser(i,false),satellite:chooseSat,time:t=>{stop();setTime(t)},configure:c=>{stop();simulation.configure(c);refresh()}}).init();refresh();$('loading').remove();document.body.dataset.ready='true';document.body.dataset.renderer=scene.kind||'webgl';scene.resize?.();scope.resize?.();
 }
 function animate(now){
- const dt=Math.min((now-last)/1000,.25);last=now;requestAnimationFrame(animate);
+ const dt=frameDelta(now,last);last=now;requestAnimationFrame(animate);
  if(!ready||!state.play||document.hidden)return;
  run(()=>{playhead=Math.min(orbitPlayback.duration,advancePlayback(playhead,dt,state.speed,playbackProfile));
   const next=simulation.meta.times[simulation.idx(playhead+1e-9)];

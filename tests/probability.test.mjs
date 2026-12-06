@@ -5,7 +5,7 @@ import zlib from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {ProbabilitySimulation} from '../probability-simulation.js';
 import {advancePlayback,buildSaudiPlaybackProfile} from '../playback.js';
-import {OrbitPlayback,cameraClipping} from '../orbit-playback.js';
+import {OrbitPlayback,cameraClipping,frameDelta} from '../orbit-playback.js';
 import {ProbabilityDashboard} from '../probability-dashboard.js';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {GlobeScene,toWorld,surface} from '../scene.js';
@@ -55,6 +55,12 @@ test('Fixed replay paths use every recorded position, preserve the end and stay 
  const config={...sim.config};sim.configure({minElevation:10});assert.strictEqual(replay.at(120).orbits,paths);sim.configure(config);
  assert.equal(JSON.stringify(paths),before);
  assert.equal(createHash('sha256').update(new Uint8Array(sim.buffer)).digest('hex'),manifest.sha256);
+});
+test('Playback clock handles a queued frame before a button click and a long suspended frame',()=>{
+ assert.equal(frameDelta(1000,1005),0);
+ assert.equal(frameDelta(1000,1000),0);
+ near(frameDelta(1016,1000),.016);
+ assert.equal(frameDelta(10000,1000),.25);
 });
 test('100x playback retains Saudi half-speed, fractional progress and unchanged physical results',()=>{
  const profile=buildSaudiPlaybackProfile(sim,json('assets/saudi.geojson'));

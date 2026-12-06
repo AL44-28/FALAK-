@@ -1,6 +1,12 @@
 // Fixed Earth-relative tracks for the ORIGINAL replay interval. These are
 // sampled trajectories, not closed decorative rings or time-zero guide lines.
 // Probability summaries keep the separate propagated 24-hour record.
+export function frameDelta(now, previous) {
+  // A queued animation frame can predate the click/visibility event that
+  // reset the clock. Long suspended frames must not teleport the scene.
+  return Math.max(0, Math.min((now - previous) / 1000, .25));
+}
+
 export function cameraClipping(distance) {
   return {near: Math.max(.00005, Math.min(.05, distance * .02)), far: 30};
 }
