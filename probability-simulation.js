@@ -20,7 +20,8 @@ export function validateScheduleBinding(policy,audit,design,manifest,omm){
 }
 export class ProbabilitySimulation extends Simulation{
  async init(){
-  const [meta,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.json()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=markov-orbit-20261206').then(r=>r.json())]);
+  const [metaBytes,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.arrayBuffer()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=markov-orbit-20261206').then(r=>r.json())]);
+  const meta=JSON.parse(new TextDecoder().decode(metaBytes));
   const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(buffer.byteLength!==manifest.bytes)throw Error('Incomplete orbital dataset');
   if(crypto.subtle){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');if(hash!==manifest.sha256)throw Error('Orbital data checksum mismatch')}
@@ -33,6 +34,7 @@ export class ProbabilitySimulation extends Simulation{
   if(design.allocation_policy_file){
    const [policy,audit]=await Promise.all([read('./'+design.allocation_policy_file+'?v='+encodeURIComponent(design.id)).then(r=>r.json()),read('./'+design.audit_file+'?v='+encodeURIComponent(design.id)).then(r=>r.json())]);
    validateScheduleBinding(policy,audit,design,this.manifest,this.omm);
+   if(crypto.subtle){const metaHash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',metaBytes))].map(b=>b.toString(16).padStart(2,'0')).join('');if(metaHash!==policy.source_meta_sha256)throw Error('Allocation schedule source metadata and RF mismatch')}
    if(crypto.subtle){const userHash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(this.users))))].map(b=>b.toString(16).padStart(2,'0')).join('');if(userHash!==policy.source_users_sha256)throw Error('Allocation schedule user coordinates mismatch')}
    this.manifest.allocation_audit_data_sha256=policy.active_data_sha256;
    this.manifest.allocation_binding='Verified source checksum, exact orbital elements, user checksum, clock, RF and independent SGP4 fixtures; audit and runtime floating-point hashes are retained separately.';

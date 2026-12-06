@@ -27,3 +27,10 @@
 .adopted-design-audit .adopted-focus{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid #76c8ac33;padding-top:11px}.adopted-focus strong{font-size:15px}
 .adopted-design-audit span{display:block;font-size:10px;color:#a5b9c5;line-height:1.5}.adopted-design-audit strong{display:block;font-size:22px;font-weight:550;color:#e4eaf5;line-height:1.4;font-variant-numeric:tabular-nums}.adopted-design-audit strong i{font-size:17px;color:#9aefbd;font-style:normal;padding:0 4px}.adopted-audit-label{font-size:13px;font-weight:550;color:#a7e8c9;line-height:1.5}
 @media(max-width:650px){.adopted-design-audit{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.adopted-design-audit .adopted-audit-label{grid-column:1/-1}.adopted-design-audit strong{font-size:19px}}
+.adopted-design-audit .adopted-focus strong{font-size:15px}
+@media(min-width:1000px){
+ .analysis-dialog[data-context=continuity] #analysis-continuity>.adopted-design-audit{grid-column:1/-1;grid-row:2;margin-bottom:0;align-self:start}
+ .analysis-dialog[data-context=continuity] #analysis-continuity>.continuity-layout{grid-row:3}
+ .analysis-dialog[data-context=continuity] #analysis-continuity>.continuity-metrics{grid-row:3}
+}
+@media(max-width:650px){.adopted-design-audit .adopted-focus{display:block}.adopted-design-audit .adopted-focus strong{margin-top:4px}}

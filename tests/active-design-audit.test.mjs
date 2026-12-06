@@ -35,3 +35,13 @@ test('Published design loads its verified schedule and reproduces the reported R
  sim.loadData(sim.meta,sim.manifest,sim.buffer,sim.omm);
  assert.equal(sim.allocationTimeline,null);assert.equal(sim.designAudit,null,'Reloading must not retain a different design audit');
 });
+
+test('Changed base radio metadata cannot silently reuse an audited schedule',async()=>{
+ const original=globalThis.fetch;
+ globalThis.fetch=async url=>{
+  const u=new URL(url);u.search='';let bytes=fs.readFileSync(u);
+  if(u.pathname.endsWith('/data/meta.json')){const meta=JSON.parse(bytes);meta.radio.eirp_density_dbw_mhz+=20;bytes=Buffer.from(JSON.stringify(meta))}
+  return new Response(bytes);
+ };
+ try{await assert.rejects(()=>new ProbabilitySimulation().init(),/source metadata and RF mismatch/)}finally{globalThis.fetch=original}
+});

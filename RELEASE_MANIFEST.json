@@ -260,8 +260,8 @@
     "sha256": "6ca2f84b0addbc8f0d5a2529fd176f3c2e2417500736d872dcb26847a612dd13"
   },
   "index.html": {
-    "bytes": 13352,
-    "sha256": "94047a90fb027bef1577b67f1b167b200ccba021840e5b48afe8c0e5aa5251f3"
+    "bytes": 13353,
+    "sha256": "f4fe1c60384bd8ee3c4426321fcc2b1eba94ee87980e1d991ce306a44a6adc1e"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -288,8 +288,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14724,
-    "sha256": "5efd94e76c4fa10f1318f92f7c8ea1e19209e96acf03862e111aa63083455ebb"
+    "bytes": 14725,
+    "sha256": "dee364559f47f83c1a75173f85af9b460c23db36a01fc61f04ddef4f4d3f4d9b"
   },
   "markov-analysis.js": {
     "bytes": 2061,
@@ -300,8 +300,8 @@
     "sha256": "4ddc166b86a7bae9d92681c4ad35e23d001b614f3b4251d14fe329b0d1aced7e"
   },
   "markov-panel.css": {
-    "bytes": 3339,
-    "sha256": "c9369d39ce3019b1e844e39a64cdde1ccc6cd47c0bc0bdd4d57fd00d02f38414"
+    "bytes": 3902,
+    "sha256": "322da11a66d27602de376c8bba38867f039bd4f0955eea7b8a2107b9fc761e3b"
   },
   "mesh-raster.js": {
     "bytes": 1664,
@@ -332,16 +332,16 @@
     "sha256": "706692fa6917be6a3a440a72eb3d533e0cfeebfca57b9585da9f23b162fa96a8"
   },
   "probability-dashboard.js": {
-    "bytes": 59181,
-    "sha256": "af35ad25068add59792f415a9bb7ef50ffe8cf6996ced9e9740c90637be3f287"
+    "bytes": 59228,
+    "sha256": "4f178ecdc74927290caa036c5b9e68f2dd31e1e1795984bb9a3007ea5b41993b"
   },
   "probability-plots.js": {
     "bytes": 4136,
     "sha256": "ae5b5220c7a1cb396807b2f15d0fcc537f5e6208ee41a7940c3936a50976bedb"
   },
   "probability-simulation.js": {
-    "bytes": 14825,
-    "sha256": "0fed2239ffaf6071c6fe6345f53f222146b3ef05d2381ed60fc84494775dc3a8"
+    "bytes": 15160,
+    "sha256": "1469e169c83cfd05471910671a2d725c72d465e509ecb5a0f65b15c781624f80"
   },
   "probability-spectrum.js": {
     "bytes": 3557,
@@ -408,8 +408,8 @@
     "sha256": "26199523449a9c1b7e8ce90bc79862ec559385ab596a0b4861c76b1a700c3cd9"
   },
   "tests/active-design-audit.test.mjs": {
-    "bytes": 2974,
-    "sha256": "b49d87a4763262c8007dfb1165e531c2dd97f576446c9003a76755a485256de8"
+    "bytes": 3517,
+    "sha256": "4555be8b2d783e75050f5129ea381bdbd9599c6e765cab9073b1589fe25d5c06"
   },
   "tests/allocation-policy.test.mjs": {
     "bytes": 7558,
