@@ -38,3 +38,6 @@
 #analysis-spectrum .receiver-method p{max-width:100ch;margin:11px 0}
 @media(max-width:980px){#analysis-spectrum .receiver-plots{gap:8px}#analysis-spectrum .receiver-plots .analysis-figure{padding:10px 2px}#analysis-spectrum .receiver-plots .lecture-chart text{font-size:16px}#analysis-spectrum .receiver-metrics{gap:8px}#analysis-spectrum .receiver-metrics .prob-metric{padding:10px}}
 @media(max-width:760px){#analysis-spectrum .receiver-plots{grid-template-columns:1fr}#analysis-spectrum .receiver-plots .analysis-figure{padding:12px}#analysis-spectrum .receiver-metrics{grid-template-columns:1fr 1fr}#analysis-spectrum .receiver-toolbar{gap:10px}#analysis-spectrum .receiver-toolbar .segmented{margin-left:0}#analysis-spectrum .receiver-toolbar label{min-width:120px;flex:1}#analysis-spectrum .receiver-toolbar #runSpectrum{margin-left:auto}#analysis-spectrum .receiver-decision{align-items:start;flex-direction:column;gap:10px}#analysis-spectrum .receiver-footer{align-items:start}#analysis-spectrum .receiver-metrics .prob-metric strong{font-size:22px}}
+
+#analysis-spectrum #runSpectrum:not(:disabled){background:#a6f1c3;color:#0b1429;border-color:#a6f1c3}
+#analysis-spectrum #runSpectrum:not(:disabled):hover{background:#c2fbd7;border-color:#c2fbd7}

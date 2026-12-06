@@ -45,7 +45,7 @@ export class ProbabilityDashboard{
      </div>
      <div class="receiver-equation" id="spectrumEquation">Sᵧ(f) = |H(f)|² Sₓ(f)</div>
      <div class="receiver-metrics">
-      ${metric('Noise power · vs baseline','receiverNoise')}${metric('Signal retained','receiverSignal')}${metric('Observed BER','receiverBER')}${metric('Packets delivered','receiverPackets')}
+      ${metric('Noise power · vs baseline','receiverNoise')}${metric('Signal energy ratio','receiverSignal')}${metric('Observed BER','receiverBER')}${metric('Packets delivered','receiverPackets')}
      </div>
      <div class="receiver-decision"><p id="receiverRecommendation" role="status">Run a comparison at the selected link.</p><button id="useReceiverFilter" disabled>Use recommended filter</button></div>
      <div id="receiverComparison" class="receiver-comparison"></div>
@@ -286,7 +286,11 @@ export class ProbabilityDashboard{
    const levels=[e.input,e.output].flatMap(d=>[d.signalPSD,d.noisePSD].flatMap(p=>p.psd.filter((_,i)=>Math.abs(p.f[i])<=parameters.bitRate).map(y=>10*Math.log10(Math.max(y,1e-20)))));
    const top=Math.ceil(Math.max(...levels)/10)*10;bounds={xRange,yRange:[top-75,top]};
   }
-  if(mode==='acf')bounds={};
+  if(mode==='acf'){
+   const values=ready?[e.input,e.output].flatMap(d=>[...d.correlation.signal,...d.correlation.noise]).filter(Number.isFinite):[];
+   const low=values.length?Math.min(0,...values):0,high=values.length?Math.max(...values):1,pad=Math.max((high-low)*.06,1e-12);
+   bounds={yRange:[low-pad,high+pad]};
+  }
   chart(this.$('spectrumInput'),{...common,...bounds,series:curves(e?.input,mode==='acf'),xLabel:mode==='acf'?'Lag (µs)':'Frequency (kHz)',yLabel:mode==='acf'?'Re Rₓ(τ)':'PSD (dB / Hz)'});
   chart(this.$('spectrumFilter'),{...common,series:ready?[{x:e.filter.f.map(f=>f/1000),y:e.filter.gainPower,color:'#649bd3',name:'Power response'}]:[],xRange,yRange:[0,1.15],xLabel:'Frequency (kHz)',yLabel:'|H(f)|²'});
   chart(this.$('spectrumOutput'),{...common,...bounds,series:curves(e?.output,mode==='acf'),xLabel:mode==='acf'?'Lag (µs)':'Frequency (kHz)',yLabel:mode==='acf'?'Re Rᵧ(τ)':'PSD (dB / Hz)'});
@@ -298,7 +302,7 @@ export class ProbabilityDashboard{
   this.$('receiverBER').title=ready?`${selected.bitErrors} observed errors in ${selected.totalBits} bits. Zero errors does not establish zero error probability.`:'';
   this.$('receiverPackets').title=ready?'Observed error-free packets in this finite experiment.':'';
   this.$('receiverRecommendation').textContent=this.receiverError||(!canRun?'Select a contact to compare receiver filters.':busy?'Same bits and noise · comparing five cutoffs':ready?`Front-end choice: ${fmt(parameters.bandwidth/1000,3)} kHz · ${Number.isFinite(e.recommendedBandwidth)?'recommended '+fmt(e.recommendedBandwidth/1000,3)+' kHz':'no candidate meets the signal guard'}`:'Compare filter bandwidths at this link.');
-  this.$('receiverComparison').innerHTML=ready?`<table><caption>Matched receiver baseline + candidate front-end filters</caption><thead><tr><th scope="col">Front-end</th><th scope="col">Signal retained</th><th scope="col">Observed BER · errors / bits</th><th scope="col">Packets delivered</th><th scope="col">Signal guard</th></tr></thead><tbody>${[e.baseline,...e.comparisons].map((m,i)=>`<tr class="${i&&m.bandwidth===parameters.bandwidth?'receiver-selected':''}"><th scope="row">${i?fmt(m.bandwidth/1000,3)+' kHz':'Baseline · no extra LPF'}${i&&m.bandwidth===e.recommendedBandwidth?'<span class="receiver-recommended">Recommended</span>':''}</th><td>${fmt(m.signalRetention*100,1)}%</td><td>${formatBER(m)}</td><td>${fmt(m.totalPackets-m.packetErrors,0)} / ${fmt(m.totalPackets,0)}</td><td>${i?(m.validGuard?'Within limits':'Distortion risk'):'Reference'}</td></tr>`).join('')}</tbody></table>`:'';
+  this.$('receiverComparison').innerHTML=ready?`<table><caption>Matched receiver baseline + candidate front-end filters</caption><thead><tr><th scope="col">Front-end</th><th scope="col">Signal energy ratio</th><th scope="col">Observed BER · errors / bits</th><th scope="col">Packets delivered</th><th scope="col">Signal guard</th></tr></thead><tbody>${[e.baseline,...e.comparisons].map((m,i)=>`<tr class="${i&&m.bandwidth===parameters.bandwidth?'receiver-selected':''}"><th scope="row">${i?fmt(m.bandwidth/1000,3)+' kHz':'Baseline · no extra LPF'}${i&&m.bandwidth===e.recommendedBandwidth?'<span class="receiver-recommended">Recommended</span>':''}</th><td>${fmt(m.signalRetention*100,1)}%</td><td>${formatBER(m)}</td><td>${fmt(m.totalPackets-m.packetErrors,0)} / ${fmt(m.totalPackets,0)}</td><td>${i?(m.validGuard?'Within limits':'Distortion risk'):'Reference'}</td></tr>`).join('')}</tbody></table>`:'';
   this.$('spectrumBasis').textContent=ready?`QPSK · ${fmt(parameters.bitRate/1000)} kbit/s · ${parameters.packetBits}-bit packets · seed ${parameters.seed} · finite observed counts`:`QPSK · ${fmt(parameters.bitRate/1000)} kbit/s · matched RRC receiver`;
  }
  exportReceiver(){

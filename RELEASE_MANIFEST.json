@@ -228,8 +228,8 @@
     "sha256": "6ca2f84b0addbc8f0d5a2529fd176f3c2e2417500736d872dcb26847a612dd13"
   },
   "index.html": {
-    "bytes": 13270,
-    "sha256": "8280125a2d8d592742c2cd8b9670402078054bdd505f911fc41a608ca7400da2"
+    "bytes": 13272,
+    "sha256": "cb7eb9f30446ac8421f028763bc80ae5842a08a4dc04b2e1066a68097347c160"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -256,8 +256,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14711,
-    "sha256": "ef1e5121f5e349176c291d280adbb1583c4698f32ed292fcb36e287e0f941069"
+    "bytes": 14712,
+    "sha256": "364b0e79490c2a7901899597669893cdd1053230570136723a7cff77fefa14d0"
   },
   "mesh-raster.js": {
     "bytes": 1664,
@@ -288,8 +288,8 @@
     "sha256": "706692fa6917be6a3a440a72eb3d533e0cfeebfca57b9585da9f23b162fa96a8"
   },
   "probability-dashboard.js": {
-    "bytes": 49803,
-    "sha256": "d54c270467245b411269c221e8f3d42d4b7cb31d3cbd80ece998d729c55a9245"
+    "bytes": 50103,
+    "sha256": "b7389fe8fcfb3e041e78bf98c0565e9a2c825f2e8c0bc4f87ea0857d4d75ade2"
   },
   "probability-plots.js": {
     "bytes": 4136,
@@ -328,8 +328,8 @@
     "sha256": "5363042b3d613ccaefce4106c38f93dff97fa2eff74156757ec52d6161ab6353"
   },
   "receiver-panel.css": {
-    "bytes": 5092,
-    "sha256": "2c640847c00ff2923e783f371f260e49f5a133e5ad2e34d74b5468fb33be72ad"
+    "bytes": 5289,
+    "sha256": "d69c4dee095f2ae25962fb75b35573615a81c6ce4c63233539e9252a58c89134"
   },
   "scenarios.css": {
     "bytes": 11373,
