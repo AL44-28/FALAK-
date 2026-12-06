@@ -1,7 +1,7 @@
 import {empirical,autocorrelation,shadowing,binomial,exchange,recommendedCopies,estimateRemaining,crossingProbability,weibullPDF,weibullCDF} from './probability-core.js';
 import {receiverExperiment} from './probability-spectrum.js';
 import {chart,saveText} from './probability-plots.js';
-import {populationDistribution,connectionDistribution,categoricalPMF,phasePlacement} from './contextual-distributions.js?v=context-20261206b';
+import {populationDistribution,connectionDistribution,categoricalPMF,phasePlacement} from './contextual-distributions.js?v=context-20261206c';
 const fmt=(x,n=1)=>x==null||!Number.isFinite(x)?'—':x.toLocaleString('en',{maximumFractionDigits:n});
 const pct=x=>x==null?'—':x>0&&x<.001?'<0.1%':x<1&&x>.999?'>99.9%':fmt(100*x)+'%';
 const hh=t=>`${String(Math.floor(t/3600)).padStart(2,'0')}:${String(Math.floor(t/60)%60).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
@@ -118,7 +118,7 @@ export class ProbabilityDashboard{
   this.populationResult={region:s.region,user:s.user,time:snapshot.time_s,population,outcomes};
   this.$('populationRegion').textContent=snapshot.region.name;this.$('populationCount').textContent=snapshot.users.length;this.$('populationConnected').textContent=connected+'/'+snapshot.users.length;
   this.$('userPopulationBasis').textContent=`Fixed ${this.sim.meta.users.length}-user population · ${snapshot.region.name} · T+${hh(snapshot.time_s)} · current allocated connections`;
-  this.$('selectedUserOutcome').innerHTML=u?`<div><span>User ${esc(u.id)}</span><strong>${esc({Good:'Strong',Weak:'Weak',Outage:'No connection'}[u.status])}</strong></div><div><span>Serving satellite</span><strong>${esc(u.serving_satellite||'—')}</strong></div><div><span>Expected exchange delivery</span><strong>${pct(u.p_success)}</strong></div>`:'';
+  this.$('selectedUserOutcome').innerHTML=u?`<div><span>User ${esc(u.id)}</span><strong style="color:${{Good:'#4bda8d',Weak:'#f59e0b',Outage:'#ff5b68'}[u.status]}">${esc({Good:'Strong',Weak:'Weak',Outage:'No connection'}[u.status])}</strong></div><div><span>Serving satellite</span><strong>${esc(u.serving_satellite||'—')}</strong></div><div><span>Expected exchange delivery</span><strong>${pct(u.p_success)}</strong></div>`:'';
  }
  renderJoint(){
   if(!this.result)return;

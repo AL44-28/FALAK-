@@ -1,6 +1,6 @@
 /* Results live with their objects; lecture-style plots open only on request. */
 .dashboard-page{min-height:0;padding-bottom:88px}
-.mission-hero{height:max(510px,calc(100dvh - 274px));min-height:510px}
+.mission-hero{height:max(510px,calc(100dvh - 350px));min-height:510px}
 .decision-strip{padding:0 26px 18px;max-width:1900px;margin:0 auto}
 .decision-strip-header{display:flex;justify-content:space-between;align-items:center;padding:0 1px 11px;color:#8fa79a;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
 .decision-strip-header label{display:flex;align-items:center;gap:10px;letter-spacing:0;text-transform:none;font-size:12px}

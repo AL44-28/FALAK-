@@ -61,6 +61,6 @@ export class ContextPanels{
   element('insightHandoverValue').textContent=recommendation==null?(valid?(j?.absent?'No backup':'Not required'):'Evaluating…'):m.satellites[recommendation].name;
   element('insightHandoverDetail').textContent=valid&&j?.absent?`${percent(Math.max(j.b||0,j.c||0))} eligible when ${m.satellites[s.sat].name} is absent`:`${m.satellites[s.sat].name} · 3-hour comparison`;
   element('insightPeriod').value=String(this.analysis.period);
-  if(this.dialog.open)element('analysisContext').textContent=`${m.regions[s.region].name} / ${m.satellites[s.sat].name} / User ${s.user} · T+${time(s.time)}`;
+  if(this.dialog.open)element('analysisContext').textContent=`${m.regions[s.region].name}${this.kind==='users'?'':' / '+m.satellites[s.sat].name} / User ${s.user} · T+${time(s.time)}`;
  }
 }

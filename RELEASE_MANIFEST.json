@@ -81,11 +81,11 @@
   },
   "context-panels.css": {
     "bytes": 7783,
-    "sha256": "8c3f008ec2f97b6c0a2b0432b8544e50ccdf05f207d816f0d0563e907bc11fb5"
+    "sha256": "e4d7c2f13a9dedb33bb2bbbaed3de3e8916637b7481ea59126e2b80f8d3c4b83"
   },
   "context-panels.js": {
-    "bytes": 5315,
-    "sha256": "ee972738ce67f10e2f50cfd7a92e0a38b2d8df58e76877a6fffb0f94e19c8725"
+    "bytes": 5341,
+    "sha256": "4520e02542f26237879a5328c0687a84f6a0c8221080203d0a89232b749388b7"
   },
   "contextual-distributions.js": {
     "bytes": 4524,
@@ -193,7 +193,7 @@
   },
   "index.html": {
     "bytes": 13140,
-    "sha256": "c4e454cb292a8d5af29e0c7cf29c39df221b6c365ec88afa50a811e7bb29df12"
+    "sha256": "3f3ae05ef9eb1235c8e583f7e3cdb0e939022d80db18b8a028836d2d9de46ae8"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -221,7 +221,7 @@
   },
   "main.js": {
     "bytes": 14787,
-    "sha256": "045dd779e2169fef9db22aca6c3b638d0374ae3b30f76ed424f3723c50889517"
+    "sha256": "8576706febfbeada65ed81f6c8acb5460a68e166215b4b92cee78af17ffec627"
   },
   "mesh-raster.js": {
     "bytes": 1664,
@@ -252,8 +252,8 @@
     "sha256": "f05a09dc9efe051bf2db8cc915390b9225ff083e3be44563119b885b5728e099"
   },
   "probability-dashboard.js": {
-    "bytes": 38725,
-    "sha256": "4c0fd6ac71758900dcbb16455d38f28a27f6dbcb31a9ff36f3a4dc28f9bca8b7"
+    "bytes": 38801,
+    "sha256": "dbab4492159aaf8cb7f0918b219d0984d07fefcda706637ada1e8183af6d2d84"
   },
   "probability-plots.js": {
     "bytes": 4124,
