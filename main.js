@@ -1,6 +1,6 @@
-import {simulation} from './probability-simulation.js?v=course-target-20261206';
-import {ProbabilityDashboard} from './probability-dashboard.js?v=course-target-20261206';
-import {ContextPanels} from './context-panels.js?v=course-target-20261206';
+import {simulation} from './probability-simulation.js?v=continuity-20261206';
+import {ProbabilityDashboard} from './probability-dashboard.js?v=continuity-20261206';
+import {ContextPanels} from './context-panels.js?v=continuity-20261206';
 import {createScene} from './scene.js?v=recorded-replay-20261206b';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=recorded-replay-20261206b';
 import {createScope} from './scope.js';
@@ -84,7 +84,6 @@ function bind(){
  $('timeline').oninput=e=>{const value=Number(e.target.value);run(()=>{stop();setTime(value)})};$('speed').onchange=e=>{state.speed=Number(e.target.value);last=performance.now();playback()};
  $('openDistribution').onclick=()=>insights?.open('satellite');
  $('navProbability').onclick=()=>{page('dashboard');insights?.open('engine')};
- $('navNetwork').onclick=()=>{page('dashboard');insights?.open('network')};
  $('insightPeriod').innerHTML=Array.from({length:8},(_,i)=>`<option value="${i}">T+${i*3}–${i*3+3} h</option>`).join('');
  $('insightPeriod').onchange=e=>{stop();probability.period=+e.target.value;probability.sync();insights?.update(regionalSnap)};
  const mapDialog=$('userMapDialog'),userCard=$('regionalUsers'),mapHost=userCard.parentElement,expand=$('expandUserMap');

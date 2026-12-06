@@ -88,12 +88,24 @@
     "sha256": "1e4acd3116f34c04f5be8d0ab9170984c18938f9fed1e32531716f156dfcd612"
   },
   "context-panels.js": {
-    "bytes": 5652,
-    "sha256": "6a7b4deafcfc01dc90318e41c716f9773251376698cf0b443305e68db62bfbff"
+    "bytes": 5475,
+    "sha256": "099e5ba63162a0146a2cb3cd4fa84ddf632cd395c7297d55a3f9afb1b1bae981"
   },
   "contextual-distributions.js": {
     "bytes": 4524,
     "sha256": "483d722e954398a40338b54a0b48217f718ba4dcd0d15ee45d6d2e33479cd834"
+  },
+  "continuity-analysis.js": {
+    "bytes": 2784,
+    "sha256": "c9e43419b24a5a3db44c5872860f21db0f601916b442198b9dc2474421d0483b"
+  },
+  "continuity-panel.css": {
+    "bytes": 4076,
+    "sha256": "2d87eceb05032844868fe3b2eb403bb0b4f5fa46783b889acf48b269d1e098c9"
+  },
+  "continuity-plot.js": {
+    "bytes": 3590,
+    "sha256": "64c51adb4e1f58c67732d22dd4e7af468405e8d0b97b6a04fdd9b513e80e649a"
   },
   "craft-renderer.js": {
     "bytes": 2987,
@@ -191,6 +203,10 @@
     "bytes": 3849,
     "sha256": "80d2a5fb5cfe63e21438d70ac767d400520a4546a8bece3f1561c24a1ae2de67"
   },
+  "docs/CONTINUITY_COMPARISON.md": {
+    "bytes": 2024,
+    "sha256": "15b7aa69816c80b390d64fca054db4e76771e8496171d64c2a667ef197fa89ba"
+  },
   "docs/COURSE_MODEL_MAP.md": {
     "bytes": 9507,
     "sha256": "4438cbe68f0f4d83c6092c59df96057b7d0773a071f41c49ffe07dcc3ed2b02e"
@@ -212,8 +228,8 @@
     "sha256": "d5590c1a75c57f820e683a9558a2c8036d3b08a737eccb22b8b59a738e3c58e2"
   },
   "index.html": {
-    "bytes": 13150,
-    "sha256": "8630b48a2b3d437fe8241c6c7e1e811f8f3f097aeefcd2aacefbf7bebf86b88a"
+    "bytes": 13196,
+    "sha256": "801a0ea18130b10a9f3847c92d77b921751d88c016d97400e298e79d97c932fd"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -240,8 +256,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14802,
-    "sha256": "4369e67f35390a6d8dfb0cdfb3d9240ca0e581e224cbfa363139873fd449bfdd"
+    "bytes": 14717,
+    "sha256": "b021612ff8fd539ec13da2787638b6acfd7dba6681add92671a6ec8dffd45a0b"
   },
   "mesh-raster.js": {
     "bytes": 1664,
@@ -272,16 +288,16 @@
     "sha256": "f05a09dc9efe051bf2db8cc915390b9225ff083e3be44563119b885b5728e099"
   },
   "probability-dashboard.js": {
-    "bytes": 41821,
-    "sha256": "0c4b2260d09c87a14b6acbc27567cfbdca740450fb9a5f531251a761c666994e"
+    "bytes": 40705,
+    "sha256": "5a9c3fd88494fc6b08249f3496d4477cff9391fcf4f96958097a7e168a1c4d0b"
   },
   "probability-plots.js": {
-    "bytes": 4124,
-    "sha256": "571d715c720881b1ba010dd8c62c9667aa3434401923f81ba7340b1b87312d04"
+    "bytes": 4136,
+    "sha256": "ae5b5220c7a1cb396807b2f15d0fcc537f5e6208ee41a7940c3936a50976bedb"
   },
   "probability-simulation.js": {
-    "bytes": 10663,
-    "sha256": "7d1ac48448927ad7a20909cc397a8d90bf5fd0961125af193e1bfb750bc200b6"
+    "bytes": 9841,
+    "sha256": "6f6889b08dc1f1869d7376279f1ecaaa178eea27c5249897607986c3a62e9746"
   },
   "probability-spectrum.js": {
     "bytes": 3557,
@@ -338,6 +354,10 @@
   "tests/context-distributions.test.mjs": {
     "bytes": 3651,
     "sha256": "81488eefdc9fec4aa1052ad1075688acd9cb087fb28d644edb51804472a68685"
+  },
+  "tests/continuity-analysis.test.mjs": {
+    "bytes": 5099,
+    "sha256": "1235e9481fd680f62f4ff22017e124d6975dc02af1ea06ebd0a7d2cc974f3cce"
   },
   "tests/orbit-design.test.mjs": {
     "bytes": 6208,

@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="./scenarios.css?v=probability-20261205">
   <link rel="stylesheet" href="./dashboard-update.css?v=probability-20261205">
   <link rel="stylesheet" href="./probability.css?v=20261205">
-  <link rel="stylesheet" href="./context-panels.css?v=course-target-20261206">
+  <link rel="stylesheet" href="./context-panels.css?v=continuity-20261206">
+  <link rel="stylesheet" href="./continuity-panel.css?v=continuity-20261206">
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -31,14 +32,14 @@
 
   <header class="app-header">
     <a class="wordmark" href="#dashboard" aria-label="FALAK Mission Control"><img class="brand-logo" src="./assets/falak-logo.png" width="953" height="411" alt="فلك · FALAK" decoding="async"></a>
-    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navNetwork">Network design</button><button id="navProbability">Probability engine</button><button id="navScenarios">Python</button></nav>
+    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navProbability">Probability engine</button><button id="navScenarios">Python</button></nav>
 
   </header>
 
   <main id="dashboardPage" class="dashboard-page">
     <section class="mission-hero" aria-label="Mission overview">
       <div id="earthScene" class="earth-scene" aria-label="Interactive Earth and satellite constellation"></div>
-      <div class="hero-heading"><span class="overline">D2D LOW EARTH ORBIT</span><h1>Mission Control<span class="heading-dot">.</span></h1><dl class="mission-totals" aria-label="Constellation totals"><div data-insight="orbits" role="button" tabindex="0" aria-label="Open orbital design distribution"><dt>Satellites</dt><dd id="totalSatellites">10</dd></div><div><dt>Regions</dt><dd id="totalRegions">5</dd></div><div data-insight="users" role="button" tabindex="0" aria-label="Open user distributions"><dt>Users</dt><dd id="totalUsers">100</dd></div></dl><p id="regionSummary">Explore the constellation.</p></div>
+      <div class="hero-heading"><span class="overline">D2D LOW EARTH ORBIT</span><h1>Mission Control<span class="heading-dot">.</span></h1><dl class="mission-totals" aria-label="Constellation totals"><div data-insight="continuity" role="button" tabindex="0" aria-label="Open three-satellite continuity"><dt>Satellites</dt><dd id="totalSatellites">10</dd></div><div><dt>Regions</dt><dd id="totalRegions">5</dd></div><div data-insight="users" role="button" tabindex="0" aria-label="Open user distributions"><dt>Users</dt><dd id="totalUsers">100</dd></div></dl><p id="regionSummary">Explore the constellation.</p></div>
       <div class="camera-controls" aria-label="Camera controls"><button id="focusSaudi" title="Saudi Arabia overview"><svg class="icon"><use href="#i-globe"/></svg><span>Overview</span></button><button id="focusRegion" title="Focus selected region"><svg class="icon"><use href="#i-pin"/></svg><span>Region</span></button><button id="focusSat" title="Follow selected satellite"><svg class="icon"><use href="#i-sat"/></svg><span>Follow</span></button></div>
       <div id="sceneLegend" class="scene-legend" aria-label="Satellite and orbit colors"></div>
       <div class="scene-instructions"><span title="Fixed Earth-relative SGP4 trajectories for the selected phase design; paths are not artificially closed. The 3-hour statistical summaries are separate.">SGP4 replay · 100 min</span> <span>·</span> Drag to rotate / Scroll to zoom</div>
@@ -61,7 +62,7 @@
     <section class="decision-strip" aria-label="Probability decisions">
       <div class="decision-strip-header"><span>Model decisions</span><label>Analysis window<select id="insightPeriod" aria-label="Decision summary window"></select></label></div>
       <div class="decision-cards">
-        <button id="openOrbitalDesign" class="decision-card" data-insight="orbits"><span class="decision-topline"><span><svg><use href="#i-globe"/></svg>Orbital design</span><span id="insightOrbitStatus" class="decision-badge">Adopted</span></span><strong id="insightOrbitValue" class="decision-value applied">—</strong><span id="insightOrbitDetail" class="decision-detail">Expected value · design study</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
+        <button id="openContinuity" class="decision-card" data-insight="continuity"><span class="decision-topline"><span><svg><use href="#i-globe"/></svg>Three-satellite continuity</span><span id="insightOrbitStatus" class="decision-badge">2 → 3</span></span><strong id="insightOrbitValue" class="decision-value applied">—</strong><span id="insightOrbitDetail" class="decision-detail">Same user · same three-hour window</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
         <button class="decision-card" data-insight="users"><span class="decision-topline"><span><svg><use href="#i-pin"/></svg>Users</span><span class="decision-badge">PMF</span></span><strong id="insightUserValue" class="decision-value">—</strong><span id="insightUserDetail" class="decision-detail">Regional connection states</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
         <button class="decision-card" data-insight="packets"><span class="decision-topline"><span><svg><use href="#i-arrow"/></svg>Packet delivery</span><span id="insightCopies" class="decision-badge">4 copies</span></span><strong id="insightPacketValue" class="decision-value">—</strong><span id="insightPacketDetail" class="decision-detail">Selected user's allocated link</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
         <button class="decision-card" data-insight="handover"><span class="decision-topline"><span><svg><use href="#i-sat"/></svg>Handover candidates</span><span class="decision-badge">Conditional</span></span><strong id="insightHandoverValue" class="decision-value">—</strong><span id="insightHandoverDetail" class="decision-detail">Candidate eligibility</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
@@ -81,6 +82,6 @@
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
   <div id="loading" class="loading-screen"><img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411"><div class="loading-orbit" aria-hidden="true"><i></i></div><p id="loadingText">Preparing the constellation…</p></div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=course-target-20261206"></script>
+  <script type="module" src="./main.js?v=continuity-20261206"></script>
 </body>
 </html>

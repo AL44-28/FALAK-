@@ -2,8 +2,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const label=v=>Math.abs(v)>=1000?Number(v.toPrecision(3)).toLocaleString('en'):Number(v.toPrecision(3)).toString();
 let serial=0;
 /** Native, editable SVG charts. Data remains available in the adjacent export. */
-export function chart(host,{series=[],xLabel='',yLabel='',xRange,yRange,xTicks,height=260,reference,empty='No samples in this window',title=''}){
- const W=660,H=height,L=110,R=18,T=20,B=52,w=W-L-R,h=H-T-B;
+export function chart(host,{series=[],xLabel='',yLabel='',xRange,yRange,xTicks,height=260,width=660,reference,empty='No samples in this window',title=''}){
+ const W=width,H=height,L=110,R=18,T=20,B=52,w=W-L-R,h=H-T-B;
  const xs=series.flatMap(s=>s.x.filter(Number.isFinite)),ys=series.flatMap(s=>s.y.filter(Number.isFinite));
  let [xmin,xmax]=xRange||[Math.min(...xs),Math.max(...xs)];let[ymin,ymax]=yRange||[Math.min(0,...ys),Math.max(...ys)];
  if(!Number.isFinite(xmin)){xmin=0;xmax=1}if(!Number.isFinite(ymax)){ymin=0;ymax=1}if(xmax===xmin){xmin-=.5;xmax+=.5}if(ymax===ymin)ymax=ymin+1;

@@ -1,11 +1,10 @@
 const names={
- orbits:{title:'Orbital design',concept:'BERNOULLI · EXPECTED VALUE',tabs:['phases'],first:'phases'},
+ continuity:{title:'Connection continuity',concept:'CONDITIONAL PROBABILITY',tabs:['continuity','backup'],first:'continuity'},
  satellite:{title:'Satellite link',concept:'SNR · SIGNAL STATISTICS',tabs:['distribution','remaining','signal'],first:'distribution'},
  users:{title:'Regional users',concept:'CATEGORICAL PMF',tabs:['users'],first:'users'},
  packets:{title:'Packet delivery',concept:'BERNOULLI · BINOMIAL',tabs:['packet','spectrum'],first:'packet'},
  handover:{title:'Handover candidates',concept:'CONDITIONAL PROBABILITY',tabs:['backup','remaining'],first:'backup'},
- network:{title:'Network design',concept:'MODEL PARAMETERS',tabs:['phases'],first:'phases'},
- engine:{title:'Probability engine',concept:'MODEL RESULTS',tabs:['phases','users','distribution','backup','remaining','signal','spectrum','packet'],first:'phases'}
+ engine:{title:'Probability engine',concept:'MODEL RESULTS',tabs:['continuity','users','distribution','backup','remaining','signal','spectrum','packet'],first:'continuity'}
 };
 const percent=v=>!Number.isFinite(v)?'—':v>0&&v<.001?'<0.1%':v<1&&v>.999?'>99.9%':`${(v*100).toFixed(1)}%`;
 const time=t=>`${String(Math.floor(t/3600)).padStart(2,'0')}:${String(Math.floor(t/60)%60).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
@@ -16,7 +15,7 @@ export class ContextPanels{
   this.dialog=dialog;this.analysis=analysis;this.sim=sim;this.cb=callbacks;
   dialog.querySelector('#closeAnalysis').onclick=()=>dialog.close();
   dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
-  dialog.addEventListener('close',()=>{document.body.classList.remove('analysis-open');const target=this.origin?.isConnected?this.origin:document.getElementById('openOrbitalDesign');target?.focus({preventScroll:true})});
+  dialog.addEventListener('close',()=>{document.body.classList.remove('analysis-open');const target=this.origin?.isConnected?this.origin:document.getElementById('openContinuity');target?.focus({preventScroll:true})});
   document.querySelectorAll('[data-insight]').forEach(button=>{
    button.addEventListener('click',()=>this.open(button.dataset.insight,button));
    if(button.getAttribute('role')==='button')button.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.open(button.dataset.insight,button)}});
@@ -36,8 +35,8 @@ export class ContextPanels{
   document.getElementById('analysisConcept').textContent=context.concept;
   this.analysis.host.querySelectorAll('[data-analysis]').forEach(b=>b.hidden=!context.tabs.includes(b.dataset.analysis));
   this.analysis.host.querySelector('.analysis-tabs').hidden=context.tabs.length===1;
-  const model=this.analysis.$('networkDesign');model.hidden=kind!=='network';
-  model.querySelector('details').open=kind==='network';
+  const model=this.analysis.$('networkDesign');model.hidden=kind!=='engine';
+  model.querySelector('details').open=false;
   this.analysis.selectAnalysis(context.first,false);
   document.body.classList.add('analysis-open');
   if(!this.dialog.open)this.dialog.showModal();
@@ -52,17 +51,11 @@ export class ContextPanels{
   element('insightPacketValue').textContent=percent(user?.p_success||0);
   element('insightPacketDetail').textContent=`User ${s.user} · ${user?.serving_satellite||'no allocated link'}`;
   element('insightCopies').textContent=`${this.sim.config.copies} copies`;
-  const design=this.sim.design,metric=design?.metrics;
-  element('insightOrbitValue').textContent=metric?`+${((metric.baseline.outage_fraction-metric.optimized.outage_fraction)*100).toFixed(2)} pp`:'10 satellites';
-  element('insightOrbitDetail').textContent=metric?'24 h availability gain · default RF':'Active orbital design';
-  element('insightOrbitStatus').textContent=design?.enabled?'Adopted':'Recorded';
-  const study=this.sim.availabilityStudy;
-  if(study){
-   element('insightOrbitValue').textContent=percent(study.baseline.minimum_user_availability);
-   element('insightOrbitDetail').textContent='Lowest user availability · 24 h · default RF';
-   element('insightOrbitStatus').textContent='Target 95%';
-  }
-
+  const continuity=this.analysis.continuity,scope=continuity?.selection;
+  const current=scope?.region===s.region&&scope?.user===s.user&&scope?.period===this.analysis.period&&continuity.satellite_indices.every((sat,i)=>sat===this.analysis.triple[i]);
+  element('insightOrbitValue').textContent=current?'+'+(continuity.gain*100).toFixed(1)+' pp':'—';
+  element('insightOrbitDetail').textContent=current?`User ${s.user} · ${percent(continuity.two.availability)} → ${percent(continuity.three.availability)} eligible time`:'Comparing the same user and window…';
+  element('insightOrbitStatus').textContent='2 → 3';
   const r=this.analysis.result,j=r?.joint,valid=r?.selection.region===s.region&&r?.selection.period===this.analysis.period&&r?.selection.triple[0]===s.sat;
   const recommendation=valid?this.analysis.recommended:null;
   element('insightHandoverValue').textContent=recommendation==null?(valid?(j?.absent?'No backup':'Not required'):'Evaluating…'):m.satellites[recommendation].name;

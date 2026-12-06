@@ -7,7 +7,7 @@ const states=['Outage','Weak','Good'];
 async function read(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('Could not load '+url);return r}
 export class ProbabilitySimulation extends Simulation{
  async init(){
-  const [meta,manifest,omm,response,design,study]=await Promise.all([read('./data/meta.json').then(r=>r.json()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=phase-design-audit-20261206').then(r=>r.json()),read('./data/allocation-design-comparison.json?v=course-target-20261206').then(r=>r.json())]);
+  const [meta,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.json()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=phase-design-audit-20261206').then(r=>r.json())]);
   const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(buffer.byteLength!==manifest.bytes)throw Error('Incomplete orbital dataset');
   if(crypto.subtle){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');if(hash!==manifest.sha256)throw Error('Orbital data checksum mismatch')}
@@ -16,12 +16,7 @@ export class ProbabilitySimulation extends Simulation{
    if(crypto.subtle)active.manifest.sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',active.buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');
    this.loadData(active.meta,active.manifest,active.buffer,active.omm);
   }else this.loadData(meta,manifest,buffer,omm);
-  this.design=design;
-  const recorded=study.active_design_parameters,fields={mean_anomaly_deg:'MEAN_ANOMALY',raan_deg:'RA_OF_ASC_NODE',inclination_deg:'INCLINATION'};
-  const anglesMatch=recorded&&Object.entries(fields).every(([key,field])=>recorded[key]?.length===this.omm.length&&this.omm.every((o,i)=>Math.abs(Number(o[field])-recorded[key][i])<1e-9));
-  const defaultsMatch=study.evaluation_settings&&Object.keys(this.config).every(key=>this.config[key]===study.evaluation_settings[key]);
-  this.availabilityStudy=anglesMatch&&defaultsMatch&&study.design_id===design.id&&study.source_omm_sha256===manifest.source_omm_sha256&&study.baseline_probability_sha256===manifest.sha256&&study.source_users_sha256===design.users_sha256?study:null;
-  return this;
+  this.design=design;return this;
  }
  loadData(meta,manifest,buffer,omm){
   this.replayDuration=meta.times.at(-1);this.manifest=manifest;this.baseRadio={...meta.radio};this.meta={...meta,step_s:manifest.step_s,duration_s:manifest.duration_s,replay_duration_s:this.replayDuration,times:Array.from({length:manifest.samples},(_,i)=>i*manifest.step_s),service_policy:{basis:'Expected joint UL/DL packet success; Strong at the chosen probability target'},allocation_policy:{basis:'Greedy marginal packet delivery; one steerable regional beam per satellite; best allocated link per user'},provenance:{...meta.provenance,probability_dataset:manifest}};
