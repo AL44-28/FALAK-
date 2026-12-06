@@ -1,0 +1,29 @@
+/* Conditional transitions stay with the handover decision, not in a new page. */
+.markov-study{border-top:1px solid #8394af33;margin-top:22px;padding-top:22px}
+.markov-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:17px}
+.markov-heading h4{margin:0 0 6px;font-size:21px;font-weight:600;color:#e4eaf5}
+.markov-heading>div>span{font-size:9px;letter-spacing:1.3px;color:#e8ca65}
+.markov-heading label{min-width:155px}
+.markov-layout{display:grid;grid-template-columns:1.12fr 1fr;gap:22px}
+.markov-layout figure{margin:0;min-width:0;border:1px solid #8394af2b;border-radius:10px;background:#09151d;padding:16px}
+.markov-layout figcaption{font-size:12px;color:#b6cbd7;margin-bottom:15px;line-height:1.5}
+.markov-layout table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12px;text-align:center}
+.markov-layout th{color:#99b0bf;font-weight:500;font-size:10px}
+.markov-layout td,.markov-layout th{padding:13px 6px;border-bottom:1px solid #8394af22}
+.markov-layout tbody th{text-align:left;color:#d3e2ed;font-size:12px}
+.markov-matrix td{color:#e4eaf5;border:1px solid #09151d;font-size:17px}
+.markov-candidates td{color:#c3d4de}
+.markov-candidates .has-forecast{color:#9aefbd;font-weight:600}
+.markov-candidates small{display:block;font-size:9px;font-weight:400;color:#e8ca65}
+.markov-validation{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:#122029;border-radius:7px;padding:12px 14px;margin-top:14px;font-size:11px;color:#98acbc;font-variant-numeric:tabular-nums}
+.markov-validation[hidden]{display:none}.markov-validation strong{font-weight:500;color:#e4eaf5;margin-left:4px}
+.markov-status{font-size:11px;line-height:1.6;color:#91a7b7;margin:12px 0 0}
+.markov-method{border-top:1px solid #8394af22;margin-top:14px;padding-top:12px;font-size:11px;line-height:1.65;color:#91a7b7}
+.markov-method summary{cursor:pointer;color:#b7cbd8;font-size:12px}.markov-method p{margin:10px 0;max-width:105ch}
+@media(max-width:760px){.markov-layout{grid-template-columns:1fr;gap:12px}.markov-heading{align-items:start}.markov-heading h4{font-size:18px}.markov-heading label{min-width:115px}.markov-layout figure{padding:12px}.markov-validation{gap:9px 15px}}
+
+.adopted-design-audit{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:16px;align-items:center;padding:15px 17px;margin:0 0 20px;background:#102329;border:1px solid #76c8ac44;border-radius:9px}
+.adopted-design-audit[hidden]{display:none}.adopted-design-audit>div{min-width:0}
+.adopted-design-audit .adopted-focus{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid #76c8ac33;padding-top:11px}.adopted-focus strong{font-size:15px}
+.adopted-design-audit span{display:block;font-size:10px;color:#a5b9c5;line-height:1.5}.adopted-design-audit strong{display:block;font-size:22px;font-weight:550;color:#e4eaf5;line-height:1.4;font-variant-numeric:tabular-nums}.adopted-design-audit strong i{font-size:17px;color:#9aefbd;font-style:normal;padding:0 4px}.adopted-audit-label{font-size:13px;font-weight:550;color:#a7e8c9;line-height:1.5}
+@media(max-width:650px){.adopted-design-audit{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.adopted-design-audit .adopted-audit-label{grid-column:1/-1}.adopted-design-audit strong{font-size:19px}}

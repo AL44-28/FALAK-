@@ -3,7 +3,7 @@ const names={
  satellite:{title:'Satellite link',concept:'SNR · SIGNAL STATISTICS',tabs:['distribution','remaining','signal','spectrum'],first:'distribution'},
  users:{title:'Regional users',concept:'CATEGORICAL PMF',tabs:['users'],first:'users'},
  packets:{title:'Packet delivery',concept:'BERNOULLI · BINOMIAL',tabs:['packet','spectrum'],first:'packet'},
- handover:{title:'Handover candidates',concept:'CONDITIONAL PROBABILITY',tabs:['backup','remaining'],first:'backup'},
+ handover:{title:'Handover candidates',concept:'CONDITIONAL PROBABILITY · MARKOV',tabs:['backup','remaining'],first:'backup'},
  engine:{title:'Probability engine',concept:'MODEL RESULTS',tabs:['continuity','users','distribution','backup','remaining','signal','spectrum','packet'],first:'continuity'}
 };
 const percent=v=>!Number.isFinite(v)?'—':v>0&&v<.001?'<0.1%':v<1&&v>.999?'>99.9%':`${(v*100).toFixed(1)}%`;

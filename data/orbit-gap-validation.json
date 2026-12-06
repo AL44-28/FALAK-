@@ -1,0 +1,245 @@
+{
+  "candidate": {
+    "schema": 1,
+    "source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+    "id": "deterministic-group-inclination-20261206",
+    "enabled": true,
+    "raan_deg": [
+      110.0,
+      60.0,
+      90.0,
+      120.0,
+      90.0,
+      90.0,
+      50.0,
+      60.0,
+      110.0,
+      90.0
+    ],
+    "mean_anomaly_deg": [
+      70.0,
+      249.0,
+      196.0,
+      50.0,
+      0.0,
+      14.0,
+      80.0,
+      260.0,
+      40.0,
+      179.0
+    ],
+    "inclination_deg": [
+      26.5,
+      26.15,
+      26.2,
+      26,
+      25.5,
+      26.5,
+      26.02,
+      25.95,
+      26.8,
+      25.9
+    ]
+  },
+  "baseline_angles": {
+    "raan_deg": [
+      105.0,
+      60.0,
+      90.0,
+      30.0,
+      90.0,
+      90.0,
+      45.0,
+      60.0,
+      105.0,
+      90.0
+    ],
+    "mean_anomaly_deg": [
+      150.0,
+      249.0,
+      196.0,
+      299.0,
+      0.0,
+      14.0,
+      68.0,
+      260.0,
+      115.0,
+      179.0
+    ],
+    "inclination_deg": [
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0,
+      26.0
+    ]
+  },
+  "evaluations": [
+    {
+      "day": 0,
+      "step_s": 5,
+      "start_s": 0,
+      "end_exclusive_s": 86400,
+      "baseline": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.02991898148148148,
+        "maximum_user_gap_s": 58460.0,
+        "mean_availability": 0.07159722222222219,
+        "regional_mean_availability": [
+          0.07644675925925924,
+          0.0982083333333333,
+          0.030173611111111106,
+          0.07004050925925927,
+          0.055769675925925924
+        ],
+        "mean_expected_exchange": 0.040623111981540304,
+        "regional_mean_expected_exchange": [
+          0.06400510349114477,
+          0.058114634932160125,
+          0.0068842790525664435,
+          0.020679070151921105,
+          0.017244663128876882
+        ],
+        "sampled_minimum_separation": {
+          "distance_km": 1342.1044568967368,
+          "satellite_indices": [
+            1,
+            7
+          ],
+          "time_s": 84895
+        }
+      },
+      "candidate": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.03090277777777778,
+        "maximum_user_gap_s": 53930.0,
+        "mean_availability": 0.07171296296296296,
+        "regional_mean_availability": [
+          0.07656249999999994,
+          0.09756249999999997,
+          0.03097993827160493,
+          0.07048321759259257,
+          0.05609953703703704
+        ],
+        "mean_expected_exchange": 0.04086117023586049,
+        "regional_mean_expected_exchange": [
+          0.06468068665485978,
+          0.05724997420360902,
+          0.008409995575177446,
+          0.02130783061888962,
+          0.01621405228445767
+        ],
+        "sampled_minimum_separation": {
+          "distance_km": 1331.193972536438,
+          "satellite_indices": [
+            0,
+            3
+          ],
+          "time_s": 82320
+        }
+      },
+      "difference": {
+        "regional_mean_availability": [
+          0.00011574074074069407,
+          -0.0006458333333333316,
+          0.0008063271604938256,
+          0.0004427083333333054,
+          0.0003298611111111141
+        ],
+        "mean_availability": 0.00011574074074077734,
+        "mean_expected_exchange": 0.00023805825432018923,
+        "maximum_user_gap_s": -4530.0
+      },
+      "all_regional_mean_availability_nonregression": false,
+      "expected_exchange_nonregression": true,
+      "maximum_gap_improves": true
+    },
+    {
+      "day": 1,
+      "step_s": 10,
+      "start_s": 86400,
+      "end_exclusive_s": 172800,
+      "baseline": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.026157407407407407,
+        "maximum_user_gap_s": 60659.99999999999,
+        "mean_availability": 0.06741203703703706,
+        "regional_mean_availability": [
+          0.06874999999999996,
+          0.09797685185185184,
+          0.026165123456790118,
+          0.06366319444444442,
+          0.056354166666666664
+        ],
+        "mean_expected_exchange": 0.03792979759414875,
+        "regional_mean_expected_exchange": [
+          0.05835390786158624,
+          0.05719863944509785,
+          0.0063727548806502225,
+          0.018801670070979937,
+          0.01407718128104902
+        ],
+        "sampled_minimum_separation": {
+          "distance_km": 1342.1042106170637,
+          "satellite_indices": [
+            1,
+            7
+          ],
+          "time_s": 85880
+        }
+      },
+      "candidate": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.030324074074074073,
+        "maximum_user_gap_s": 53969.99999999999,
+        "mean_availability": 0.06808912037037043,
+        "regional_mean_availability": [
+          0.07129629629629626,
+          0.09506018518518516,
+          0.03033950617283952,
+          0.06504629629629628,
+          0.053750000000000006
+        ],
+        "mean_expected_exchange": 0.0385962423874209,
+        "regional_mean_expected_exchange": [
+          0.060318483281388724,
+          0.055400844122528894,
+          0.009141713821622693,
+          0.01906454275779072,
+          0.014663207475705023
+        ],
+        "sampled_minimum_separation": {
+          "distance_km": 1318.9317806400709,
+          "satellite_indices": [
+            0,
+            3
+          ],
+          "time_s": 83310
+        }
+      },
+      "difference": {
+        "regional_mean_availability": [
+          0.0025462962962962965,
+          -0.0029166666666666785,
+          0.004174382716049401,
+          0.0013831018518518645,
+          -0.0026041666666666574
+        ],
+        "mean_availability": 0.0006770833333333698,
+        "mean_expected_exchange": 0.0006664447932721446,
+        "maximum_user_gap_s": -6690.0
+      },
+      "all_regional_mean_availability_nonregression": false,
+      "expected_exchange_nonregression": true,
+      "maximum_gap_improves": true
+    }
+  ],
+  "source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "users_sha256": "6557aa0cd8bf79cc9bf1788b80f81f4e652fb6b9ee1f6c9a2908b65321dafbe6",
+  "elapsed_s": 21.52847647666931
+}

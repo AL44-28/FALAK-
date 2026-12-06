@@ -1,0 +1,884 @@
+{
+  "schema": 1,
+  "method": "Deterministic finite-grid coordinate refinement",
+  "concepts": [
+    "Bernoulli eligibility indicator",
+    "Empirical expected value"
+  ],
+  "source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "users_sha256": "6557aa0cd8bf79cc9bf1788b80f81f4e652fb6b9ee1f6c9a2908b65321dafbe6",
+  "radio_sha256": "5f667574372f7b9705c5171a0de715a8360b178d582a02e96d26d08210e6672b",
+  "settings": {
+    "minElevation": 5,
+    "beamwidth": 8.832,
+    "threshold": 3,
+    "copies": 4,
+    "target": 0.95,
+    "sigma": 1.5,
+    "tau": 20,
+    "seed": 2026
+  },
+  "experiment": {
+    "initial_design": {
+      "raan_deg": [
+        110.0,
+        60.0,
+        90.0,
+        120.0,
+        90.0,
+        90.0,
+        50.0,
+        60.0,
+        110.0,
+        90.0
+      ],
+      "mean_anomaly_deg": [
+        70.0,
+        249.0,
+        196.0,
+        50.0,
+        0.0,
+        14.0,
+        80.0,
+        260.0,
+        40.0,
+        179.0
+      ],
+      "inclination_deg": [
+        26.5,
+        26.2,
+        26.2,
+        26,
+        25.5,
+        26.5,
+        26,
+        25.9,
+        26.8,
+        25.9
+      ]
+    },
+    "baseline_design": {
+      "raan_deg": [
+        105.0,
+        60.0,
+        90.0,
+        30.0,
+        90.0,
+        90.0,
+        45.0,
+        60.0,
+        105.0,
+        90.0
+      ],
+      "mean_anomaly_deg": [
+        150.0,
+        249.0,
+        196.0,
+        299.0,
+        0.0,
+        14.0,
+        68.0,
+        260.0,
+        115.0,
+        179.0
+      ],
+      "inclination_deg": [
+        26.0,
+        26.0,
+        26.0,
+        26.0,
+        26.0,
+        26.0,
+        26.0,
+        26.0,
+        26.0,
+        26.0
+      ]
+    },
+    "offsets_deg": [
+      -0.05,
+      -0.02,
+      -0.01,
+      0,
+      0.01,
+      0.02,
+      0.05
+    ],
+    "sweeps": 3,
+    "beam": 6,
+    "step_s": 10,
+    "reference_metrics": {
+      "sampled_separation_guard_passed": true,
+      "minimum_user_availability": 0.03009259259259259,
+      "maximum_user_gap_s": 58460,
+      "mean_availability": 0.07178356481481482,
+      "regional_mean_availability": [
+        0.07696759259259259,
+        0.09777777777777778,
+        0.030362654320987656,
+        0.07055555555555555,
+        0.05583333333333333
+      ],
+      "mean_expected_exchange": 0.04062126477119046,
+      "regional_mean_expected_exchange": [
+        0.06431086634167328,
+        0.05772314015928729,
+        0.007041361872382408,
+        0.02066294366797911,
+        0.017084268144134575
+      ]
+    }
+  },
+  "designs_tested": 659,
+  "trace": [
+    {
+      "sweep": 1,
+      "new_designs": 61,
+      "best_score": [
+        0.030324074074074073,
+        0.6241898148148148,
+        0.07184259259259262,
+        0.07696759259259263,
+        0.09786111111111112,
+        0.030447530864197533,
+        0.07055555555555555,
+        0.05608796296296296,
+        0.04085627071990194,
+        0.06491283343758406,
+        0.057327696558400344,
+        0.007943794254778636,
+        0.021186118449049007,
+        0.016217037210000153
+      ],
+      "inclination_deg": [
+        26.5,
+        26.15,
+        26.2,
+        26,
+        25.5,
+        26.5,
+        26,
+        25.9,
+        26.8,
+        25.9
+      ]
+    },
+    {
+      "sweep": 2,
+      "new_designs": 310,
+      "best_score": [
+        0.030324074074074073,
+        0.6241898148148148,
+        0.07185763888888895,
+        0.07696759259259263,
+        0.09786111111111112,
+        0.030447530864197533,
+        0.07063078703703703,
+        0.05608796296296296,
+        0.040857776240233186,
+        0.06491565636807024,
+        0.05732270696753648,
+        0.00794152032178648,
+        0.021193894953613887,
+        0.016223955489372534
+      ],
+      "inclination_deg": [
+        26.5,
+        26.15,
+        26.2,
+        26,
+        25.5,
+        26.5,
+        26.02,
+        25.9,
+        26.8,
+        25.9
+      ]
+    },
+    {
+      "sweep": 3,
+      "new_designs": 288,
+      "best_score": [
+        0.030324074074074073,
+        0.6241898148148148,
+        0.071869212962963,
+        0.07696759259259263,
+        0.09786111111111112,
+        0.030447530864197533,
+        0.0706886574074074,
+        0.05608796296296296,
+        0.04085955196391221,
+        0.06492315631317484,
+        0.05730493016554618,
+        0.00793545015862735,
+        0.021206804274266484,
+        0.016246941499257855
+      ],
+      "inclination_deg": [
+        26.5,
+        26.15,
+        26.2,
+        26,
+        25.5,
+        26.5,
+        26.02,
+        25.95,
+        26.8,
+        25.9
+      ]
+    }
+  ],
+  "finalists": [
+    {
+      "design": {
+        "raan_deg": [
+          110.0,
+          60.0,
+          90.0,
+          120.0,
+          90.0,
+          90.0,
+          50.0,
+          60.0,
+          110.0,
+          90.0
+        ],
+        "mean_anomaly_deg": [
+          70.0,
+          249.0,
+          196.0,
+          50.0,
+          0.0,
+          14.0,
+          80.0,
+          260.0,
+          40.0,
+          179.0
+        ],
+        "inclination_deg": [
+          26.5,
+          26.15,
+          26.2,
+          26,
+          25.5,
+          26.5,
+          26.02,
+          25.95,
+          26.8,
+          25.9
+        ]
+      },
+      "metrics": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.030324074074074073,
+        "maximum_user_gap_s": 53930.0,
+        "mean_availability": 0.071869212962963,
+        "regional_mean_availability": [
+          0.07696759259259263,
+          0.09786111111111112,
+          0.030447530864197533,
+          0.0706886574074074,
+          0.05608796296296296
+        ],
+        "mean_expected_exchange": 0.04085955196391221,
+        "regional_mean_expected_exchange": [
+          0.06492315631317484,
+          0.05730493016554618,
+          0.00793545015862735,
+          0.021206804274266484,
+          0.016246941499257855
+        ]
+      },
+      "comparison": {
+        "difference": {
+          "regional_mean_availability": [
+            4.163336342344337e-17,
+            8.333333333333803e-05,
+            8.487654320987748e-05,
+            0.00013310185185184953,
+            0.0002546296296296255
+          ],
+          "mean_availability": 8.564814814818189e-05,
+          "mean_expected_exchange": 0.00023828719272174503,
+          "maximum_user_gap_s": -4530.0
+        },
+        "all_regions_nonregression": true,
+        "expected_exchange_nonregression": true,
+        "maximum_gap_improves": true
+      },
+      "sampled_minimum_separation": {
+        "distance_km": 1331.193972536438,
+        "satellite_indices": [
+          0,
+          3
+        ],
+        "time_s": 82320
+      }
+    },
+    {
+      "design": {
+        "raan_deg": [
+          110.0,
+          60.0,
+          90.0,
+          120.0,
+          90.0,
+          90.0,
+          50.0,
+          60.0,
+          110.0,
+          90.0
+        ],
+        "mean_anomaly_deg": [
+          70.0,
+          249.0,
+          196.0,
+          50.0,
+          0.0,
+          14.0,
+          80.0,
+          260.0,
+          40.0,
+          179.0
+        ],
+        "inclination_deg": [
+          26.5,
+          26.15,
+          26.2,
+          26,
+          25.5,
+          26.5,
+          26.02,
+          25.9,
+          26.85,
+          25.9
+        ]
+      },
+      "metrics": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.030324074074074073,
+        "maximum_user_gap_s": 53930.0,
+        "mean_availability": 0.07186458333333338,
+        "regional_mean_availability": [
+          0.07696759259259263,
+          0.09786574074074075,
+          0.030447530864197533,
+          0.07065972222222222,
+          0.05608796296296296
+        ],
+        "mean_expected_exchange": 0.04086090861950891,
+        "regional_mean_expected_exchange": [
+          0.06491958147167254,
+          0.057320125503870285,
+          0.007933245792854798,
+          0.021212919369254735,
+          0.01622432059260421
+        ]
+      },
+      "comparison": {
+        "difference": {
+          "regional_mean_availability": [
+            4.163336342344337e-17,
+            8.796296296297024e-05,
+            8.487654320987748e-05,
+            0.00010416666666666907,
+            0.0002546296296296255
+          ],
+          "mean_availability": 8.101851851856356e-05,
+          "mean_expected_exchange": 0.00023964384831844793,
+          "maximum_user_gap_s": -4530.0
+        },
+        "all_regions_nonregression": true,
+        "expected_exchange_nonregression": true,
+        "maximum_gap_improves": true
+      },
+      "sampled_minimum_separation": {
+        "distance_km": 1331.193972536438,
+        "satellite_indices": [
+          0,
+          3
+        ],
+        "time_s": 82320
+      }
+    },
+    {
+      "design": {
+        "raan_deg": [
+          110.0,
+          60.0,
+          90.0,
+          120.0,
+          90.0,
+          90.0,
+          50.0,
+          60.0,
+          110.0,
+          90.0
+        ],
+        "mean_anomaly_deg": [
+          70.0,
+          249.0,
+          196.0,
+          50.0,
+          0.0,
+          14.0,
+          80.0,
+          260.0,
+          40.0,
+          179.0
+        ],
+        "inclination_deg": [
+          26.5,
+          26.15,
+          26.2,
+          26,
+          25.5,
+          26.5,
+          26.02,
+          25.9,
+          26.82,
+          25.9
+        ]
+      },
+      "metrics": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.030324074074074073,
+        "maximum_user_gap_s": 53930.0,
+        "mean_availability": 0.07186342592592597,
+        "regional_mean_availability": [
+          0.07696759259259263,
+          0.09786111111111112,
+          0.030447530864197533,
+          0.07065972222222222,
+          0.05608796296296296
+        ],
+        "mean_expected_exchange": 0.04085909111995073,
+        "regional_mean_expected_exchange": [
+          0.06491731360342344,
+          0.05732176508717592,
+          0.007938240941739557,
+          0.02120154546442682,
+          0.016224105329834034
+        ]
+      },
+      "comparison": {
+        "difference": {
+          "regional_mean_availability": [
+            4.163336342344337e-17,
+            8.333333333333803e-05,
+            8.487654320987748e-05,
+            0.00010416666666666907,
+            0.0002546296296296255
+          ],
+          "mean_availability": 7.986111111114857e-05,
+          "mean_expected_exchange": 0.0002378263487602672,
+          "maximum_user_gap_s": -4530.0
+        },
+        "all_regions_nonregression": true,
+        "expected_exchange_nonregression": true,
+        "maximum_gap_improves": true
+      },
+      "sampled_minimum_separation": {
+        "distance_km": 1331.193972536438,
+        "satellite_indices": [
+          0,
+          3
+        ],
+        "time_s": 82320
+      }
+    },
+    {
+      "design": {
+        "raan_deg": [
+          110.0,
+          60.0,
+          90.0,
+          120.0,
+          90.0,
+          90.0,
+          50.0,
+          60.0,
+          110.0,
+          90.0
+        ],
+        "mean_anomaly_deg": [
+          70.0,
+          249.0,
+          196.0,
+          50.0,
+          0.0,
+          14.0,
+          80.0,
+          260.0,
+          40.0,
+          179.0
+        ],
+        "inclination_deg": [
+          26.55,
+          26.15,
+          26.2,
+          26,
+          25.5,
+          26.5,
+          26.02,
+          25.9,
+          26.8,
+          25.9
+        ]
+      },
+      "metrics": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.030324074074074073,
+        "maximum_user_gap_s": 53930.0,
+        "mean_availability": 0.07186342592592596,
+        "regional_mean_availability": [
+          0.07696759259259263,
+          0.09786111111111112,
+          0.030447530864197533,
+          0.07063078703703703,
+          0.056145833333333325
+        ],
+        "mean_expected_exchange": 0.04086163521835552,
+        "regional_mean_expected_exchange": [
+          0.06492778474304035,
+          0.05731132563017134,
+          0.007934960508724779,
+          0.021214368197893373,
+          0.01622350672013186
+        ]
+      },
+      "comparison": {
+        "difference": {
+          "regional_mean_availability": [
+            4.163336342344337e-17,
+            8.333333333333803e-05,
+            8.487654320987748e-05,
+            7.523148148147474e-05,
+            0.00031249999999999334
+          ],
+          "mean_availability": 7.98611111111347e-05,
+          "mean_expected_exchange": 0.00024037044716505862,
+          "maximum_user_gap_s": -4530.0
+        },
+        "all_regions_nonregression": true,
+        "expected_exchange_nonregression": true,
+        "maximum_gap_improves": true
+      },
+      "sampled_minimum_separation": {
+        "distance_km": 1330.2163643430288,
+        "satellite_indices": [
+          0,
+          3
+        ],
+        "time_s": 82330
+      }
+    },
+    {
+      "design": {
+        "raan_deg": [
+          110.0,
+          60.0,
+          90.0,
+          120.0,
+          90.0,
+          90.0,
+          50.0,
+          60.0,
+          110.0,
+          90.0
+        ],
+        "mean_anomaly_deg": [
+          70.0,
+          249.0,
+          196.0,
+          50.0,
+          0.0,
+          14.0,
+          80.0,
+          260.0,
+          40.0,
+          179.0
+        ],
+        "inclination_deg": [
+          26.5,
+          26.15,
+          26.2,
+          26,
+          25.5,
+          26.5,
+          26.02,
+          25.92,
+          26.8,
+          25.9
+        ]
+      },
+      "metrics": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.030324074074074073,
+        "maximum_user_gap_s": 53930.0,
+        "mean_availability": 0.07186226851851857,
+        "regional_mean_availability": [
+          0.07696759259259263,
+          0.09786111111111112,
+          0.030447530864197533,
+          0.07065393518518519,
+          0.05608796296296296
+        ],
+        "mean_expected_exchange": 0.04085854823113818,
+        "regional_mean_expected_exchange": [
+          0.0649187371616814,
+          0.0573156955474167,
+          0.00793911181236167,
+          0.0211990940464493,
+          0.016233176146354864
+        ]
+      },
+      "comparison": {
+        "difference": {
+          "regional_mean_availability": [
+            4.163336342344337e-17,
+            8.333333333333803e-05,
+            8.487654320987748e-05,
+            9.837962962963576e-05,
+            0.0002546296296296255
+          ],
+          "mean_availability": 7.870370370374746e-05,
+          "mean_expected_exchange": 0.00023728345994771666,
+          "maximum_user_gap_s": -4530.0
+        },
+        "all_regions_nonregression": true,
+        "expected_exchange_nonregression": true,
+        "maximum_gap_improves": true
+      },
+      "sampled_minimum_separation": {
+        "distance_km": 1331.193972536438,
+        "satellite_indices": [
+          0,
+          3
+        ],
+        "time_s": 82320
+      }
+    },
+    {
+      "design": {
+        "raan_deg": [
+          110.0,
+          60.0,
+          90.0,
+          120.0,
+          90.0,
+          90.0,
+          50.0,
+          60.0,
+          110.0,
+          90.0
+        ],
+        "mean_anomaly_deg": [
+          70.0,
+          249.0,
+          196.0,
+          50.0,
+          0.0,
+          14.0,
+          80.0,
+          260.0,
+          40.0,
+          179.0
+        ],
+        "inclination_deg": [
+          26.5,
+          26.15,
+          26.2,
+          26,
+          25.5,
+          26.5,
+          26.01,
+          25.95,
+          26.8,
+          25.9
+        ]
+      },
+      "metrics": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.030324074074074073,
+        "maximum_user_gap_s": 53930.0,
+        "mean_availability": 0.07186111111111115,
+        "regional_mean_availability": [
+          0.07696759259259263,
+          0.09786111111111112,
+          0.030447530864197533,
+          0.07064814814814814,
+          0.05608796296296296
+        ],
+        "mean_expected_exchange": 0.040858810250485524,
+        "regional_mean_expected_exchange": [
+          0.06492175684514712,
+          0.057307449082159075,
+          0.007936590234421812,
+          0.021202921256319396,
+          0.01624348139974461
+        ]
+      },
+      "comparison": {
+        "difference": {
+          "regional_mean_availability": [
+            4.163336342344337e-17,
+            8.333333333333803e-05,
+            8.487654320987748e-05,
+            9.259259259258856e-05,
+            0.0002546296296296255
+          ],
+          "mean_availability": 7.754629629633247e-05,
+          "mean_expected_exchange": 0.0002375454792950607,
+          "maximum_user_gap_s": -4530.0
+        },
+        "all_regions_nonregression": true,
+        "expected_exchange_nonregression": true,
+        "maximum_gap_improves": true
+      },
+      "sampled_minimum_separation": {
+        "distance_km": 1331.193972536438,
+        "satellite_indices": [
+          0,
+          3
+        ],
+        "time_s": 82320
+      }
+    }
+  ],
+  "validation": [
+    {
+      "day": 0,
+      "step_s": 5,
+      "start_s": 0,
+      "end_exclusive_s": 86400,
+      "baseline": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.02991898148148148,
+        "maximum_user_gap_s": 58460.0,
+        "mean_availability": 0.07159722222222219,
+        "regional_mean_availability": [
+          0.07644675925925924,
+          0.0982083333333333,
+          0.030173611111111106,
+          0.07004050925925927,
+          0.055769675925925924
+        ],
+        "mean_expected_exchange": 0.040623111981540304,
+        "regional_mean_expected_exchange": [
+          0.06400510349114477,
+          0.058114634932160125,
+          0.0068842790525664435,
+          0.020679070151921105,
+          0.017244663128876882
+        ]
+      },
+      "candidate": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.03090277777777778,
+        "maximum_user_gap_s": 53930.0,
+        "mean_availability": 0.07171296296296296,
+        "regional_mean_availability": [
+          0.07656249999999994,
+          0.09756249999999997,
+          0.03097993827160493,
+          0.07048321759259257,
+          0.05609953703703704
+        ],
+        "mean_expected_exchange": 0.04086117023586049,
+        "regional_mean_expected_exchange": [
+          0.06468068665485978,
+          0.05724997420360902,
+          0.008409995575177446,
+          0.02130783061888962,
+          0.01621405228445767
+        ]
+      },
+      "difference": {
+        "regional_mean_availability": [
+          0.00011574074074069407,
+          -0.0006458333333333316,
+          0.0008063271604938256,
+          0.0004427083333333054,
+          0.0003298611111111141
+        ],
+        "mean_availability": 0.00011574074074077734,
+        "mean_expected_exchange": 0.00023805825432018923,
+        "maximum_user_gap_s": -4530.0
+      },
+      "all_regions_nonregression": false,
+      "expected_exchange_nonregression": true,
+      "maximum_gap_improves": true
+    },
+    {
+      "day": 1,
+      "step_s": 10,
+      "start_s": 86400,
+      "end_exclusive_s": 172800,
+      "baseline": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.026157407407407407,
+        "maximum_user_gap_s": 60659.99999999999,
+        "mean_availability": 0.06741203703703706,
+        "regional_mean_availability": [
+          0.06874999999999996,
+          0.09797685185185184,
+          0.026165123456790118,
+          0.06366319444444442,
+          0.056354166666666664
+        ],
+        "mean_expected_exchange": 0.03792979759414875,
+        "regional_mean_expected_exchange": [
+          0.05835390786158624,
+          0.05719863944509785,
+          0.0063727548806502225,
+          0.018801670070979937,
+          0.01407718128104902
+        ]
+      },
+      "candidate": {
+        "sampled_separation_guard_passed": true,
+        "minimum_user_availability": 0.030324074074074073,
+        "maximum_user_gap_s": 53969.99999999999,
+        "mean_availability": 0.06808912037037043,
+        "regional_mean_availability": [
+          0.07129629629629626,
+          0.09506018518518516,
+          0.03033950617283952,
+          0.06504629629629628,
+          0.053750000000000006
+        ],
+        "mean_expected_exchange": 0.0385962423874209,
+        "regional_mean_expected_exchange": [
+          0.060318483281388724,
+          0.055400844122528894,
+          0.009141713821622693,
+          0.01906454275779072,
+          0.014663207475705023
+        ]
+      },
+      "difference": {
+        "regional_mean_availability": [
+          0.0025462962962962965,
+          -0.0029166666666666785,
+          0.004174382716049401,
+          0.0013831018518518645,
+          -0.0026041666666666574
+        ],
+        "mean_availability": 0.0006770833333333698,
+        "mean_expected_exchange": 0.0006664447932721446,
+        "maximum_user_gap_s": -6690.0
+      },
+      "all_regions_nonregression": false,
+      "expected_exchange_nonregression": true,
+      "maximum_gap_improves": true
+    }
+  ],
+  "elapsed_s": 71.9884045124054,
+  "limitations": [
+    "Refined on one day; following-day and half-step results are validation, including any regressions.",
+    "Mean motion, eccentricity, source OMM, user coordinates and RF settings are fixed.",
+    "Screening uses expected-packet greedy allocation; adopted UI policy needs its independent JavaScript audit.",
+    "No global optimum or 95% availability claim. Sampled pair separation is not collision certification."
+  ]
+}

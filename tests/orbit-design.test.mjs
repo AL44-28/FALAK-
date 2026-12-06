@@ -36,8 +36,17 @@ test('Optional RAAN design rotates physical planes while preserving the altitude
  assert.deepEqual(d.meta.users,meta.users);assert.deepEqual(d.meta.radio,meta.radio);
  assert.equal(hash(buffer),manifest.sha256);
 });
+test('Optional inclination is propagated physically and keeps source users, mean motion and RF fixed',()=>{
+ for(const inclination_deg of [[],Array(10).fill(NaN),Array(10).fill(91)])assert.throws(()=>deriveOrbitalDesign(meta,manifest,buffer,omm,{...identity,inclination_deg}),/inclinations/);
+ const inclination_deg=omm.map((o,i)=>Number(o.INCLINATION)+(i===0?1:0)),d=deriveOrbitalDesign(meta,manifest,buffer,omm,{...identity,inclination_deg});
+ assert.equal(d.omm[0].INCLINATION,inclination_deg[0]);
+ assert.ok(Math.abs(d.meta.satellites[0].inclination_deg-inclination_deg[0])<.1);
+ for(let s=0;s<10;s++)for(const key of Object.keys(omm[s]))if(key!=='INCLINATION')assert.equal(d.omm[s][key],omm[s][key]);
+ assert.deepEqual(d.meta.radio,meta.radio);assert.deepEqual(d.meta.users,meta.users);assert.equal(hash(buffer),manifest.sha256);
+ assert.notEqual(d.meta.satellites[0].plane,d.meta.satellites[1].plane);
+});
 // A separately propagated Python fixture audits the selected design once written.
-test('Optimized phases retain orbital planes, radio settings, fixed rendering and analysis duration',()=>{
+test('Active physical design retains RF, fixed rendering, analysis duration and independent position checks',()=>{
  const design=json('data/orbit-design.json');assert.equal(design.enabled,true);
  const d=deriveOrbitalDesign(meta,manifest,buffer,omm,design),sim=new ProbabilitySimulation().loadData(d.meta,d.manifest,d.buffer,d.omm),replay=new OrbitPlayback(sim);
  assert.equal(d.manifest.design_crosscheck.samples,40);assert.ok(d.manifest.design_crosscheck.maximum_position_error_km<.002);
@@ -57,13 +66,12 @@ test('Optimized phases retain orbital planes, radio settings, fixed rendering an
  assert.equal(provenance.omm_sha256,undefined,'The baseline OMM hash must not identify the active elements');
  assert.equal(provenance.generation_checks,undefined,'Baseline generation checks must remain historical');
  assert.doesNotMatch(JSON.stringify({...provenance,baseline_provenance:undefined}),/audited three-satellite Saudi opening pass|Three simultaneous Saudi passes are demonstrated|6001 samples at1s/);
- for(let s=0;s<10;s++)for(const key of Object.keys(omm[s]))if(key!=='MEAN_ANOMALY')assert.equal(d.omm[s][key],omm[s][key]);
+ for(let s=0;s<10;s++)for(const key of Object.keys(omm[s]))if(!['MEAN_ANOMALY','RA_OF_ASC_NODE','INCLINATION'].includes(key))assert.equal(d.omm[s][key],omm[s][key]);
  assert.deepEqual(d.meta.radio,meta.radio);assert.deepEqual(d.meta.users,meta.users);
  assert.equal(hash(buffer),manifest.sha256);assert.notEqual(hash(d.buffer),manifest.sha256);
  for(const t of [0,123.4,1800,5999.9,6000])assert.strictEqual(replay.at(t).orbits,replay.orbits);
- const report=json('data/orbit-optimization-report.json');
- assert.ok(report.crosscheck_samples?.length>=40,'Require independent SGP4 fixture for every satellite');
- for(const point of report.crosscheck_samples){
+ assert.ok(design.crosscheck_samples?.length>=40,'Require independent SGP4 fixture for every satellite');
+ for(const point of design.crosscheck_samples){
   const actual=sim.vec('pos_ecef',sim.idx(point.time_s),point.satellite_index);
   assert.ok(Math.hypot(...actual.map((v,i)=>v-point.position_ecef_km[i]))<.002);
  }

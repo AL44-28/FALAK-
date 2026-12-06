@@ -1,6 +1,6 @@
 import {json2satrec,sgp4} from './vendor/satellite/satellite.es.js';
 
-// A design changes initial mean anomalies and, when supplied, ascending nodes.
+// A design changes initial mean anomalies and optional ascending nodes/inclinations.
 // It never time-shifts old ECEF
 // coordinates or rotates the Earth/track overlay to manufacture coverage.
 const A=6378.137,E2=6.69437999014e-3,D=Math.PI/180;
@@ -13,7 +13,9 @@ export function deriveOrbitalDesign(meta,manifest,sourceBuffer,sourceOmm,design)
  if(!Array.isArray(phases)||phases.length!==sourceOmm.length||!phases.every(p=>Number.isFinite(p)&&p>=0&&p<360))throw Error('Invalid orbital phases');
  const nodes=design.raan_deg;
  if(nodes!==undefined&&(!Array.isArray(nodes)||nodes.length!==sourceOmm.length||!nodes.every(p=>Number.isFinite(p)&&p>=0&&p<360)))throw Error('Invalid orbital ascending nodes');
- const omm=sourceOmm.map((o,i)=>({...o,MEAN_ANOMALY:phases[i],...(nodes?{RA_OF_ASC_NODE:nodes[i]}:{})}));
+ const inclinations=design.inclination_deg;
+ if(inclinations!==undefined&&(!Array.isArray(inclinations)||inclinations.length!==sourceOmm.length||!inclinations.every(p=>Number.isFinite(p)&&p>=0&&p<=90)))throw Error('Invalid orbital inclinations');
+ const omm=sourceOmm.map((o,i)=>({...o,MEAN_ANOMALY:phases[i],...(nodes?{RA_OF_ASC_NODE:nodes[i]}:{}),...(inclinations?{INCLINATION:inclinations[i]}:{})}));
  const records=omm.map(o=>json2satrec(o)),buffer=sourceBuffer.slice(0),arr={};
  for(const [key,d]of Object.entries(manifest.arrays))arr[key]=new Float64Array(buffer,d.offset,d.length);
  const epoch=Date.parse(meta.epoch),offset=omm.map(o=>(epoch-Date.parse(o.EPOCH.endsWith('Z')?o.EPOCH:o.EPOCH+'Z'))/60000);
@@ -41,18 +43,19 @@ export function deriveOrbitalDesign(meta,manifest,sourceBuffer,sourceOmm,design)
   maximumPositionError=Math.max(maximumPositionError,Math.hypot(...point.position_ecef_km.map((v,j)=>arr.pos_ecef[i+j]-v)));
  }
  if(maximumPositionError>.002)throw Error('Orbital design failed independent position crosscheck');
- const designKind=nodes?'RAAN-and-phase':'phase-only';
+ const designKind=inclinations?'inclination-RAAN-and-phase':nodes?'RAAN-and-phase':'phase-only';
  const derivedManifest={...manifest,sha256:null,baseline_sha256:manifest.sha256,orbital_design:design,propagation:`SGP4 / satellite.js; ${designKind} design, original TEME-to-ITRS rotations`,baseline_crosscheck_max_error_km:manifest.crosscheck_max_error_km};
  delete derivedManifest.crosscheck_max_error_km;
  if(fixtures.length)derivedManifest.design_crosscheck={samples:fixtures.length,maximum_position_error_km:maximumPositionError,tolerance_km:.002,basis:'Independent Python SGP4 fixtures'};
- const planes=[...new Set(omm.map(o=>Number(o.RA_OF_ASC_NODE)))].sort((a,b)=>a-b);
+ const planeKey=o=>`${Number(o.RA_OF_ASC_NODE)}/${Number(o.INCLINATION)}`;
+ const planes=[...new Set(omm.map(planeKey))].sort((a,b)=>Number(a.split('/')[0])-Number(b.split('/')[0])||Number(a.split('/')[1])-Number(b.split('/')[1]));
  const oldPlanes=[...new Set(meta.satellites.map(s=>s.raan_deg))].sort((a,b)=>a-b);
- const palette=oldPlanes.map(raan=>meta.satellites.find(s=>s.raan_deg===raan).color);
+ const palette=[...oldPlanes.map(raan=>meta.satellites.find(s=>s.raan_deg===raan).color),'#55d6a0','#ef8354','#e4eaf5','#78c2a4','#d4a6ed'];
  const satellites=meta.satellites.map((sat,i)=>{
   const j=i*3,p=arr.pos_teme.subarray(j,j+3),v=arr.vel_teme.subarray(j,j+3);
   const h=[p[1]*v[2]-p[2]*v[1],p[2]*v[0]-p[0]*v[2],p[0]*v[1]-p[1]*v[0]];
-  const plane=planes.indexOf(Number(omm[i].RA_OF_ASC_NODE));
-  return{...sat,...(nodes?{raan_deg:nodes[i],plane:plane+1,color:palette[plane%palette.length]}:{}),mean_anomaly_deg:phases[i],inclination_deg:Math.acos(h[2]/Math.hypot(...h))/D};
+  const plane=planes.indexOf(planeKey(omm[i]));
+  return{...sat,...(nodes||inclinations?{raan_deg:Number(omm[i].RA_OF_ASC_NODE),plane:plane+1,color:palette[plane%palette.length]}:{}),mean_anomaly_deg:phases[i],inclination_deg:Math.acos(h[2]/Math.hypot(...h))/D};
  });
  const replayDuration=meta.times.at(-1);
  // Baseline audit claims describe another trajectory and must stay explicitly
@@ -61,7 +64,7 @@ export function deriveOrbitalDesign(meta,manifest,sourceBuffer,sourceOmm,design)
   start_utc:meta.epoch,end_utc:new Date(epoch+manifest.duration_s*1000).toISOString(),
   samples:manifest.samples,cadence_s:manifest.step_s,duration_s:manifest.duration_s,
   propagator:derivedManifest.propagation,
-  input:nodes?'Synthetic orbital design; initial OMM mean anomalies and ascending-node angles are changed.':'Synthetic phase-only orbital design; only initial OMM mean anomalies are changed.',
+  input:inclinations?'Synthetic orbital design; initial OMM phases, ascending nodes and inclinations are design variables. Mean motion and RF settings are preserved.':nodes?'Synthetic orbital design; initial OMM mean anomalies and ascending-node angles are changed.':'Synthetic phase-only orbital design; only initial OMM mean anomalies are changed.',
   window_selection:'Complete propagated analysis record; the shorter visual replay does not select or repeat analysis samples.',
   replay:{start_s:0,end_s:replayDuration,duration_s:replayDuration,cadence_s:manifest.step_s,samples:Math.floor(replayDuration/manifest.step_s)+1},
   baseline_omm_sha256:sourceHash,baseline_probability_sha256:manifest.sha256,

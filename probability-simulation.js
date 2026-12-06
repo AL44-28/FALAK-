@@ -1,13 +1,15 @@
 import {Simulation, ecef, geometry} from './simulation.js';
 import {settings, radioFor, link, userGeometry, delivery} from './probability-core.js?v=receiver-20261206';
 import {json2satrec,sgp4} from './vendor/satellite/satellite.es.js';
-import {deriveOrbitalDesign} from './orbital-design.js?v=orbital-angle-audit-20261206';
+import {deriveOrbitalDesign} from './orbital-design.js?v=markov-orbit-20261206';
+import {createAllocationTimeline} from './allocation-policy.js?v=markov-orbit-20261206';
+import {decodeAllocationFrame} from './allocation-schedule.js?v=markov-orbit-20261206';
 
 const states=['Outage','Weak','Good'];
 async function read(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('Could not load '+url);return r}
 export class ProbabilitySimulation extends Simulation{
  async init(){
-  const [meta,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.json()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=phase-design-audit-20261206').then(r=>r.json())]);
+  const [meta,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.json()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=markov-orbit-20261206').then(r=>r.json())]);
   const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(buffer.byteLength!==manifest.bytes)throw Error('Incomplete orbital dataset');
   if(crypto.subtle){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');if(hash!==manifest.sha256)throw Error('Orbital data checksum mismatch')}
@@ -16,20 +18,47 @@ export class ProbabilitySimulation extends Simulation{
    if(crypto.subtle)active.manifest.sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',active.buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');
    this.loadData(active.meta,active.manifest,active.buffer,active.omm);
   }else this.loadData(meta,manifest,buffer,omm);
-  this.design=design;return this;
+  this.design=design;
+  if(design.allocation_policy_file){
+   const [policy,audit]=await Promise.all([read('./'+design.allocation_policy_file+'?v='+encodeURIComponent(design.id)).then(r=>r.json()),read('./'+design.audit_file+'?v='+encodeURIComponent(design.id)).then(r=>r.json())]);
+   if(policy.design_id!==design.id||policy.active_data_sha256!==this.manifest.sha256||audit.design_id!==design.id)throw Error('Allocation schedule does not match the active orbital design');
+   if(JSON.stringify(settings(policy.settings))!==JSON.stringify(this.config))throw Error('Allocation schedule settings mismatch');
+   const bytes=Uint8Array.from(atob(policy.assignments_gzip_base64),c=>c.charCodeAt(0));
+   const unpacked=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+   if(crypto.subtle){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',unpacked))].map(b=>b.toString(16).padStart(2,'0')).join('');if(hash!==policy.assignment_sha256)throw Error('Allocation schedule checksum mismatch')}
+   this.enableFairAllocation({regionWeights:policy.region_weights,qualityFloorRatio:policy.quality_floor_ratio});this.installAllocationSchedule(new Uint8Array(unpacked));this.designAudit=audit;
+  }
+  return this;
  }
  loadData(meta,manifest,buffer,omm){
+  this.allocationOptions=null;this.allocationTimeline=null;this.savedAllocation=null;this.designAudit=null;this.frame=null;
   this.replayDuration=meta.times.at(-1);this.manifest=manifest;this.baseRadio={...meta.radio};this.meta={...meta,step_s:manifest.step_s,duration_s:manifest.duration_s,replay_duration_s:this.replayDuration,times:Array.from({length:manifest.samples},(_,i)=>i*manifest.step_s),service_policy:{basis:'Expected joint UL/DL packet success; Strong at the chosen probability target'},allocation_policy:{basis:'Greedy marginal packet delivery; one steerable regional beam per satellite; best allocated link per user'},provenance:{...meta.provenance,probability_dataset:manifest}};
   this.buffer=buffer;this.arr={};for(const [n,d]of Object.entries(manifest.arrays))this.arr[n]=new Float64Array(buffer,d.offset,d.length);
   this.omm=omm;this.records=omm.map(o=>json2satrec(o));this.N=manifest.samples;this.users=meta.users;this.userCount=this.users.length;
   Object.assign(this,userGeometry(meta));this.regionCounts=this.groups.map(g=>g.length);this.regionOffsets=this.groups.map(g=>g[0]);this.cache=new Map();this.config=settings();this.radio=radioFor(this.baseRadio,this.config);this.orbitFrame=null;this.orbitCache=new Map();return this;
  }
- configure(value){this.config=settings({...this.config,...value});this.radio=radioFor(this.baseRadio,this.config);this.cache.clear();this.frame=null;return this.config}
+ configure(value){this.config=settings({...this.config,...value});this.radio=radioFor(this.baseRadio,this.config);this.cache.clear();this.frame=null;if(this.allocationOptions)this.enableFairAllocation(this.allocationOptions);return this.config}
  idx(t){return Math.max(0,Math.min(this.N-1,Math.floor((Number(t)||0)/this.meta.step_s)))}
  cell(k,r,s,j){const v=link(this.vec('pos_ecef',k,s),this.ground[this.groups[r][j]],this.centers[r],this.radio,this.config);return{...v,remaining_access:null}}
+ cellsAt(k){return this.groups.map((ids,r)=>Array.from({length:this.meta.satellites.length},(_,s)=>ids.map((_,j)=>this.cell(k,r,s,j))))}
+ enableFairAllocation({regionWeights=this.groups.map(()=>1),qualityFloorRatio=1}={}){
+  this.allocationOptions={regionWeights:[...regionWeights],qualityFloorRatio};this.savedAllocation=null;this.frame=null;
+  this.allocationTimeline=createAllocationTimeline({getCells:k=>this.cellsAt(k),sampleCount:this.N,regionUserCounts:this.regionCounts,regionWeights,qualityFloorRatio});
+  this.meta.allocation_policy={basis:'Weighted eligible-user allocation with a packet-delivery floor; one regional beam per satellite',concepts:['Bernoulli indicator','Expected value','Conditional eligibility'],region_weights:[...regionWeights],quality_floor_ratio:qualityFloorRatio,step_s:this.meta.step_s,weight:'region_weight / (1 + previous allocated eligible samples)',limits:['Instantaneous beam reassignment at stored samples; acquisition and switching delay are not modeled.']};
+ }
+ installAllocationSchedule(assignments){
+  if(!(assignments instanceof Uint8Array)||assignments.length!==this.N*this.meta.satellites.length||assignments.some(r=>r>this.groups.length))throw Error('Invalid allocation schedule');
+  if(!this.allocationTimeline)throw Error('Enable allocation policy before loading a schedule');
+  this.savedAllocation=assignments.slice();this.frame=null;
+ }
  frameAt(k){
   if(this.frame?.k===k)return this.frame;
-  const cells=this.groups.map((ids,r)=>Array.from({length:10},(_,s)=>ids.map((_,j)=>this.cell(k,r,s,j)))),allocated=this.groups.map(()=>[]),used=new Set(),best=this.groups.map(ids=>ids.map(()=>0));
+  const cells=this.cellsAt(k);
+  if(this.allocationTimeline){
+   const allocated=this.savedAllocation?decodeAllocationFrame(this.savedAllocation,k,this.meta.satellites.length,this.groups.length):this.allocationTimeline.frameAt(k).allocated;
+   this.frame={k,cells,allocated};return this.frame;
+  }
+  const allocated=this.groups.map(()=>[]),used=new Set(),best=this.groups.map(ids=>ids.map(()=>0));
   // Allocate each satellite once, where its beam adds the most delivered users.
   for(let pass=0;pass<10;pass++){
    let winner=null,gain=1e-12;

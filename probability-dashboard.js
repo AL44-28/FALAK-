@@ -1,3 +1,4 @@
+import {forecastMarkovState} from './markov-link.js?v=markov-20261206';
 import {analyzeContinuity} from './continuity-analysis.js?v=continuity-20261206';
 import {renderContinuityTimeline} from './continuity-plot.js?v=continuity-20261206';
 import {empirical,autocorrelation,shadowing,binomial,exchange,recommendedCopies,estimateRemaining,crossingProbability,weibullPDF,weibullCDF} from './probability-core.js';
@@ -23,10 +24,16 @@ export class ProbabilityDashboard{
    <div class="analysis-tabs" role="tablist" aria-label="Probability analysis">${[['continuity','Continuity'],['users','Users'],['distribution','SNR distribution'],['backup','Satellite backup'],['remaining','Remaining time'],['signal','Signal & ACF'],['spectrum','Receiver · PSD'],['packet','Packet delivery']].map(([id,label])=>`<button id="analysis-tab-${id}" data-analysis="${id}" role="tab" aria-controls="analysis-${id}" aria-selected="false">${label}</button>`).join('')}</div>
    <div id="candidateControls" class="continuity-controls" hidden>${['Satellite A','Satellite B','Satellite C'].map((x,i)=>`<label>${x}<select id="candidate${i}">${satOptions}</select></label>`).join('')}<button id="findThird" class="mint-button" title="Compare the other eight satellites in this recorded window">Find best C</button></div>
    <div class="prob-grid">
-    <article id="analysis-continuity" class="prob-card" data-panel="continuity" role="tabpanel" aria-labelledby="analysis-tab-continuity" hidden><div class="prob-card-heading"><h3>Two satellites → three</h3><span>CONDITIONAL PROBABILITY</span></div><div class="continuity-layout"><figure class="analysis-figure continuity-signal"><figcaption>SNR over time <span id="continuityContext"></span></figcaption><div id="continuitySignal"></div></figure><figure class="analysis-figure"><figcaption>Eligible-link timeline</figcaption><div id="continuityTimeline"></div></figure></div><div class="prob-metrics three continuity-metrics">${metric('Eligible time · two → three','continuityAvailable')}${metric('P(C available | A and B unavailable)','continuityRescue')}${metric('Longest outage · two → three','continuityOutage')}</div><p class="continuity-basis"><strong id="continuityGain"></strong><span id="continuityBasis"></span></p><p class="prob-note" id="bestThirdNote" role="status"></p></article>
+    <article id="analysis-continuity" class="prob-card" data-panel="continuity" role="tabpanel" aria-labelledby="analysis-tab-continuity" hidden><div class="prob-card-heading"><h3>Two satellites → three</h3><span>CONDITIONAL PROBABILITY</span></div><div id="adoptedDesignAudit" class="adopted-design-audit" hidden></div><div class="continuity-layout"><figure class="analysis-figure continuity-signal"><figcaption>SNR over time <span id="continuityContext"></span></figcaption><div id="continuitySignal"></div></figure><figure class="analysis-figure"><figcaption>Eligible-link timeline</figcaption><div id="continuityTimeline"></div></figure></div><div class="prob-metrics three continuity-metrics">${metric('Eligible time · two → three','continuityAvailable')}${metric('P(C available | A and B unavailable)','continuityRescue')}${metric('Longest outage · two → three','continuityOutage')}</div><p class="continuity-basis"><strong id="continuityGain"></strong><span id="continuityBasis"></span></p><p class="prob-note" id="bestThirdNote" role="status"></p></article>
     <article id="analysis-users" class="prob-card" data-panel="users" role="tabpanel" aria-labelledby="analysis-tab-users" hidden><div class="prob-card-heading"><h3>User population & connection</h3><span>CATEGORICAL PMF</span></div><div class="plot-pair">${figure('Population · all five regions','populationPlot')}${figure('Connection state · selected region now','userStatePlot')}</div><div class="prob-metrics three">${metric('Selected region','populationRegion')}${metric('Users in region','populationCount')}${metric('Currently connected','populationConnected')}</div><p class="prob-note" id="userPopulationBasis"></p><div class="prob-comparison" id="selectedUserOutcome"></div></article>
     <article id="analysis-distribution" class="prob-card" data-panel="distribution" role="tabpanel" aria-labelledby="analysis-tab-distribution" hidden><div id="distributionCard" class="prob-card-heading"><h3>SNR distribution</h3><span>EMPIRICAL PDF / CDF</span></div><div class="plot-pair">${figure('PDF · probability density','distributionPlot')}${figure('CDF · cumulative probability','distributionCDFPlot')}</div><div class="prob-metrics three">${metric('Mean SNR','snrMean')}${metric('Standard deviation','snrSD')}${metric('P(SNR ≥ threshold | in view)','aboveThreshold')}</div><p class="prob-note" id="distributionBasis"></p></article>
-    <article id="analysis-backup" class="prob-card" data-panel="backup" role="tabpanel" aria-labelledby="analysis-tab-backup" hidden><div class="prob-card-heading"><h3>Three-satellite backup</h3><span>CONDITIONAL PROBABILITY</span></div><div class="backup-layout"><div><div class="joint-table" id="jointTable"></div></div><div><div class="prob-metrics three">${metric('P(B | A unavailable)','conditionalB')}${metric('P(C | A unavailable)','conditionalC')}${metric('P(B or C | A unavailable)','conditionalEither')}</div><div class="prob-comparison"><div><span>Two satellites</span><strong id="twoAvailability">—</strong></div><div><span>Three satellites</span><strong id="threeAvailability">—</strong></div><div><span>Third-satellite gain</span><strong id="thirdGain">—</strong></div></div></div></div><div class="prob-bottom"><span id="backupDecision">Evaluating candidates…</span><button id="useBackup" title="Change A in this candidate comparison">Set primary A</button></div><p class="prob-note" id="jointBasis"></p></article>
+    <article id="analysis-backup" class="prob-card" data-panel="backup" role="tabpanel" aria-labelledby="analysis-tab-backup" hidden><div class="prob-card-heading"><h3>Three-satellite backup</h3><span>CONDITIONAL PROBABILITY</span></div><div class="backup-layout"><div><div class="joint-table" id="jointTable"></div></div><div><div class="prob-metrics three">${metric('P(B | A unavailable)','conditionalB')}${metric('P(C | A unavailable)','conditionalC')}${metric('P(B or C | A unavailable)','conditionalEither')}</div><div class="prob-comparison"><div><span>Two satellites</span><strong id="twoAvailability">—</strong></div><div><span>Three satellites</span><strong id="threeAvailability">—</strong></div><div><span>Third-satellite gain</span><strong id="thirdGain">—</strong></div></div></div></div><div class="prob-bottom"><span id="backupDecision">Evaluating candidates…</span><button id="useBackup" title="Change A in this candidate comparison">Set primary A</button></div><p class="prob-note" id="jointBasis"></p>
+     <section class="markov-study" aria-labelledby="markovHeading">
+      <div class="markov-heading"><div><h4 id="markovHeading">Link transitions</h4><span>MARKOV · CONDITIONAL PMF</span></div><label>Transition matrix<select id="markovSatellite">${satOptions}</select></label></div>
+      <div class="markov-layout"><figure><figcaption id="markovMatrixCaption">Current state → next state</figcaption><div id="markovMatrix"></div></figure><figure><figcaption id="markovForecastCaption">Next 10 seconds</figcaption><div id="markovForecasts"></div></figure></div>
+      <div id="markovValidation" class="markov-validation" hidden></div><p id="markovStatus" class="markov-status" role="status">Collecting transition history</p>
+      <details class="markov-method"><summary>Method</summary><p>Current estimates use only transitions ending before the selected time. State, elevation band, and rising or setting motion select the conditional transition row; unsupported rows remain blank. The matrix pools those conditions for a descriptive view. Known next-step geometry can rule out a link.</p><p>Outage: link ineligible. Weak: eligible, below the exchange-delivery target. Strong: eligible and at or above that target. These are modeled candidate states before beam allocation. A separate 0–12 h fit is evaluated on 12–24 h; Brier scores measure next-step eligibility error on the same supported holdout transitions (lower is better). This score is not evidence that every current estimate is reliable. Markov does not change an orbit or remove a geometric gap.</p></details>
+     </section></article>
     <article id="analysis-remaining" class="prob-card" data-panel="remaining" role="tabpanel" aria-labelledby="analysis-tab-remaining" hidden><div class="prob-card-heading"><h3>Remaining connection time</h3><span>WEIBULL</span></div><div class="plot-toolbar"><span id="estimateContext">Selected satellite · current time</span><div class="estimate-actions"><button id="nextContact">Next contact</button><button id="runEstimate" class="mint-button">Estimate</button></div></div><div class="plot-pair">${figure('PDF · time to threshold','remainingPlot')}${figure('CDF · crossing probability','remainingCDFPlot')}</div><div class="prob-metrics three">${metric('Expected time · fitted mean','remainingMean')}${metric('Loss within horizon · Monte Carlo','horizonRisk')}<label class="horizon-control">Horizon<select id="estimateHorizon"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">120 s</option></select></label></div><p class="prob-note" id="estimateBasis">2,000 trials · conditional estimate</p></article>
     <article id="analysis-signal" class="prob-card" data-panel="signal" role="tabpanel" aria-labelledby="analysis-tab-signal" hidden><div class="prob-card-heading"><h3>Signal stability</h3><span>STOCHASTIC PROCESS</span></div><div class="plot-toolbar"><span id="signalContext">Selected satellite · 3-hour trace</span><button id="runSignal">Analyze</button></div><div class="plot-pair">${figure('SNR · orbital trend + shadowing','signalPlot')}${figure('ACF · shadowing residual','acfPlot')}</div><p class="prob-note" id="signalBasis"></p></article>
     <article id="analysis-spectrum" class="prob-card receiver-panel" data-panel="spectrum" role="tabpanel" aria-labelledby="analysis-tab-spectrum" hidden>
@@ -76,6 +83,7 @@ export class ProbabilityDashboard{
   this.renderSpectrum();
   this.triple.forEach((sat,i)=>{this.$('candidate'+i).value=sat;this.$('candidate'+i).onchange=this.act(()=>this.selectCandidate(i,+this.$('candidate'+i).value))});
   this.$('findThird').onclick=this.act(()=>this.findThird());
+  this.markovJob=0;this.$('markovSatellite').onchange=this.act(()=>{this.markovSatellite=+this.$('markovSatellite').value;this.renderMarkov()});
   this.$('probRegion').onchange=this.act(()=>this.cb.region(+this.$('probRegion').value));this.$('probUser').onchange=this.act(()=>this.cb.user(+this.$('probUser').value));
   this.$('probPeriod').onchange=this.act(()=>{this.period=+this.$('probPeriod').value;this.sync()});this.$('distributionSat').onchange=this.act(()=>this.cb.satellite(+this.$('distributionSat').value));
   this.$('applyModel').onclick=this.act(()=>{const c=Object.fromEntries(['minElevation','beamwidth','threshold','sigma','tau'].map(k=>[k,+this.$(k).value]));this.cb.configure(c);this.sync()});
@@ -84,7 +92,7 @@ export class ProbabilityDashboard{
   this.$('applyCopies').onclick=this.act(()=>{if(!this.packet().v.eligible)return;this.cb.configure({copies:+this.$('packetCopies').value,target:+this.$('packetTarget').value});this.renderPackets()});
   this.$('useBackup').onclick=this.act(()=>{if(this.recommended==null)return;const old=this.triple[0],i=this.triple.indexOf(this.recommended);this.triple[0]=this.recommended;this.triple[i]=old;this.triple.forEach((s,j)=>this.$('candidate'+j).value=s);this.key='';this.cb.satellite(this.recommended);this.sync()});
   this.$('exportAnalysis').onclick=this.act(()=>this.export());this.$('exportSamples').onclick=this.act(()=>this.exportCSV());
-  this.worker=new Worker(new URL('./probability-worker.js',import.meta.url),{type:'module'});this.worker.onmessage=e=>{const m=e.data;if(m.id!==this.id)return;if(m.type==='error'){this.$('summaryStatus').textContent=m.message;this.cb.error(Error(m.message));return}if(m.type==='result'){this.host.querySelector('.prob-grid').setAttribute('aria-busy','false');this.result=m.result;this.$('summaryStatus').textContent=`${m.result.users} users · 1,080 time samples`;this.renderJoint();this.renderContinuity();this.renderDistribution();this.renderSignal();this.renderPackets();this.cb.onResult?.(this)}};
+  this.worker=new Worker(new URL('./probability-worker.js?v=markov-orbit-20261206',import.meta.url),{type:'module'});this.worker.onmessage=e=>{const m=e.data;if(m.type==='markov'||m.type==='markov-error'){this.acceptMarkovResult(m);return}if(m.id!==this.id)return;if(m.type==='error'){this.$('summaryStatus').textContent=m.message;this.cb.error(Error(m.message));return}if(m.type==='result'){this.host.querySelector('.prob-grid').setAttribute('aria-busy','false');this.result=m.result;this.$('summaryStatus').textContent=`${m.result.users} users · 1,080 time samples`;this.renderJoint();this.renderContinuity();this.renderDistribution();this.renderSignal();this.renderPackets();this.cb.onResult?.(this)}};
   this.worker.onerror=e=>{this.$('summaryStatus').textContent='Analysis could not start';this.cb.error(Error(e.message||'Analysis worker failed'))};
   const inputs=this.sim.exportInputs();this.worker.postMessage({type:'init',...inputs});this.renderContinuity();this.renderUsers();this.renderEstimate();this.sync();return this;
  }
@@ -130,6 +138,7 @@ export class ProbabilityDashboard{
   if(this.invalidateReceiver(this.receiverContext())&&this.activeAnalysis==='spectrum')this.renderSpectrum();
   if(this.activeAnalysis==='users')this.renderUsers();
   if(this.activeAnalysis==='continuity'&&changed)this.renderContinuity();
+  if(this.markovContext().key!==this.markovKey){this.markovResult=null;this.markovSnapshot=null;if(this.activeAnalysis==='backup')this.renderMarkov()}
  }
  selectCandidate(i,value){
   if(!Number.isInteger(value)||value<0||value>=this.sim.meta.satellites.length)throw Error('Invalid satellite');
@@ -147,7 +156,22 @@ export class ProbabilityDashboard{
   if(best.sat!==this.triple[2]&&improves){this.selectCandidate(2,best.sat);this.thirdComparisonMessage=this.sim.meta.satellites[best.sat].name+' · most added eligible time in this recorded window';this.$('bestThirdNote').textContent=this.thirdComparisonMessage;}
   else{this.thirdComparisonMessage=base.gain?'C already provides the most added eligible time in this window':'No candidate adds eligible time in this window';this.$('bestThirdNote').textContent=this.thirdComparisonMessage;}
  }
+ renderDesignAudit(){
+  const host=this.$('adoptedDesignAudit');if(!host)return;
+  const audit=this.sim.designAudit,region=this.sim.meta.regions[this.cb.state().region].name;
+  const before=audit?.baseline?.regions?.find(r=>r.name===region),after=audit?.adopted?.regions?.find(r=>r.name===region);
+  const valid=before&&after&&[before.mean_availability,after.mean_availability,before.maximum_user_outage_s,after.maximum_user_outage_s].every(Number.isFinite);
+  host.hidden=!valid;if(!valid){host.innerHTML='';return}
+  host.title='Saved 24-hour design audit at reference link settings; separate from the selected 3-hour candidate comparison.';
+  host.innerHTML=`<div class="adopted-audit-label">Adopted design<span>24 h · ${esc(region)} · reference RF</span></div><div><span>Mean allocated availability</span><strong>${fmt(before.mean_availability*100,2)}% <i>→</i> ${fmt(after.mean_availability*100,2)}%</strong></div><div><span>Longest user outage</span><strong>${fmt(before.maximum_user_outage_s/60)} <i>→</i> ${fmt(after.maximum_user_outage_s/60)} min</strong></div>`;
+  const focusBefore=audit.baseline.screenshot_riyadh,focusAfter=audit.adopted.screenshot_riyadh;
+  if(region==='Riyadh'&&focusBefore?.region&&focusAfter?.region){
+   const duration=t=>`${Math.floor(t/60)}m ${t%60}s`;
+   host.innerHTML+=`<div class="adopted-focus"><span>Reported interval · 00:39:30–01:06:30</span><strong>Longest outage: ${duration(focusBefore.region.maximum_user_outage_s)} <i>→</i> ${duration(focusAfter.region.maximum_user_outage_s)}</strong></div>`;
+  }
+ }
  renderContinuity(){
+  this.renderDesignAudit();
   const r=this.result,s=this.cb.state(),valid=r&&r.selection.region===s.region&&r.selection.user===s.user&&r.selection.period===this.period;
   this.$('findThird').disabled=!valid;
   this.$('continuityContext').textContent=`· ${this.sim.meta.regions[s.region].name} · User ${s.user}`;
@@ -183,6 +207,7 @@ export class ProbabilityDashboard{
   this.$('selectedUserOutcome').innerHTML=u?`<div><span>User ${esc(u.id)}</span><strong style="color:${{Good:'#4bda8d',Weak:'#f59e0b',Outage:'#ff5b68'}[u.status]}">${esc({Good:'Strong',Weak:'Weak',Outage:'No connection'}[u.status])}</strong></div><div><span>Serving satellite</span><strong>${esc(u.serving_satellite||'—')}</strong></div><div><span>Expected exchange delivery</span><strong>${pct(u.p_success)}</strong></div>`:'';
  }
  renderJoint(){
+  this.renderMarkov();
   if(!this.result)return;
   const r=this.result,j=r.joint,names=this.triple.map(s=>this.sim.meta.satellites[s].name);this.$('exportAnalysis').disabled=false;this.$('exportSamples').disabled=false;
   this.$('jointTable').innerHTML=`<table><caption>Joint PMF · P(A, B, C) · 1 = eligible</caption><thead><tr><th>A / (B, C)</th>${['0, 0','1, 0','0, 1','1, 1'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${[0,1].map(a=>`<tr><th>${a?'Available':'Unavailable'}</th>${[0,2,1,3].map(x=>{const i=4*a+x;return`<td title="${j.counts[i]} / ${j.total} user-time samples">${esc(pct(j.probability[i]))}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
@@ -194,6 +219,52 @@ export class ProbabilityDashboard{
   this.$('jointBasis').textContent=`${fmt(j.absent,0)} / ${fmt(j.total,0)} user-time states: ${names[0]} unavailable. Conditional third gain: ${j.gain==null?'—':fmt(j.gain*100)+' pp'}. Before allocation.`;
   const totals=r.allStats.reduce((o,v)=>({g:o.g+v.geometry,b:o.b+v.baselineGeometry,n:o.n+v.total}),{g:0,b:0,n:0});
   this.$('coverageAudit').textContent=`Geometry audit for this region/window: ${pct(totals.g/totals.n)} of candidate user-time states pass the configured limits, versus ${pct(totals.b/totals.n)} at 10° minimum elevation with the same beamwidth. This does not imply continuous service. ${this.sim.manifest.design_crosscheck?'Orbit check: '+this.sim.manifest.design_crosscheck.samples+' independent positions, max error '+fmt(this.sim.manifest.design_crosscheck.maximum_position_error_km*1000,3)+' m. ':''}Active data SHA-256: ${this.sim.manifest.sha256}.`;
+ }
+ markovContext(){
+  const s=this.cb.state(),selection={region:s.region,user:s.user,time:this.sim.meta.times[this.sim.idx(s.time)]};
+  return{selection,key:JSON.stringify({selection,settings:this.sim.config})};
+ }
+ requestMarkov(){
+  const scope=this.markovContext();
+  if(!this.worker||scope.key===this.markovKey||this.activeAnalysis!=='backup')return;
+  this.markovKey=scope.key;this.markovResult=null;this.markovSnapshot=null;this.markovError=null;this.markovBusy=true;
+  this.worker.postMessage({type:'markov',id:++this.markovJob,selection:scope.selection,settings:{...this.sim.config}});
+ }
+ acceptMarkovResult(message){
+  if(message.id!==this.markovJob||this.markovContext().key!==this.markovKey)return;
+  this.markovBusy=false;this.markovError=message.type==='markov-error'?message.message:null;
+  this.markovResult=message.type==='markov'?message.result:null;
+  if(this.activeAnalysis==='backup')this.renderMarkov();
+ }
+ renderMarkov(){
+  if(!this.$('markovMatrix'))return;
+  this.requestMarkov();
+  const state=this.cb.state(),scope=this.markovContext(),r=this.markovResult,valid=r&&scope.key===this.markovKey;
+  if(!this.triple.includes(this.markovSatellite))this.markovSatellite=this.triple[0];
+  this.$('markovSatellite').innerHTML=this.triple.map(index=>`<option value="${index}">${esc(this.sim.meta.satellites[index].name)}</option>`).join('');
+  this.$('markovSatellite').value=this.markovSatellite;
+  const sat=this.markovSatellite,model=valid?r.models?.[sat]:null,labels=model?.states||['Outage','Weak','Strong'];
+  const colors=['244,115,136','232,202,101','85,214,160'];
+  const rows=model?.probabilities,counts=model?.counts;
+  this.$('markovMatrixCaption').textContent=`${this.sim.meta.satellites[sat].name} · current → next ${r?.dt||this.sim.meta.step_s} s`;
+  this.$('markovMatrix').innerHTML=`<table class="markov-matrix"><thead><tr><th scope="col">Now ↓ / Next →</th>${labels.map(label=>`<th scope="col">${esc(label)}</th>`).join('')}</tr></thead><tbody>${labels.map((label,i)=>`<tr><th scope="row">${esc(label)}</th>${labels.map((_,j)=>{const p=rows?.[i]?.[j],count=counts?.[i]?.[j]??0,total=counts?.[i]?.reduce((n,v)=>n+v,0)??0;return`<td style="background:rgba(${colors[j]},${Number.isFinite(p)?.04+.34*p:0})" title="${count} of ${total} observed transitions">${Number.isFinite(p)?pct(p):'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+  let forecasts=[];
+  if(valid){
+   const k=this.sim.idx(state.time),j=this.sim.groups[state.region].findIndex(i=>this.sim.users[i].id===state.user),previousK=Math.max(0,k-1);
+   forecasts=this.triple.map(index=>{
+    const cell=this.sim.cell(k,state.region,index,j),previous=this.sim.cell(previousK,state.region,index,j),next=k+1<this.sim.N?this.sim.cell(k+1,state.region,index,j):null,m=r.models?.[index];
+    const forecast=m?forecastMarkovState(m,{state:cell.status,elevation:cell.elevation,previousElevation:previous.elevation,previousTime:this.sim.meta.times[previousK],time:this.sim.meta.times[k],access:cell.access},{nextGeometry:next?next.access:undefined,recordEndTime:this.sim.meta.times.at(-1)}):null;
+    return{satellite:index,name:this.sim.meta.satellites[index].name,forecast};
+   });
+   this.markovSnapshot={selection:scope.selection,settings:{...this.sim.config},matrix_satellite:sat,model,forecasts,validation:r.validationModels?.[sat]??null};
+  }
+  this.$('markovForecastCaption').textContent=`Next ${r?.dt||this.sim.meta.step_s} s · selected user`;
+  this.$('markovForecasts').innerHTML=`<table class="markov-candidates"><thead><tr><th scope="col">Satellite</th><th scope="col">Now</th><th scope="col">P(eligible next)</th></tr></thead><tbody>${this.triple.map(index=>{const item=forecasts.find(f=>f.satellite===index),f=item?.forecast;return`<tr><th scope="row">${esc(this.sim.meta.satellites[index].name)}</th><td>${esc(f?.state||'—')}</td><td title="${esc(f?.reason||'No fitted transition row')}" class="${Number.isFinite(f?.constrainedEligibleProbability)?'has-forecast':''}">${Number.isFinite(f?.constrainedEligibleProbability)?pct(f.constrainedEligibleProbability):'—'}${f?.geometryMasked?'<small>Geometry limit</small>':''}</td></tr>`}).join('')}</tbody></table>`;
+  const validation=valid?r.validationModels?.[sat]?.validation:null;
+  this.$('markovValidation').hidden=!(validation?.available&&Number.isFinite(validation.brier));
+  this.$('markovValidation').innerHTML=validation?.available?`<span>Held out · 12–24 h</span><span>Brier <strong>${fmt(validation.brier,4)}</strong></span>${Number.isFinite(validation.persistenceBrier)?`<span>Persistence <strong>${fmt(validation.persistenceBrier,4)}</strong></span>`:''}${Number.isFinite(validation.baseRateBrier)?`<span>Base rate <strong>${fmt(validation.baseRateBrier,4)}</strong></span>`:''}<span>${fmt(validation.evaluated,0)} / ${fmt(validation.candidateTransitions,0)} evaluated</span>`:'';
+  const transitions=counts?.flat().reduce((n,v)=>n+v,0)??0;
+  this.$('markovStatus').textContent=this.markovError||(!valid?(this.markovBusy?'Fitting prior transitions…':'Collecting transition history'):`${fmt(transitions,0)} prior transitions · T+${hh(scope.selection.time)} · ${forecasts.filter(item=>item.forecast?.supported).length}/${this.triple.length} supported estimates`);
  }
  renderDistribution(){
   const s=this.cb.state(),r=this.result,valid=r&&r.selection.user===s.user&&r.selection.region===s.region,series=valid?r.series[s.sat]:null,values=series?series.snr.filter((v,i)=>series.access[i]):[],d=empirical(values);this.distribution=d;
@@ -319,6 +390,6 @@ export class ProbabilityDashboard{
   if(this.showCopies)this.compareCopies();this.cb.onPacket?.(this);
  }
  compareCopies(){this.showCopies=true;const{v,target}=this.packet();this.$('copiesComparison').innerHTML=`<table class="copies-table"><caption>Two-direction exchange success</caption><thead><tr><th>Copies</th>${Array.from({length:8},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody><tr><th>Probability</th>${Array.from({length:8},(_,i)=>{const p=v.eligible?exchange(v.pUL,v.pDL,i+1):0;return`<td class="${p>=target?'meets-target':''}">${esc(pct(p))}</td>`}).join('')}</tr></tbody></table>`}
- export(){if(!this.result)return;saveText('falak-probability-'+this.result.selection.period+'.json',JSON.stringify({schema:'falak.probability.v1',created_at:new Date().toISOString(),manifest:this.sim.manifest,selection:this.result.selection,settings:this.sim.config,summary:this.result,distribution:this.distribution,population:this.populationResult,remaining:this.estimate,stochastic:this.signal,packet:this.packetResult,spectrum:this.spectrum,continuity:this.continuity},null,2))}
+ export(){if(!this.result)return;saveText('falak-probability-'+this.result.selection.period+'.json',JSON.stringify({schema:'falak.probability.v1',created_at:new Date().toISOString(),manifest:this.sim.manifest,selection:this.result.selection,settings:this.sim.config,summary:this.result,distribution:this.distribution,population:this.populationResult,remaining:this.estimate,stochastic:this.signal,packet:this.packetResult,spectrum:this.spectrum,continuity:this.continuity,markov:this.markovSnapshot,orbit_design_audit:this.sim.designAudit??null},null,2))}
  exportCSV(){if(!this.result)return;const s=this.cb.state(),r=this.result,lines=['time_s,region,user_id,satellite,snr_db,geometric_access,snr_eligible'];for(let sat=0;sat<10;sat++){const v=r.series[sat];v.time.forEach((t,i)=>lines.push([t,this.sim.meta.regions[s.region].name,s.user,this.sim.meta.satellites[sat].name,v.snr[i],+v.access[i],+v.eligible[i]].join(',')))}saveText('falak-satellite-samples-'+r.selection.period+'.csv',lines.join('\n'),'text/csv')}
 }
