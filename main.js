@@ -5,12 +5,12 @@ import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=recorded-replay-20
 import {createScope} from './scope.js';
 import {UsersViz} from './users-viz.js';
 import {Scenarios} from './scenarios.js?v=probability-20261205';
-import {buildSaudiPlaybackProfile, advancePlayback, isSaudiPass} from './playback.js';
+import {advancePlayback} from './playback.js?v=constant-speed-20261206';
 
 const $=id=>document.getElementById(id);
 const state={time:0,region:0,sat:3,user:1,play:false,speed:100,page:'dashboard',source:0,destination:1,failed:false,showLinks:false};
 let meta,snap,regionalSnap,network,scene,scope,usersViz,scenarios,probability,ready=false,drawing=false;
-let last=performance.now(),playhead=0,playbackProfile,orbitPlayback;
+let last=performance.now(),playhead=0,orbitPlayback;
 const colors={Good:'#4BDA8D',Weak:'#F59E0B',Outage:'#FF5B68'};
 const labels={Good:'Strong',Weak:'Weak',Outage:'No connection'};
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,10 +23,8 @@ function playback(){
  $('play').querySelector('span').textContent=state.play?'Pause':'Play';$('play').setAttribute('aria-label',state.play?'Pause simulation':'Play simulation');
  $('play').classList.toggle('playing',state.play);$('play').querySelector('svg').innerHTML=state.play?'<path d="M8 5v14M16 5v14"/>':'<use href="#i-play"/>';
  $('timeline').value=state.time;$('timeReadout').textContent=clock(playhead);$('speed').value=String(state.speed);
- const saudiPass=playbackProfile&&isSaudiPass(state.time,playbackProfile);
- $('passSpeed').textContent=saudiPass?`Saudi pass · ${format(state.speed/2)}×`:`${format(state.speed)}×`;
- $('passSpeed').classList.toggle('is-saudi',!!saudiPass);
- $('passSpeed').title=saudiPass?'Playback slows to half speed while a satellite is above Saudi Arabia.':'Selected playback speed. Saudi overpasses play at half speed.';
+ $('passSpeed').textContent=`${format(state.speed)}×`;
+ $('passSpeed').title='Constant playback speed throughout the recorded trajectory.';
  if(meta&&$('simClock'))$('simClock').textContent=new Date(Date.parse(meta.epoch)+state.time*1000).toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour12:false});
 }
 function stop(){state.play=false;last=performance.now();playback()}
@@ -94,9 +92,7 @@ function bind(){
 }
 async function init(){
  await simulation.init();orbitPlayback=new OrbitPlayback(simulation);meta=simulation.meta;state.time=Math.min(state.time,meta.times.at(-1));
- const boundaryResponse=await fetch(new URL('./assets/saudi.geojson',import.meta.url));
- if(!boundaryResponse.ok)throw Error('Saudi boundary could not load. Please reload the dashboard.');
- playbackProfile=buildSaudiPlaybackProfile(simulation,await boundaryResponse.json());playhead=state.time;
+ playhead=state.time;
  $('totalSatellites').textContent=meta.satellites.length;$('totalRegions').textContent=meta.regions.length;$('totalUsers').textContent=meta.users.length;
  const opening=simulation.snapshot(state.time,state.region,state.sat);const available=opening.satellites.filter(s=>s.access_users>0).sort((a,b)=>(b.mean_margin_db??-Infinity)-(a.mean_margin_db??-Infinity));if(available.length)state.sat=available[0].index;
  $('loadingText').textContent='Preparing Earth and spacecraft…';$('timeline').step=meta.step_s;$('timeline').max=orbitPlayback.duration;$('timeEnd').textContent=clock(orbitPlayback.duration);
@@ -111,7 +107,7 @@ async function init(){
 function animate(now){
  const dt=frameDelta(now,last);last=now;requestAnimationFrame(animate);
  if(!ready||!state.play||document.hidden)return;
- run(()=>{playhead=Math.min(orbitPlayback.duration,advancePlayback(playhead,dt,state.speed,playbackProfile));
+ run(()=>{playhead=Math.min(orbitPlayback.duration,advancePlayback(playhead,dt,state.speed,orbitPlayback.duration));
   const next=simulation.meta.times[simulation.idx(playhead+1e-9)];
   if(next!==state.time)setTime(next,true);
   else if(state.page==='dashboard')scene.animate?.(orbitPlayback.at(playhead));

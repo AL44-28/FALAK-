@@ -16,8 +16,8 @@
     "sha256": "8098db0c67d9b03b105bd05356ca59076a40e2defeb1804cadc871c037994895"
   },
   "README_AR.md": {
-    "bytes": 2922,
-    "sha256": "540c1e55436f9b729441e654b664a1c64f5bd24671f9f9e46e8b255d6c3fc6bc"
+    "bytes": 3107,
+    "sha256": "91d660d4455e0a57e481e5cf90ddcf83069bb9121ad96ca33c8b77ba53423907"
   },
   "REBUILD_DATA_WINDOWS.bat": {
     "bytes": 618,
@@ -148,12 +148,12 @@
     "sha256": "6557aa0cd8bf79cc9bf1788b80f81f4e652fb6b9ee1f6c9a2908b65321dafbe6"
   },
   "docs/PROBABILITY_MODEL.md": {
-    "bytes": 14895,
-    "sha256": "9d8da9d77cbbbabc00926712e7272ddfd902e110f8949fc653b44955a4507255"
+    "bytes": 15009,
+    "sha256": "94249b82bf639381ccb2a57a788bb541a5744b4d6aa0c11bb842bc7073c53282"
   },
   "index.html": {
-    "bytes": 9934,
-    "sha256": "1a413a38b30f6fa40a330f4455187c4fe394b106808126470ff78153c40ce31b"
+    "bytes": 9932,
+    "sha256": "9eadbc2e3dde3ca489a1893d10ad4156efb127d6f94affdc969cbc279785d168"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -180,8 +180,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14883,
-    "sha256": "7c9654a92615999a949e62edc06325ec37abc90ab2c94f2fa6b2424d72db2384"
+    "bytes": 14317,
+    "sha256": "393fc82c00b579ee61077c07803d2d130f602c74da8c0a561ded9419808088ed"
   },
   "mesh-raster.js": {
     "bytes": 1664,
@@ -196,8 +196,8 @@
     "sha256": "f386bc7cebedf3dbed3ea2f7089f9de93e5abf162e6064f0b151c6a4fc00edec"
   },
   "playback.js": {
-    "bytes": 8110,
-    "sha256": "76e49f38a610c6a44b7f3ae418305f93f89623af690c03f330964028531e921f"
+    "bytes": 634,
+    "sha256": "1681cbd2d6f0ef756d3caf57cfb11065de3b7bcafa14d6ea32707a059f33f221"
   },
   "preview.py": {
     "bytes": 1460,
@@ -272,8 +272,8 @@
     "sha256": "26199523449a9c1b7e8ce90bc79862ec559385ab596a0b4861c76b1a700c3cd9"
   },
   "tests/probability.test.mjs": {
-    "bytes": 13522,
-    "sha256": "8b901240d097d7a253303050c23b694ff8054722a1fb1801dff78ef1ab3cc33e"
+    "bytes": 13605,
+    "sha256": "5a5df421e49f31d42622c08f9a701c92b34416eb8c48f1778a1122aed7c7488c"
   },
   "tests/spectrum.test.mjs": {
     "bytes": 2157,

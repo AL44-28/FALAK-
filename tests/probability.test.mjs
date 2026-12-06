@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {ProbabilitySimulation} from '../probability-simulation.js';
-import {advancePlayback,buildSaudiPlaybackProfile} from '../playback.js';
+import {advancePlayback} from '../playback.js';
 import {OrbitPlayback,cameraClipping,frameDelta} from '../orbit-playback.js';
 import {ProbabilityDashboard} from '../probability-dashboard.js';
 import * as THREE from '../vendor/three/build/three.module.js';
@@ -62,18 +62,19 @@ test('Playback clock handles a queued frame before a button click and a long sus
  near(frameDelta(1016,1000),.016);
  assert.equal(frameDelta(10000,1000),.25);
 });
-test('100x playback retains Saudi half-speed, fractional progress and unchanged physical results',()=>{
- const profile=buildSaudiPlaybackProfile(sim,json('assets/saudi.geojson'));
- const before=JSON.stringify(sim.regionSnapshot(3600,2));
- for(const speed of[10,25,50,100]){
-  near(advancePlayback(0,1,speed,profile),advancePlayback(0,speed/100,100,profile));
-  assert.equal(advancePlayback(0,100000,speed,profile),86400);
+test('Constant 100x playback completes the original recording in 60 seconds without regional slowdown',()=>{
+ const duration=new OrbitPlayback(sim).duration,before=JSON.stringify(sim.regionSnapshot(3600,2));
+ // Includes the initial Saudi pass and times away from Saudi Arabia.
+ for(const start of [0,30,500,1500,3000,5500])for(const speed of [1,10,25,50,100]){
+  near(advancePlayback(start,1,speed,duration),start+speed);
  }
- const k=Array.from(profile.passes).findIndex((x,i)=>x&&profile.passes[i+1]);assert.ok(k>=0);
- near(advancePlayback(profile.times[k],.01,100,profile),profile.times[k]+.5);
- let t=123.4;for(let i=0;i<60;i++)t=advancePlayback(t,1/60,100,profile);
- near(t,advancePlayback(123.4,1,100,profile),1e-9);
- near(advancePlayback(123.4,0,100,profile),123.4);
+ let t=0;for(let i=0;i<3600;i++)t=advancePlayback(t,1/60,100,duration);
+ near(t,6000,1e-8);assert.equal(advancePlayback(0,60,100,duration),6000);
+ near(advancePlayback(123.4,0,100,duration),123.4);
+ near(advancePlayback(123.4,1,0,duration),123.4);
+ assert.equal(advancePlayback(5999,1,100,duration),6000);
+ assert.equal(advancePlayback(6000,1,100,duration),6000);
+ for(const bad of [-1,NaN,Infinity])assert.throws(()=>advancePlayback(0,bad,100,duration));
  assert.equal(JSON.stringify(sim.regionSnapshot(3600,2)),before);
 });
 test('Scene keeps all tracks fixed and every spacecraft on its track across playback and selection',()=>{
