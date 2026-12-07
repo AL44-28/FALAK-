@@ -13,6 +13,7 @@ const $=id=>document.getElementById(id);
 const state={time:0,region:0,sat:3,user:1,play:false,speed:100,page:'dashboard',source:0,destination:1,failed:false,showLinks:false};
 let meta,snap,regionalSnap,network,scene,scope,usersViz,scenarios,probability,ready=false,drawing=false;
 let insights;
+let enhancement,enhancementLoading;
 let last=performance.now(),playhead=0,orbitPlayback;
 const colors={Good:'#4BDA8D',Weak:'#F59E0B',Outage:'#FF5B68'};
 const labels={Good:'Strong',Weak:'Weak',Outage:'No connection'};
@@ -65,7 +66,7 @@ function refresh(){
   snap.dual_footprints=beams.map(i=>({satellite_index:i,color:meta.satellites[i].color,points:simulation.footprint(snap.time_index,state.region,i)}));
   playback();info();
   if(state.page==='dashboard'){scene.update({...snap,render_frame:orbitPlayback.at(playhead),footprint:[],users:regionalSnap.users,counts:regionalSnap.counts},network,state);scope.update(snap,state);usersViz.update(regionalSnap,state)}
-  else scenarios.update(snap,network,state);
+  else if(state.page==='scenarios')scenarios.update(snap,network,state);
   if(!$('selectedPanel').hidden)showUser();probability?.sync();insights?.update(regionalSnap);
  }finally{drawing=false}
 }
@@ -73,10 +74,29 @@ function setTime(t,fromPlayback=false){state.time=Math.max(meta.times[0],Math.mi
 function chooseRegion(index,focus=true){if(!ready)return;stop();state.region=Number(index);state.user=meta.users.find(u=>u.region_index===state.region).id;fillUsers();refresh();if(focus&&state.page==='dashboard')scene.region(state.region)}
 function chooseSat(index){if(!ready)return;stop();state.sat=(Number(index)+meta.satellites.length)%meta.satellites.length;probability?.setPrimary(state.sat);refresh()}
 function chooseUser(id,open=true){if(!ready)return;stop();const u=meta.users.find(x=>x.id===+id);if(!u)return;state.region=u.region_index;state.user=u.id;fillUsers();refresh();if(open)insights?.open('users')}
-function page(name){if(!ready)return;stop();state.page=name;$('dashboardPage').hidden=name!=='dashboard';$('scenariosPage').hidden=name!=='scenarios';$('selectedPanel').hidden=true;for(const [id,p]of [['navDashboard','dashboard'],['navScenarios','scenarios']]){const active=name===p;$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}refresh();requestAnimationFrame(()=>{if(name==='dashboard'){scene.resize?.();scope.resize?.();usersViz.update(regionalSnap,state)}else scenarios.resize()})}
+function page(name){
+ if(!ready)return;stop();enhancement?.hide();state.page=name;
+ $('dashboardPage').hidden=name!=='dashboard';$('enhancementPage').hidden=name!=='enhancement';$('scenariosPage').hidden=name!=='scenarios';$('baselineTimeline').hidden=name==='enhancement';$('selectedPanel').hidden=true;
+ for(const [id,p]of [['navDashboard','dashboard'],['navEnhancement','enhancement'],['navScenarios','scenarios']]){const active=name===p;$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+ history.replaceState(null,'','#'+name);
+ if(name!=='enhancement')refresh();
+ requestAnimationFrame(()=>{if(state.page!==name)return;if(name==='dashboard'){scene.resize?.();scope.resize?.();usersViz.update(regionalSnap,state)}else if(name==='scenarios')scenarios.resize();else enhancement?.resize()});
+}
+async function openEnhancement(){
+ if(!ready)return;page('enhancement');activeNav('navEnhancement');window.scrollTo({top:0});
+ const host=$('enhancementPage');
+ if(!enhancementLoading&&!enhancement){
+  host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=enhancement-20261207');const view=new EnhancementDashboard(host,{onError:error});enhancement=view;await view.init();return view})();
+ }
+ try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement')enhancement.show();else enhancement.hide()}
+ catch(e){enhancement?.dispose?.();enhancement=undefined;host.replaceChildren();const message=document.createElement('p');message.className='enh-loading';message.textContent='Enhancement data could not load: '+e.message;const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>run(openEnhancement);host.append(message,retry);host.setAttribute('aria-busy','false');error(e)}
+ finally{enhancementLoading=undefined}
+}
 function activeNav(id){document.querySelectorAll('.primary-nav button').forEach(b=>{const active=b.id===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function bind(){
  $('navDashboard').onclick=()=>{page('dashboard');activeNav('navDashboard');window.scrollTo({top:0,behavior:'smooth'})};$('navScenarios').onclick=()=>{page('scenarios');activeNav('navScenarios');window.scrollTo({top:0})};document.querySelector('.wordmark').onclick=e=>{e.preventDefault();page('dashboard');scene.home()};
+ $('navEnhancement').onclick=()=>run(openEnhancement);
  $('satSelect').onchange=e=>run(()=>chooseSat(+e.target.value));$('prevSat').onclick=()=>run(()=>chooseSat(state.sat-1));$('nextSat').onclick=()=>run(()=>chooseSat(state.sat+1));
  $('regionSelect').onchange=e=>run(()=>chooseRegion(+e.target.value));$('userSelect').onchange=e=>run(()=>chooseUser(+e.target.value,false));$('userDetails').onclick=()=>insights?.open('users');$('closeUser').onclick=()=>$('selectedPanel').hidden=true;
  $('focusSaudi').onclick=()=>scene.home();$('focusRegion').onclick=()=>scene.region(state.region);$('focusSat').onclick=()=>{stop();scene.satellite(state.sat)};
@@ -107,6 +127,7 @@ async function init(){
  usersViz=await new UsersViz({userMap:'userMap',saudiMap:'saudiMap',stateCounts:'stateCounts'},meta,{user:id=>run(()=>chooseUser(id)),region:i=>run(()=>chooseRegion(i))}).init();
  scenarios=await new Scenarios({tabs:'scenarioTabs',content:'scenariosContent'},simulation,{getState:()=>state,onTime:t=>run(()=>{stop();setTime(t)}),onSatellite:i=>run(()=>chooseSat(i)),onRegion:i=>run(()=>chooseRegion(i,false)),onUser:id=>run(()=>chooseUser(id,false)),onError:error,onNetworkChange:changes=>{Object.assign(state,changes);run(refresh)}}).init();
  bind();ready=true;probability=new ProbabilityDashboard($('probabilityDashboard'),simulation,{state:()=>state,error,region:i=>chooseRegion(i,false),user:i=>chooseUser(i,false),satellite:chooseSat,time:t=>{stop();setTime(t)},configure:c=>{stop();simulation.configure(c);refresh()},onResult:()=>insights?.update(regionalSnap),onPending:()=>insights?.update(regionalSnap),onPacket:()=>insights?.update(regionalSnap)}).init();insights=new ContextPanels($('analysisDialog'),probability,simulation,{state:()=>state,pause:stop,satellite:chooseSat});probability.setPrimary(state.sat);refresh();$('loading').remove();document.body.dataset.ready='true';document.body.dataset.renderer=scene.kind||'webgl';scene.resize?.();scope.resize?.();
+ if(location.hash==='#enhancement')await openEnhancement();
 }
 function animate(now){
  const dt=frameDelta(now,last);last=now;requestAnimationFrame(animate);

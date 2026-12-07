@@ -9,6 +9,7 @@ D2D LEO mission simulation and probability experiments. The published applicatio
 - Paired SNR PDF/CDF, conditional three-satellite backup, Weibull threshold-crossing estimates, SNR/ACF and binomial packet delivery.
 - Part 2A receiver experiment: random input, ideal LTI low-pass filter, PSD, correlation and power.
 - Four Python notebooks, browser-local Save, import/export and plots; Python loads only when Run is pressed.
+- **Enhancement FALAK** loads the supplied Normal/Uniform dataset in a separate tab: 15 circular satellites at 1,950 km, seven days of sampled geometric coverage, and access-time PDF/CDF analysis. [Dataset scope and interpretation](docs/ENHANCEMENT_FALAK.md).
 
 [Five satellites on existing planes: OMM inputs, method and measured results](docs/FIFTEEN_SATELLITES.md). The current design improves the original ten-satellite system. It has longer full-day gaps than the superseded design with new planes; the 95% availability target remains unmet.
 

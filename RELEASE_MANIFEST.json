@@ -12,8 +12,8 @@
     "sha256": "1a96c16cae2b735e7d9aae93b9c4cb0baa1f6a6e171e6fc538dff3c4aea9dc47"
   },
   "README.md": {
-    "bytes": 1987,
-    "sha256": "ca29bf4b927f4cab87e1f69ab74147db17e16eba33d28ecd32328891a349c01a"
+    "bytes": 2247,
+    "sha256": "a15c79eaec3e2a201a0c3f341cbd0fc24e80e26d8a214a7ad0453f73c22433ce"
   },
   "README_AR.md": {
     "bytes": 4115,
@@ -179,6 +179,94 @@
     "bytes": 20562,
     "sha256": "ac2b2bbcc4f6064cb2141af50c8c9bbe2b0d36d995c5ceffef7f3b41b8cce897"
   },
+  "data/enhancement/README.md": {
+    "bytes": 3489,
+    "sha256": "4af30bac52e465927cf252c722ec86f08b80ea2282aaa5077330a75ba0f067fc"
+  },
+  "data/enhancement/daily_metrics.csv": {
+    "bytes": 180816,
+    "sha256": "b59ccf7b7676437b98bcc66a98a1fe3f2e0af6e379ab9c701642f26e2e3fe9cf"
+  },
+  "data/enhancement/day-1.analysis.json.gz": {
+    "bytes": 997913,
+    "sha256": "658f19202b13bddbf50e1885c60bd0e0b4653d1cbe12052f440d59b09d3c0926"
+  },
+  "data/enhancement/day-1.positions.f32.gz": {
+    "bytes": 935600,
+    "sha256": "c08599a891f4f4c2ab37b282118916f17445178bc15b4b17476c1f3ad846b635"
+  },
+  "data/enhancement/day-2.analysis.json.gz": {
+    "bytes": 1021548,
+    "sha256": "ec08b30af2dbffebe2e46396bb8651bf98b44f8bee3146171a1733f776d919a0"
+  },
+  "data/enhancement/day-2.positions.f32.gz": {
+    "bytes": 935640,
+    "sha256": "559f261d77c5fe22885326f1dc6d64dacbcaa21fe402b112d30b6b0a7b2b7fa5"
+  },
+  "data/enhancement/day-3.analysis.json.gz": {
+    "bytes": 991129,
+    "sha256": "3dba717488aa1a79ac1261ccfe6a855a036e5588c52217d65aa67a26002a18eb"
+  },
+  "data/enhancement/day-3.positions.f32.gz": {
+    "bytes": 935735,
+    "sha256": "d4c49e9bf50aa9ab8434e656a39785afdb443e555759c6c5cacb15b4ea25d609"
+  },
+  "data/enhancement/day-4.analysis.json.gz": {
+    "bytes": 999639,
+    "sha256": "eb91ac56cfaa19c7ed503a1234af6336c41260d1c14e37e269ae444d82a9c57b"
+  },
+  "data/enhancement/day-4.positions.f32.gz": {
+    "bytes": 935343,
+    "sha256": "bac4a4a2c57dbd8668ad2043df7bb2a058026fa6e236842f44ecb8064f68028f"
+  },
+  "data/enhancement/day-5.analysis.json.gz": {
+    "bytes": 994863,
+    "sha256": "0f79e91ba586ef2cbecea196f726033343ce0173804a4a2dbb34369bc8a948be"
+  },
+  "data/enhancement/day-5.positions.f32.gz": {
+    "bytes": 935681,
+    "sha256": "9a56ea51ed1076447bc36ee75d2a553ee0e0639e7a57b42bbcc09a1a6a6796ca"
+  },
+  "data/enhancement/day-6.analysis.json.gz": {
+    "bytes": 998625,
+    "sha256": "8b25bb06b1ef44235d18c57b1f60f7e2a312b36235f1f378194afc23277f4460"
+  },
+  "data/enhancement/day-6.positions.f32.gz": {
+    "bytes": 935677,
+    "sha256": "3752d982046c7fdac24755683a43b9961da331849e726452be6f5c6527240955"
+  },
+  "data/enhancement/day-7.analysis.json.gz": {
+    "bytes": 1009751,
+    "sha256": "1302067da19248748eb32b54c7f1ede7d505ba2d7137db85057f0c956f80ae80"
+  },
+  "data/enhancement/day-7.positions.f32.gz": {
+    "bytes": 935522,
+    "sha256": "d0a1845d468a85030658c6629e50efb1bd4a2b1199544eec0341a361511c121e"
+  },
+  "data/enhancement/enhanced_orbits.csv": {
+    "bytes": 452,
+    "sha256": "55f09453f200f353d9b73469a891de69bed154bcbdf47ad2d144796c22419c7c"
+  },
+  "data/enhancement/manifest.json": {
+    "bytes": 84369,
+    "sha256": "3b037f63446213142a017d8426e649239e778a803b859e34821fd04c24d65ed1"
+  },
+  "data/enhancement/region_results.csv": {
+    "bytes": 1465,
+    "sha256": "bdf951bf58b05a0b6d59d04e7e55f31f224108364597f9c5f8d30cf0b98a9d3b"
+  },
+  "data/enhancement/user_results.csv": {
+    "bytes": 25543,
+    "sha256": "9547b9c850f7ce0b3b864f8050fb696c0bd205665cc5f9c9a24ef10b9fe78192"
+  },
+  "data/enhancement/users.csv": {
+    "bytes": 3604,
+    "sha256": "124a985c89e2c87d7413d7f4ac792bacd376cde66fc33a3f70aab5c6fe36c846"
+  },
+  "data/enhancement/validation.json": {
+    "bytes": 1592,
+    "sha256": "c452d10eab9c6428f2ae78db662a6e6558e54009c9e56662e0b9e03212951c9b"
+  },
   "data/falak-15-satellites.omm.csv": {
     "bytes": 1514,
     "sha256": "e7831be4a55e2e8044b90650d8f4baa0dde9aa0f954e04cbc60211d1cc2eb68b"
@@ -283,6 +371,10 @@
     "bytes": 5312,
     "sha256": "035c2b48a5fe860691a9029b1e7e970701b85dd42d7d75a82000d79ac702ba86"
   },
+  "docs/ENHANCEMENT_FALAK.md": {
+    "bytes": 3785,
+    "sha256": "b9ad9a40b5a630f69be2e4b8a3979645fd8793c061d9ac3f3d1166c4ef8754ec"
+  },
   "docs/FIFTEEN_SATELLITES.md": {
     "bytes": 10472,
     "sha256": "204fdde25d2d0251105db2050c363d0e050c6af8bcb205468dc15f48af3e9292"
@@ -303,9 +395,21 @@
     "bytes": 18982,
     "sha256": "6ca2f84b0addbc8f0d5a2529fd176f3c2e2417500736d872dcb26847a612dd13"
   },
+  "enhancement-dashboard.css": {
+    "bytes": 14990,
+    "sha256": "3e57209f5493fa4943a6c41f42e29322f5578f7efaee163c258b6b78093f6e5c"
+  },
+  "enhancement-dashboard.js": {
+    "bytes": 24403,
+    "sha256": "23059e9f8f9a3175152be7760e9827935f37038b57948e8d216dee803efae842"
+  },
+  "enhancement-model.js": {
+    "bytes": 14252,
+    "sha256": "72c4266debcc4badd013854104f0849d905106dfcf59fe6d10f3b2ace0c93ed0"
+  },
   "index.html": {
-    "bytes": 13372,
-    "sha256": "451f55d5fe0f89ca987fd962beeebefd99fdfadd0af14b31b98d5ccdea43ac04"
+    "bytes": 13628,
+    "sha256": "ac16ab02b13e6081e6776d1ed897645d3dfc74021f7f72a07c0d9c6c175f082a"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -332,8 +436,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14860,
-    "sha256": "538b8fdc357f1d41ec743d454580f0c6b25e71624e30171aae4ef8c1103cb3d2"
+    "bytes": 16529,
+    "sha256": "b1005eadf471ec4d24f41f3958aa63a7553ea2dcd39f9eb7f8857fd971f67bbf"
   },
   "markov-analysis.js": {
     "bytes": 2055,
@@ -467,6 +571,14 @@
     "bytes": 5099,
     "sha256": "1235e9481fd680f62f4ff22017e124d6975dc02af1ea06ebd0a7d2cc974f3cce"
   },
+  "tests/enhancement-dashboard.test.mjs": {
+    "bytes": 4264,
+    "sha256": "834a3c687fd84a03f1b4594dc4d6c48073b4aab1acd2b5432e049f1a587254f4"
+  },
+  "tests/enhancement-model.test.mjs": {
+    "bytes": 6927,
+    "sha256": "97bbd1ac1ff9c5ca26542ac256ce9c82bebe775bfa9c71a4e8c0855f5a8fb699"
+  },
   "tests/expanded-orbits.test.mjs": {
     "bytes": 9021,
     "sha256": "56234f7e0ecd98336dccbb9e239ba0dabe276b6da32780b83e4812a8cb6de3fe"
@@ -554,6 +666,10 @@
   "tools/optimize_planes.py": {
     "bytes": 20418,
     "sha256": "ff4e97a174578ff41a42eab76d1e8b8244cd4908b16201d1bcaa02d7a87d6412"
+  },
+  "tools/prepare_enhancement_data.py": {
+    "bytes": 18944,
+    "sha256": "9c1b9137609675a0f2caad810531470a09651fa6991ace64a62f1e9df160a7e2"
   },
   "tools/preview_static.py": {
     "bytes": 759,

@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./continuity-panel.css?v=continuity-20261206b">
   <link rel="stylesheet" href="./receiver-panel.css?v=receiver-20261206b">
   <link rel="stylesheet" href="./markov-panel.css?v=markov-orbit-20261206c">
+  <link rel="stylesheet" href="./enhancement-dashboard.css?v=enhancement-20261207">
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -34,7 +35,7 @@
 
   <header class="app-header">
     <a class="wordmark" href="#dashboard" aria-label="FALAK Mission Control"><img class="brand-logo" src="./assets/falak-logo.png" width="953" height="411" alt="فلك · FALAK" decoding="async"></a>
-    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navProbability">Probability engine</button><button id="navScenarios">Python</button></nav>
+    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navEnhancement">Enhancement FALAK</button><button id="navProbability">Probability engine</button><button id="navScenarios">Python</button></nav>
 
   </header>
 
@@ -72,9 +73,10 @@
     </section>
   </main>
 
+  <main id="enhancementPage" class="enhancement-page" aria-label="Enhancement FALAK" hidden></main>
   <main id="scenariosPage" class="scenarios-page" hidden><div class="scenarios-heading"><div><h1>Python<span class="heading-dot">.</span></h1></div></div><div id="scenarioTabs" class="scenario-tabs" role="tablist" aria-label="Python workspace"></div><div id="scenariosContent" class="scenarios-content"></div></main>
 
-  <footer class="timeline-bar" aria-label="Simulation playback">
+  <footer id="baselineTimeline" class="timeline-bar" aria-label="Simulation playback">
     <div class="playback-controls"><button id="reset" class="icon-button" title="Reset time" aria-label="Reset time"><svg class="icon"><use href="#i-reset"/></svg></button><button id="stepBack" class="icon-button step-button" title="Step backward" aria-label="Step backward"><svg class="icon"><use href="#i-back"/></svg></button><button id="play" class="play-button"><svg class="icon"><use href="#i-play"/></svg><span>Play</span></button><button id="stepForward" class="icon-button step-button" title="Step forward" aria-label="Step forward"><svg class="icon"><use href="#i-next"/></svg></button></div>
     <strong id="timeReadout" class="time-readout">00:00</strong><input id="timeline" type="range" min="0" max="6000" value="0" step="10" aria-label="Mission time"><span id="timeEnd">01:40:00</span><div class="speed-control"><span id="passSpeed" class="pass-speed" aria-label="Effective playback speed"></span><label for="speed">Speed</label><select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100" selected>100×</option></select></div>
   </footer>
@@ -84,6 +86,6 @@
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
   <div id="loading" class="loading-screen"><img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411"><div class="loading-orbit" aria-hidden="true"><i></i></div><p id="loadingText">Preparing the constellation…</p></div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=existing-planes-20261207"></script>
+  <script type="module" src="./main.js?v=enhancement-20261207"></script>
 </body>
 </html>
