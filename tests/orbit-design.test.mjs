@@ -49,7 +49,7 @@ test('Optional inclination is propagated physically and keeps source users, mean
 test('Active physical design retains RF, fixed rendering, analysis duration and independent position checks',()=>{
  const design=json('data/orbit-design.json');assert.equal(design.enabled,true);
  const d=deriveOrbitalDesign(meta,manifest,buffer,omm,design),sim=new ProbabilitySimulation().loadData(d.meta,d.manifest,d.buffer,d.omm),replay=new OrbitPlayback(sim);
- assert.equal(d.manifest.design_crosscheck.samples,40);assert.ok(d.manifest.design_crosscheck.maximum_position_error_km<.002);
+ assert.ok(d.manifest.design_crosscheck.samples>=4*d.omm.length);assert.ok(d.manifest.design_crosscheck.samples_per_satellite.every(n=>n>=4));assert.ok(d.manifest.design_crosscheck.maximum_position_error_km<.002);
  assert.throws(()=>deriveOrbitalDesign(meta,manifest,buffer,omm,{...design,crosscheck_samples:[{time_s:0,satellite_index:0,position_ecef_km:[0,0,0]}]}),/crosscheck/);
  assert.equal(replay.duration,6000);assert.equal(sim.meta.times.at(-1),86400);
  const provenance=sim.meta.provenance;
@@ -70,7 +70,7 @@ test('Active physical design retains RF, fixed rendering, analysis duration and 
  assert.deepEqual(d.meta.radio,meta.radio);assert.deepEqual(d.meta.users,meta.users);
  assert.equal(hash(buffer),manifest.sha256);assert.notEqual(hash(d.buffer),manifest.sha256);
  for(const t of [0,123.4,1800,5999.9,6000])assert.strictEqual(replay.at(t).orbits,replay.orbits);
- assert.ok(design.crosscheck_samples?.length>=40,'Require independent SGP4 fixture for every satellite');
+ assert.ok(design.crosscheck_samples?.length>=4*d.omm.length,'Require independent SGP4 fixtures for every satellite');
  for(const point of design.crosscheck_samples){
   const actual=sim.vec('pos_ecef',sim.idx(point.time_s),point.satellite_index);
   assert.ok(Math.hypot(...actual.map((v,i)=>v-point.position_ecef_km[i]))<.002);

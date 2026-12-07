@@ -1,9 +1,9 @@
-import {Simulation, ecef, geometry} from './simulation.js';
-import {settings, radioFor, link, userGeometry, delivery} from './probability-core.js?v=receiver-20261206';
+import {Simulation, ecef, geometry} from './simulation.js?v=fifteen-20261207';
+import {settings, radioFor, link, userGeometry, delivery} from './probability-core.js?v=fifteen-20261207';
 import {json2satrec,sgp4} from './vendor/satellite/satellite.es.js';
-import {deriveOrbitalDesign} from './orbital-design.js?v=markov-orbit-20261206';
-import {createAllocationTimeline} from './allocation-policy.js?v=markov-orbit-20261206';
-import {decodeAllocationFrame} from './allocation-schedule.js?v=markov-orbit-20261206';
+import {deriveOrbitalDesign} from './orbital-design.js?v=fifteen-20261207';
+import {createAllocationTimeline} from './allocation-policy.js?v=fifteen-20261207';
+import {decodeAllocationFrame} from './allocation-schedule.js?v=fifteen-20261207';
 
 const states=['Outage','Weak','Good'];
 async function read(url){const r=await fetch(new URL(url,import.meta.url));if(!r.ok)throw Error('Could not load '+url);return r}
@@ -16,11 +16,11 @@ export function validateScheduleBinding(policy,audit,design,manifest,omm){
  if(policy.samples!==manifest.samples||policy.step_s!==manifest.step_s||policy.satellite_count!==omm.length)throw Error('Allocation schedule clock mismatch');
  const actual={mean_anomaly_deg:omm.map(o=>Number(o.MEAN_ANOMALY)),raan_deg:omm.map(o=>Number(o.RA_OF_ASC_NODE)),inclination_deg:omm.map(o=>Number(o.INCLINATION))};
  if(JSON.stringify(actual)!==JSON.stringify(audit.adopted.active_design_parameters))throw Error('Allocation schedule orbital elements mismatch');
- if(!(manifest.design_crosscheck?.samples>=40)||manifest.design_crosscheck.maximum_position_error_km>.002)throw Error('Allocation schedule requires independent SGP4 position checks');
+ if(!(manifest.design_crosscheck?.samples>=4*omm.length)||manifest.design_crosscheck.samples_per_satellite?.length!==omm.length||manifest.design_crosscheck.samples_per_satellite.some(n=>n<4)||manifest.design_crosscheck.maximum_position_error_km>.002)throw Error('Allocation schedule requires independent SGP4 position checks');
 }
 export class ProbabilitySimulation extends Simulation{
  async init(){
-  const [metaBytes,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.arrayBuffer()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=markov-orbit-20261206').then(r=>r.json())]);
+  const [metaBytes,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.arrayBuffer()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=fifteen-20261207').then(r=>r.json())]);
   const meta=JSON.parse(new TextDecoder().decode(metaBytes));
   const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(buffer.byteLength!==manifest.bytes)throw Error('Incomplete orbital dataset');
@@ -42,7 +42,7 @@ export class ProbabilitySimulation extends Simulation{
    const bytes=Uint8Array.from(atob(policy.assignments_gzip_base64),c=>c.charCodeAt(0));
    const unpacked=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
    if(crypto.subtle){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',unpacked))].map(b=>b.toString(16).padStart(2,'0')).join('');if(hash!==policy.assignment_sha256)throw Error('Allocation schedule checksum mismatch')}
-   this.enableFairAllocation({regionWeights:policy.region_weights,qualityFloorRatio:policy.quality_floor_ratio});this.installAllocationSchedule(new Uint8Array(unpacked));this.designAudit=audit;
+   this.enableFairAllocation({regionWeights:policy.region_weights,qualityFloorRatio:policy.quality_floor_ratio,protectedSatelliteCount:policy.protected_satellite_count??0});this.installAllocationSchedule(new Uint8Array(unpacked));this.designAudit=audit;
   }
   return this;
  }
@@ -57,10 +57,10 @@ export class ProbabilitySimulation extends Simulation{
  idx(t){return Math.max(0,Math.min(this.N-1,Math.floor((Number(t)||0)/this.meta.step_s)))}
  cell(k,r,s,j){const v=link(this.vec('pos_ecef',k,s),this.ground[this.groups[r][j]],this.centers[r],this.radio,this.config);return{...v,remaining_access:null}}
  cellsAt(k){return this.groups.map((ids,r)=>Array.from({length:this.meta.satellites.length},(_,s)=>ids.map((_,j)=>this.cell(k,r,s,j))))}
- enableFairAllocation({regionWeights=this.groups.map(()=>1),qualityFloorRatio=1}={}){
-  this.allocationOptions={regionWeights:[...regionWeights],qualityFloorRatio};this.savedAllocation=null;this.frame=null;
-  this.allocationTimeline=createAllocationTimeline({getCells:k=>this.cellsAt(k),sampleCount:this.N,regionUserCounts:this.regionCounts,regionWeights,qualityFloorRatio});
-  this.meta.allocation_policy={basis:'Weighted eligible-user allocation with a packet-delivery floor; one regional beam per satellite',concepts:['Bernoulli indicator','Expected value','Conditional eligibility'],region_weights:[...regionWeights],quality_floor_ratio:qualityFloorRatio,step_s:this.meta.step_s,weight:'region_weight / (1 + previous allocated eligible samples)',limits:['Instantaneous beam reassignment at stored samples; acquisition and switching delay are not modeled.']};
+ enableFairAllocation({regionWeights=this.groups.map(()=>1),qualityFloorRatio=1,protectedSatelliteCount=0}={}){
+  this.allocationOptions={regionWeights:[...regionWeights],qualityFloorRatio,protectedSatelliteCount};this.savedAllocation=null;this.frame=null;
+  this.allocationTimeline=createAllocationTimeline({getCells:k=>this.cellsAt(k),sampleCount:this.N,regionUserCounts:this.regionCounts,regionWeights,qualityFloorRatio,protectedSatelliteCount});
+  this.meta.allocation_policy={basis:protectedSatelliteCount?`Baseline greedy assignments preserved for the first ${protectedSatelliteCount} satellites; additional beams maximize eligible users and expected delivery`:'Weighted eligible-user allocation with a packet-delivery floor; one regional beam per satellite',concepts:['Bernoulli indicator','Expected value','Conditional eligibility'],region_weights:[...regionWeights],quality_floor_ratio:qualityFloorRatio,protected_satellite_count:protectedSatelliteCount,step_s:this.meta.step_s,weight:protectedSatelliteCount?'fixed regional weights; eligible user count then expected delivery':'region_weight / (1 + previous allocated eligible samples)',limits:['Instantaneous beam reassignment at stored samples; acquisition and switching delay are not modeled.']};
  }
  installAllocationSchedule(assignments){
   if(!(assignments instanceof Uint8Array)||assignments.length!==this.N*this.meta.satellites.length||assignments.some(r=>r>this.groups.length))throw Error('Invalid allocation schedule');
@@ -76,9 +76,9 @@ export class ProbabilitySimulation extends Simulation{
   }
   const allocated=this.groups.map(()=>[]),used=new Set(),best=this.groups.map(ids=>ids.map(()=>0));
   // Allocate each satellite once, where its beam adds the most delivered users.
-  for(let pass=0;pass<10;pass++){
+  for(let pass=0;pass<this.meta.satellites.length;pass++){
    let winner=null,gain=1e-12;
-   for(let s=0;s<10;s++)if(!used.has(s))for(let r=0;r<5;r++){
+   for(let s=0;s<this.meta.satellites.length;s++)if(!used.has(s))for(let r=0;r<this.groups.length;r++){
     const delta=cells[r][s].reduce((n,v,j)=>n+Math.max(0,v.p_success-best[r][j]),0);
     if(delta>gain){gain=delta;winner={r,s}}
    }
@@ -111,7 +111,7 @@ export class ProbabilitySimulation extends Simulation{
  snapshot(t,r,s){
   const k=this.idx(t),f=this.frameAt(k),all=f.cells[r],users=all[s].map((v,j)=>this.userRecord(v,this.groups[r][j],s));
   const satellites=all.map((q,i)=>{const geo=this.vec('geodetic',k,i),mask=q.filter(v=>v.access),mean=(a,key)=>a.length?a.reduce((n,v)=>n+v[key],0)/a.length:null;return{...this.meta.satellites[i],xyz_km:this.vec('pos_ecef',k,i),lat:geo[0],lon:geo[1],altitude_km:geo[2],velocity_km_s:Math.hypot(...this.vec('vel_teme',k,i)),mean_elevation_deg:mean(q,'elevation'),mean_range_km:mean(q,'range'),access_users:mask.length,service_users:q.filter(v=>v.eligible).length,mean_margin_db:mean(mask,'margin'),mean_snr_db:mean(mask,'snr'),mean_ber:mean(mask,'ber'),mean_dl_bps:mean(q,'dl_bps'),remaining_access:null}});
-  const orbits=Array.from({length:10},(_,i)=>this.orbitPoints(i,k));
+  const orbits=Array.from({length:this.meta.satellites.length},(_,i)=>this.orbitPoints(i,k));
   return{time_s:this.meta.times[k],time_index:k,region_index:r,satellite_index:s,satellites,users,regions:this.meta.regions.map((region,i)=>({...region,geometric_coverage_pct:f.cells[i][s].filter(v=>v.access).length/this.regionCounts[i]*100,service_pct:f.cells[i][s].filter(v=>v.eligible).length/this.regionCounts[i]*100})),footprint:this.footprint(k,r,s),orbit_xyz_km:orbits[s],all_orbits_xyz_km:orbits,counts:Object.fromEntries(states.map(name=>[name,users.filter(u=>u.status===name).length]))};
  }
  history(r,s,uid){
@@ -120,7 +120,7 @@ export class ProbabilitySimulation extends Simulation{
   for(let k=0;k<this.N;k++){const v=this.cell(k,r,s,j);for(const field of ['snr','ber','margin'])h[field].push(v.access?v[field]:null);for(const field of ['range','elevation','ul_bps','dl_bps','p_success','status','access'])h[field].push(v[field]);outages+=!v.eligible;h.empirical_outage_probability.push(outages/(k+1))}
   if(this.cache.size>6)this.cache.clear();this.cache.set(key,h);return h;
  }
- access(r){return{times:this.meta.times,names:this.meta.satellites.map(s=>s.name),values:Array.from({length:10},(_,s)=>this.meta.times.map((_,k)=>this.groups[r].some((_,j)=>this.cell(k,r,s,j).access)?1:0))}}
+ access(r){return{times:this.meta.times,names:this.meta.satellites.map(s=>s.name),values:Array.from({length:this.meta.satellites.length},(_,s)=>this.meta.times.map((_,k)=>this.groups[r].some((_,j)=>this.cell(k,r,s,j).access)?1:0))}}
  network(t,source,destination,failed){const n=super.network(t,source,destination,failed);return{...n,time_s:this.meta.times[this.idx(t)]}}
  exportInputs(){return{meta:{...this.meta,radio:this.baseRadio},manifest:this.manifest,buffer:this.buffer}}
 }

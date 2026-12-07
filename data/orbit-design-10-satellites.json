@@ -1,0 +1,682 @@
+{
+  "schema": 1,
+  "id": "deterministic-gap-repair-20261206",
+  "enabled": true,
+  "baseline_source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "baseline_probability_sha256": "b477a6a0a970a8fc4a7fee5c3250a1480bbcbaa8b29ffab0ea77e6acf619d940",
+  "users_sha256": "6557aa0cd8bf79cc9bf1788b80f81f4e652fb6b9ee1f6c9a2908b65321dafbe6",
+  "source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "raan_deg": [
+    110.0,
+    60.0,
+    90.0,
+    120.0,
+    90.0,
+    90.0,
+    50.0,
+    60.0,
+    110.0,
+    90.0
+  ],
+  "mean_anomaly_deg": [
+    70.0,
+    249.0,
+    196.0,
+    50.0,
+    0.0,
+    14.0,
+    80.0,
+    260.0,
+    40.0,
+    179.0
+  ],
+  "inclination_deg": [
+    26.5,
+    26.15,
+    26.2,
+    26,
+    25.5,
+    26.5,
+    26.02,
+    25.95,
+    26.8,
+    25.9
+  ],
+  "crosscheck_samples": [
+    {
+      "time_s": 0,
+      "satellite_index": 0,
+      "position_ecef_km": [
+        -3695.0566136632324,
+        -5308.993911098068,
+        -2696.868309244649
+      ],
+      "velocity_teme_km_s": [
+        1.0059824403930944,
+        7.279585047778046,
+        -1.7022493735904967
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 0,
+      "position_ecef_km": [
+        -4790.082252996097,
+        -4183.578877497454,
+        -2944.0057102956716
+      ],
+      "velocity_teme_km_s": [
+        -0.21576786285353672,
+        7.454518720372781,
+        -1.1306855511185396
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 0,
+      "position_ecef_km": [
+        -6383.990071779108,
+        -2451.4761291549485,
+        1512.7060730125384
+      ],
+      "velocity_teme_km_s": [
+        -4.618270223663997,
+        -5.1930947640753145,
+        2.9476838032720116
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 0,
+      "position_ecef_km": [
+        -6889.199363590313,
+        1268.411022500996,
+        83.70143518503257
+      ],
+      "velocity_teme_km_s": [
+        6.615854011761546,
+        1.3603682497012448,
+        -3.368251034936102
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 1,
+      "position_ecef_km": [
+        6471.683004783097,
+        468.2190899948182,
+        2632.515800136657
+      ],
+      "velocity_teme_km_s": [
+        -6.29226925330497,
+        -3.7943053698664664,
+        1.7338667662270646
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 1,
+      "position_ecef_km": [
+        6283.96331495618,
+        -1099.2953266030445,
+        2886.2378407967053
+      ],
+      "velocity_teme_km_s": [
+        -5.656001774929705,
+        -4.861184525605353,
+        1.1729003366132769
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 1,
+      "position_ecef_km": [
+        5951.533104280654,
+        -3400.321374378488,
+        -1454.19475941333
+      ],
+      "velocity_teme_km_s": [
+        6.943469941709002,
+        -0.32644272015739034,
+        -2.9353637673416064
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 1,
+      "position_ecef_km": [
+        3356.05203835312,
+        -6147.978249138032,
+        -137.47053468586978
+      ],
+      "velocity_teme_km_s": [
+        -5.230448991807601,
+        4.306962875272935,
+        3.324841231828839
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 2,
+      "position_ecef_km": [
+        6705.556101376382,
+        -2004.663373698962,
+        299.8637051545973
+      ],
+      "velocity_teme_km_s": [
+        -6.7417823143134505,
+        -0.7117336091313359,
+        3.3183233200582163
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 2,
+      "position_ecef_km": [
+        5866.294695027875,
+        -3727.713349681537,
+        868.7449572852656
+      ],
+      "velocity_teme_km_s": [
+        -6.5217964631087,
+        -2.0510660892483816,
+        3.199568867230973
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 2,
+      "position_ecef_km": [
+        4607.609268161198,
+        -5112.115801283091,
+        1301.1761401992383
+      ],
+      "velocity_teme_km_s": [
+        5.940209399691643,
+        -3.5429706364586013,
+        -3.023996260739468
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 2,
+      "position_ecef_km": [
+        945.3109177063561,
+        -6458.700674360165,
+        -2549.8175742406
+      ],
+      "velocity_teme_km_s": [
+        -3.083838571038896,
+        6.621185917115227,
+        1.8858745461865667
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 3,
+      "position_ecef_km": [
+        -4752.6615349856365,
+        -4761.870606900216,
+        -1959.6495267873736
+      ],
+      "velocity_teme_km_s": [
+        2.1384045135128016,
+        6.771825960791924,
+        -2.5479762700548445
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 3,
+      "position_ecef_km": [
+        -5699.02310230486,
+        -3321.1430076789757,
+        -2366.2345981717986
+      ],
+      "velocity_teme_km_s": [
+        0.917800082319962,
+        7.184818294396935,
+        -2.1090115730310375
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 3,
+      "position_ecef_km": [
+        -6815.750774151531,
+        -1543.8898132673098,
+        481.5970279574705
+      ],
+      "velocity_teme_km_s": [
+        -5.460120461896369,
+        -4.058441420806826,
+        3.269363339286674
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 3,
+      "position_ecef_km": [
+        -6556.638256768739,
+        2194.3301486156984,
+        1120.3186684332359
+      ],
+      "velocity_teme_km_s": [
+        6.890789245297186,
+        -0.03215686978274521,
+        -3.081773428130623
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 4,
+      "position_ecef_km": [
+        -5987.679844905893,
+        3595.085598424107,
+        540.0999756769061
+      ],
+      "velocity_teme_km_s": [
+        6.696194790409724,
+        -1.3802415308568068,
+        -3.1984158501425455
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 4,
+      "position_ecef_km": [
+        -4799.043212655034,
+        5103.526399990677,
+        -23.416579995749473
+      ],
+      "velocity_teme_km_s": [
+        6.81141899988446,
+        -0.02285610882041639,
+        -3.2509746746580155
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 4,
+      "position_ecef_km": [
+        -3010.7441780095996,
+        6011.820184306074,
+        -1973.9018654379079
+      ],
+      "velocity_teme_km_s": [
+        -4.841755988940984,
+        5.238584084894534,
+        2.4571759757487164
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 4,
+      "position_ecef_km": [
+        953.8753846016566,
+        6322.317296095403,
+        2854.007349782986
+      ],
+      "velocity_teme_km_s": [
+        1.3329431803816414,
+        -7.357801164172255,
+        -1.041086624010248
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 5,
+      "position_ecef_km": [
+        -6646.673576253594,
+        2205.1845666516847,
+        -200.1189771927412
+      ],
+      "velocity_teme_km_s": [
+        6.741346281755242,
+        0.4558981169429168,
+        -3.362537147526322
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 5,
+      "position_ecef_km": [
+        -5759.255444942903,
+        3913.4082361716473,
+        -778.139731581699
+      ],
+      "velocity_teme_km_s": [
+        6.5615175935314465,
+        1.8019135293428301,
+        -3.2632269986978675
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 5,
+      "position_ecef_km": [
+        -4419.745159386771,
+        5248.416326264866,
+        -1420.3612733599803
+      ],
+      "velocity_teme_km_s": [
+        -5.79999926111488,
+        3.7800698964372033,
+        3.001046093506998
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 5,
+      "position_ecef_km": [
+        -714.1254670931994,
+        6448.000735278894,
+        2635.4913208861594
+      ],
+      "velocity_teme_km_s": [
+        2.8611175484262787,
+        -6.748647958174265,
+        -1.8068986361181494
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 6,
+      "position_ecef_km": [
+        -6354.538354288221,
+        -659.13066221899,
+        -2880.725653646808
+      ],
+      "velocity_teme_km_s": [
+        6.366229772164205,
+        3.8782775955093993,
+        -1.1521592405808279
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 6,
+      "position_ecef_km": [
+        -6260.587343241265,
+        860.9747652569372,
+        -3029.5843341461173
+      ],
+      "velocity_teme_km_s": [
+        5.70367777178263,
+        4.904624866356393,
+        -0.5529182759278519
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 6,
+      "position_ecef_km": [
+        -5870.91673520997,
+        3292.0320791379963,
+        1933.9161781008124
+      ],
+      "velocity_teme_km_s": [
+        -7.095317037617574,
+        0.16635135541656673,
+        2.5727892405476047
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 6,
+      "position_ecef_km": [
+        -3351.1731990796115,
+        6135.433619628913,
+        -458.67135147038465
+      ],
+      "velocity_teme_km_s": [
+        5.419243589332712,
+        -4.105891665040884,
+        -3.275597389608085
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 7,
+      "position_ecef_km": [
+        6142.41186989215,
+        1749.05050170377,
+        2870.312483152436
+      ],
+      "velocity_teme_km_s": [
+        -5.603510937542239,
+        -4.926725335988831,
+        1.1512604781887572
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 7,
+      "position_ecef_km": [
+        6312.90236738067,
+        237.8670458872989,
+        3019.0699816191573
+      ],
+      "velocity_teme_km_s": [
+        -4.771000120170627,
+        -5.824985286610109,
+        0.5524476493119009
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 7,
+      "position_ecef_km": [
+        6361.428741892121,
+        -2212.4171410177646,
+        -1934.041543354298
+      ],
+      "velocity_teme_km_s": [
+        7.01463044266216,
+        1.0720694504024977,
+        -2.5629912183387304
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 7,
+      "position_ecef_km": [
+        4357.759797004368,
+        -5465.828594216113,
+        452.804335951325
+      ],
+      "velocity_teme_km_s": [
+        -6.051505001142674,
+        3.1097618604343107,
+        3.268163641074783
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 8,
+      "position_ecef_km": [
+        -6174.961173515458,
+        -2920.1508617584304,
+        -1562.7877430011386
+      ],
+      "velocity_teme_km_s": [
+        4.242634804635032,
+        5.493619944343743,
+        -2.958279286084216
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 8,
+      "position_ecef_km": [
+        -6598.638616864118,
+        -1172.196750499043,
+        -2046.7821367047143
+      ],
+      "velocity_teme_km_s": [
+        3.2190322652429217,
+        6.311633943678796,
+        -2.592360075195951
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 8,
+      "position_ecef_km": [
+        -6963.012349657205,
+        769.5253885615311,
+        -59.578673798432156
+      ],
+      "velocity_teme_km_s": [
+        -6.493904370539959,
+        -1.789788139768215,
+        3.4041779047384155
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 8,
+      "position_ecef_km": [
+        -5374.615335227694,
+        4174.510063904052,
+        1654.7874919033338
+      ],
+      "velocity_teme_km_s": [
+        6.496239439818783,
+        -2.526119202818887,
+        -2.898965695612044
+      ]
+    },
+    {
+      "time_s": 0,
+      "satellite_index": 9,
+      "position_ecef_km": [
+        5922.312372403472,
+        -3693.889888235757,
+        -606.1403096915592
+      ],
+      "velocity_teme_km_s": [
+        -6.648429287070201,
+        1.5162772796088362,
+        3.233092348554206
+      ]
+    },
+    {
+      "time_s": 6000,
+      "satellite_index": 9,
+      "position_ecef_km": [
+        4708.942828853492,
+        -5186.7510924345015,
+        -35.81125329348668
+      ],
+      "velocity_teme_km_s": [
+        -6.786670565559606,
+        0.16237737070913533,
+        3.2983302203998583
+      ]
+    },
+    {
+      "time_s": 43200,
+      "satellite_index": 9,
+      "position_ecef_km": [
+        2910.680404397081,
+        -6033.869915164582,
+        2040.4789295650373
+      ],
+      "velocity_teme_km_s": [
+        4.743260324772498,
+        -5.334872605946008,
+        -2.4560168450803372
+      ]
+    },
+    {
+      "time_s": 86400,
+      "satellite_index": 9,
+      "position_ecef_km": [
+        -1076.6007774818925,
+        -6280.505167617019,
+        -2917.111937081213
+      ],
+      "velocity_teme_km_s": [
+        -1.1970980676409693,
+        7.380720653351754,
+        0.9942131336514661
+      ]
+    }
+  ],
+  "method": "Deterministic angle and inclination refinement, Bernoulli availability and expected packet exchange",
+  "constraints": {
+    "fixed_satellite_count": 10,
+    "fixed_mean_motion_rev_day": [
+      14.8,
+      14.8,
+      14.8,
+      14.8,
+      14.8,
+      14.8,
+      14.8,
+      14.8,
+      14.8,
+      14.8
+    ],
+    "fixed_eccentricity": [
+      1e-07,
+      1e-07,
+      1e-07,
+      1e-07,
+      1e-07,
+      1e-07,
+      1e-07,
+      1e-07,
+      1e-07,
+      1e-07
+    ],
+    "rf_parameters": {
+      "ul_hz": 1995000000.0,
+      "dl_hz": 2185000000.0,
+      "ue_power_dbm": 23.0,
+      "ue_gain_dbi": 0.0,
+      "sat_gt_dbk": -4.9,
+      "eirp_density_dbw_mhz": 28.0,
+      "ue_nf_db": 7.0,
+      "phy_rate_bps": 200000.0,
+      "modulation": "Coherent uncoded QPSK",
+      "packet_bits": 128,
+      "copies": 4,
+      "packets_per_second_per_user": 1,
+      "beamwidth_deg": 8.832,
+      "min_elevation_deg": 10.0,
+      "required_ebno_db": 8.55,
+      "good_margin_db": 3.0,
+      "weak_margin_db": 0.0,
+      "seed": 27,
+      "channel": "Free-space / AWGN reference; no clutter, fading or interference"
+    },
+    "minimum_sampled_separation_km": 500
+  },
+  "limitations": [
+    "Synthetic orbital design; not real spacecraft tracking.",
+    "A ten-second study-day guard pass is not a guarantee of performance at finer cadence or on subsequent days.",
+    "The independent five-second audit finds a small Jeddah availability regression.",
+    "Sampled separation is not a collision-avoidance certificate.",
+    "No acquisition or handover delay is modeled.",
+    "The next-day audit includes regional availability declines in Jeddah and Abha; the 95% per-user target is not met.",
+    "The reported Riyadh interval improves; some other outage runs and individual users regress."
+  ],
+  "allocation_policy_file": "data/allocation-schedule-10-satellites.json",
+  "audit_file": "data/connectivity-improvement-10-satellites.json",
+  "methodology_file": "docs/ORBIT_GAP_REPAIR.md",
+  "report_file": "data/connectivity-improvement-10-satellites.json",
+  "baseline_design_file": "data/orbit-design-before-gap-repair.json",
+  "validation_file": "data/orbit-gap-validation.json",
+  "evaluation_settings": {
+    "minElevation": 5,
+    "beamwidth": 8.832,
+    "threshold": 3,
+    "copies": 4,
+    "target": 0.95,
+    "sigma": 1.5,
+    "tau": 20,
+    "seed": 2026
+  }
+}

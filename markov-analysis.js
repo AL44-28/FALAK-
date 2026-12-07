@@ -1,5 +1,5 @@
-import {settings,radioFor,userGeometry,link} from './probability-core.js?v=receiver-20261206';
-import {fitMarkovLink} from './markov-link.js?v=markov-orbit-20261206';
+import {settings,radioFor,userGeometry,link} from './probability-core.js?v=fifteen-20261207';
+import {fitMarkovLink} from './markov-link.js?v=fifteen-20261207';
 
 // Builds empirical candidate-link histories from the same stored positions and
 // RF budget as the map. Full records support separate validation; live fits

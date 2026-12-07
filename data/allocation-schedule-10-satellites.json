@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "design_id": "deterministic-gap-repair-20261206",
+  "baseline_design_id": "phase-search-20261206",
+  "source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
+  "baseline_probability_sha256": "b477a6a0a970a8fc4a7fee5c3250a1480bbcbaa8b29ffab0ea77e6acf619d940",
+  "source_meta_sha256": "ba50d27013496c999e6d60071e03b78da06e9cdb23e5be6e039200baf74492a2",
+  "source_users_sha256": "c20f6c05f6f9c914847d2a13d7d00c5166fd7ea6f26b0bc7fc14748563f1989d",
+  "source_users_hash_encoding": "UTF-8 JSON.stringify(source meta.users)",
+  "active_data_sha256": "001317a651c731313c49769e58f41a2ffa4118b9afe3fbb5e3b0462b1ca4c387",
+  "settings": {
+    "minElevation": 5,
+    "beamwidth": 8.832,
+    "threshold": 3,
+    "copies": 4,
+    "target": 0.95,
+    "sigma": 1.5,
+    "tau": 20,
+    "seed": 2026
+  },
+  "samples": 8641,
+  "step_s": 10,
+  "satellite_count": 10,
+  "region_count": 5,
+  "assignment_encoding": "uint8 sample-major satellite-major; 0=unallocated, region_index+1 otherwise",
+  "assignment_sha256": "1be0f3e160fc1bd193bc1ed142ad3c4b1c9a2e1c744aa1de0dc50b622dd3bb73",
+  "assignments_gzip_base64": "H4sIAAAAAAACA+3cy5KbMBBAUevB//9yVkMcl2MYLKFGnLO6u6kQl+lGzDweUynDKx+q8lJpYOVfVf2nUpB6bFb9pnKveoyv1LJyz6pRKj3XI17VkAXcVJ67lvUrOEeueqRSj8pP9diqGrK+nK1Kt8q7q3aq9FXNNipNtLceXCPyzipf1MbPqG0rtS7LAACcJ+Y09fsThM/V+hSgX7U+Xwi8SJRPdaF1oPvlLa2qHq0O5wZOECwNwOjh7fT7Znmt6OcGafBpwVb93LvKdtWQ9fKpOn7rzqdUPbGWA/UIU74EW68R5dQKf5Zwi2UAAC7hqi+05XV8vWJFGvxPWRqu83rQ4POFNicIp/9ewshLdqmVAuB+D8/enSWcW23OEoaeG/yt8ScIbX4bIV2mvGBgWx1V5WPlJWQ1vhjTLMMAANx8HThxTs0966aDv1UBcN/sW6VPLeuPiVT9H5LnHtXwbxLdYBozMvh6nWnW3cnIDgAAAMCz0x+ejX/i7xy8Ac8UAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoL1FbVT6WPWLAgDA8D1B5Z21rKP091W7VbtVofX6YM0AAOCgfLNKgaoGL1vyU/nnAgCG7/9VeVN5HX3jVd2sNLTCLRLLvvLm2LJVtXFd9UIN/IQDTOI6X/3M9j+ef11ld41ZZ1LwCnlukOvc++1L5TSo6pm1vKn0ue7wWQeAKN4Ny6Vb9T03KOsQ0K/6nSWkINVlpMr9a7Y3x3L7qpHL0myRAHab/JHZ8lppeNUIlV7r546Vt6sOqq5TVhlUeb0lt6nUvKYdi2Y+N3hzwXPManJakFqXZYCP/gDmhWqfilEBAA==",
+  "region_weights": [
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "quality_floor_ratio": 1,
+  "exact_frames": 8641
+}

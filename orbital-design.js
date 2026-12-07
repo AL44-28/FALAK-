@@ -4,6 +4,22 @@ import {json2satrec,sgp4} from './vendor/satellite/satellite.es.js';
 // It never time-shifts old ECEF
 // coordinates or rotates the Earth/track overlay to manufacture coverage.
 const A=6378.137,E2=6.69437999014e-3,D=Math.PI/180;
+const stateArrays=new Set(['pos_ecef','pos_teme','vel_teme','geodetic']);
+function expandedArrays(manifest,sourceBuffer,satellites){
+ const arrays={};let bytes=0;
+ for(const [name,entry]of Object.entries(manifest.arrays)){
+  if(entry.dtype!=='f8')throw Error('Unsupported orbital state encoding');
+  const shape=stateArrays.has(name)?[manifest.samples,satellites,3]:[...entry.shape];
+  const length=shape.reduce((a,b)=>a*b,1);
+  arrays[name]={...entry,shape,length,offset:bytes};bytes+=length*8;
+ }
+ const buffer=new ArrayBuffer(bytes),arr={};
+ for(const [name,entry]of Object.entries(arrays)){
+  arr[name]=new Float64Array(buffer,entry.offset,entry.length);
+  if(!stateArrays.has(name)){const source=manifest.arrays[name];arr[name].set(new Float64Array(sourceBuffer,source.offset,source.length))}
+ }
+ return{arrays,bytes,buffer,arr};
+}
 export function deriveOrbitalDesign(meta,manifest,sourceBuffer,sourceOmm,design){
  if(design.schema!==1||design.enabled!==true)throw Error('Unsupported orbital design');
  const sourceHash=design.baseline_source_omm_sha256||design.source_omm_sha256;
@@ -15,9 +31,24 @@ export function deriveOrbitalDesign(meta,manifest,sourceBuffer,sourceOmm,design)
  if(nodes!==undefined&&(!Array.isArray(nodes)||nodes.length!==sourceOmm.length||!nodes.every(p=>Number.isFinite(p)&&p>=0&&p<360)))throw Error('Invalid orbital ascending nodes');
  const inclinations=design.inclination_deg;
  if(inclinations!==undefined&&(!Array.isArray(inclinations)||inclinations.length!==sourceOmm.length||!inclinations.every(p=>Number.isFinite(p)&&p>=0&&p<=90)))throw Error('Invalid orbital inclinations');
- const omm=sourceOmm.map((o,i)=>({...o,MEAN_ANOMALY:phases[i],...(nodes?{RA_OF_ASC_NODE:nodes[i]}:{}),...(inclinations?{INCLINATION:inclinations[i]}:{})}));
- const records=omm.map(o=>json2satrec(o)),buffer=sourceBuffer.slice(0),arr={};
- for(const [key,d]of Object.entries(manifest.arrays))arr[key]=new Float64Array(buffer,d.offset,d.length);
+ const additions=design.additional_satellites??[];
+ if(!Array.isArray(additions)||meta.satellites.length!==sourceOmm.length)throw Error('Invalid additional satellite definitions');
+ const ids=new Set(meta.satellites.map(s=>Number(s.id))),names=new Set(meta.satellites.map(s=>s.name));
+ const baseOmm=sourceOmm.map((o,i)=>({...o,MEAN_ANOMALY:phases[i],...(nodes?{RA_OF_ASC_NODE:nodes[i]}:{}),...(inclinations?{INCLINATION:inclinations[i]}:{})}));
+ const extraOmm=additions.map(s=>{
+  if(!s||!Number.isInteger(s.id)||s.id<1||ids.has(s.id)||typeof s.name!=='string'||!s.name.trim()||names.has(s.name)||!s.omm||typeof s.omm!=='object')throw Error('Invalid or duplicate additional satellite identity');
+  ids.add(s.id);names.add(s.name);
+  const o={...sourceOmm[0],...s.omm,OBJECT_NAME:'SYNTHETIC '+s.name,NORAD_CAT_ID:s.id};
+  for(const [key,max,inclusive]of [['MEAN_ANOMALY',360,false],['RA_OF_ASC_NODE',360,false],['INCLINATION',90,true]]){
+   const value=Number(o[key]);if(!Number.isFinite(value)||value<0||(inclusive?value>max:value>=max))throw Error('Invalid additional satellite orbital angle');o[key]=value;
+  }
+  for(const key of ['MEAN_MOTION','ECCENTRICITY','ARG_OF_PERICENTER','BSTAR','MEAN_MOTION_DOT','MEAN_MOTION_DDOT'])if(Number(o[key])!==Number(sourceOmm[0][key]))throw Error('Additional satellites must retain the reference orbital altitude and fixed elements');
+  if(o.EPOCH!==sourceOmm[0].EPOCH)throw Error('Additional satellite epoch mismatch');
+  if(s.omm.NORAD_CAT_ID!==undefined&&Number(s.omm.NORAD_CAT_ID)!==s.id)throw Error('Additional satellite catalog identity mismatch');
+  return o;
+ });
+ const omm=[...baseOmm,...extraOmm],records=omm.map(o=>json2satrec(o));
+ const {buffer,arr,arrays,bytes}=expandedArrays(manifest,sourceBuffer,records.length);
  const epoch=Date.parse(meta.epoch),offset=omm.map(o=>(epoch-Date.parse(o.EPOCH.endsWith('Z')?o.EPOCH:o.EPOCH+'Z'))/60000);
  for(let k=0;k<manifest.samples;k++){
   const r=arr.teme_to_itrs.subarray(k*9,k*9+9);
@@ -34,28 +65,34 @@ export function deriveOrbitalDesign(meta,manifest,sourceBuffer,sourceOmm,design)
    arr.geodetic.set([lat/D,Math.atan2(y,x)/D,horizontal/Math.cos(lat)-n],i);
   }
  }
- const fixtures=design.crosscheck_samples||[];
+ const fixtures=design.crosscheck_samples||[],checkedTimes=omm.map(()=>new Set());
  let maximumPositionError=0;
  for(const point of fixtures){
   const k=point.time_s/manifest.step_s,s=point.satellite_index;
   if(!Number.isInteger(k)||k<0||k>=manifest.samples||!Number.isInteger(s)||s<0||s>=records.length||!Array.isArray(point.position_ecef_km)||point.position_ecef_km.length!==3||!point.position_ecef_km.every(Number.isFinite))throw Error('Invalid orbital design crosscheck');
   const i=(k*records.length+s)*3;
   maximumPositionError=Math.max(maximumPositionError,Math.hypot(...point.position_ecef_km.map((v,j)=>arr.pos_ecef[i+j]-v)));
+  checkedTimes[s].add(point.time_s);
  }
  if(maximumPositionError>.002)throw Error('Orbital design failed independent position crosscheck');
  const designKind=inclinations?'inclination-RAAN-and-phase':nodes?'RAAN-and-phase':'phase-only';
- const derivedManifest={...manifest,sha256:null,baseline_sha256:manifest.sha256,orbital_design:design,propagation:`SGP4 / satellite.js; ${designKind} design, original TEME-to-ITRS rotations`,baseline_crosscheck_max_error_km:manifest.crosscheck_max_error_km};
+ const derivedManifest={...manifest,arrays,bytes,satellite_count:records.length,sha256:null,baseline_sha256:manifest.sha256,orbital_design:design,propagation:`SGP4 / satellite.js; ${designKind} design, original TEME-to-ITRS rotations`,baseline_crosscheck_max_error_km:manifest.crosscheck_max_error_km};
  delete derivedManifest.crosscheck_max_error_km;
- if(fixtures.length)derivedManifest.design_crosscheck={samples:fixtures.length,maximum_position_error_km:maximumPositionError,tolerance_km:.002,basis:'Independent Python SGP4 fixtures'};
+ if(fixtures.length)derivedManifest.design_crosscheck={samples:fixtures.length,samples_per_satellite:checkedTimes.map(times=>times.size),maximum_position_error_km:maximumPositionError,tolerance_km:.002,basis:'Independent Python SGP4 fixtures'};
  const planeKey=o=>`${Number(o.RA_OF_ASC_NODE)}/${Number(o.INCLINATION)}`;
- const planes=[...new Set(omm.map(planeKey))].sort((a,b)=>Number(a.split('/')[0])-Number(b.split('/')[0])||Number(a.split('/')[1])-Number(b.split('/')[1]));
+ const planes=[...new Set(baseOmm.map(planeKey))].sort((a,b)=>Number(a.split('/')[0])-Number(b.split('/')[0])||Number(a.split('/')[1])-Number(b.split('/')[1]));
+ for(const o of extraOmm)if(!planes.includes(planeKey(o)))planes.push(planeKey(o));
  const oldPlanes=[...new Set(meta.satellites.map(s=>s.raan_deg))].sort((a,b)=>a-b);
- const palette=[...oldPlanes.map(raan=>meta.satellites.find(s=>s.raan_deg===raan).color),'#55d6a0','#ef8354','#e4eaf5','#78c2a4','#d4a6ed'];
- const satellites=meta.satellites.map((sat,i)=>{
+ const palette=[...oldPlanes.map(raan=>meta.satellites.find(s=>s.raan_deg===raan).color),'#55d6a0','#ef8354','#e4eaf5','#78c2a4','#d4a6ed','#f0b86e','#79b5ed','#ea8fa7','#c5dd77','#65d6c2'];
+ const planeColors=new Map(planes.map((key,i)=>[key,palette[i%palette.length]]));
+ for(const [i,s]of additions.entries()){const key=planeKey(extraOmm[i]);if(!baseOmm.some(o=>planeKey(o)===key)&&typeof s.color==='string'&&/^#[0-9a-f]{6}$/i.test(s.color))planeColors.set(key,s.color)}
+ const metadata=[...meta.satellites,...additions.map((s,i)=>({index:sourceOmm.length+i,id:s.id,name:s.name,arabic:s.arabic||s.name,official_name:'SYNTHETIC '+s.name,norad_id:s.id,synthetic:true}))];
+ const satellites=metadata.map((sat,i)=>{
   const j=i*3,p=arr.pos_teme.subarray(j,j+3),v=arr.vel_teme.subarray(j,j+3);
   const h=[p[1]*v[2]-p[2]*v[1],p[2]*v[0]-p[0]*v[2],p[0]*v[1]-p[1]*v[0]];
   const plane=planes.indexOf(planeKey(omm[i]));
-  return{...sat,...(nodes||inclinations?{raan_deg:Number(omm[i].RA_OF_ASC_NODE),plane:plane+1,color:palette[plane%palette.length]}:{}),mean_anomaly_deg:phases[i],inclination_deg:Math.acos(h[2]/Math.hypot(...h))/D};
+  const color=planeColors.get(planeKey(omm[i]));
+  return{...sat,...(nodes||inclinations||i>=sourceOmm.length?{raan_deg:Number(omm[i].RA_OF_ASC_NODE),plane:plane+1,color}:{}),orbit_color:color,mean_anomaly_deg:Number(omm[i].MEAN_ANOMALY),inclination_deg:Math.acos(h[2]/Math.hypot(...h))/D};
  });
  const replayDuration=meta.times.at(-1);
  // Baseline audit claims describe another trajectory and must stay explicitly
@@ -64,12 +101,13 @@ export function deriveOrbitalDesign(meta,manifest,sourceBuffer,sourceOmm,design)
   start_utc:meta.epoch,end_utc:new Date(epoch+manifest.duration_s*1000).toISOString(),
   samples:manifest.samples,cadence_s:manifest.step_s,duration_s:manifest.duration_s,
   propagator:derivedManifest.propagation,
-  input:inclinations?'Synthetic orbital design; initial OMM phases, ascending nodes and inclinations are design variables. Mean motion and RF settings are preserved.':nodes?'Synthetic orbital design; initial OMM mean anomalies and ascending-node angles are changed.':'Synthetic phase-only orbital design; only initial OMM mean anomalies are changed.',
+  input:additions.length?'Synthetic expanded constellation; original spacecraft plus appended synthetic satellites. Source OMM orbital rates and RF settings are preserved; design angles are propagated with SGP4.':inclinations?'Synthetic orbital design; initial OMM phases, ascending nodes and inclinations are design variables. Mean motion and RF settings are preserved.':nodes?'Synthetic orbital design; initial OMM mean anomalies and ascending-node angles are changed.':'Synthetic phase-only orbital design; only initial OMM mean anomalies are changed.',
   window_selection:'Complete propagated analysis record; the shorter visual replay does not select or repeat analysis samples.',
   replay:{start_s:0,end_s:replayDuration,duration_s:replayDuration,cadence_s:manifest.step_s,samples:Math.floor(replayDuration/manifest.step_s)+1},
   baseline_omm_sha256:sourceHash,baseline_probability_sha256:manifest.sha256,
-  orbital_design:design,baseline_provenance:meta.provenance,
+  orbital_design:design,baseline_provenance:meta.provenance,baseline_satellite_count:sourceOmm.length,active_satellite_count:records.length,additional_satellites:additions.length,
   limits:['Synthetic simulation, not live spacecraft tracking.',...(design.limitations||[])]
  };
- return{buffer,omm,manifest:derivedManifest,meta:{...meta,satellites,provenance}};
+ const planeMetadata=planes.map((key,i)=>{const [raan_deg,inclination_deg]=key.split('/').map(Number);return{index:i+1,raan_deg,inclination_deg,color:planeColors.get(key)}});
+ return{buffer,omm,manifest:derivedManifest,meta:{...meta,satellites,planes:planeMetadata,provenance}};
 }

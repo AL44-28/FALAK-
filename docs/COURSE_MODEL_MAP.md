@@ -17,7 +17,7 @@ claim that the running simulator already models traffic congestion or queues.
 |---|---|---|
 | **Orbital angles** | The current gap repair enumerates physical RAAN/initial-phase candidates and refines inclination deterministically. It evaluates allocated Bernoulli availability and expected packet delivery over the full saved record: *Part 1B: Probability and Random Variables (DRV & CRV)*, pp. 3, 12–13; relative frequency: *Part 1A*, pp. 2–4. | No Monte Carlo design search is used in this release. Even spacing is a candidate, not a Uniform random-variable model or coverage guarantee. Mean motion, eccentricity, RF and users remain fixed. Historical Monte Carlo phase-search results remain archived as historical results. |
 | **Satellite speed** | Position and physical velocity come from SGP4; displayed physical speed is the velocity-vector magnitude. The separate 100× setting advances the presentation clock. It cannot improve any coverage statistic. | If a speed summary is useful, use the empirical mean/variance of physical speed over a clearly defined sample of times (*Part 1B*, p. 3). This describes the propagated motion; it does not replace orbital dynamics with random speeds. |
-| **Satellite distribution and allocation** | Ten satellites use the adopted physical angles. A constrained allocator scores eligible-user Bernoulli indicators with an expected-packet-delivery floor; each satellite retains at most one regional beam. Expected value is the decision criterion (*Part 1B*, p. 3). | The guard protects aggregate expected packets per frame of the same design. The search is not a global-optimality proof. The accepted ten-second study improves regional means but not every user, interval or following-day region. See [ORBIT_GAP_REPAIR.md](ORBIT_GAP_REPAIR.md). |
+| **Satellite distribution and allocation** | Fifteen satellites: the original ten adopted trajectories are preserved and five are appended after deterministic angular search. Bernoulli eligibility and expected value score the design and added-beam allocation (*Part 1B*, p. 3). One beam per satellite remains fixed. | All original ten beam assignments are preserved at the reference settings. Study-day and following-day per-user service is nondecreasing, but the 95% target remains unmet. See [FIFTEEN_SATELLITES.md](FIFTEEN_SATELLITES.md). |
 | **User distribution** | The 100 saved coordinates and counts—Riyadh 30, Jeddah 25, Madinah 15, Dammam 20, Abha 10—are fixed scenario data. Selecting a user uniformly induces a regional PMF with those population proportions. PMFs, marginalization and expectation provide the correct weighted network KPI (*Part 1B*, p. 3; *Part 1C*, p. 3). | These users have not been redrawn from a spatial distribution, and their locations were not optimized to improve coverage. Any later spatial uncertainty experiment must state its population model and preserve a common baseline comparison. |
 | **Sent packets and repetitions** | The offer is one unique 128-bit packet per second per direction. A packet's modeled success is Bernoulli; independent copies at fixed success probability give a Binomial count. The model uses the probability of at least one successful copy, not the number of copies as unique throughput (*Part 1B*, pp. 12–13, 21–22). | Current offered arrivals are fixed, and active-map goodput is an expectation. A Poisson arrival process is the proposed next step, grounded in *Part 2A: Basics of Stochastic Processes*, pp. 25–34, especially the packet-arrival example on p. 31. |
 | **Satellite capacity** | One beam per satellite is an implemented resource limit. The 200 kbit/s PHY rate enters the RF link budget; it is not currently enforced as an aggregate satellite traffic-service capacity. | Introduce an explicit documented capacity and use the Poisson CDF tail to quantify overload risk, rather than accepting demand solely because its mean fits. CDFs and Poisson counts: *Part 1B*, pp. 3, 28; Poisson mean/variance: *Part 1C*, p. 20. This capacity decision and admission policy are not yet implemented. |
@@ -35,10 +35,10 @@ P_{out}=E[Z],\qquad
 This is a Bernoulli random variable for the selected state. The full time
 sequence is not asserted to be an iid Bernoulli process: adjacent samples and
 nearby users can be dependent. The distinction matters because *Part 2A*, p. 24
-explicitly defines the Bernoulli **process** using iid trials. The phase study
-also requires no regional mean availability decline on its optimized ten-second
-record. Finer-cadence and following-day regional regressions remain reported.
-See [ORBIT_GAP_REPAIR.md](ORBIT_GAP_REPAIR.md). The previous phase-only experiment
+explicitly defines the Bernoulli **process** using iid trials. The current five-satellite extension protects the original ten beam assignments
+and compares all users over the full study day and a separate following day.
+See [FIFTEEN_SATELLITES.md](FIFTEEN_SATELLITES.md). Historical ten-satellite
+regressions remain documented in [ORBIT_GAP_REPAIR.md](ORBIT_GAP_REPAIR.md). The previous phase-only experiment
 is retained in [ORBIT_OPTIMIZATION.md](ORBIT_OPTIMIZATION.md).
 
 ## Proposed traffic and capacity decision
@@ -107,7 +107,7 @@ Existing phase-search results remain results of their historical fixed-offer mod
 and must not be relabeled as congestion-aware optimization.
 
 
-## Implemented gap repair and Markov study
+## Historical ten-satellite gap repair and current Markov study
 
 The gap-repair release changes the deployed angles, publishes a verified allocation schedule and adds past-only conditional transition estimates. The measured reported Riyadh interval falls from a 27-minute continuous outage to a longest remaining outage of 9 minutes. This does not solve all service gaps or meet the 95% availability target. Complete before/after and adverse validation results are in [ORBIT_GAP_REPAIR.md](ORBIT_GAP_REPAIR.md). The prior phase-search provenance remains historical and has not been relabeled as deterministic search.
 

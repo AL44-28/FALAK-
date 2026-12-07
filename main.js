@@ -1,5 +1,6 @@
-import {simulation} from './probability-simulation.js?v=markov-orbit-20261206c';
-import {ProbabilityDashboard} from './probability-dashboard.js?v=markov-orbit-20261206c';
+import {orbitColor} from './craft-renderer.js';
+import {simulation} from './probability-simulation.js?v=fifteen-20261207';
+import {ProbabilityDashboard} from './probability-dashboard.js?v=fifteen-20261207';
 import {ContextPanels} from './context-panels.js?v=markov-orbit-20261206';
 import {createScene} from './scene.js?v=recorded-replay-20261206b';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=recorded-replay-20261206b';
@@ -35,7 +36,7 @@ function fillUsers(){
 }
 function selectedUser(){return regionalSnap.users.find(u=>u.id===state.user)||regionalSnap.users[0]}
 function info(){
- const s=snap.satellites[state.sat];$('satName').textContent=s.name;$('satName').style.color=s.color;$('satSelect').value=String(state.sat);$('satSelect').style.color=s.color;
+ const s=snap.satellites[state.sat],accent=orbitColor(meta,s);$('satName').textContent=s.name;$('satName').style.color=accent;$('satSelect').value=String(state.sat);$('satSelect').style.color=accent;
  $('satState').textContent=s.access_users?'In view':'Out of view';$('satState').classList.toggle('in-view',!!s.access_users);
  $('satAltitude').textContent=format(s.altitude_km,0)+' km';$('satVelocity').textContent=format(s.velocity_km_s,2)+' km/s';$('satInclination').textContent=format(s.inclination_deg,1)+'°';
  $('satLatLon').textContent=`${format(Math.abs(s.lat),2)}° ${s.lat>=0?'N':'S'} / ${format(Math.abs(s.lon),2)}° ${s.lon>=0?'E':'W'}`;
@@ -44,7 +45,7 @@ function info(){
  $('regionSelect').value=String(state.region);$('userSelect').value=String(state.user);
  const visibleCount=snap.satellites.filter(s=>s.access_users>0).length;
  $('regionSummary').textContent=`${meta.regions[state.region].name} · ${visibleCount} ${visibleCount===1?'satellite':'satellites'} in view`;
- $('sceneLegend').innerHTML=meta.satellites.map(s=>`<button type="button" data-legend-sat="${s.index}" class="${s.index===state.sat?'active':''}" style="--satellite-color:${s.color}"><i style="background:${s.color}"></i>${escape(s.name)}</button>`).join('');
+ $('sceneLegend').innerHTML=meta.satellites.map(s=>`<button type="button" data-legend-sat="${s.index}" aria-pressed="${s.index===state.sat}" class="${s.index===state.sat?'active':''}" style="--satellite-color:${orbitColor(meta,s)}"><i style="background:${orbitColor(meta,s)}"></i>${escape(s.name)}</button>`).join('');
  $('sceneLegend').querySelectorAll('[data-legend-sat]').forEach(b=>b.onclick=()=>{chooseSat(+b.dataset.legendSat);insights?.open('satellite',b)});
 }
 function showUser(){

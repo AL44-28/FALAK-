@@ -1,5 +1,5 @@
-import {analyzeWindow} from './probability-core.js?v=receiver-20261206';
-import {createMarkovAnalysis} from './markov-analysis.js?v=markov-orbit-20261206';
+import {analyzeWindow} from './probability-core.js?v=fifteen-20261207';
+import {createMarkovAnalysis} from './markov-analysis.js?v=fifteen-20261207';
 let meta,arr,markov;
 self.onmessage=event=>{
  const m=event.data;

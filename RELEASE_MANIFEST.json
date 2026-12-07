@@ -12,8 +12,8 @@
     "sha256": "1a96c16cae2b735e7d9aae93b9c4cb0baa1f6a6e171e6fc538dff3c4aea9dc47"
   },
   "README.md": {
-    "bytes": 1484,
-    "sha256": "8098db0c67d9b03b105bd05356ca59076a40e2defeb1804cadc871c037994895"
+    "bytes": 1701,
+    "sha256": "cc1b7d084a287352ca97aef7f1e7b54b8cdb50101ea67ebcb95bc740ee4406cb"
   },
   "README_AR.md": {
     "bytes": 4115,
@@ -24,12 +24,12 @@
     "sha256": "6eb3a8e3192aee566b3e990ef23649d133ab83bf11a62b84100243ecb9d8ebc1"
   },
   "allocation-policy.js": {
-    "bytes": 9335,
-    "sha256": "90e01e390b9be6423bd8f7958d95a33e16f0fca9782de95a658fd388979f1753"
+    "bytes": 13569,
+    "sha256": "4612a9be67342d4d40fbba3173fba229d32c96c3ee228e7bb1ddde55f66da1bc"
   },
   "allocation-schedule.js": {
-    "bytes": 1782,
-    "sha256": "897a64794b93fd71937af605e7c8177cd06b603cd47228b7ce1b4dcdbf44da75"
+    "bytes": 1987,
+    "sha256": "9a9512a63e32a60499bd2901df9e084cc17bf13c48b11b98340a4dede2a95c58"
   },
   "assets/CLOUD_CREDIT.md": {
     "bytes": 401,
@@ -92,8 +92,8 @@
     "sha256": "3d5256bfb1b9b3c95c4f6a7b98b4555831d1bca47cfa1d17c8fa4edc9b3f3e47"
   },
   "context-panels.css": {
-    "bytes": 20094,
-    "sha256": "1e4acd3116f34c04f5be8d0ab9170984c18938f9fed1e32531716f156dfcd612"
+    "bytes": 20691,
+    "sha256": "15d9ad812747c6dd13f5093eed680964242ad2fe1630ad951c9c1e92b7175cb5"
   },
   "context-panels.js": {
     "bytes": 5496,
@@ -123,21 +123,49 @@
     "bytes": 8102,
     "sha256": "c924eb1f7d100388b0946a98fd54acd3e68fd22a5a7b4663e01ece50877d47e9"
   },
+  "data/additional-satellites-search.json": {
+    "bytes": 57482,
+    "sha256": "53de403b4a226b689be6ee3d72f29a53da264f272ab5efe5126c51d43c2da954"
+  },
+  "data/additional-satellites.initial-positions.csv": {
+    "bytes": 424,
+    "sha256": "29a7ad40baa3f792d4623f27340fbee41e75f22f0fd85f3058edcc9ea2af858b"
+  },
+  "data/additional-satellites.json": {
+    "bytes": 3630,
+    "sha256": "7cf5030578f08c272a7964af695a44945133c1ea6494e76bc3c5c5d795f207cd"
+  },
+  "data/additional-satellites.omm.csv": {
+    "bytes": 649,
+    "sha256": "c5207880e3056a2d2a29248c461a85e4945af9b842f49786748710b34b243c0a"
+  },
+  "data/additional-satellites.omm.json": {
+    "bytes": 2316,
+    "sha256": "d22f15471f5e6d4bf218de11c8b0fc36dbb030f6fe4409d7da4789fb20488c40"
+  },
   "data/allocation-design-comparison.json": {
     "bytes": 208545,
     "sha256": "5855111e13a2c287de441d04f7ad6cfa3e80e803468661ee8b99bd529d02bde0"
   },
-  "data/allocation-schedule.json": {
+  "data/allocation-schedule-10-satellites.json": {
     "bytes": 2124,
     "sha256": "0a3ecde2e99293546d38f55473b028a847685b12e7c2bcb5ab7020dbb6286b49"
+  },
+  "data/allocation-schedule.json": {
+    "bytes": 2626,
+    "sha256": "db4bf5ffd0c10777f2f754660717621984d1deeb5d8db9b0c6bef775d93abdf6"
   },
   "data/cities_geonames.csv": {
     "bytes": 794,
     "sha256": "f58f9f3cc9d30bae3f9fa0926058f906c4cb6bc4bbf7fe178516c2a6e7696bbb"
   },
-  "data/connectivity-improvement.json": {
+  "data/connectivity-improvement-10-satellites.json": {
     "bytes": 292162,
     "sha256": "64916f15a9fc070382f5a0ddf30ed2f4d08a7d8e501d849d8657cf7285a083e4"
+  },
+  "data/connectivity-improvement.json": {
+    "bytes": 422587,
+    "sha256": "f505628b9ef6005781ea09ac4498ecf87b99986a454be486356dba6e6d286195"
   },
   "data/coverage-diagnostic.json": {
     "bytes": 78867,
@@ -150,6 +178,14 @@
   "data/dual_coverage_report.json": {
     "bytes": 20562,
     "sha256": "ac2b2bbcc4f6064cb2141af50c8c9bbe2b0d36d995c5ceffef7f3b41b8cce897"
+  },
+  "data/falak-15-satellites.omm.csv": {
+    "bytes": 1508,
+    "sha256": "d1c745377f66f5380a06300c30675c07caa791cbf88086c9a64e183aa2d71650"
+  },
+  "data/falak-15-satellites.omm.json": {
+    "bytes": 6955,
+    "sha256": "d286a28228e5be4549cedd3f11fed3bcafe897bf80a1975567f778e9c58fd0c2"
   },
   "data/inclination-search-report.json": {
     "bytes": 25632,
@@ -167,13 +203,17 @@
     "bytes": 21738,
     "sha256": "e567685c4c10001ac960fc64ca952a57dca4690df515ae871aaf2f6b61ed1014"
   },
+  "data/orbit-design-10-satellites.json": {
+    "bytes": 15368,
+    "sha256": "7eaf8c00d9add4872163951bb9d495ce72e718e968b340352c6d78cf16f1a454"
+  },
   "data/orbit-design-before-gap-repair.json": {
     "bytes": 74764,
     "sha256": "8d574745fb898379b09aba05f9d8c45dc9afed9eb41c4d5292d029849859c234"
   },
   "data/orbit-design.json": {
-    "bytes": 15326,
-    "sha256": "5d439fe3b7015b0bc9a7c790ead58a45e73a056d41111a5e368a90a38d9d8940"
+    "bytes": 17697,
+    "sha256": "8cb73b4f740f5976117cb5b6e6a3181838b3da5ac74dc128e6412655c6e8131b"
   },
   "data/orbit-gap-validation.json": {
     "bytes": 6266,
@@ -236,12 +276,16 @@
     "sha256": "15b7aa69816c80b390d64fca054db4e76771e8496171d64c2a667ef197fa89ba"
   },
   "docs/COURSE_MODEL_MAP.md": {
-    "bytes": 12460,
-    "sha256": "508c01dc393c8e407af6d49d49470b226172897f1394983401c6c716c25c440b"
+    "bytes": 12524,
+    "sha256": "ca48cd8e13ff3c9b6d8aa74dc4a6b0bb428a82228b2c988e2f9087b12b10b622"
   },
   "docs/COVERAGE_DIAGNOSTIC.md": {
     "bytes": 5312,
     "sha256": "035c2b48a5fe860691a9029b1e7e970701b85dd42d7d75a82000d79ac702ba86"
+  },
+  "docs/FIFTEEN_SATELLITES.md": {
+    "bytes": 7385,
+    "sha256": "b5d65ab750b3206e7173886131f8d975b181d1496ebc708edda1646ee3598f68"
   },
   "docs/INCLINATION_FEASIBILITY.md": {
     "bytes": 5913,
@@ -260,8 +304,8 @@
     "sha256": "6ca2f84b0addbc8f0d5a2529fd176f3c2e2417500736d872dcb26847a612dd13"
   },
   "index.html": {
-    "bytes": 13353,
-    "sha256": "f4fe1c60384bd8ee3c4426321fcc2b1eba94ee87980e1d991ce306a44a6adc1e"
+    "bytes": 13344,
+    "sha256": "fa50ed69d4ecde8c33371d353b826af7ef0d030b5df72d3da519f94aa2e7752b"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -288,12 +332,12 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 14725,
-    "sha256": "dee364559f47f83c1a75173f85af9b460c23db36a01fc61f04ddef4f4d3f4d9b"
+    "bytes": 14845,
+    "sha256": "434177e4c139b78cd3b3d10932e298884c0ee30b5fa5e129fcbb3e14dbf83e0e"
   },
   "markov-analysis.js": {
-    "bytes": 2061,
-    "sha256": "de5fe13618ed08e259f918ccd5a26cea8fe594c8bc29e03eecb5fd1b42a82446"
+    "bytes": 2055,
+    "sha256": "6f9b91137440be35b9f31ec6294989176ab466bc3024a323d724ed9fb21f6ebc"
   },
   "markov-link.js": {
     "bytes": 9865,
@@ -312,8 +356,8 @@
     "sha256": "abf908c11b5a3cd4453d00bb50f8b03801c651a1046e5ff1d4b14e3d3509a02a"
   },
   "orbital-design.js": {
-    "bytes": 6392,
-    "sha256": "741d3bbbd8ca7cfbeb911edc2662f912b288821f7e50a6dce41a8bce7258257a"
+    "bytes": 10043,
+    "sha256": "0b6349df359621dbec228bec1e63bcfe509839501c1b0940da22478ae4a23122"
   },
   "package.json": {
     "bytes": 151,
@@ -328,28 +372,28 @@
     "sha256": "c0c47c821b5193a3c16b069a9145008afe6ad38fa80cb1f4cd26c3e6d96557ee"
   },
   "probability-core.js": {
-    "bytes": 8915,
-    "sha256": "706692fa6917be6a3a440a72eb3d533e0cfeebfca57b9585da9f23b162fa96a8"
+    "bytes": 8941,
+    "sha256": "d232fcc13f2131fd66ac708904b924099d72910cc6991c825ccb7717fddae646"
   },
   "probability-dashboard.js": {
-    "bytes": 59228,
-    "sha256": "4f178ecdc74927290caa036c5b9e68f2dd31e1e1795984bb9a3007ea5b41993b"
+    "bytes": 59424,
+    "sha256": "ccae54dc7bdeb1fd668127e4067b152cfa6b9a4e79bdf74ab6d289305827877b"
   },
   "probability-plots.js": {
     "bytes": 4136,
     "sha256": "ae5b5220c7a1cb396807b2f15d0fcc537f5e6208ee41a7940c3936a50976bedb"
   },
   "probability-simulation.js": {
-    "bytes": 15160,
-    "sha256": "1469e169c83cfd05471910671a2d725c72d465e509ecb5a0f65b15c781624f80"
+    "bytes": 15876,
+    "sha256": "786b7d93d9470250fabf35d00234ded5e03fadf607252aeca54c5fc02365f172"
   },
   "probability-spectrum.js": {
     "bytes": 3557,
     "sha256": "4f95cfc80f56c9d4894e66b26d6819aed255bd888c37c740c8b0e4aa46ae31bd"
   },
   "probability-worker.js": {
-    "bytes": 797,
-    "sha256": "9cf1a9dff74f3437e4dda8b018eb6514401a2ebd5e7f907437962d72ac414304"
+    "bytes": 791,
+    "sha256": "e0d6e504cad660ef85d54982b4a86db9a8aac3a3f16b6c1e68d747ba82d2b02a"
   },
   "probability.css": {
     "bytes": 27829,
@@ -392,8 +436,8 @@
     "sha256": "e8a89f1cb9efd2b5e89395cebffe1f3d95dfb76e4f1cea1e08d58861d3bdd461"
   },
   "simulation.js": {
-    "bytes": 19715,
-    "sha256": "26674634b5d34c690de19bbf3b9df2dc7f9924b76fb243c5b2cedf4b4e04fe07"
+    "bytes": 20517,
+    "sha256": "84410585eb8b24f90407d104e12427e52caafaf9859b33a64cd407ed3928b27e"
   },
   "software-scene.js": {
     "bytes": 14121,
@@ -408,12 +452,12 @@
     "sha256": "26199523449a9c1b7e8ce90bc79862ec559385ab596a0b4861c76b1a700c3cd9"
   },
   "tests/active-design-audit.test.mjs": {
-    "bytes": 3517,
-    "sha256": "4555be8b2d783e75050f5129ea381bdbd9599c6e765cab9073b1589fe25d5c06"
+    "bytes": 4023,
+    "sha256": "feeb9d52ba9b1783901d4accd201227a44298446bb8d9d9ec10f604fc6796c71"
   },
   "tests/allocation-policy.test.mjs": {
-    "bytes": 7558,
-    "sha256": "da016f5cc9cf29fe7a63ec80b58bec5a5bdba3e480896d8c8f09f1efda8f80c0"
+    "bytes": 11403,
+    "sha256": "44a9f592c4b701a6b813a9177c614f49147e523270e86131c66de30862a7dd52"
   },
   "tests/context-distributions.test.mjs": {
     "bytes": 3651,
@@ -422,6 +466,14 @@
   "tests/continuity-analysis.test.mjs": {
     "bytes": 5099,
     "sha256": "1235e9481fd680f62f4ff22017e124d6975dc02af1ea06ebd0a7d2cc974f3cce"
+  },
+  "tests/expanded-orbits.test.mjs": {
+    "bytes": 6220,
+    "sha256": "90c6c21c2c2a88a647a6f565a1b1eab6f69f3f92e2be556ea63d50ab55ecdd46"
+  },
+  "tests/fifteen-ui.test.mjs": {
+    "bytes": 5557,
+    "sha256": "90ecb7e344031c0feaf3588f48ce7a941ed224767a4c8195b486d32ce77a772e"
   },
   "tests/markov-analysis.test.mjs": {
     "bytes": 1701,
@@ -432,8 +484,8 @@
     "sha256": "8015fee41beb50d17120219aba8109e75e056a7b2b79f57a3805fd35b3fb9416"
   },
   "tests/orbit-design.test.mjs": {
-    "bytes": 7111,
-    "sha256": "9dd4f620313123d458e2699304199ba889f9f830da747985faeebcf37646f98f"
+    "bytes": 7211,
+    "sha256": "a5fba0940f076f26263f91fef42146b6257bcb14475ad522261bc33a9a89832a"
   },
   "tests/probability.test.mjs": {
     "bytes": 13624,
@@ -460,8 +512,8 @@
     "sha256": "3d8e52338b25f1c389b906bf82a400f3babba07728fe06cf11e6cf58184bdb57"
   },
   "tools/audit_orbit_design.mjs": {
-    "bytes": 12130,
-    "sha256": "a8973e3826f76452bc946f900873c9116f3237fe4cb84a731617135820d70cda"
+    "bytes": 13824,
+    "sha256": "149dff56c8a168b68f5858fd2df8db60e6a2d79b0ebd132da5888857bc743042"
   },
   "tools/build_probability_data.py": {
     "bytes": 3168,
@@ -471,9 +523,17 @@
     "bytes": 7513,
     "sha256": "79d887249f9e5bbb885526d2b291be69112f0aa1697e8d8fd3dd4c0df7c95c65"
   },
+  "tools/design_additional_satellites.py": {
+    "bytes": 16868,
+    "sha256": "e02ca0bd2829f5874eebe20d6ad0fbd20d1ea408d5f0d6d518ce7c750b31e6b4"
+  },
   "tools/evaluate_orbital_design.mjs": {
     "bytes": 2666,
     "sha256": "06806cba59feb6156eaa1a51e643b069736afa07e0c89b834332322ad3cd90dc"
+  },
+  "tools/export_constellation.mjs": {
+    "bytes": 2334,
+    "sha256": "f63bcecd2d35dd2bccae40a2c19e342157e07a40f021ccb4bea19a708e3b3098"
   },
   "tools/optimize_inclination.py": {
     "bytes": 9417,

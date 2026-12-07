@@ -1,4 +1,4 @@
-import {geometry, budget, ecef} from './simulation.js?v=receiver-20261206';
+import {geometry, budget, ecef} from './simulation.js?v=fifteen-20261207';
 
 export const DEFAULT_SETTINGS=Object.freeze({minElevation:5,beamwidth:8.832,threshold:3,copies:4,target:.95,sigma:1.5,tau:20,seed:2026});
 export function settings(value={}){
@@ -95,13 +95,14 @@ export function crossingProbability(result,horizon){
 }
 
 export function analyzeWindow(meta,arr,selection,config){
+ const S=meta.satellites.length;
  const c=settings(config),radio=radioFor(meta.radio,c),geo=userGeometry(meta),dt=meta.step_s,start=Math.floor(selection.period*10800/dt),stop=Math.min(start+10800/dt,meta.times.length-1),r=selection.region,ids=geo.groups[r],uid=meta.users.findIndex(u=>u.id===selection.user),triple=selection.triple;
- if(!Number.isInteger(selection.period)||selection.period<0||selection.period>7||!ids||!ids.includes(uid)||!triple.every(s=>Number.isInteger(s)&&s>=0&&s<10))throw Error('Invalid analysis selection');
+ if(!Number.isInteger(selection.period)||selection.period<0||selection.period>7||!ids||!ids.includes(uid)||!triple.every(s=>Number.isInteger(s)&&s>=0&&s<S))throw Error('Invalid analysis selection');
  if(new Set(triple).size!==3)throw Error('Choose three different satellites');
- const rows=[],series=Array.from({length:10},()=>({time:[],snr:[],access:[],eligible:[],elevation:[]})),allStats=Array.from({length:10},()=>({geometry:0,baselineGeometry:0,eligible:0,total:0}));
+ const rows=[],series=Array.from({length:S},()=>({time:[],snr:[],access:[],eligible:[],elevation:[]})),allStats=Array.from({length:S},()=>({geometry:0,baselineGeometry:0,eligible:0,total:0}));
  for(let k=start;k<stop;k++){
-  const cells=Array.from({length:10},(_,s)=>{
-   const pos=Array.from(arr.pos_ecef.subarray((k*10+s)*3,(k*10+s+1)*3));
+  const cells=Array.from({length:S},(_,s)=>{
+   const pos=Array.from(arr.pos_ecef.subarray((k*S+s)*3,(k*S+s+1)*3));
    return ids.map(i=>{const v=link(pos,geo.ground[i],geo.centers[r],radio,c),stats=allStats[s];stats.total++;stats.geometry+=+v.access;stats.baselineGeometry+=+(v.elevation>=10&&v.off_axis<=c.beamwidth/2);stats.eligible+=+v.eligible;
     if(i===uid){series[s].time.push(meta.times[k]);series[s].snr.push(v.snr);series[s].access.push(v.access);series[s].eligible.push(v.eligible);series[s].elevation.push(v.elevation)}return v;});
   });

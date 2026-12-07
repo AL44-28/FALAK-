@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {allocateRegions,allocateExpectedDelivery,advanceAvailability,createAllocationTimeline} from '../allocation-policy.js';
+import {allocateRegions,allocateExpectedDelivery,advanceAvailability,createAllocationTimeline,protectedPacketAllocation} from '../allocation-policy.js';
 const link=(eligible,p=0)=>({eligible,p_success:p});
 const score=(cells,allocated,counts)=>{
  let weighted_eligible=0,eligible=0,expected_exchange=0;
@@ -82,4 +82,53 @@ test('quality-constrained solver matches an independent exhaustive oracle',()=>{
   const baseline=allocateExpectedDelivery(cells),floor=baseline.expected_exchange*(fixture%2?.95:1),result=allocateRegions(cells,{availableCounts:counts,minimumExpectedExchange:floor,feasibleAllocation:baseline.allocated}),expected=oracle(cells,counts,floor);
   assert.equal(result.exact,true);assert.equal(result.quality_floor_met,true);for(const k of Object.keys(expected))assert.ok(Math.abs(result.score[k]-expected[k])<1e-10,`${fixture} ${k}`);
  }
+});
+
+function prefixOracle(cells,protectedCount){
+ const fixed=allocateExpectedDelivery(cells.map(row=>row.slice(0,protectedCount))).allocated;
+ const assigned=fixed.map(row=>[...row]);let best=score(cells,assigned);
+ function visit(s){
+  if(s===cells[0].length){const value=score(cells,assigned);if(better(value,best))best=value;return}
+  visit(s+1);for(let r=0;r<cells.length;r++){assigned[r].push(s);visit(s+1);assigned[r].pop()}
+ }
+ visit(protectedCount);return{fixed,best};
+}
+function perUser(cells,allocated){return cells.map((row,r)=>row[0].map((_,j)=>Math.max(0,...allocated[r].map(s=>row[s][j].eligible?row[s][j].p_success:0))))}
+
+test('five additions preserve every original beam and every user packet probability',()=>{
+ const cells=Array.from({length:5},(_,r)=>Array.from({length:15},(_,s)=>Array.from({length:r+1},(_,j)=>link(s<10?s===0&&r===0:s-10===r,.4+.02*j))));
+ const baseline=allocateExpectedDelivery(cells.map(row=>row.slice(0,10))),result=protectedPacketAllocation(cells,{protectedSatelliteCount:10});
+ assert.equal(result.exact,true);assert.equal(result.quality_floor_met,true);assert.equal(result.score.eligible,15);
+ assert.equal(new Set(result.allocated.flat()).size,result.allocated.flat().length);
+ for(let r=0;r<5;r++)assert.deepEqual(result.allocated[r].filter(s=>s<10),baseline.allocated[r]);
+ const before=perUser(cells,baseline.allocated),after=perUser(cells,result.allocated);
+ for(let r=0;r<5;r++)for(let j=0;j<before[r].length;j++)assert.ok(after[r][j]>=before[r][j]);
+ assert.deepEqual(allocateRegions(cells,{protectedSatelliteCount:10,availableCounts:cells.map(row=>row[0].map(()=>100))}).allocated,result.allocated,'Protected additions use fixed weights, not chronological resampling');
+});
+
+test('protected extra-beam solver matches exhaustive enumeration with omitted beams allowed',()=>{
+ for(let fixture=0;fixture<36;fixture++){
+  const cells=Array.from({length:3},(_,r)=>Array.from({length:5},(_,s)=>Array.from({length:3},(_,j)=>link((fixture+r*3+s*5+j*7)%5!==0,((fixture+r*11+s*3+j)%19+1)/20))));
+  const expected=prefixOracle(cells,2),result=protectedPacketAllocation(cells,{protectedSatelliteCount:2});
+  assert.equal(result.exact,true);
+  for(const k of Object.keys(expected.best))assert.ok(Math.abs(result.score[k]-expected.best[k])<1e-10,`${fixture} ${k}`);
+  for(let r=0;r<3;r++)assert.deepEqual(result.allocated[r].filter(s=>s<2),expected.fixed[r]);
+  const before=perUser(cells,expected.fixed),after=perUser(cells,result.allocated);
+  for(let r=0;r<3;r++)for(let j=0;j<3;j++)assert.ok(after[r][j]>=before[r][j]);
+ }
+});
+
+test('bounded protected search keeps the prefix feasible and rejects invalid protection',()=>{
+ const cells=[[[link(true,.99)],[link(true,.5)],[link(true,.8)]],[[link(false,0)],[link(true,.7)],[link(true,.9)]]];
+ const baseline=allocateExpectedDelivery(cells.map(row=>row.slice(0,1))),result=protectedPacketAllocation(cells,{protectedSatelliteCount:1,maxNodes:1});
+ assert.equal(result.exact,false);assert.deepEqual(result.allocated,baseline.allocated);assert.equal(result.quality_floor_met,true);
+ for(const protectedSatelliteCount of [0,-1,1.5,4])assert.throws(()=>protectedPacketAllocation(cells,{protectedSatelliteCount}),/protected satellite count/);
+});
+
+test('protected timeline is identical across chronological play and arbitrary seeking',()=>{
+ const getCells=k=>[[[link(true,.8)],[link(k%4<2,.7)],[link(k%3===0,.9)]],[[link(false,0)],[link(k%4>=2,.9)],[link(k%3!==0,.7)]]];
+ const make=()=>createAllocationTimeline({getCells,sampleCount:20,regionUserCounts:[1,1],protectedSatelliteCount:1});
+ const sequential=make(),expected=Array.from({length:20},(_,k)=>sequential.frameAt(k)),seek=make();
+ for(const k of [19,0,5,7,18,3])assert.deepEqual(seek.frameAt(k),expected[k]);
+ seek.reset();assert.deepEqual(seek.frameAt(19),expected[19]);
 });
