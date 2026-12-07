@@ -173,13 +173,19 @@ async function sha256(bytes) {
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 
+// Browser fetch requires its global receiver. Injected readers remain ordinary
+// callbacks and must not receive the EnhancementData instance as their `this`.
+const requestFunction = fetcher => fetcher === globalThis.fetch
+  ? fetcher.bind(globalThis)
+  : (...args) => fetcher(...args);
+
 export class EnhancementData {
   constructor(manifest, baseUrl = new URL('./data/enhancement/',import.meta.url), fetcher = globalThis.fetch) {
     if (manifest.schema!==1 || !Array.isArray(manifest.satellites) || !Array.isArray(manifest.users) || !Array.isArray(manifest.days) || !(manifest.sample_seconds>0) || manifest.frames_per_day*manifest.sample_seconds!==DAY) throw Error('Invalid enhancement manifest');
-    this.manifest=manifest;this.baseUrl=new URL(baseUrl);this.fetcher=fetcher;this.cache=new Map();this.pending=new Map();
+    this.manifest=manifest;this.baseUrl=new URL(baseUrl);this.fetcher=requestFunction(fetcher);this.cache=new Map();this.pending=new Map();
   }
   static async load(baseUrl = new URL('./data/enhancement/',import.meta.url), fetcher = globalThis.fetch) {
-    const url = new URL('manifest.json',baseUrl),response=await fetcher(url);
+    const url = new URL('manifest.json',baseUrl),response=await requestFunction(fetcher)(url);
     if (!response.ok) throw Error('Could not load enhancement metadata');
     return new EnhancementData(await response.json(),baseUrl,fetcher);
   }

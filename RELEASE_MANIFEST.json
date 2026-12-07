@@ -400,16 +400,16 @@
     "sha256": "3e57209f5493fa4943a6c41f42e29322f5578f7efaee163c258b6b78093f6e5c"
   },
   "enhancement-dashboard.js": {
-    "bytes": 24403,
-    "sha256": "23059e9f8f9a3175152be7760e9827935f37038b57948e8d216dee803efae842"
+    "bytes": 24404,
+    "sha256": "8ea9f1db35a4c8790e51c9075de37773591dc5f4baaed24a191ec57f46217f8b"
   },
   "enhancement-model.js": {
-    "bytes": 14252,
-    "sha256": "72c4266debcc4badd013854104f0849d905106dfcf59fe6d10f3b2ace0c93ed0"
+    "bytes": 14575,
+    "sha256": "f8be270eca263b25ce37e7d3471fdac717a5ea55ccd0d759ba508a538515c298"
   },
   "index.html": {
-    "bytes": 13628,
-    "sha256": "ac16ab02b13e6081e6776d1ed897645d3dfc74021f7f72a07c0d9c6c175f082a"
+    "bytes": 13630,
+    "sha256": "884fc1b883f092ca2269f847581480ee63caa99abdb8945fb6a5a399e3f4f72c"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -436,8 +436,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 16529,
-    "sha256": "b1005eadf471ec4d24f41f3958aa63a7553ea2dcd39f9eb7f8857fd971f67bbf"
+    "bytes": 16530,
+    "sha256": "2d379fe8710370c8c5150cc4568ab3f8420b1ea98bb8c885eb2c9480f56f37dc"
   },
   "markov-analysis.js": {
     "bytes": 2055,
@@ -576,8 +576,8 @@
     "sha256": "834a3c687fd84a03f1b4594dc4d6c48073b4aab1acd2b5432e049f1a587254f4"
   },
   "tests/enhancement-model.test.mjs": {
-    "bytes": 6927,
-    "sha256": "97bbd1ac1ff9c5ca26542ac256ce9c82bebe775bfa9c71a4e8c0855f5a8fb699"
+    "bytes": 7956,
+    "sha256": "dd3737cec677ebf30223519606f60ecaad03928fbc756bffb8ad759df394f6e9"
   },
   "tests/expanded-orbits.test.mjs": {
     "bytes": 9021,

@@ -1,7 +1,7 @@
 import {createScene} from './scene.js?v=existing-planes-20261207';
 import {createScope} from './scope.js';
 import {chart,saveText} from './probability-plots.js';
-import {EnhancementData,makeSceneSimulation,geometricSnapshot,dailyDistribution,localThreePasses,aggregateThreeHourBins} from './enhancement-model.js?v=enhancement-20261207';
+import {EnhancementData,makeSceneSimulation,geometricSnapshot,dailyDistribution,localThreePasses,aggregateThreeHourBins} from './enhancement-model.js?v=enhancement-20261207b';
 
 const GREEN='#75E4AE',BLUE='#74ACFF',YELLOW='#E8CA65',RED='#FF7288',MUTED='#8394AF';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

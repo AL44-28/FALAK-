@@ -110,3 +110,24 @@ test('Day loading is lazy, deduplicated and refuses altered imported bytes',asyn
  await assert.rejects(broken.loadDay(1),/checksum mismatch/);
  await assert.rejects(data.loadDay(8),/Unknown enhancement day/);
 });
+
+test('Native fetch retains its global receiver while injected readers stay unbound',async()=>{
+ const original=globalThis.fetch,calls=[];
+ globalThis.fetch=async function(url){
+  assert.strictEqual(this,globalThis,'A native-like fetch must receive the browser global');
+  const name=path.basename(new URL(url).pathname);calls.push(name);
+  return new Response(await fs.readFile(path.join(root,name)),{status:200});
+ };
+ try{
+  const native=await EnhancementData.load('https://falak.test/data/enhancement/');
+  await native.loadDay(1);
+  assert.equal(calls.length,3);
+ }finally{globalThis.fetch=original;}
+ async function injected(url){
+  assert.strictEqual(this,undefined,'An injected callback must not receive a loader receiver');
+  return new Response(await fs.readFile(path.join(root,path.basename(new URL(url).pathname))),{status:200});
+ }
+ const custom=await EnhancementData.load('https://falak.test/data/enhancement/',injected);
+ const loaded=await custom.loadDay(1);
+ assert.equal(loaded.positions.length,5760*15*3);
+});
