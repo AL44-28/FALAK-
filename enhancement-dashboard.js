@@ -1,7 +1,7 @@
-import {createScene} from './scene.js?v=enhancement-access-20261207';
+import {createScene} from './scene.js?v=enhancement-access-20261207b';
 import {createScope} from './scope.js';
 import {chart,saveText} from './probability-plots.js';
-import {EnhancementData,makeSceneSimulation,geometricSnapshot,geometricAccessLinks,dailyDistribution,localThreePasses,aggregateThreeHourBins} from './enhancement-model.js?v=enhancement-access-20261207';
+import {EnhancementData,makeSceneSimulation,geometricSnapshot,geometricAccessLinks,dailyDistribution,localThreePasses,aggregateThreeHourBins} from './enhancement-model.js?v=enhancement-access-20261207b';
 
 const GREEN='#75E4AE',BLUE='#74ACFF',YELLOW='#E8CA65',RED='#FF7288',MUTED='#8394AF';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -83,7 +83,7 @@ export class EnhancementDashboard{
   this.$('best').onclick=()=>{this.pause();this.selectBestOnNextUpdate=true;this.update()};
   this.$('all-paths').onclick=()=>this.toggleAllPaths();this.$('home').onclick=()=>this.scene?.home();this.$('reset').onclick=()=>{this.pause();this.state.time=0;this.update()};
   this.$('play').onclick=()=>{if(!this.sim)return;if(this.state.time>=this.sim.replayDuration)this.state.time=0;this.state.play=!this.state.play;this.last=performance.now();this.playback();if(this.state.play)this.startAnimation()};
-  this.$('timeline').oninput=e=>{this.pause();this.state.time=+e.target.value;this.update()};this.$('speed').onchange=e=>{this.state.speed=+e.target.value;this.last=performance.now()};
+  this.$('timeline').oninput=e=>{const time=+e.target.value;this.pause();this.state.time=time;this.update()};this.$('speed').onchange=e=>{this.state.speed=+e.target.value;this.last=performance.now()};
   this.$('analysis').onclick=()=>{this.pause();this.renderAnalysis();this.$('dialog').showModal()};this.$('close').onclick=()=>this.$('dialog').close();
   this.$('dialog').onclick=e=>{if(e.target===this.$('dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
   this.$('export-json').onclick=()=>this.export('json');this.$('export-csv').onclick=()=>this.export('csv');

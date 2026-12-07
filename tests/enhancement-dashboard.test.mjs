@@ -82,3 +82,10 @@ test('Focused paths retain selected and visible satellites without changing geom
  view.selectUser('U057');assert.equal(view.state.allPaths,true);assert.equal(state.orbitIndices,undefined);
  view.toggleAllPaths();assert.deepEqual(state.orbitIndices,[12]);assert.equal(rendered.satellites.length,15);
 });
+
+test('Dragging the timeline retains its requested time when pausing playback updates the control',()=>{
+ const {view}=panel();view.bind();let rendered;view.update=()=>{rendered=view.state.time};
+ view.pause=()=>{view.state.play=false;view.playback()};view.state.play=true;
+ view.$('timeline').value='225';view.$('timeline').oninput({target:view.$('timeline')});
+ assert.equal(view.state.time,225);assert.equal(rendered,225);assert.equal(view.state.play,false);
+});
