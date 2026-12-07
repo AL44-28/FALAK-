@@ -152,7 +152,16 @@ export class EnhancementDashboard{
   this.$('map').innerHTML=svg;
   for(const node of this.$('map').querySelectorAll('[data-user]')){const select=()=>this.selectUser(node.dataset.user);node.onclick=select;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}}
  }
- playback(){if(!this.$('play'))return;this.$('play').innerHTML=icon('play')+`<span>${this.state.play?'Pause':'Play'}</span>`;this.$('play').setAttribute('aria-label',this.state.play?'Pause enhancement':'Play enhancement');this.$('timeline').value=this.state.time;this.$('time').textContent=clock(this.state.period*10800+this.state.time)}
+ playback(){
+  const button=this.$('play');if(!button)return;
+  // Keep the pointer target intact between mousedown and mouseup during replay.
+  if(this.playButtonNode!==button||this.renderedPlayState!==this.state.play){
+   button.innerHTML=(this.state.play?'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" fill="none" stroke="currentColor" stroke-width="3"/></svg>':icon('play'))+`<span>${this.state.play?'Pause':'Play'}</span>`;
+   button.setAttribute('aria-label',this.state.play?'Pause enhancement':'Play enhancement');
+   this.playButtonNode=button;this.renderedPlayState=this.state.play;
+  }
+  this.$('timeline').value=this.state.time;this.$('time').textContent=clock(this.state.period*10800+this.state.time);
+ }
  pause(){this.state.play=false;cancelAnimationFrame(this.raf);this.raf=null;this.playback()}
  startAnimation(){
   if(this.raf)return;const tick=now=>{this.raf=null;if(!this.visible||!this.state.play||!this.sim)return;const dt=document.hidden?0:Math.max(0,Math.min(.25,(now-this.last)/1000));this.last=now;

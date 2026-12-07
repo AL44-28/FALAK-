@@ -17,6 +17,16 @@ function panel(){
  const view=Object.create(EnhancementDashboard.prototype);Object.assign(view,{manifest,$:get,state:{day:1,period:0,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false}});
  return {view,nodes};
 }
+test('Playback ticks preserve the pause button pointer target while updating the clock',()=>{
+ const {view}=panel(),button=view.$('play');let replacements=0,html='';
+ Object.defineProperty(button,'innerHTML',{get:()=>html,set:value=>{replacements++;html=value}});
+ view.state.play=true;view.playback();
+ for(const time of [15,30,45,60]){view.state.time=time;view.playback()}
+ assert.equal(replacements,1);assert.equal(button.attributes['aria-label'],'Pause enhancement');
+ assert.match(html,/>Pause</);assert.equal(view.$('time').textContent,'00:01:00');
+ view.state.play=false;view.playback();view.playback();
+ assert.equal(replacements,2);assert.equal(button.attributes['aria-label'],'Play enhancement');assert.match(html,/>Play</);
+});
 test('Enhancement KPI summary uses all one hundred imported users, not equal regional weights',()=>{
  const {view}=panel();view.summary();
  assert.equal(view.$('coverage').textContent,'100%');assert.equal(view.$('gap').textContent,'0 s');
