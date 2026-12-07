@@ -42,7 +42,7 @@
     <section class="mission-hero" aria-label="Mission overview">
       <div id="earthScene" class="earth-scene" aria-label="Interactive Earth and satellite constellation"></div>
       <div class="hero-heading"><span class="overline">D2D LOW EARTH ORBIT</span><h1>Mission Control<span class="heading-dot">.</span></h1><dl class="mission-totals" aria-label="Constellation totals"><div data-insight="continuity" role="button" tabindex="0" aria-label="Open three-satellite continuity"><dt>Satellites</dt><dd id="totalSatellites">—</dd></div><div><dt>Regions</dt><dd id="totalRegions">5</dd></div><div data-insight="users" role="button" tabindex="0" aria-label="Open user distributions"><dt>Users</dt><dd id="totalUsers">100</dd></div></dl><p id="regionSummary">Explore the constellation.</p></div>
-      <div class="camera-controls" aria-label="Camera controls"><button id="focusSaudi" title="Saudi Arabia overview"><svg class="icon"><use href="#i-globe"/></svg><span>Overview</span></button><button id="focusRegion" title="Focus selected region"><svg class="icon"><use href="#i-pin"/></svg><span>Region</span></button><button id="focusSat" title="Follow selected satellite"><svg class="icon"><use href="#i-sat"/></svg><span>Follow</span></button></div>
+      <div class="camera-controls" aria-label="Camera controls"><button id="focusSaudi" title="Saudi Arabia overview"><svg class="icon"><use href="#i-globe"/></svg><span>Overview</span></button><button id="focusRegion" title="Focus selected region"><svg class="icon"><use href="#i-pin"/></svg><span>Region</span></button><button id="focusSat" title="Focus selected satellite; camera remains fixed"><svg class="icon"><use href="#i-sat"/></svg><span>Focus</span></button></div>
       <div id="sceneLegend" class="scene-legend" aria-label="Satellite and orbit colors"></div>
       <div class="scene-instructions"><span title="Fixed Earth-relative SGP4 trajectories for the selected phase design; paths are not artificially closed. The 3-hour statistical summaries are separate.">SGP4 replay · 100 min</span> <span>·</span> Drag to rotate / Scroll to zoom</div>
 
@@ -84,6 +84,6 @@
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
   <div id="loading" class="loading-screen"><img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411"><div class="loading-orbit" aria-hidden="true"><i></i></div><p id="loadingText">Preparing the constellation…</p></div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=fifteen-20261207"></script>
+  <script type="module" src="./main.js?v=existing-planes-20261207"></script>
 </body>
 </html>

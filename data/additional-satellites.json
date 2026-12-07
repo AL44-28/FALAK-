@@ -1,27 +1,28 @@
 {
   "schema": "falak.synthetic-additions.v1",
-  "design_id": "fifteen-satellite-extension-20261207",
+  "design_id": "fifteen-existing-planes-20261207",
   "synthetic": true,
   "catalog_ids": "Local simulation IDs only, not assigned NORAD IDs.",
   "elements_epoch_utc": "2000-01-01T00:00:00.000000Z",
   "mission_start_utc": "2000-01-01T00:45:45Z",
   "source_design": "data/orbit-design-10-satellites.json",
+  "orbital_plane_policy": "existing-planes-only",
   "satellites": [
     {
       "id": 1001,
       "name": "Badr",
       "arabic": "بدر",
-      "color": "#B8EF8C",
+      "color": "#74ACFF",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Badr",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-7,
-        "INCLINATION": 26,
-        "RA_OF_ASC_NODE": 220,
+        "INCLINATION": 26.02,
+        "RA_OF_ASC_NODE": 50,
         "ARG_OF_PERICENTER": 0,
-        "MEAN_ANOMALY": 220,
+        "MEAN_ANOMALY": 70,
         "EPHEMERIS_TYPE": 0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1001,
@@ -30,23 +31,26 @@
         "BSTAR": 0,
         "MEAN_MOTION_DOT": 0,
         "MEAN_MOTION_DDOT": 0
-      }
+      },
+      "parent_satellite_index": 6,
+      "parent_satellite_id": 411,
+      "parent_satellite_name": "Shihab"
     },
     {
       "id": 1002,
       "name": "Hilal",
       "arabic": "هلال",
-      "color": "#7DC8FF",
+      "color": "#d4a6ed",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Hilal",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-7,
-        "INCLINATION": 30,
-        "RA_OF_ASC_NODE": 10,
+        "INCLINATION": 26,
+        "RA_OF_ASC_NODE": 120,
         "ARG_OF_PERICENTER": 0,
-        "MEAN_ANOMALY": 110,
+        "MEAN_ANOMALY": 340,
         "EPHEMERIS_TYPE": 0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1002,
@@ -55,23 +59,26 @@
         "BSTAR": 0,
         "MEAN_MOTION_DOT": 0,
         "MEAN_MOTION_DDOT": 0
-      }
+      },
+      "parent_satellite_index": 3,
+      "parent_satellite_id": 377,
+      "parent_satellite_name": "Jawza"
     },
     {
       "id": 1003,
       "name": "Najm",
       "arabic": "نجم",
-      "color": "#FFD76E",
+      "color": "#ef8354",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Najm",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-7,
-        "INCLINATION": 24,
-        "RA_OF_ASC_NODE": 30,
+        "INCLINATION": 26.5,
+        "RA_OF_ASC_NODE": 90,
         "ARG_OF_PERICENTER": 0,
-        "MEAN_ANOMALY": 300,
+        "MEAN_ANOMALY": 190,
         "EPHEMERIS_TYPE": 0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1003,
@@ -80,23 +87,26 @@
         "BSTAR": 0,
         "MEAN_MOTION_DOT": 0,
         "MEAN_MOTION_DDOT": 0
-      }
+      },
+      "parent_satellite_index": 5,
+      "parent_satellite_id": 410,
+      "parent_satellite_name": "Barq"
     },
     {
       "id": 1004,
       "name": "Saqr",
       "arabic": "صقر",
-      "color": "#FF9A76",
+      "color": "#74ACFF",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Saqr",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-7,
-        "INCLINATION": 30,
-        "RA_OF_ASC_NODE": 290,
+        "INCLINATION": 26.02,
+        "RA_OF_ASC_NODE": 50,
         "ARG_OF_PERICENTER": 0,
-        "MEAN_ANOMALY": 90,
+        "MEAN_ANOMALY": 220,
         "EPHEMERIS_TYPE": 0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1004,
@@ -105,23 +115,26 @@
         "BSTAR": 0,
         "MEAN_MOTION_DOT": 0,
         "MEAN_MOTION_DDOT": 0
-      }
+      },
+      "parent_satellite_index": 6,
+      "parent_satellite_id": 411,
+      "parent_satellite_name": "Shihab"
     },
     {
       "id": 1005,
       "name": "Sama",
       "arabic": "سماء",
-      "color": "#B9A7FF",
+      "color": "#d4a6ed",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Sama",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-7,
-        "INCLINATION": 30,
-        "RA_OF_ASC_NODE": 170,
+        "INCLINATION": 26,
+        "RA_OF_ASC_NODE": 120,
         "ARG_OF_PERICENTER": 0,
-        "MEAN_ANOMALY": 190,
+        "MEAN_ANOMALY": 10,
         "EPHEMERIS_TYPE": 0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1005,
@@ -130,7 +143,10 @@
         "BSTAR": 0,
         "MEAN_MOTION_DOT": 0,
         "MEAN_MOTION_DDOT": 0
-      }
+      },
+      "parent_satellite_index": 3,
+      "parent_satellite_id": 377,
+      "parent_satellite_name": "Jawza"
     }
   ]
 }

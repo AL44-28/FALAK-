@@ -45,6 +45,31 @@ test('Appended identities and physical constraints reject invalid additions befo
  }
 });
 
+test('Existing-plane additions inherit their adopted parent plane and color, changing only starting phase',()=>{
+ const adopted=json('data/orbit-design-10-satellites.json'),parents=[0,1,3,5,8];
+ const extra=parents.map((parent,i)=>({...additional_satellites[i],parent_satellite_index:parent,parent_satellite_id:meta.satellites[parent].id,omm:{...omm[parent],NORAD_CAT_ID:1001+i,RA_OF_ASC_NODE:adopted.raan_deg[parent],INCLINATION:adopted.inclination_deg[parent],MEAN_ANOMALY:(adopted.mean_anomaly_deg[parent]+100)%360}}));
+ const constrained={...adopted,additional_orbit_policy:'existing-planes-only',additional_satellites:extra,crosscheck_samples:[]};
+ const base=deriveOrbitalDesign(meta,manifest,buffer,omm,adopted),d=deriveOrbitalDesign(meta,manifest,buffer,omm,constrained);
+ assert.equal(d.omm.length,15);assert.deepEqual(d.meta.planes,base.meta.planes,'No new orbital planes may be created');
+ assert.deepEqual(d.meta.satellites.slice(0,10),base.meta.satellites);
+ assert.deepEqual(d.meta.users,meta.users);assert.deepEqual(d.meta.radio,meta.radio);
+ for(const [i,parent]of parents.entries()){
+  const sat=d.meta.satellites[10+i],parentSat=d.meta.satellites[parent];
+  assert.equal(sat.parent_satellite_index,parent);assert.equal(sat.parent_satellite_id,parentSat.id);
+  assert.equal(sat.plane,parentSat.plane);assert.equal(sat.color,parentSat.color);assert.equal(sat.orbit_color,parentSat.orbit_color);
+  for(const key of ['RA_OF_ASC_NODE','INCLINATION','MEAN_MOTION','ECCENTRICITY','ARG_OF_PERICENTER','BSTAR','MEAN_MOTION_DOT','MEAN_MOTION_DDOT','EPOCH'])assert.equal(d.omm[10+i][key],d.omm[parent][key]);
+  assert.notEqual(d.omm[10+i].MEAN_ANOMALY,d.omm[parent].MEAN_ANOMALY);
+ }
+ const badParents=[{}, {parent_satellite_index:10,parent_satellite_id:1001}, {parent_satellite_index:-1,parent_satellite_id:343}, {parent_satellite_index:0,parent_satellite_id:9999}];
+ for(const parent of badParents){const s={...extra[0],...parent};if(!Object.keys(parent).length){delete s.parent_satellite_index;delete s.parent_satellite_id}assert.throws(()=>deriveOrbitalDesign(meta,manifest,buffer,omm,{...constrained,additional_satellites:[s]}),/parent orbit/)}
+ for(const key of ['RA_OF_ASC_NODE','INCLINATION','MEAN_MOTION','ECCENTRICITY','ARG_OF_PERICENTER','BSTAR','MEAN_MOTION_DOT','MEAN_MOTION_DDOT']){
+  const s={...extra[0],omm:{...extra[0].omm,[key]:Number(extra[0].omm[key])+1e-8}};
+  assert.throws(()=>deriveOrbitalDesign(meta,manifest,buffer,omm,{...constrained,additional_satellites:[s]}),/existing parent orbital plane|fixed elements/);
+ }
+ assert.throws(()=>deriveOrbitalDesign(meta,manifest,buffer,omm,{...constrained,additional_orbit_policy:'existing-planes-onyl'}),/Unsupported additional orbit policy/);
+ assert.equal(hash(buffer),manifest.sha256,'Source states remain unchanged');
+});
+
 test('Fifteen-satellite simulation snapshots, fixed replay paths and protected schedules retain correct strides',()=>{
  const d=deriveOrbitalDesign(meta,manifest,buffer,omm,expanded),sim=new ProbabilitySimulation().loadData(d.meta,d.manifest,d.buffer,d.omm),replay=new OrbitPlayback(sim);
  assert.equal(replay.orbits.length,15);assert.equal(replay.duration,6000);

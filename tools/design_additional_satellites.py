@@ -5,11 +5,13 @@ ten packet-greedy beams are frozen at every sample. Added beams maximize newly
 eligible users, then expected packet exchanges, by exact enumeration. Thus an
 added beam cannot take service away from an existing user. A finite RAAN/phase
 grid is searched for shorter worst-user outages; no Monte Carlo design search.
+With --existing-planes-only, every added object copies an adopted parent orbit
+and only its initial mean anomaly is varied; no new orbital plane is created.
 
 Requires NumPy, sgp4, Skyfield and g++ (same environment as the other studies).
 python tools/design_additional_satellites.py \
   --baseline-design data/orbit-design-10-satellites.json \
-  --output-prefix /tmp/falak-added-five
+  --existing-planes-only --output-prefix /tmp/falak-added-five
 """
 from __future__ import annotations
 import argparse, ctypes, hashlib, json, subprocess, tempfile, time
@@ -107,13 +109,17 @@ def score_key(v):
  return (v[1],-v[0],-v[2],-float(np.dot(v[8:13],[.30,.25,.15,.20,.10])))
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--baseline-design',type=Path,default=ROOT/'data/orbit-design.json');ap.add_argument('--output-prefix',required=True,type=Path);ap.add_argument('--grid-deg',type=int,default=20);ap.add_argument('--initial-gap-target-s',type=int,default=5400);ap.add_argument('--comparison-report',type=Path);ap.add_argument('--skip-next-day',action='store_true');args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--baseline-design',type=Path,default=ROOT/'data/orbit-design.json');ap.add_argument('--output-prefix',required=True,type=Path);ap.add_argument('--grid-deg',type=int,default=20);ap.add_argument('--existing-planes-only',action='store_true',help='Keep every added satellite on an existing parent orbital plane; search mean anomaly only');ap.add_argument('--initial-gap-target-s',type=int,default=5400);ap.add_argument('--comparison-report',type=Path);ap.add_argument('--comparison-design-id');ap.add_argument('--skip-next-day',action='store_true');args=ap.parse_args()
  complete_key=lambda v:(max(0,v[13]-args.initial_gap_target_s),)+score_key(v)
  begin=time.time();model=Model();design=json.loads(args.baseline_design.read_text());rows=orbit_rows(model,design)
  if design.get('additional_satellites'):raise ValueError('The baseline must contain exactly the original ten satellites')
  if 360%args.grid_deg:raise ValueError('Grid must divide 360 degrees')
- entries=[(float(r),float(m),26.0)for r in range(0,360,args.grid_deg)for m in range(0,360,args.grid_deg)]
- newrows=[dict(model.rows[0],RA_OF_ASC_NODE=str(r),MEAN_ANOMALY=str(m),INCLINATION=str(i))for r,m,i in entries]
+ if args.existing_planes_only:
+  newrows=[dict(row,MEAN_ANOMALY=str(m),_parent_index=parent)for parent,row in enumerate(rows)for m in range(0,360,args.grid_deg)]
+  entries=[(float(row['RA_OF_ASC_NODE']),float(row['MEAN_ANOMALY']),float(row['INCLINATION']))for row in newrows]
+ else:
+  entries=[(float(r),float(m),26.0)for r in range(0,360,args.grid_deg)for m in range(0,360,args.grid_deg)]
+  newrows=[dict(model.rows[0],RA_OF_ASC_NODE=str(r),MEAN_ANOMALY=str(m),INCLINATION=str(i))for r,m,i in entries]
  with tempfile.TemporaryDirectory(prefix='falak-additional-')as tmp:
   oldAllocator=Allocator(tmp);extra=ExtraAllocator(tmp)
   baseXYZ,baseLinks=trajectories(model,rows,60);base=oldAllocator.score(baseLinks,np.arange(10),details=True)[2][0]
@@ -146,7 +152,10 @@ def main():
    changed=False
    for slot in range(5):
     current=selected[slot];r0=float(current['RA_OF_ASC_NODE']);m0=float(current['MEAN_ANOMALY']);i0=float(current['INCLINATION'])
-    options=[dict(current,RA_OF_ASC_NODE=str((r0+dr)%360),MEAN_ANOMALY=str((m0+dm)%360),INCLINATION=str(inc))for dr in [-10,0,10]for dm in [-10,0,10]for inc in sorted(set([22.,24.,26.,28.,30.,i0]))]
+    if args.existing_planes_only:
+     options=[dict(current,MEAN_ANOMALY=str((m0+dm)%360))for dm in [-10,-5,0,5,10]]
+    else:
+     options=[dict(current,RA_OF_ASC_NODE=str((r0+dr)%360),MEAN_ANOMALY=str((m0+dm)%360),INCLINATION=str(inc))for dr in [-10,0,10]for dm in [-10,0,10]for inc in sorted(set([22.,24.,26.,28.,30.,i0]))]
     catalog=selected+options;lx,ll=trajectories(model,catalog,60);ls,lp=separation_masks(lx,baseXYZ)
     candidates=[list(range(5))]+[list(range(slot))+[5+j]+list(range(slot+1,5))for j in range(len(options))if ls[5+j]and all(lp[5+j,k]for k in range(5)if k!=slot)]
     scores,_=extra.evaluate(ll,base,candidates,ls,lp);proposals+=len(candidates)
@@ -179,20 +188,31 @@ def main():
    validation=dict(day=1,start_s=86400,end_exclusive_s=172800,step_s=10,baseline=summarize(bp,model,10),adopted=summarize(npbest[0],model,10),minimum_separation=separation(np.concatenate([bx,nx]),10),all_user_time_packet_probabilities_non_decreasing=bool(np.all(npbest[0]+1e-12>=bp)))
   sourceOmm=json.loads((ROOT/'data/probability/omm.json').read_text());additional=[]
   for s,(row,(name,arabic,color))in enumerate(zip(selected,NAMES)):
-   omm=dict(sourceOmm[0],OBJECT_NAME='SYNTHETIC '+name,NORAD_CAT_ID=1001+s,RA_OF_ASC_NODE=float(row['RA_OF_ASC_NODE']),MEAN_ANOMALY=float(row['MEAN_ANOMALY']),INCLINATION=float(row['INCLINATION']))
-   additional.append(dict(id=1001+s,name=name,arabic=arabic,color=color,omm=omm))
+   parent=row.get('_parent_index')
+   omm=dict(sourceOmm[parent if parent is not None else 0],OBJECT_NAME='SYNTHETIC '+name,NORAD_CAT_ID=1001+s,RA_OF_ASC_NODE=float(row['RA_OF_ASC_NODE']),MEAN_ANOMALY=float(row['MEAN_ANOMALY']),INCLINATION=float(row['INCLINATION']))
+   item=dict(id=1001+s,name=name,arabic=arabic,color=color,omm=omm)
+   if parent is not None:
+    item.update(parent_satellite_index=parent,parent_satellite_id=model.meta['satellites'][parent]['id'],parent_satellite_name=model.meta['satellites'][parent]['name'])
+    for key in ['RA_OF_ASC_NODE','INCLINATION','ARG_OF_PERICENTER','MEAN_MOTION','ECCENTRICITY','BSTAR','MEAN_MOTION_DOT','MEAN_MOTION_DDOT']:
+     if float(omm[key])!=float(rows[parent][key]):raise AssertionError('Added spacecraft leaves its existing parent orbital elements')
+   additional.append(item)
   times=np.array([0,6000,43200,86400]);jd=2440587.5+model.epoch.timestamp()/86400+times/86400;rotation=model.rotations[times//10]
   fixtures=[]
   for s,row in enumerate(rows+selected):
    positions=model.propagate(row,float(row['MEAN_ANOMALY']),jd,rotation)
    fixtures.extend(dict(time_s=int(t),satellite_index=s,position_ecef_km=p.tolist())for t,p in zip(times,positions))
   output=dict(schema=1,baseline_design_id=design['id'],source_omm_sha256=model.source_hash,baseline_probability_sha256=model.manifest['sha256'],users_sha256=model.users_hash,settings=SETTINGS,additional_satellites=additional,crosscheck_samples=fixtures)
-  report=dict(schema=1,method='Deterministic finite RAAN/phase grid and coordinate refinement with exact extra-beam allocation',concepts=['Bernoulli availability indicator','Expected value','Joint user-time availability'],baseline_design_id=design['id'],source_omm_sha256=model.source_hash,users_sha256=model.users_hash,settings=SETTINGS,grid_deg=args.grid_deg,initial_3h_gap_target_s=args.initial_gap_target_s,rejected_fine_candidates=rejectedFineCandidates,initial_inclination_deg=26,local_inclination_grid_deg=[22,24,26,28,30],local_refinement=refinement,coarse_step_s=60,fine_step_s=10,duration_s=86400,tested_proposals=proposals,selection_trace=trace,selected_angles=[[float(row[k])for k in ['RA_OF_ASC_NODE','MEAN_ANOMALY','INCLINATION']]for row in selected],baseline=before,adopted=after,first_3h=dict(baseline=summarize(fineBase[:1080],model,10),adopted=summarize(adopted[:1080],model,10)),replay_100min=dict(baseline=summarize(fineBase[:600],model,10),adopted=summarize(adopted[:600],model,10)),minimum_separation=separation(np.concatenate([fineBaseXYZ,fineXYZ]),10),all_user_time_packet_probabilities_non_decreasing=True,validation_next_day=validation,elapsed_s=time.time()-begin,limitations=['Synthetic design inputs; not real spacecraft ephemerides or assigned NORAD catalog identifiers.','Best tested finite-grid design, not a global optimum.','Stored samples bound observed intervals; acquisition/switching delay, interference and finite traffic capacity are not modeled.','Minimum separation is sampled, not a collision-avoidance certification.','Added beams preserve existing allocation rather than reallocating the original ten spacecraft.'])
+  if args.existing_planes_only:output['additional_orbit_policy']='existing-planes-only'
+  report=dict(schema=1,method=('Deterministic existing-parent-plane and mean-anomaly search with exact extra-beam allocation'if args.existing_planes_only else 'Deterministic finite RAAN/phase grid and coordinate refinement with exact extra-beam allocation'),existing_planes_only=args.existing_planes_only,parent_satellite_indices=[row.get('_parent_index')for row in selected],concepts=['Bernoulli availability indicator','Expected value','Joint user-time availability'],baseline_design_id=design['id'],source_omm_sha256=model.source_hash,users_sha256=model.users_hash,settings=SETTINGS,grid_deg=args.grid_deg,initial_3h_gap_target_s=args.initial_gap_target_s,rejected_fine_candidates=rejectedFineCandidates,initial_inclination_deg=None if args.existing_planes_only else 26,local_inclination_grid_deg=[]if args.existing_planes_only else [22,24,26,28,30],local_refinement=refinement,coarse_step_s=60,fine_step_s=10,duration_s=86400,tested_proposals=proposals,selection_trace=trace,selected_angles=[[float(row[k])for k in ['RA_OF_ASC_NODE','MEAN_ANOMALY','INCLINATION']]for row in selected],baseline=before,adopted=after,first_3h=dict(baseline=summarize(fineBase[:1080],model,10),adopted=summarize(adopted[:1080],model,10)),replay_100min=dict(baseline=summarize(fineBase[:600],model,10),adopted=summarize(adopted[:600],model,10)),minimum_separation=separation(np.concatenate([fineBaseXYZ,fineXYZ]),10),all_user_time_packet_probabilities_non_decreasing=True,validation_next_day=validation,elapsed_s=time.time()-begin,limitations=['Synthetic design inputs; not real spacecraft ephemerides or assigned NORAD catalog identifiers.','Best tested finite-grid design, not a global optimum.','Stored samples bound observed intervals; acquisition/switching delay, interference and finite traffic capacity are not modeled.','Minimum separation is sampled, not a collision-avoidance certification.','Added beams preserve existing allocation rather than reallocating the original ten spacecraft.'])
+  report['initial_3h_gap_target_met']=report['first_3h']['adopted']['maximum_user_outage_s']<=args.initial_gap_target_s
+  if args.existing_planes_only:
+   report['preserved_orbital_elements']=['RA_OF_ASC_NODE','INCLINATION','ARG_OF_PERICENTER','MEAN_MOTION','ECCENTRICITY','EPOCH','BSTAR','MEAN_MOTION_DOT','MEAN_MOTION_DDOT']
+   report['existing_plane_assignment']=[dict(name=s['name'],parent_satellite_index=s['parent_satellite_index'],parent_satellite_id=s['parent_satellite_id'],parent_satellite_name=s['parent_satellite_name'])for s in additional]
   if args.comparison_report:
    other=json.loads(args.comparison_report.read_text())
    keys=['mean_availability','minimum_user_availability','maximum_user_outage_s','mean_expected_exchange']
    compact=lambda value:{key:value[key]for key in keys}
-   report['alternative_design_comparison']=dict(method='Unconstrained whole-day gap-first local search',selected_angles=other['selected_angles'],full_24h=compact(other['adopted']),first_3h=compact(other['first_3h']['adopted']),next_day=compact(other['validation_next_day']['adopted'])if other.get('validation_next_day')else None,adoption_reason='The balanced search also improves the initial replay and first three hours. Both finite searches improve all user-time probabilities over the same frozen ten-satellite baseline; neither is a global optimum.')
+   report['alternative_design_comparison']=dict(method='Previous fifteen-satellite release with added orbital planes'if args.existing_planes_only else 'Unconstrained whole-day gap-first local search',design_id=args.comparison_design_id,selected_angles=other['selected_angles'],full_24h=compact(other['adopted']),first_3h=compact(other['first_3h']['adopted']),replay_100min=compact(other['replay_100min']['adopted'])if other.get('replay_100min')else None,next_day=compact(other['validation_next_day']['adopted'])if other.get('validation_next_day')else None,adoption_reason='The user requires the five additions to occupy existing orbital planes. Only the added mean anomalies are adjustable; this constraint can worsen whole-day gaps versus the superseded design with new planes. No superiority over the previous fifteen-satellite release is claimed.'if args.existing_planes_only else 'The balanced search also improves the initial replay and first three hours. Both finite searches improve all user-time probabilities over the same frozen ten-satellite baseline; neither is a global optimum.')
   args.output_prefix.parent.mkdir(parents=True,exist_ok=True)
   Path(str(args.output_prefix)+'.design.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
   Path(str(args.output_prefix)+'.report.json').write_text(json.dumps(report,indent=2)+'\n')

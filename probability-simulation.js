@@ -1,7 +1,7 @@
 import {Simulation, ecef, geometry} from './simulation.js?v=fifteen-20261207';
 import {settings, radioFor, link, userGeometry, delivery} from './probability-core.js?v=fifteen-20261207';
 import {json2satrec,sgp4} from './vendor/satellite/satellite.es.js';
-import {deriveOrbitalDesign} from './orbital-design.js?v=fifteen-20261207';
+import {deriveOrbitalDesign} from './orbital-design.js?v=existing-planes-20261207';
 import {createAllocationTimeline} from './allocation-policy.js?v=fifteen-20261207';
 import {decodeAllocationFrame} from './allocation-schedule.js?v=fifteen-20261207';
 
@@ -14,13 +14,14 @@ export function validateScheduleBinding(policy,audit,design,manifest,omm){
  if(policy.design_id!==design.id||audit.design_id!==design.id||policy.active_data_sha256!==audit.active_data_sha256)throw Error('Allocation schedule design identity mismatch');
  if(policy.baseline_probability_sha256!==manifest.baseline_sha256||policy.source_omm_sha256!==manifest.source_omm_sha256)throw Error('Allocation schedule source mismatch');
  if(policy.samples!==manifest.samples||policy.step_s!==manifest.step_s||policy.satellite_count!==omm.length)throw Error('Allocation schedule clock mismatch');
+ if((policy.protected_satellite_count??0)!==(design.protected_satellite_count??0))throw Error('Allocation schedule protected-satellite mismatch');
  const actual={mean_anomaly_deg:omm.map(o=>Number(o.MEAN_ANOMALY)),raan_deg:omm.map(o=>Number(o.RA_OF_ASC_NODE)),inclination_deg:omm.map(o=>Number(o.INCLINATION))};
  if(JSON.stringify(actual)!==JSON.stringify(audit.adopted.active_design_parameters))throw Error('Allocation schedule orbital elements mismatch');
  if(!(manifest.design_crosscheck?.samples>=4*omm.length)||manifest.design_crosscheck.samples_per_satellite?.length!==omm.length||manifest.design_crosscheck.samples_per_satellite.some(n=>n<4)||manifest.design_crosscheck.maximum_position_error_km>.002)throw Error('Allocation schedule requires independent SGP4 position checks');
 }
 export class ProbabilitySimulation extends Simulation{
  async init(){
-  const [metaBytes,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.arrayBuffer()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=fifteen-20261207').then(r=>r.json())]);
+  const [metaBytes,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.arrayBuffer()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=existing-planes-20261207').then(r=>r.json())]);
   const meta=JSON.parse(new TextDecoder().decode(metaBytes));
   const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(buffer.byteLength!==manifest.bytes)throw Error('Incomplete orbital dataset');

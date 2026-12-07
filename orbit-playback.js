@@ -1,6 +1,9 @@
 // Fixed Earth-relative tracks for the ORIGINAL replay interval. These are
 // sampled trajectories, not closed decorative rings or time-zero guide lines.
 // Probability summaries keep the separate propagated 24-hour record.
+// Spacecraft sharing mean orbital elements can have different Earth-fixed
+// tracks when their phases differ. Preserve each recorded track; projecting
+// one spacecraft onto its parent's ECEF line would falsify its ground position.
 export function frameDelta(now, previous) {
   // A queued animation frame can predate the click/visibility event that
   // reset the clock. Long suspended frames must not teleport the scene.

@@ -1,9 +1,9 @@
 import {orbitColor} from './craft-renderer.js';
-import {simulation} from './probability-simulation.js?v=fifteen-20261207';
+import {simulation} from './probability-simulation.js?v=existing-planes-20261207';
 import {ProbabilityDashboard} from './probability-dashboard.js?v=fifteen-20261207';
 import {ContextPanels} from './context-panels.js?v=markov-orbit-20261206';
-import {createScene} from './scene.js?v=recorded-replay-20261206b';
-import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=recorded-replay-20261206b';
+import {createScene} from './scene.js?v=existing-planes-20261207';
+import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=existing-planes-20261207';
 import {createScope} from './scope.js';
 import {UsersViz} from './users-viz.js';
 import {Scenarios} from './scenarios.js?v=probability-20261205';
@@ -79,7 +79,7 @@ function bind(){
  $('navDashboard').onclick=()=>{page('dashboard');activeNav('navDashboard');window.scrollTo({top:0,behavior:'smooth'})};$('navScenarios').onclick=()=>{page('scenarios');activeNav('navScenarios');window.scrollTo({top:0})};document.querySelector('.wordmark').onclick=e=>{e.preventDefault();page('dashboard');scene.home()};
  $('satSelect').onchange=e=>run(()=>chooseSat(+e.target.value));$('prevSat').onclick=()=>run(()=>chooseSat(state.sat-1));$('nextSat').onclick=()=>run(()=>chooseSat(state.sat+1));
  $('regionSelect').onchange=e=>run(()=>chooseRegion(+e.target.value));$('userSelect').onchange=e=>run(()=>chooseUser(+e.target.value,false));$('userDetails').onclick=()=>insights?.open('users');$('closeUser').onclick=()=>$('selectedPanel').hidden=true;
- $('focusSaudi').onclick=()=>scene.home();$('focusRegion').onclick=()=>scene.region(state.region);$('focusSat').onclick=()=>scene.satellite(state.sat);
+ $('focusSaudi').onclick=()=>scene.home();$('focusRegion').onclick=()=>scene.region(state.region);$('focusSat').onclick=()=>{stop();scene.satellite(state.sat)};
  $('play').onclick=()=>{if(state.time>=orbitPlayback.duration)setTime(0);state.play=!state.play;last=performance.now();playback()};
  $('reset').onclick=()=>run(()=>{stop();setTime(0)});$('stepBack').onclick=()=>run(()=>{stop();setTime(state.time-meta.step_s)});$('stepForward').onclick=()=>run(()=>{stop();setTime(state.time+meta.step_s)});
  $('timeline').oninput=e=>{const value=Number(e.target.value);run(()=>{stop();setTime(value)})};$('speed').onchange=e=>{state.speed=Number(e.target.value);last=performance.now();playback()};

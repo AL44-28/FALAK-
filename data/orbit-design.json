@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "id": "fifteen-satellite-extension-20261207",
+  "id": "fifteen-existing-planes-20261207",
   "enabled": true,
   "baseline_source_omm_sha256": "fb51886726ea602113ba191c2f1bac11c554635a13e68780a909d70cf64248e3",
   "baseline_probability_sha256": "b477a6a0a970a8fc4a7fee5c3250a1480bbcbaa8b29ffab0ea77e6acf619d940",
@@ -407,184 +407,184 @@
       "time_s": 0,
       "satellite_index": 10,
       "position_ecef_km": [
-        -4867.657019326472,
-        4802.562842344926,
-        1514.6004192531473
+        -6464.877798863291,
+        534.57567137096,
+        -2651.508791521369
       ]
     },
     {
       "time_s": 6000,
       "satellite_index": 10,
       "position_ecef_km": [
-        -3377.9515455936235,
-        5804.189296055867,
-        1986.2065710737086
+        -6042.747063049388,
+        2054.2166707138913,
+        -2894.6033836309366
       ]
     },
     {
       "time_s": 43200,
       "satellite_index": 10,
       "position_ecef_km": [
-        -1677.7156245130213,
-        6801.471651553071,
-        46.38678318183174
+        -5329.416239869843,
+        4292.973992759788,
+        1490.2533852891124
       ]
     },
     {
       "time_s": 86400,
       "satellite_index": 10,
       "position_ecef_km": [
-        2101.26548614985,
-        6489.188305893024,
-        -1604.4386084707262
+        -2355.0159423251744,
+        6597.321205705952,
+        75.70787842887259
       ]
     },
     {
       "time_s": 0,
       "satellite_index": 11,
       "position_ecef_km": [
-        -6098.394574159774,
-        65.13046386761584,
-        -3453.8161353196006
+        -6442.8699160342985,
+        2267.1827993675174,
+        1549.6990997814776
       ]
     },
     {
       "time_s": 6000,
       "satellite_index": 11,
       "position_ecef_km": [
-        -6005.068768413259,
-        1504.325706808469,
-        -3286.053045989448
+        -5683.689785782558,
+        3962.3557081935933,
+        1027.9493049463351
       ]
     },
     {
       "time_s": 43200,
       "satellite_index": 11,
       "position_ecef_km": [
-        -4770.1131361339285,
-        3958.6048112347803,
-        3255.73247627462
+        -3837.0746963867905,
+        5213.81338164965,
+        -2684.0530590679064
       ]
     },
     {
       "time_s": 86400,
       "satellite_index": 11,
       "position_ecef_km": [
-        -1702.9484627690265,
-        6454.638873233934,
-        -2132.619061756259
+        78.35279114876903,
+        6293.857843183275,
+        3066.6594250017392
       ]
     },
     {
       "time_s": 0,
       "satellite_index": 12,
       "position_ecef_km": [
-        5618.675259220989,
-        3205.256538268529,
-        2680.575326330459
+        6493.913990001901,
+        -2628.093172078724,
+        -23.810284120389763
       ]
     },
     {
       "time_s": 6000,
       "satellite_index": 12,
       "position_ecef_km": [
-        6317.0311896465155,
-        1762.6609250487072,
-        2453.8254884960966
+        5509.411607315327,
+        -4289.860680269514,
+        559.3226760564382
       ]
     },
     {
       "time_s": 43200,
       "satellite_index": 12,
       "position_ecef_km": [
-        6375.673321916685,
-        -789.1575560224258,
-        -2799.6497692048133
+        4048.7381825501307,
+        -5484.59837705767,
+        1605.8516524037639
       ]
     },
     {
       "time_s": 86400,
       "satellite_index": 12,
       "position_ecef_km": [
-        4892.971158867068,
-        -4525.61215272839,
-        2148.6000395404158
+        231.72744647862646,
+        -6441.931848032083,
+        -2749.5866382057975
       ]
     },
     {
       "time_s": 0,
       "satellite_index": 13,
       "position_ecef_km": [
-        1435.1294127432732,
-        5932.550441777723,
-        -3445.099514770122
+        5627.189596169283,
+        -3884.607862799243,
+        1515.675831690924
       ]
     },
     {
       "time_s": 6000,
       "satellite_index": 13,
       "position_ecef_km": [
-        2739.1002907854645,
-        5417.835927488024,
-        -3502.617678131697
+        4333.795037143308,
+        -5129.505355513284,
+        1987.606629618692
       ]
     },
     {
       "time_s": 43200,
       "satellite_index": 13,
       "position_ecef_km": [
-        5036.6107899669505,
-        4099.1124907540525,
-        2620.4917051420343
+        2833.109922442405,
+        -6406.890037809277,
+        46.55945692553038
       ]
     },
     {
       "time_s": 86400,
       "satellite_index": 13,
       "position_ecef_km": [
-        6883.303447517025,
-        778.4973506944657,
-        -1054.2775123552744
+        -942.4179379358061,
+        -6755.170266795714,
+        -1605.8233646034819
       ]
     },
     {
       "time_s": 0,
       "satellite_index": 14,
       "position_ecef_km": [
-        3717.1981571330125,
-        5938.3919005261705,
-        -28.86835682394303
+        -6936.213247422858,
+        -982.8414869348635,
+        17.387993619570572
       ]
     },
     {
       "time_s": 6000,
       "satellite_index": 14,
       "position_ecef_km": [
-        5206.931004007624,
-        4644.918294180545,
-        620.8381168707215
+        -6920.038469254786,
+        943.241536542529,
+        -555.8681550309507
       ]
     },
     {
       "time_s": 43200,
       "satellite_index": 14,
       "position_ecef_km": [
-        6031.6108853811365,
-        3056.4884909865464,
-        1824.8063113807943
+        -6250.559609781361,
+        2744.818475673809,
+        -1579.6437287962622
       ]
     },
     {
       "time_s": 86400,
       "satellite_index": 14,
       "position_ecef_km": [
-        6221.711612463763,
-        -864.232048774498,
-        -3108.6597190545026
+        -3435.687360464556,
+        5474.169460416922,
+        2694.4846432758754
       ]
     }
   ],
-  "method": "Deterministic finite angular search, Bernoulli availability and expected packet delivery",
+  "method": "Deterministic phasing on existing orbital planes, Bernoulli availability and expected packet delivery",
   "constraints": {
     "fixed_satellite_count": 15,
     "fixed_mean_motion_rev_day": [
@@ -644,6 +644,8 @@
     },
     "minimum_sampled_separation_km": 500,
     "preserved_original_satellites": 10,
+    "preserved_existing_plane_count": 10,
+    "new_orbital_planes": 0,
     "first_3h_search_gap_target_s": 5400
   },
   "limitations": [
@@ -652,7 +654,9 @@
     "Stored samples bound observed intervals; acquisition/switching delay, interference and finite traffic capacity are not modeled.",
     "Minimum separation is sampled, not a collision-avoidance certification.",
     "Added beams preserve existing allocation rather than reallocating the original ten spacecraft.",
-    "The 95% availability target is not achieved; no unavailable times or users were removed."
+    "Existing-plane phasing cannot remove the long whole-day visibility gaps of the original clustered planes.",
+    "The earlier new-plane design is superseded by explicit user constraint; its whole-day gap reduction is not retained.",
+    "The 95% availability target is not achieved."
   ],
   "allocation_policy_file": "data/allocation-schedule.json",
   "audit_file": "data/connectivity-improvement.json",
@@ -670,22 +674,23 @@
     "tau": 20,
     "seed": 2026
   },
+  "additional_orbit_policy": "existing-planes-only",
   "additional_satellites": [
     {
       "id": 1001,
       "name": "Badr",
       "arabic": "بدر",
-      "color": "#B8EF8C",
+      "color": "#74ACFF",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Badr",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-07,
-        "INCLINATION": 26.0,
-        "RA_OF_ASC_NODE": 220.0,
+        "INCLINATION": 26.02,
+        "RA_OF_ASC_NODE": 50.0,
         "ARG_OF_PERICENTER": 0.0,
-        "MEAN_ANOMALY": 220.0,
+        "MEAN_ANOMALY": 70.0,
         "EPHEMERIS_TYPE": 0.0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1001,
@@ -694,23 +699,26 @@
         "BSTAR": 0.0,
         "MEAN_MOTION_DOT": 0.0,
         "MEAN_MOTION_DDOT": 0.0
-      }
+      },
+      "parent_satellite_index": 6,
+      "parent_satellite_id": 411,
+      "parent_satellite_name": "Shihab"
     },
     {
       "id": 1002,
       "name": "Hilal",
       "arabic": "هلال",
-      "color": "#7DC8FF",
+      "color": "#d4a6ed",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Hilal",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-07,
-        "INCLINATION": 30.0,
-        "RA_OF_ASC_NODE": 10.0,
+        "INCLINATION": 26.0,
+        "RA_OF_ASC_NODE": 120.0,
         "ARG_OF_PERICENTER": 0.0,
-        "MEAN_ANOMALY": 110.0,
+        "MEAN_ANOMALY": 340.0,
         "EPHEMERIS_TYPE": 0.0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1002,
@@ -719,23 +727,26 @@
         "BSTAR": 0.0,
         "MEAN_MOTION_DOT": 0.0,
         "MEAN_MOTION_DDOT": 0.0
-      }
+      },
+      "parent_satellite_index": 3,
+      "parent_satellite_id": 377,
+      "parent_satellite_name": "Jawza"
     },
     {
       "id": 1003,
       "name": "Najm",
       "arabic": "نجم",
-      "color": "#FFD76E",
+      "color": "#ef8354",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Najm",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-07,
-        "INCLINATION": 24.0,
-        "RA_OF_ASC_NODE": 30.0,
+        "INCLINATION": 26.5,
+        "RA_OF_ASC_NODE": 90.0,
         "ARG_OF_PERICENTER": 0.0,
-        "MEAN_ANOMALY": 300.0,
+        "MEAN_ANOMALY": 190.0,
         "EPHEMERIS_TYPE": 0.0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1003,
@@ -744,23 +755,26 @@
         "BSTAR": 0.0,
         "MEAN_MOTION_DOT": 0.0,
         "MEAN_MOTION_DDOT": 0.0
-      }
+      },
+      "parent_satellite_index": 5,
+      "parent_satellite_id": 410,
+      "parent_satellite_name": "Barq"
     },
     {
       "id": 1004,
       "name": "Saqr",
       "arabic": "صقر",
-      "color": "#FF9A76",
+      "color": "#74ACFF",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Saqr",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-07,
-        "INCLINATION": 30.0,
-        "RA_OF_ASC_NODE": 290.0,
+        "INCLINATION": 26.02,
+        "RA_OF_ASC_NODE": 50.0,
         "ARG_OF_PERICENTER": 0.0,
-        "MEAN_ANOMALY": 90.0,
+        "MEAN_ANOMALY": 220.0,
         "EPHEMERIS_TYPE": 0.0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1004,
@@ -769,23 +783,26 @@
         "BSTAR": 0.0,
         "MEAN_MOTION_DOT": 0.0,
         "MEAN_MOTION_DDOT": 0.0
-      }
+      },
+      "parent_satellite_index": 6,
+      "parent_satellite_id": 411,
+      "parent_satellite_name": "Shihab"
     },
     {
       "id": 1005,
       "name": "Sama",
       "arabic": "سماء",
-      "color": "#B9A7FF",
+      "color": "#d4a6ed",
       "omm": {
         "OBJECT_NAME": "SYNTHETIC Sama",
         "OBJECT_ID": "",
         "EPOCH": "2000-01-01T00:00:00.000000",
         "MEAN_MOTION": 14.8,
         "ECCENTRICITY": 1e-07,
-        "INCLINATION": 30.0,
-        "RA_OF_ASC_NODE": 170.0,
+        "INCLINATION": 26.0,
+        "RA_OF_ASC_NODE": 120.0,
         "ARG_OF_PERICENTER": 0.0,
-        "MEAN_ANOMALY": 190.0,
+        "MEAN_ANOMALY": 10.0,
         "EPHEMERIS_TYPE": 0.0,
         "CLASSIFICATION_TYPE": "U",
         "NORAD_CAT_ID": 1005,
@@ -794,7 +811,10 @@
         "BSTAR": 0.0,
         "MEAN_MOTION_DOT": 0.0,
         "MEAN_MOTION_DDOT": 0.0
-      }
+      },
+      "parent_satellite_index": 3,
+      "parent_satellite_id": 377,
+      "parent_satellite_name": "Jawza"
     }
   ],
   "protected_satellite_count": 10

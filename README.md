@@ -3,13 +3,14 @@
 D2D LEO mission simulation and probability experiments. The published application runs entirely in the browser: **https://al44-28.github.io/FALAK-/**.
 
 - Fifteen synthetic spacecraft, five regions and the same 100 clustered users.
-- Ten preserved adopted trajectories plus five added spacecraft, propagated for 24 hours with eight 3-hour summaries.
+- Ten preserved adopted orbital planes; five additions share existing parent planes with new initial phases. All trajectories are propagated for 24 hours with eight 3-hour summaries.
+- Fixed recorded Earth-relative tracks and a stationary playback camera; Focus adjusts the view once.
 - Compact user map with an expandable view; one analysis at a time.
 - Paired SNR PDF/CDF, conditional three-satellite backup, Weibull threshold-crossing estimates, SNR/ACF and binomial packet delivery.
 - Part 2A receiver experiment: random input, ideal LTI low-pass filter, PSD, correlation and power.
 - Four Python notebooks, browser-local Save, import/export and plots; Python loads only when Run is pressed.
 
-[Five added satellites: OMM inputs, method and measured results](docs/FIFTEEN_SATELLITES.md). The additions reduce long gaps; the 95% availability target is not met.
+[Five satellites on existing planes: OMM inputs, method and measured results](docs/FIFTEEN_SATELLITES.md). The current design improves the original ten-satellite system. It has longer full-day gaps than the superseded design with new planes; the 95% availability target remains unmet.
 
 ## Validation
 
