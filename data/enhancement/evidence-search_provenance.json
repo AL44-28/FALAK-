@@ -1,0 +1,1004 @@
+{
+  "method": "Deterministic local coordinate search; no random proposals",
+  "model": {
+    "earth_radius_km": 6371.0,
+    "altitude_km": 1950.0,
+    "inclination_deg": 33,
+    "mu_km3_s2": 398600.4418,
+    "earth_rotation_rad_s": 7.2921159e-05,
+    "elevation_min_deg": 10
+  },
+  "seed": {
+    "source_inclination_deg": 26,
+    "source_raan_deg": [
+      64,
+      165,
+      124,
+      214,
+      248,
+      167,
+      259,
+      94,
+      59,
+      320,
+      30,
+      348,
+      353,
+      260,
+      205
+    ],
+    "source_phase_deg": [
+      7,
+      119,
+      205,
+      332,
+      230,
+      65,
+      119,
+      290,
+      70,
+      15,
+      150,
+      294,
+      240,
+      175,
+      288
+    ],
+    "starting_phase_deg": [
+      7,
+      124,
+      205,
+      342,
+      215,
+      70,
+      109,
+      290,
+      70,
+      15,
+      150,
+      299,
+      235,
+      160,
+      298
+    ],
+    "provenance": "Captured result of deterministic phase-only screen at 33 degrees; phase offsets -45..45 degrees in 5-degree steps, six coordinate sweeps, days24..30 at180seconds, 48 sampled Saudi/user locations."
+  },
+  "screening": {
+    "day_start": 24,
+    "day_end_exclusive": 31,
+    "sample_seconds": 60,
+    "users": 100,
+    "territory_points": 246,
+    "score": [
+      0,
+      9,
+      96
+    ],
+    "user_availability": 1.0,
+    "worst_territory_availability": 0.9991071428571429
+  },
+  "stages": [
+    {
+      "name": "coarse",
+      "moves_deg": [
+        -10,
+        -5,
+        -2,
+        2,
+        5,
+        10
+      ],
+      "sweep_limit": 5,
+      "initial_score": [
+        512,
+        105,
+        4079
+      ],
+      "final_score": [
+        0,
+        12,
+        259
+      ],
+      "evaluations": 900,
+      "accepted_moves": [
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Suhail",
+          "delta": 2,
+          "score": [
+            458,
+            108,
+            3897
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Thurayya",
+          "delta": -2,
+          "score": [
+            438,
+            106,
+            3868
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Shira",
+          "delta": 10,
+          "score": [
+            438,
+            97,
+            3814
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Nasr",
+          "delta": -2,
+          "score": [
+            401,
+            97,
+            4114
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Barq",
+          "delta": 10,
+          "score": [
+            356,
+            103,
+            4253
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Afaq",
+          "delta": 2,
+          "score": [
+            326,
+            102,
+            4165
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Saraj",
+          "delta": -5,
+          "score": [
+            326,
+            102,
+            4128
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Badr",
+          "delta": -2,
+          "score": [
+            275,
+            107,
+            3820
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Hilal",
+          "delta": -10,
+          "score": [
+            55,
+            93,
+            2138
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Najm",
+          "delta": -2,
+          "score": [
+            55,
+            90,
+            2037
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Saqr",
+          "delta": -2,
+          "score": [
+            55,
+            89,
+            2027
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Thurayya",
+          "delta": 5,
+          "score": [
+            55,
+            77,
+            1829
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Jawza",
+          "delta": 2,
+          "score": [
+            55,
+            73,
+            1654
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Nasr",
+          "delta": 2,
+          "score": [
+            52,
+            72,
+            1558
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Barq",
+          "delta": -2,
+          "score": [
+            32,
+            71,
+            1466
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Afaq",
+          "delta": 2,
+          "score": [
+            32,
+            69,
+            1336
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Saraj",
+          "delta": -5,
+          "score": [
+            32,
+            66,
+            1363
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Hilal",
+          "delta": -2,
+          "score": [
+            32,
+            66,
+            1329
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Najm",
+          "delta": -5,
+          "score": [
+            12,
+            62,
+            1071
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Saqr",
+          "delta": -2,
+          "score": [
+            12,
+            62,
+            1062
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Thurayya",
+          "delta": -2,
+          "score": [
+            12,
+            60,
+            1068
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Shira",
+          "delta": -2,
+          "score": [
+            12,
+            59,
+            1083
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Barq",
+          "delta": -2,
+          "score": [
+            12,
+            55,
+            1120
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Shihab",
+          "delta": -2,
+          "score": [
+            12,
+            55,
+            1106
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Afaq",
+          "delta": -2,
+          "score": [
+            12,
+            54,
+            1024
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Badr",
+          "delta": -2,
+          "score": [
+            12,
+            52,
+            1015
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Hilal",
+          "delta": -2,
+          "score": [
+            12,
+            51,
+            1003
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Sama",
+          "delta": 2,
+          "score": [
+            12,
+            49,
+            932
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "phase",
+          "satellite": "Shira",
+          "delta": 2,
+          "score": [
+            12,
+            48,
+            925
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "phase",
+          "satellite": "Shihab",
+          "delta": -5,
+          "score": [
+            12,
+            42,
+            844
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "phase",
+          "satellite": "Afaq",
+          "delta": 2,
+          "score": [
+            12,
+            42,
+            744
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "phase",
+          "satellite": "Madar",
+          "delta": -2,
+          "score": [
+            0,
+            45,
+            756
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "phase",
+          "satellite": "Badr",
+          "delta": -2,
+          "score": [
+            0,
+            43,
+            707
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "phase",
+          "satellite": "Saqr",
+          "delta": -5,
+          "score": [
+            0,
+            42,
+            679
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "raan",
+          "satellite": "Thurayya",
+          "delta": -5,
+          "score": [
+            0,
+            39,
+            669
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "raan",
+          "satellite": "Shira",
+          "delta": -2,
+          "score": [
+            0,
+            36,
+            602
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "raan",
+          "satellite": "Jawza",
+          "delta": -2,
+          "score": [
+            0,
+            35,
+            562
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "raan",
+          "satellite": "Nasr",
+          "delta": -2,
+          "score": [
+            0,
+            35,
+            555
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "raan",
+          "satellite": "Shihab",
+          "delta": 2,
+          "score": [
+            0,
+            34,
+            565
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "raan",
+          "satellite": "Afaq",
+          "delta": -2,
+          "score": [
+            0,
+            26,
+            540
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "raan",
+          "satellite": "Najm",
+          "delta": -2,
+          "score": [
+            0,
+            25,
+            528
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "phase",
+          "satellite": "Thurayya",
+          "delta": 2,
+          "score": [
+            0,
+            24,
+            433
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "phase",
+          "satellite": "Jawza",
+          "delta": 2,
+          "score": [
+            0,
+            23,
+            421
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "phase",
+          "satellite": "Barq",
+          "delta": 2,
+          "score": [
+            0,
+            23,
+            377
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "phase",
+          "satellite": "Shihab",
+          "delta": -2,
+          "score": [
+            0,
+            22,
+            382
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "phase",
+          "satellite": "Saraj",
+          "delta": -2,
+          "score": [
+            0,
+            22,
+            349
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "phase",
+          "satellite": "Hilal",
+          "delta": -2,
+          "score": [
+            0,
+            22,
+            329
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "phase",
+          "satellite": "Saqr",
+          "delta": 2,
+          "score": [
+            0,
+            21,
+            330
+          ]
+        },
+        {
+          "sweep": 3,
+          "dimension": "raan",
+          "satellite": "Barq",
+          "delta": -2,
+          "score": [
+            0,
+            19,
+            328
+          ]
+        },
+        {
+          "sweep": 3,
+          "dimension": "raan",
+          "satellite": "Shihab",
+          "delta": 2,
+          "score": [
+            0,
+            17,
+            269
+          ]
+        },
+        {
+          "sweep": 3,
+          "dimension": "raan",
+          "satellite": "Hilal",
+          "delta": 2,
+          "score": [
+            0,
+            17,
+            257
+          ]
+        },
+        {
+          "sweep": 3,
+          "dimension": "phase",
+          "satellite": "Shihab",
+          "delta": -2,
+          "score": [
+            0,
+            16,
+            267
+          ]
+        },
+        {
+          "sweep": 3,
+          "dimension": "phase",
+          "satellite": "Saraj",
+          "delta": -2,
+          "score": [
+            0,
+            16,
+            233
+          ]
+        },
+        {
+          "sweep": 3,
+          "dimension": "phase",
+          "satellite": "Hilal",
+          "delta": -2,
+          "score": [
+            0,
+            16,
+            215
+          ]
+        },
+        {
+          "sweep": 3,
+          "dimension": "phase",
+          "satellite": "Saqr",
+          "delta": -2,
+          "score": [
+            0,
+            15,
+            214
+          ]
+        },
+        {
+          "sweep": 4,
+          "dimension": "raan",
+          "satellite": "Shihab",
+          "delta": 2,
+          "score": [
+            0,
+            14,
+            165
+          ]
+        },
+        {
+          "sweep": 4,
+          "dimension": "phase",
+          "satellite": "Suhail",
+          "delta": -2,
+          "score": [
+            0,
+            13,
+            247
+          ]
+        },
+        {
+          "sweep": 4,
+          "dimension": "phase",
+          "satellite": "Thurayya",
+          "delta": 2,
+          "score": [
+            0,
+            13,
+            240
+          ]
+        },
+        {
+          "sweep": 4,
+          "dimension": "phase",
+          "satellite": "Shihab",
+          "delta": -2,
+          "score": [
+            0,
+            13,
+            235
+          ]
+        },
+        {
+          "sweep": 4,
+          "dimension": "phase",
+          "satellite": "Sama",
+          "delta": -2,
+          "score": [
+            0,
+            12,
+            259
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fine",
+      "moves_deg": [
+        -5,
+        -2,
+        -1,
+        1,
+        2,
+        5
+      ],
+      "sweep_limit": 20,
+      "initial_score": [
+        0,
+        12,
+        259
+      ],
+      "final_score": [
+        0,
+        9,
+        96
+      ],
+      "evaluations": 720,
+      "accepted_moves": [
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Thurayya",
+          "delta": -2,
+          "score": [
+            0,
+            12,
+            250
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Shihab",
+          "delta": 2,
+          "score": [
+            0,
+            11,
+            241
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "raan",
+          "satellite": "Madar",
+          "delta": -1,
+          "score": [
+            0,
+            11,
+            199
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Thurayya",
+          "delta": 1,
+          "score": [
+            0,
+            11,
+            197
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Shihab",
+          "delta": -2,
+          "score": [
+            0,
+            10,
+            192
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Najm",
+          "delta": -1,
+          "score": [
+            0,
+            10,
+            182
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Saqr",
+          "delta": 1,
+          "score": [
+            0,
+            10,
+            179
+          ]
+        },
+        {
+          "sweep": 0,
+          "dimension": "phase",
+          "satellite": "Sama",
+          "delta": 1,
+          "score": [
+            0,
+            10,
+            165
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Thurayya",
+          "delta": -2,
+          "score": [
+            0,
+            10,
+            161
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Shihab",
+          "delta": 1,
+          "score": [
+            0,
+            10,
+            156
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Afaq",
+          "delta": -1,
+          "score": [
+            0,
+            10,
+            155
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "raan",
+          "satellite": "Sama",
+          "delta": 1,
+          "score": [
+            0,
+            10,
+            151
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "phase",
+          "satellite": "Suhail",
+          "delta": 2,
+          "score": [
+            0,
+            10,
+            144
+          ]
+        },
+        {
+          "sweep": 1,
+          "dimension": "phase",
+          "satellite": "Madar",
+          "delta": 1,
+          "score": [
+            0,
+            9,
+            109
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "raan",
+          "satellite": "Nasr",
+          "delta": -1,
+          "score": [
+            0,
+            9,
+            103
+          ]
+        },
+        {
+          "sweep": 2,
+          "dimension": "raan",
+          "satellite": "Afaq",
+          "delta": 1,
+          "score": [
+            0,
+            9,
+            96
+          ]
+        }
+      ]
+    }
+  ],
+  "raan_deg": [
+    66.0,
+    152.0,
+    130.0,
+    212.0,
+    243.0,
+    173.0,
+    266.0,
+    92.0,
+    58.0,
+    315.0,
+    26.0,
+    338.0,
+    349.0,
+    258.0,
+    208.0
+  ],
+  "phase_deg": [
+    7.0,
+    134.0,
+    207.0,
+    346.0,
+    217.0,
+    70.0,
+    96.0,
+    294.0,
+    69.0,
+    6.0,
+    148.0,
+    293.0,
+    229.0,
+    154.0,
+    297.0
+  ],
+  "candidate_sha256": "719d72c414ad2704e11a17854cf92b68222bc1fed9f450bcf0094c576e3fcaae",
+  "limitations": "Screening is sampled geometry only. Independently validate the full 0.25-degree territory grid, boundary, all users at15seconds, and held-outday31. No continuous-time, RF-capacity, or collision-avoidance guarantee."
+}

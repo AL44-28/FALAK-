@@ -180,92 +180,124 @@
     "sha256": "ac2b2bbcc4f6064cb2141af50c8c9bbe2b0d36d995c5ceffef7f3b41b8cce897"
   },
   "data/enhancement/README.md": {
-    "bytes": 3489,
-    "sha256": "4af30bac52e465927cf252c722ec86f08b80ea2282aaa5077330a75ba0f067fc"
+    "bytes": 2093,
+    "sha256": "e00c1ac2b8c5da60e67964c974adc010447320845fc777a76c71f8878506227d"
+  },
+  "data/enhancement/country-validation.json": {
+    "bytes": 3207,
+    "sha256": "8a53b2c81c552c1ebc84126d8233ab904c58ae0c70993a924e5689bbe5c11601"
   },
   "data/enhancement/daily_metrics.csv": {
-    "bytes": 180816,
-    "sha256": "b59ccf7b7676437b98bcc66a98a1fe3f2e0af6e379ab9c701642f26e2e3fe9cf"
+    "bytes": 176920,
+    "sha256": "e35c0e9e55595200b36546bedd061d2c04bca82cda0b8f3bda268894a04811ad"
   },
-  "data/enhancement/day-1.analysis.json.gz": {
-    "bytes": 997913,
-    "sha256": "658f19202b13bddbf50e1885c60bd0e0b4653d1cbe12052f440d59b09d3c0926"
+  "data/enhancement/day-1.falak-saudi-33-20261207.analysis.json.gz": {
+    "bytes": 1013125,
+    "sha256": "8a5116c06347c55e8bed5c031fa00c1b2e982fc5dcd74cec9c3e322125fa8e60"
   },
-  "data/enhancement/day-1.positions.f32.gz": {
-    "bytes": 935600,
-    "sha256": "c08599a891f4f4c2ab37b282118916f17445178bc15b4b17476c1f3ad846b635"
+  "data/enhancement/day-1.falak-saudi-33-20261207.positions.f32.gz": {
+    "bytes": 944698,
+    "sha256": "e056ad166cce74bc634b7e90be48a905a6afe1023280c83295e04e9090720583"
   },
-  "data/enhancement/day-2.analysis.json.gz": {
-    "bytes": 1021548,
-    "sha256": "ec08b30af2dbffebe2e46396bb8651bf98b44f8bee3146171a1733f776d919a0"
+  "data/enhancement/day-2.falak-saudi-33-20261207.analysis.json.gz": {
+    "bytes": 1042144,
+    "sha256": "3b437ee7e1af3e86a6b49b8cca576af9dbb21ca0aced6327fb06de1ef92e1c8d"
   },
-  "data/enhancement/day-2.positions.f32.gz": {
-    "bytes": 935640,
-    "sha256": "559f261d77c5fe22885326f1dc6d64dacbcaa21fe402b112d30b6b0a7b2b7fa5"
+  "data/enhancement/day-2.falak-saudi-33-20261207.positions.f32.gz": {
+    "bytes": 944676,
+    "sha256": "7b338bdf82628f35653bd6c228f0a511bb04dd00e8c23eaee9f46714b59cdae8"
   },
-  "data/enhancement/day-3.analysis.json.gz": {
-    "bytes": 991129,
-    "sha256": "3dba717488aa1a79ac1261ccfe6a855a036e5588c52217d65aa67a26002a18eb"
+  "data/enhancement/day-3.falak-saudi-33-20261207.analysis.json.gz": {
+    "bytes": 1003201,
+    "sha256": "57214c32308fcce81221fdca579f44e4008427557639ca15910669ed1bb5c243"
   },
-  "data/enhancement/day-3.positions.f32.gz": {
-    "bytes": 935735,
-    "sha256": "d4c49e9bf50aa9ab8434e656a39785afdb443e555759c6c5cacb15b4ea25d609"
+  "data/enhancement/day-3.falak-saudi-33-20261207.positions.f32.gz": {
+    "bytes": 944603,
+    "sha256": "e1bae2e78c0378e68db0a2075f7c858ff769b10654e785801875c21704b087e9"
   },
-  "data/enhancement/day-4.analysis.json.gz": {
-    "bytes": 999639,
-    "sha256": "eb91ac56cfaa19c7ed503a1234af6336c41260d1c14e37e269ae444d82a9c57b"
+  "data/enhancement/day-4.falak-saudi-33-20261207.analysis.json.gz": {
+    "bytes": 1019716,
+    "sha256": "cfe273b6f111b8970daf6509ac7c217f5581bafce8df3dfa095c763a7455e880"
   },
-  "data/enhancement/day-4.positions.f32.gz": {
-    "bytes": 935343,
-    "sha256": "bac4a4a2c57dbd8668ad2043df7bb2a058026fa6e236842f44ecb8064f68028f"
+  "data/enhancement/day-4.falak-saudi-33-20261207.positions.f32.gz": {
+    "bytes": 944813,
+    "sha256": "70f2b9d734bf365464cda706f013df5803fa765067522a56bd965f611db89cad"
   },
-  "data/enhancement/day-5.analysis.json.gz": {
-    "bytes": 994863,
-    "sha256": "0f79e91ba586ef2cbecea196f726033343ce0173804a4a2dbb34369bc8a948be"
+  "data/enhancement/day-5.falak-saudi-33-20261207.analysis.json.gz": {
+    "bytes": 1019341,
+    "sha256": "d5723d1817234cd65b41c4e2caeed77cba657623f741b1c8c56755b4b8e95db4"
   },
-  "data/enhancement/day-5.positions.f32.gz": {
-    "bytes": 935681,
-    "sha256": "9a56ea51ed1076447bc36ee75d2a553ee0e0639e7a57b42bbcc09a1a6a6796ca"
+  "data/enhancement/day-5.falak-saudi-33-20261207.positions.f32.gz": {
+    "bytes": 944768,
+    "sha256": "a39a7505d554b4eae51ca69a3722869ddfca9d276eea75f64709129cc879596b"
   },
-  "data/enhancement/day-6.analysis.json.gz": {
-    "bytes": 998625,
-    "sha256": "8b25bb06b1ef44235d18c57b1f60f7e2a312b36235f1f378194afc23277f4460"
+  "data/enhancement/day-6.falak-saudi-33-20261207.analysis.json.gz": {
+    "bytes": 1017121,
+    "sha256": "245c257d02deb141e5e4b87ebda9fd3c71f80edceb0e705a993d9261b3783531"
   },
-  "data/enhancement/day-6.positions.f32.gz": {
-    "bytes": 935677,
-    "sha256": "3752d982046c7fdac24755683a43b9961da331849e726452be6f5c6527240955"
+  "data/enhancement/day-6.falak-saudi-33-20261207.positions.f32.gz": {
+    "bytes": 944613,
+    "sha256": "2610a23b68f97f88c0002d8231a8113e474c62dff7f7b1591ff29f1229a73af2"
   },
-  "data/enhancement/day-7.analysis.json.gz": {
-    "bytes": 1009751,
-    "sha256": "1302067da19248748eb32b54c7f1ede7d505ba2d7137db85057f0c956f80ae80"
+  "data/enhancement/day-7.falak-saudi-33-20261207.analysis.json.gz": {
+    "bytes": 1026217,
+    "sha256": "8d80c7871b95425bb19c806539ef2ee110fec5ab1d353c0eaf6a6867297d2915"
   },
-  "data/enhancement/day-7.positions.f32.gz": {
-    "bytes": 935522,
-    "sha256": "d0a1845d468a85030658c6629e50efb1bd4a2b1199544eec0341a361511c121e"
+  "data/enhancement/day-7.falak-saudi-33-20261207.positions.f32.gz": {
+    "bytes": 944795,
+    "sha256": "024e708afa9adf4a032487388c826bf9cb655da2ee7713f6efdf1852156954ca"
+  },
+  "data/enhancement/design-study.json": {
+    "bytes": 103316,
+    "sha256": "10583e30f7fcb3566487eb75ef6e1224a789fda6f4ee0d79036c891fa878f1c8"
   },
   "data/enhancement/enhanced_orbits.csv": {
+    "bytes": 390,
+    "sha256": "176ad7cc7c636a2c341d860dbef0d4e016b55a662c9dfc4d661cb10a3a076b37"
+  },
+  "data/enhancement/evidence-falak-final-saudi-33-per-satellite.json": {
+    "bytes": 4156,
+    "sha256": "5c643985a1f9b66883d5d236e70ba93f1fd1000eb02960a04a81342d459713bc"
+  },
+  "data/enhancement/evidence-falak-raan-refined-users-verification.json": {
+    "bytes": 5072,
+    "sha256": "c2e679ffa6dfdd746ad8f31cb9b54ecdef08e796337eeef5ab2694a604e247bc"
+  },
+  "data/enhancement/evidence-search_provenance.json": {
+    "bytes": 18790,
+    "sha256": "adeb285a5e48ab560b52fccafb05c13d93c856e1efec29765061125a7d3e856b"
+  },
+  "data/enhancement/float32-country-validation.json": {
+    "bytes": 1650,
+    "sha256": "0527407384a677285e9800fa20d60e3efefe8c0e8a789c8adbd408a97cf125ef"
+  },
+  "data/enhancement/manifest.json": {
+    "bytes": 92347,
+    "sha256": "f670f3edb65c0d4d5ac156a3a630b405e9b0b677c1a86d9557fc9b10a9f600ef"
+  },
+  "data/enhancement/region_results.csv": {
+    "bytes": 1438,
+    "sha256": "d2daea452604ecd425001c21bc0a5950036b98947b0552c500b7198956d2a8f8"
+  },
+  "data/enhancement/saudi-grid.npz": {
+    "bytes": 232448,
+    "sha256": "c41ef61947fcc015fd61681413f04537342aec1f2637ce3aef8a0b61843cd715"
+  },
+  "data/enhancement/uploaded_source_orbits.csv": {
     "bytes": 452,
     "sha256": "55f09453f200f353d9b73469a891de69bed154bcbdf47ad2d144796c22419c7c"
   },
-  "data/enhancement/manifest.json": {
-    "bytes": 84369,
-    "sha256": "3b037f63446213142a017d8426e649239e778a803b859e34821fd04c24d65ed1"
-  },
-  "data/enhancement/region_results.csv": {
-    "bytes": 1465,
-    "sha256": "bdf951bf58b05a0b6d59d04e7e55f31f224108364597f9c5f8d30cf0b98a9d3b"
-  },
   "data/enhancement/user_results.csv": {
-    "bytes": 25543,
-    "sha256": "9547b9c850f7ce0b3b864f8050fb696c0bd205665cc5f9c9a24ef10b9fe78192"
+    "bytes": 25003,
+    "sha256": "91ff4f4c4fc41e3df5550041fd6e9cead1872ef4ecb55a2722285dc2a5964f42"
   },
   "data/enhancement/users.csv": {
     "bytes": 3604,
     "sha256": "124a985c89e2c87d7413d7f4ac792bacd376cde66fc33a3f70aab5c6fe36c846"
   },
   "data/enhancement/validation.json": {
-    "bytes": 1592,
-    "sha256": "c452d10eab9c6428f2ae78db662a6e6558e54009c9e56662e0b9e03212951c9b"
+    "bytes": 1764,
+    "sha256": "c45519dc0991477f692891d889d574aabff76f0bfe13c79d44501d1883dc02d0"
   },
   "data/falak-15-satellites.omm.csv": {
     "bytes": 1514,
@@ -372,8 +404,8 @@
     "sha256": "035c2b48a5fe860691a9029b1e7e970701b85dd42d7d75a82000d79ac702ba86"
   },
   "docs/ENHANCEMENT_FALAK.md": {
-    "bytes": 4834,
-    "sha256": "4de1c9a864748e3a681ed1bbf2fca94046f30551601f9ff9cabad9e76be3cc3e"
+    "bytes": 7755,
+    "sha256": "a5e7f8b7211ceb06419428804c060b71c7cb629f00468a559925b3ae6406b15d"
   },
   "docs/FIFTEEN_SATELLITES.md": {
     "bytes": 10472,
@@ -396,20 +428,20 @@
     "sha256": "6ca2f84b0addbc8f0d5a2529fd176f3c2e2417500736d872dcb26847a612dd13"
   },
   "enhancement-dashboard.css": {
-    "bytes": 17031,
-    "sha256": "c1cefd49dadf3d690292975a44f3b30f8b9e33de6eb4e16721952dc05e15a5a8"
+    "bytes": 17055,
+    "sha256": "e89a7c97b92d5a2f6f942a84d1ad63b10f4b77bd2c7609d76ffbbd266a888849"
   },
   "enhancement-dashboard.js": {
-    "bytes": 27228,
-    "sha256": "2b9d578f0adf2d1381eca1500f04f785d8917923f2535bb1f06fd99a47b48ae0"
+    "bytes": 27939,
+    "sha256": "28eda5664e3dfbacf7c2dba1ce72dfd0f43d39d9f4aed02474c979e2d2b41298"
   },
   "enhancement-model.js": {
-    "bytes": 15789,
-    "sha256": "b09152ee784a41a059b3b9a909ae3b7242816e3fc66ae0b1003ad46de738d906"
+    "bytes": 15931,
+    "sha256": "69a21f62b6586f46bffa10839106c3113c80172fcdd237de049a48a60284a12f"
   },
   "index.html": {
-    "bytes": 13644,
-    "sha256": "f2108fe2fb345c1136876c0fede463c838722c8adb19d004508548131db416ac"
+    "bytes": 13640,
+    "sha256": "b21d6e2675b9dcf4114c958eecf2ba05641fc1d88f95747dea2055191de236b3"
   },
   "licenses/ASSETS.md": {
     "bytes": 1551,
@@ -436,8 +468,8 @@
     "sha256": "2104ab6519e5b8eee22ad2792c92c37968e5056f92b4f000aa4701ebaa4dcba9"
   },
   "main.js": {
-    "bytes": 16537,
-    "sha256": "7ae14db04760aec9347b337a317c6c0929176a5b8a1367270eaa3075e19e7010"
+    "bytes": 16535,
+    "sha256": "f9000f392ce2f571695c2201a4cfd4b26a46fa52d4388db43921c101ce2aabb5"
   },
   "markov-analysis.js": {
     "bytes": 2055,
@@ -532,8 +564,8 @@
     "sha256": "c47a7bca9947fd52d24362075a23d9148494ae9690d099580bf21334fa02a159"
   },
   "scene.js": {
-    "bytes": 18887,
-    "sha256": "d596cfce79740b48f985b93bc5c119bb08d8f8f460efa14102845dedd3ca1614"
+    "bytes": 18968,
+    "sha256": "92da77eb70aa6aba283f7d5d618ee4e9b2c0455d1572f9b7f4fabd76770cdeff"
   },
   "scope.js": {
     "bytes": 8277,
@@ -544,8 +576,8 @@
     "sha256": "84410585eb8b24f90407d104e12427e52caafaf9859b33a64cd407ed3928b27e"
   },
   "software-scene.js": {
-    "bytes": 16100,
-    "sha256": "c62b2e24252e83f6d4ec299f7f1222e29a1e03ab60907f158e95ae5056fc1aa9"
+    "bytes": 16167,
+    "sha256": "5b91912ed8c7a6b3198dde2c3d079fc19b4c0add5d6b6a06be9a72b72c6ada6c"
   },
   "statistics.js": {
     "bytes": 6247,
@@ -556,8 +588,8 @@
     "sha256": "26199523449a9c1b7e8ce90bc79862ec559385ab596a0b4861c76b1a700c3cd9"
   },
   "tests/access-render.test.mjs": {
-    "bytes": 5374,
-    "sha256": "279e48c8a1ad22ab91a828126f45b2157115a40833c9a763ba8be9eaa86ea57d"
+    "bytes": 6116,
+    "sha256": "28c79138a27ebb2f49aa819ff7981ce4f74d0e36859c8be82832ff6e4eb17c13"
   },
   "tests/active-design-audit.test.mjs": {
     "bytes": 4023,
@@ -576,12 +608,12 @@
     "sha256": "1235e9481fd680f62f4ff22017e124d6975dc02af1ea06ebd0a7d2cc974f3cce"
   },
   "tests/enhancement-dashboard.test.mjs": {
-    "bytes": 7751,
-    "sha256": "0e26f4103e0acfdef5944126f1effa0abe9a1a720fdf2fc1ae2ca046e16cc121"
+    "bytes": 8858,
+    "sha256": "271be468f8c7c85b3a0bc87af22e1e759df25019af6053a306db8cb466eb0145"
   },
   "tests/enhancement-model.test.mjs": {
-    "bytes": 9523,
-    "sha256": "8c6d18270d3edf4318f3bad2cd4dbf3e8c6483f1a7f7451a07b14da57a26082e"
+    "bytes": 15040,
+    "sha256": "382857a5040b7cef23fb82121f65c7275cd49db1876fe539d6dcf9e8ad9ffafa"
   },
   "tests/expanded-orbits.test.mjs": {
     "bytes": 9021,
@@ -634,6 +666,10 @@
   "tools/audit_orbit_design.mjs": {
     "bytes": 14241,
     "sha256": "b8feff9ea94eed40c5414f7eab9b0b01987527e33a9ca0994fec573a548510ac"
+  },
+  "tools/build_enhancement_design.py": {
+    "bytes": 26930,
+    "sha256": "00d56801a54f781aea83d9c75f5a53156f50527819c2ce214727439bd002a014"
   },
   "tools/build_probability_data.py": {
     "bytes": 3168,
@@ -690,6 +726,10 @@
   "tools/refine_orbit_inclinations.py": {
     "bytes": 12359,
     "sha256": "0ef168dd5cb84c1b90f3353e49a018831d48daf1b3fbff0fe4dfb63a6af6d430"
+  },
+  "tools/search_enhancement_orbits.py": {
+    "bytes": 9324,
+    "sha256": "64ed6caa59e2317b658705f35b836d3005c9a2e34ba465b240baaecf136ffac9"
   },
   "users-viz.js": {
     "bytes": 24160,

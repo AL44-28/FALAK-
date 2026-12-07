@@ -1,0 +1,5337 @@
+{
+  "seven_day_training": {
+    "sample_seconds": 15,
+    "frames": 40320,
+    "territory_points": 3219,
+    "users": 100,
+    "worst_territory_availability": 0.9986607142857142,
+    "mean_territory_availability": 0.9999534324965359,
+    "longest_territory_gap_s": 120,
+    "worst_point_lon_lat": [
+      39.195468,
+      32.161009
+    ],
+    "territory_points_with_gaps": 571,
+    "minimum_user_availability": 1.0,
+    "mean_user_availability": 1.0,
+    "max_user_gap_s": 0,
+    "worst_user": "U001",
+    "missed_territory_point_times": 6044,
+    "points_with_gaps": [
+      {
+        "lon": 34.6634246,
+        "lat": 28.1683222,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 34.6945132,
+        "lat": 28.2780984,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 34.7256018,
+        "lat": 28.3878746,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 34.75,
+        "lat": 28.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 34.7566904,
+        "lat": 28.4976508,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 34.75679875,
+        "lat": 28.0597475,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 34.787779,
+        "lat": 28.607427,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 34.8025926667,
+        "lat": 28.7241123333,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 34.8174063333,
+        "lat": 28.8407976667,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 34.83222,
+        "lat": 28.957483,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 34.86317425,
+        "lat": 29.057251,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 34.8812615,
+        "lat": 28.060949,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 34.8941285,
+        "lat": 29.157019,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 34.92508275,
+        "lat": 29.256787,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 34.956037,
+        "lat": 29.356555,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 35.0,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.0,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 35.0,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 35.0,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 35.0,
+        "lat": 29.25,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 35.00572425,
+        "lat": 28.0621505,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.079693,
+        "lat": 29.3388816667,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 35.203349,
+        "lat": 29.3212083333,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 35.25,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.25,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.25,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 35.25,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 35.327005,
+        "lat": 29.303535,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 35.450661,
+        "lat": 29.2858616667,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 35.5,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.5,
+        "lat": 29.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.5,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.574317,
+        "lat": 29.2681883333,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.697973,
+        "lat": 29.250515,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.75,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.75,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.821629,
+        "lat": 29.2328416667,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.945285,
+        "lat": 29.2151683333,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.0,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.0,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.068941,
+        "lat": 29.197495,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.5809853333,
+        "lat": 29.6252636667,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.6607566667,
+        "lat": 29.7452733333,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.740528,
+        "lat": 29.865283,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.75,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.75,
+        "lat": 29.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.8495357143,
+        "lat": 29.8850677143,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 36.9585434286,
+        "lat": 29.9048524286,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.0,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.0,
+        "lat": 29.5,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.0,
+        "lat": 29.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.002166,
+        "lat": 31.508413,
+        "missed_samples": 32,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 37.0675511429,
+        "lat": 29.9246371429,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.1199730588,
+        "lat": 31.5379308824,
+        "missed_samples": 36,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 37.126751375,
+        "lat": 31.383423875,
+        "missed_samples": 30,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 37.154818,
+        "lat": 24.858483,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.1765588571,
+        "lat": 29.9444218571,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.2377801176,
+        "lat": 31.5674487647,
+        "missed_samples": 38,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 37.25,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.25,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.25,
+        "lat": 29.5,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.25,
+        "lat": 29.75,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.25,
+        "lat": 31.5,
+        "missed_samples": 34,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 37.25133675,
+        "lat": 31.25843475,
+        "missed_samples": 27,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 37.2855665714,
+        "lat": 29.9642065714,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.3555871765,
+        "lat": 31.5969666471,
+        "missed_samples": 39,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 37.375922125,
+        "lat": 31.133445625,
+        "missed_samples": 25,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 37.3945742857,
+        "lat": 29.9839912857,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.4733942353,
+        "lat": 31.6264845294,
+        "missed_samples": 40,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 37.5,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.5,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.5,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.5,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.5,
+        "lat": 29.75,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.5,
+        "lat": 30.0,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.5,
+        "lat": 31.25,
+        "missed_samples": 28,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 37.5,
+        "lat": 31.5,
+        "missed_samples": 35,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 37.5005075,
+        "lat": 31.0084565,
+        "missed_samples": 19,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 37.503582,
+        "lat": 30.003776,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.558428,
+        "lat": 30.1154056667,
+        "missed_samples": 8,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.5912012941,
+        "lat": 31.6560024118,
+        "missed_samples": 47,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 37.613274,
+        "lat": 30.2270353333,
+        "missed_samples": 8,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.625092875,
+        "lat": 30.883467375,
+        "missed_samples": 18,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 37.66812,
+        "lat": 30.338665,
+        "missed_samples": 11,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.7090083529,
+        "lat": 31.6855202941,
+        "missed_samples": 44,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 37.74967825,
+        "lat": 30.75847825,
+        "missed_samples": 17,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 37.75,
+        "lat": 25.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.75,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.75,
+        "lat": 29.5,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.75,
+        "lat": 29.75,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.75,
+        "lat": 30.0,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.75,
+        "lat": 30.25,
+        "missed_samples": 10,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.75,
+        "lat": 31.0,
+        "missed_samples": 23,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 37.75,
+        "lat": 31.25,
+        "missed_samples": 29,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 37.75,
+        "lat": 31.5,
+        "missed_samples": 37,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 37.778363,
+        "lat": 30.3952766667,
+        "missed_samples": 11,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.8268154118,
+        "lat": 31.7150381765,
+        "missed_samples": 48,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 37.874263625,
+        "lat": 30.633489125,
+        "missed_samples": 13,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 37.888606,
+        "lat": 30.4518883333,
+        "missed_samples": 11,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.9446224706,
+        "lat": 31.7445560588,
+        "missed_samples": 46,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 37.998849,
+        "lat": 30.5085,
+        "missed_samples": 12,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.0,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.0,
+        "lat": 29.5,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.0,
+        "lat": 29.75,
+        "missed_samples": 6,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.0,
+        "lat": 30.0,
+        "missed_samples": 6,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.0,
+        "lat": 30.25,
+        "missed_samples": 10,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.0,
+        "lat": 30.5,
+        "missed_samples": 12,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.0,
+        "lat": 30.75,
+        "missed_samples": 16,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 38.0,
+        "lat": 31.0,
+        "missed_samples": 22,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 38.0,
+        "lat": 31.25,
+        "missed_samples": 29,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 38.0,
+        "lat": 31.5,
+        "missed_samples": 38,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.0,
+        "lat": 31.75,
+        "missed_samples": 47,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.0624295294,
+        "lat": 31.7740739412,
+        "missed_samples": 48,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.1802365882,
+        "lat": 31.8035918235,
+        "missed_samples": 47,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.25,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.25,
+        "lat": 29.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.25,
+        "lat": 29.75,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.25,
+        "lat": 30.0,
+        "missed_samples": 7,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.25,
+        "lat": 30.25,
+        "missed_samples": 12,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.25,
+        "lat": 30.5,
+        "missed_samples": 15,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 38.25,
+        "lat": 30.75,
+        "missed_samples": 18,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 38.25,
+        "lat": 31.0,
+        "missed_samples": 26,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 38.25,
+        "lat": 31.25,
+        "missed_samples": 33,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 38.25,
+        "lat": 31.5,
+        "missed_samples": 37,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.25,
+        "lat": 31.75,
+        "missed_samples": 46,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 38.2980436471,
+        "lat": 31.8331097059,
+        "missed_samples": 50,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.4158507059,
+        "lat": 31.8626275882,
+        "missed_samples": 46,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.5,
+        "lat": 29.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.5,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.5,
+        "lat": 29.5,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.5,
+        "lat": 29.75,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.5,
+        "lat": 30.0,
+        "missed_samples": 8,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.5,
+        "lat": 30.25,
+        "missed_samples": 8,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.5,
+        "lat": 30.5,
+        "missed_samples": 16,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 38.5,
+        "lat": 30.75,
+        "missed_samples": 19,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 38.5,
+        "lat": 31.0,
+        "missed_samples": 25,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 38.5,
+        "lat": 31.25,
+        "missed_samples": 30,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 38.5,
+        "lat": 31.5,
+        "missed_samples": 35,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 38.5,
+        "lat": 31.75,
+        "missed_samples": 42,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 38.5336577647,
+        "lat": 31.8921454706,
+        "missed_samples": 48,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.6514648235,
+        "lat": 31.9216633529,
+        "missed_samples": 52,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.75,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.75,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.75,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.75,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.75,
+        "lat": 29.5,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.75,
+        "lat": 29.75,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.75,
+        "lat": 30.0,
+        "missed_samples": 9,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 38.75,
+        "lat": 30.25,
+        "missed_samples": 9,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 38.75,
+        "lat": 30.5,
+        "missed_samples": 15,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 38.75,
+        "lat": 30.75,
+        "missed_samples": 15,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 38.75,
+        "lat": 31.0,
+        "missed_samples": 22,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 38.75,
+        "lat": 31.25,
+        "missed_samples": 28,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 38.75,
+        "lat": 31.5,
+        "missed_samples": 37,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 38.75,
+        "lat": 31.75,
+        "missed_samples": 44,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 38.7692718824,
+        "lat": 31.9511812353,
+        "missed_samples": 50,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 38.8870789412,
+        "lat": 31.9806991176,
+        "missed_samples": 50,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 39.0,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.0,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.0,
+        "lat": 29.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.0,
+        "lat": 29.25,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.0,
+        "lat": 29.5,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.0,
+        "lat": 29.75,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.0,
+        "lat": 30.0,
+        "missed_samples": 11,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.0,
+        "lat": 30.25,
+        "missed_samples": 12,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.0,
+        "lat": 30.5,
+        "missed_samples": 16,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 39.0,
+        "lat": 30.75,
+        "missed_samples": 17,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 39.0,
+        "lat": 31.0,
+        "missed_samples": 21,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.0,
+        "lat": 31.25,
+        "missed_samples": 30,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.0,
+        "lat": 31.5,
+        "missed_samples": 35,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.0,
+        "lat": 31.75,
+        "missed_samples": 39,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.0,
+        "lat": 32.0,
+        "missed_samples": 51,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.004886,
+        "lat": 32.010217,
+        "missed_samples": 50,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.100177,
+        "lat": 32.085613,
+        "missed_samples": 52,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.195468,
+        "lat": 32.161009,
+        "missed_samples": 54,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.25,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.25,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.25,
+        "lat": 29.0,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.25,
+        "lat": 29.25,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.25,
+        "lat": 29.5,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.25,
+        "lat": 29.75,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.25,
+        "lat": 30.0,
+        "missed_samples": 8,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.25,
+        "lat": 30.25,
+        "missed_samples": 12,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.25,
+        "lat": 30.5,
+        "missed_samples": 15,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.25,
+        "lat": 30.75,
+        "missed_samples": 15,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.25,
+        "lat": 31.0,
+        "missed_samples": 22,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 39.25,
+        "lat": 31.25,
+        "missed_samples": 27,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 39.25,
+        "lat": 31.5,
+        "missed_samples": 35,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.25,
+        "lat": 31.75,
+        "missed_samples": 42,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.25,
+        "lat": 32.0,
+        "missed_samples": 48,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.3159206,
+        "lat": 32.1339073,
+        "missed_samples": 54,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.4363732,
+        "lat": 32.1068056,
+        "missed_samples": 54,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.5,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.5,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.5,
+        "lat": 29.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.5,
+        "lat": 29.25,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.5,
+        "lat": 29.5,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.5,
+        "lat": 29.75,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.5,
+        "lat": 30.0,
+        "missed_samples": 10,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.5,
+        "lat": 30.25,
+        "missed_samples": 12,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.5,
+        "lat": 30.5,
+        "missed_samples": 15,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.5,
+        "lat": 30.75,
+        "missed_samples": 17,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.5,
+        "lat": 31.0,
+        "missed_samples": 23,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 39.5,
+        "lat": 31.25,
+        "missed_samples": 26,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 39.5,
+        "lat": 31.5,
+        "missed_samples": 34,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.5,
+        "lat": 31.75,
+        "missed_samples": 42,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.5,
+        "lat": 32.0,
+        "missed_samples": 48,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.5568258,
+        "lat": 32.0797039,
+        "missed_samples": 52,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.6772784,
+        "lat": 32.0526022,
+        "missed_samples": 52,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.75,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.75,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.75,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.75,
+        "lat": 29.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.75,
+        "lat": 29.25,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.75,
+        "lat": 29.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.75,
+        "lat": 29.75,
+        "missed_samples": 8,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.75,
+        "lat": 30.0,
+        "missed_samples": 8,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.75,
+        "lat": 30.25,
+        "missed_samples": 11,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.75,
+        "lat": 30.5,
+        "missed_samples": 14,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.75,
+        "lat": 30.75,
+        "missed_samples": 17,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 39.75,
+        "lat": 31.0,
+        "missed_samples": 21,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.75,
+        "lat": 31.25,
+        "missed_samples": 27,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.75,
+        "lat": 31.5,
+        "missed_samples": 31,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.75,
+        "lat": 31.75,
+        "missed_samples": 38,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 39.75,
+        "lat": 32.0,
+        "missed_samples": 50,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.797731,
+        "lat": 32.0255005,
+        "missed_samples": 48,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 39.9181836,
+        "lat": 31.9983988,
+        "missed_samples": 46,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 40.0,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.0,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.0,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.0,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.0,
+        "lat": 29.25,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.0,
+        "lat": 29.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.0,
+        "lat": 29.75,
+        "missed_samples": 7,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.0,
+        "lat": 30.0,
+        "missed_samples": 7,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.0,
+        "lat": 30.25,
+        "missed_samples": 11,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.0,
+        "lat": 30.5,
+        "missed_samples": 13,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.0,
+        "lat": 30.75,
+        "missed_samples": 17,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 40.0,
+        "lat": 31.0,
+        "missed_samples": 20,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 40.0,
+        "lat": 31.25,
+        "missed_samples": 26,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 40.0,
+        "lat": 31.5,
+        "missed_samples": 29,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.0,
+        "lat": 31.75,
+        "missed_samples": 35,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.0386362,
+        "lat": 31.9712971,
+        "missed_samples": 49,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 40.1590888,
+        "lat": 31.9441954,
+        "missed_samples": 48,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 40.25,
+        "lat": 27.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.25,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.25,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.25,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.25,
+        "lat": 29.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.25,
+        "lat": 29.25,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.25,
+        "lat": 29.5,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.25,
+        "lat": 29.75,
+        "missed_samples": 5,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.25,
+        "lat": 30.0,
+        "missed_samples": 7,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.25,
+        "lat": 30.25,
+        "missed_samples": 14,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 40.25,
+        "lat": 30.5,
+        "missed_samples": 13,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.25,
+        "lat": 30.75,
+        "missed_samples": 18,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 40.25,
+        "lat": 31.0,
+        "missed_samples": 20,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 40.25,
+        "lat": 31.25,
+        "missed_samples": 28,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 40.25,
+        "lat": 31.5,
+        "missed_samples": 31,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.25,
+        "lat": 31.75,
+        "missed_samples": 41,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.2795414,
+        "lat": 31.9170937,
+        "missed_samples": 45,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.399994,
+        "lat": 31.889992,
+        "missed_samples": 40,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.5,
+        "lat": 27.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.5,
+        "lat": 28.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.5,
+        "lat": 28.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.5,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.5,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.5,
+        "lat": 29.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.5,
+        "lat": 29.25,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.5,
+        "lat": 29.5,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.5,
+        "lat": 29.75,
+        "missed_samples": 7,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.5,
+        "lat": 30.0,
+        "missed_samples": 8,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.5,
+        "lat": 30.25,
+        "missed_samples": 12,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 40.5,
+        "lat": 30.5,
+        "missed_samples": 13,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 40.5,
+        "lat": 30.75,
+        "missed_samples": 18,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 40.5,
+        "lat": 31.0,
+        "missed_samples": 20,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 40.5,
+        "lat": 31.25,
+        "missed_samples": 26,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.5,
+        "lat": 31.5,
+        "missed_samples": 32,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.5,
+        "lat": 31.75,
+        "missed_samples": 39,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.5241595833,
+        "lat": 31.8316600833,
+        "missed_samples": 41,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.6483251667,
+        "lat": 31.7733281667,
+        "missed_samples": 40,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 40.75,
+        "lat": 28.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.75,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.75,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.75,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.75,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.75,
+        "lat": 29.25,
+        "missed_samples": 5,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.75,
+        "lat": 29.5,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.75,
+        "lat": 29.75,
+        "missed_samples": 8,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.75,
+        "lat": 30.0,
+        "missed_samples": 7,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 40.75,
+        "lat": 30.25,
+        "missed_samples": 10,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 40.75,
+        "lat": 30.5,
+        "missed_samples": 12,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 40.75,
+        "lat": 30.75,
+        "missed_samples": 16,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 40.75,
+        "lat": 31.0,
+        "missed_samples": 21,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 40.75,
+        "lat": 31.25,
+        "missed_samples": 27,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.75,
+        "lat": 31.5,
+        "missed_samples": 33,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 40.77249075,
+        "lat": 31.71499625,
+        "missed_samples": 41,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 40.8966563333,
+        "lat": 31.6566643333,
+        "missed_samples": 39,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 41.0,
+        "lat": 27.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.0,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.0,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.0,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.0,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.0,
+        "lat": 29.25,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 41.0,
+        "lat": 29.5,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 41.0,
+        "lat": 29.75,
+        "missed_samples": 7,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 41.0,
+        "lat": 30.0,
+        "missed_samples": 8,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 41.0,
+        "lat": 30.25,
+        "missed_samples": 10,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 41.0,
+        "lat": 30.5,
+        "missed_samples": 13,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 41.0,
+        "lat": 30.75,
+        "missed_samples": 17,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 41.0,
+        "lat": 31.0,
+        "missed_samples": 21,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 41.0,
+        "lat": 31.25,
+        "missed_samples": 29,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 41.0,
+        "lat": 31.5,
+        "missed_samples": 33,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 41.0208219167,
+        "lat": 31.5983324167,
+        "missed_samples": 38,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 41.1449875,
+        "lat": 31.5400005,
+        "missed_samples": 32,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 41.25,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.25,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.25,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.25,
+        "lat": 29.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.25,
+        "lat": 29.25,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.25,
+        "lat": 29.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.25,
+        "lat": 29.75,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 41.25,
+        "lat": 30.0,
+        "missed_samples": 7,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 41.25,
+        "lat": 30.25,
+        "missed_samples": 8,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 41.25,
+        "lat": 30.5,
+        "missed_samples": 12,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 41.25,
+        "lat": 30.75,
+        "missed_samples": 16,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 41.25,
+        "lat": 31.0,
+        "missed_samples": 18,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 41.25,
+        "lat": 31.25,
+        "missed_samples": 26,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 41.2691530833,
+        "lat": 31.4816685833,
+        "missed_samples": 31,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 41.3933186667,
+        "lat": 31.4233366667,
+        "missed_samples": 31,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 41.5,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.5,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.5,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.5,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.5,
+        "lat": 29.5,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.5,
+        "lat": 29.75,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.5,
+        "lat": 30.0,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 41.5,
+        "lat": 30.25,
+        "missed_samples": 9,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 41.5,
+        "lat": 30.5,
+        "missed_samples": 10,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 41.5,
+        "lat": 30.75,
+        "missed_samples": 13,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 41.5,
+        "lat": 31.0,
+        "missed_samples": 20,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 41.5,
+        "lat": 31.25,
+        "missed_samples": 27,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 41.51748425,
+        "lat": 31.36500475,
+        "missed_samples": 33,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 41.6416498333,
+        "lat": 31.3066728333,
+        "missed_samples": 30,
+        "maxgap_s": 120
+      },
+      {
+        "lon": 41.75,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.75,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.75,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.75,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.75,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.75,
+        "lat": 29.5,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.75,
+        "lat": 29.75,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.75,
+        "lat": 30.0,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 41.75,
+        "lat": 30.25,
+        "missed_samples": 7,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 41.75,
+        "lat": 30.5,
+        "missed_samples": 11,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 41.75,
+        "lat": 30.75,
+        "missed_samples": 14,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 41.75,
+        "lat": 31.0,
+        "missed_samples": 22,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 41.75,
+        "lat": 31.25,
+        "missed_samples": 30,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 41.7658154167,
+        "lat": 31.2483409167,
+        "missed_samples": 32,
+        "maxgap_s": 105
+      },
+      {
+        "lon": 41.889981,
+        "lat": 31.190009,
+        "missed_samples": 26,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 42.0,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.0,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.0,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.0,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.0,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.0,
+        "lat": 29.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.0,
+        "lat": 30.0,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 42.0,
+        "lat": 30.25,
+        "missed_samples": 6,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 42.0,
+        "lat": 30.5,
+        "missed_samples": 11,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 42.0,
+        "lat": 30.75,
+        "missed_samples": 17,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 42.0,
+        "lat": 31.0,
+        "missed_samples": 20,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 42.0125687391,
+        "lat": 31.102569087,
+        "missed_samples": 22,
+        "maxgap_s": 90
+      },
+      {
+        "lon": 42.1351564783,
+        "lat": 31.0151291739,
+        "missed_samples": 22,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 42.25,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.25,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.25,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.25,
+        "lat": 29.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.25,
+        "lat": 30.0,
+        "missed_samples": 4,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.25,
+        "lat": 30.25,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.25,
+        "lat": 30.5,
+        "missed_samples": 8,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 42.25,
+        "lat": 30.75,
+        "missed_samples": 13,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 42.2577442174,
+        "lat": 30.9276892609,
+        "missed_samples": 17,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 42.3803319565,
+        "lat": 30.8402493478,
+        "missed_samples": 15,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 42.5,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.5,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.5,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.5,
+        "lat": 29.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.5,
+        "lat": 30.0,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.5,
+        "lat": 30.25,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 42.5,
+        "lat": 30.5,
+        "missed_samples": 10,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 42.5,
+        "lat": 30.75,
+        "missed_samples": 14,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 42.5029196957,
+        "lat": 30.7528094348,
+        "missed_samples": 14,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 42.6255074348,
+        "lat": 30.6653695217,
+        "missed_samples": 16,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 42.7144525,
+        "lat": 16.561263,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.74689225,
+        "lat": 16.454577,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.7480951739,
+        "lat": 30.5779296087,
+        "missed_samples": 13,
+        "maxgap_s": 75
+      },
+      {
+        "lon": 42.75,
+        "lat": 16.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 16.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 29.75,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 42.75,
+        "lat": 30.0,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 42.75,
+        "lat": 30.25,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 42.75,
+        "lat": 30.5,
+        "missed_samples": 12,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 42.779332,
+        "lat": 16.347891,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 42.870682913,
+        "lat": 30.4904896957,
+        "missed_samples": 10,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 42.88909275,
+        "lat": 16.42764075,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.9932706522,
+        "lat": 30.4030497826,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 42.9988535,
+        "lat": 16.5073905,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.0,
+        "lat": 16.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.0,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.0,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.0,
+        "lat": 29.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.0,
+        "lat": 29.75,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.0,
+        "lat": 30.0,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.0,
+        "lat": 30.25,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.10861425,
+        "lat": 16.58714025,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.1158583913,
+        "lat": 30.3156098696,
+        "missed_samples": 7,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.218375,
+        "lat": 16.66689,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.2384461304,
+        "lat": 30.2281699565,
+        "missed_samples": 7,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.25,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.25,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.25,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.25,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.25,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.25,
+        "lat": 29.75,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.25,
+        "lat": 30.0,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.3610338696,
+        "lat": 30.1407300435,
+        "missed_samples": 7,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.4836216087,
+        "lat": 30.0532901304,
+        "missed_samples": 7,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.5,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.5,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.5,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.5,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.5,
+        "lat": 29.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.5,
+        "lat": 29.75,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.5,
+        "lat": 30.0,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.6062093478,
+        "lat": 29.9658502174,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 43.728797087,
+        "lat": 29.8784103043,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.75,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.75,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.75,
+        "lat": 29.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.75,
+        "lat": 29.75,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.8513848261,
+        "lat": 29.7909703913,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.9739725652,
+        "lat": 29.7035304783,
+        "missed_samples": 4,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.0,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.0,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.0,
+        "lat": 29.5,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.0965603043,
+        "lat": 29.6160905652,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.2191480435,
+        "lat": 29.5286506522,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 44.25,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.25,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.25,
+        "lat": 29.5,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 44.3417357826,
+        "lat": 29.4412107391,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 44.4643235217,
+        "lat": 29.3537708261,
+        "missed_samples": 4,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.5,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.5,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.5,
+        "lat": 29.25,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.5869112609,
+        "lat": 29.266330913,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.709499,
+        "lat": 29.178891,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 44.75,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.75,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.75,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.8334466,
+        "lat": 29.1735666,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 44.9573942,
+        "lat": 29.1682422,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.0,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.0,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.0,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.0813418,
+        "lat": 29.1629178,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.2052894,
+        "lat": 29.1575934,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.25,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.25,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.25,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.329237,
+        "lat": 29.152269,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.4531846,
+        "lat": 29.1469446,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.5,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.5,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.5,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.5,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.5771322,
+        "lat": 29.1416202,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.7010798,
+        "lat": 29.1362958,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.75,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.75,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.75,
+        "lat": 28.75,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.75,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.8250274,
+        "lat": 29.1309714,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.948975,
+        "lat": 29.125647,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.0,
+        "lat": 27.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.0,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.0,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.0,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.0729226,
+        "lat": 29.1203226,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.1968702,
+        "lat": 29.1149982,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.25,
+        "lat": 28.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.25,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.25,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.25,
+        "lat": 28.75,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.25,
+        "lat": 29.0,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.3208178,
+        "lat": 29.1096738,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.4447654,
+        "lat": 29.1043494,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 46.5,
+        "lat": 28.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.5,
+        "lat": 28.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.5,
+        "lat": 28.5,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.5,
+        "lat": 28.75,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.5,
+        "lat": 29.0,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 46.568713,
+        "lat": 29.099025,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 46.680101625,
+        "lat": 29.08696175,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 46.75,
+        "lat": 27.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.75,
+        "lat": 27.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.75,
+        "lat": 28.25,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.75,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.75,
+        "lat": 28.75,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.75,
+        "lat": 29.0,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.79149025,
+        "lat": 29.0748985,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 46.902878875,
+        "lat": 29.06283525,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.0,
+        "lat": 27.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.0,
+        "lat": 28.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.0,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.0,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.0,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.0,
+        "lat": 29.0,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.0142675,
+        "lat": 29.050772,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.125656125,
+        "lat": 29.03870875,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.23704475,
+        "lat": 29.0266455,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.25,
+        "lat": 28.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.25,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.25,
+        "lat": 28.5,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.25,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.25,
+        "lat": 29.0,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.348433375,
+        "lat": 29.01458225,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 47.459822,
+        "lat": 29.002519,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 47.5,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.5,
+        "lat": 28.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.5,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.5,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.5,
+        "lat": 28.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.52207925,
+        "lat": 28.883405,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 47.5843365,
+        "lat": 28.764291,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.64659375,
+        "lat": 28.645177,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.708851,
+        "lat": 28.526063,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 47.75,
+        "lat": 27.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.75,
+        "lat": 27.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.75,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.75,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.8267248333,
+        "lat": 28.5303865,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.9445986667,
+        "lat": 28.53471,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.0,
+        "lat": 28.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.0,
+        "lat": 28.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.0,
+        "lat": 28.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 48.0624725,
+        "lat": 28.5390335,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.1803463333,
+        "lat": 28.543357,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.25,
+        "lat": 24.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.25,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.25,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.25,
+        "lat": 25.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.25,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.2982201667,
+        "lat": 28.5476805,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.5,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 48.5,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 49.0,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 49.0,
+        "lat": 25.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 49.25,
+        "lat": 24.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 49.25,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 49.25,
+        "lat": 25.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 49.5,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 49.75,
+        "lat": 25.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 50.0,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 50.0,
+        "lat": 25.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 50.25,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      }
+    ]
+  },
+  "next_day_validation": {
+    "sample_seconds": 15,
+    "frames": 5760,
+    "territory_points": 3219,
+    "users": 100,
+    "worst_territory_availability": 0.9986111111111111,
+    "mean_territory_availability": 0.999969851316834,
+    "longest_territory_gap_s": 60,
+    "worst_point_lon_lat": [
+      39.3159206,
+      32.1339073
+    ],
+    "territory_points_with_gaps": 272,
+    "minimum_user_availability": 1.0,
+    "mean_user_availability": 1.0,
+    "max_user_gap_s": 0,
+    "worst_user": "U001",
+    "missed_territory_point_times": 559,
+    "points_with_gaps": [
+      {
+        "lon": 35.5,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.574317,
+        "lat": 29.2681883333,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.697973,
+        "lat": 29.250515,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 35.821629,
+        "lat": 29.2328416667,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.25,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.39314575,
+        "lat": 29.42831425,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.5,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.5,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.5,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.501214,
+        "lat": 29.505254,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.5809853333,
+        "lat": 29.6252636667,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.6607566667,
+        "lat": 29.7452733333,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 36.740528,
+        "lat": 29.865283,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.0,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.0,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.0,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.002166,
+        "lat": 31.508413,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.1199730588,
+        "lat": 31.5379308824,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.126751375,
+        "lat": 31.383423875,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.2377801176,
+        "lat": 31.5674487647,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.25,
+        "lat": 31.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.25133675,
+        "lat": 31.25843475,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.3555871765,
+        "lat": 31.5969666471,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.375922125,
+        "lat": 31.133445625,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.4733942353,
+        "lat": 31.6264845294,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.5,
+        "lat": 31.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.5912012941,
+        "lat": 31.6560024118,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.7090083529,
+        "lat": 31.6855202941,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.74967825,
+        "lat": 30.75847825,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.75,
+        "lat": 31.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.75,
+        "lat": 31.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.75,
+        "lat": 31.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.8268154118,
+        "lat": 31.7150381765,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 37.874263625,
+        "lat": 30.633489125,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.888606,
+        "lat": 30.4518883333,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 37.9446224706,
+        "lat": 31.7445560588,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 37.998849,
+        "lat": 30.5085,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.0,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.0,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.0,
+        "lat": 30.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.0,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.0,
+        "lat": 31.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.0,
+        "lat": 31.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.0,
+        "lat": 31.75,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.0624295294,
+        "lat": 31.7740739412,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.1802365882,
+        "lat": 31.8035918235,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.25,
+        "lat": 29.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.25,
+        "lat": 30.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.25,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.25,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.25,
+        "lat": 30.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.25,
+        "lat": 31.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.25,
+        "lat": 31.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.25,
+        "lat": 31.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.25,
+        "lat": 31.75,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.2980436471,
+        "lat": 31.8331097059,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.4158507059,
+        "lat": 31.8626275882,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.5,
+        "lat": 30.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.5,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.5,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.5,
+        "lat": 30.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.5,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.5,
+        "lat": 31.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.5,
+        "lat": 31.5,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.5,
+        "lat": 31.75,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.5336577647,
+        "lat": 31.8921454706,
+        "missed_samples": 4,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 38.6514648235,
+        "lat": 31.9216633529,
+        "missed_samples": 4,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 38.75,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.75,
+        "lat": 29.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.75,
+        "lat": 30.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 38.75,
+        "lat": 30.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.75,
+        "lat": 30.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.75,
+        "lat": 30.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 38.75,
+        "lat": 31.0,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.75,
+        "lat": 31.25,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.75,
+        "lat": 31.5,
+        "missed_samples": 4,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 38.75,
+        "lat": 31.75,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.7692718824,
+        "lat": 31.9511812353,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 38.8870789412,
+        "lat": 31.9806991176,
+        "missed_samples": 6,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.0,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.0,
+        "lat": 29.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.0,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.0,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.0,
+        "lat": 30.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.0,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.0,
+        "lat": 31.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.0,
+        "lat": 31.5,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.0,
+        "lat": 31.75,
+        "missed_samples": 4,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.0,
+        "lat": 32.0,
+        "missed_samples": 6,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.004886,
+        "lat": 32.010217,
+        "missed_samples": 6,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.100177,
+        "lat": 32.085613,
+        "missed_samples": 7,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.195468,
+        "lat": 32.161009,
+        "missed_samples": 7,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.25,
+        "lat": 30.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.25,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.25,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.25,
+        "lat": 30.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.25,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.25,
+        "lat": 31.25,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.25,
+        "lat": 31.5,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.25,
+        "lat": 31.75,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.25,
+        "lat": 32.0,
+        "missed_samples": 6,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.3159206,
+        "lat": 32.1339073,
+        "missed_samples": 8,
+        "maxgap_s": 60
+      },
+      {
+        "lon": 39.4363732,
+        "lat": 32.1068056,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.5,
+        "lat": 30.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.5,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.5,
+        "lat": 30.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.5,
+        "lat": 30.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.5,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.5,
+        "lat": 31.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.5,
+        "lat": 31.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.5,
+        "lat": 31.75,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.5,
+        "lat": 32.0,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.5568258,
+        "lat": 32.0797039,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.6772784,
+        "lat": 32.0526022,
+        "missed_samples": 7,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.75,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.75,
+        "lat": 30.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 39.75,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.75,
+        "lat": 31.25,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.75,
+        "lat": 31.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 39.75,
+        "lat": 31.75,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.75,
+        "lat": 32.0,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.797731,
+        "lat": 32.0255005,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 39.9181836,
+        "lat": 31.9983988,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.0,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.0,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.0,
+        "lat": 30.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.0,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.0,
+        "lat": 31.25,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.0,
+        "lat": 31.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.0,
+        "lat": 31.75,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.0386362,
+        "lat": 31.9712971,
+        "missed_samples": 6,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 40.1590888,
+        "lat": 31.9441954,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.25,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.25,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.25,
+        "lat": 30.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.25,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.25,
+        "lat": 31.25,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.25,
+        "lat": 31.5,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.25,
+        "lat": 31.75,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.2795414,
+        "lat": 31.9170937,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.399994,
+        "lat": 31.889992,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.5,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.5,
+        "lat": 30.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.5,
+        "lat": 31.0,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.5,
+        "lat": 31.25,
+        "missed_samples": 3,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.5,
+        "lat": 31.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.5,
+        "lat": 31.75,
+        "missed_samples": 6,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.5241595833,
+        "lat": 31.8316600833,
+        "missed_samples": 6,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.6483251667,
+        "lat": 31.7733281667,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.75,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.75,
+        "lat": 30.75,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.75,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 40.75,
+        "lat": 31.25,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.75,
+        "lat": 31.5,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.77249075,
+        "lat": 31.71499625,
+        "missed_samples": 5,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 40.8966563333,
+        "lat": 31.6566643333,
+        "missed_samples": 5,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 41.0,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.0,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.0,
+        "lat": 30.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.0,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.0,
+        "lat": 31.25,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.0,
+        "lat": 31.5,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.0208219167,
+        "lat": 31.5983324167,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.1449875,
+        "lat": 31.5400005,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.25,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.25,
+        "lat": 30.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.25,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.25,
+        "lat": 31.25,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.2691530833,
+        "lat": 31.4816685833,
+        "missed_samples": 4,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.3933186667,
+        "lat": 31.4233366667,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.5,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.5,
+        "lat": 30.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.5,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.5,
+        "lat": 31.25,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.51748425,
+        "lat": 31.36500475,
+        "missed_samples": 3,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.6416498333,
+        "lat": 31.3066728333,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.75,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.75,
+        "lat": 30.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 41.75,
+        "lat": 31.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.75,
+        "lat": 31.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.7658154167,
+        "lat": 31.2483409167,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 41.889981,
+        "lat": 31.190009,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.0,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.0,
+        "lat": 31.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.0125687391,
+        "lat": 31.102569087,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.1351564783,
+        "lat": 31.0151291739,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.2577442174,
+        "lat": 30.9276892609,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.3803319565,
+        "lat": 30.8402493478,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.6255074348,
+        "lat": 30.6653695217,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.7144525,
+        "lat": 16.561263,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.74689225,
+        "lat": 16.454577,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.7480951739,
+        "lat": 30.5779296087,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 16.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 16.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.75,
+        "lat": 30.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.779332,
+        "lat": 16.347891,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.870682913,
+        "lat": 30.4904896957,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.88909275,
+        "lat": 16.42764075,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.9932706522,
+        "lat": 30.4030497826,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 42.9988535,
+        "lat": 16.5073905,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.0,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.0,
+        "lat": 30.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.1158583913,
+        "lat": 30.3156098696,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.2384461304,
+        "lat": 30.2281699565,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.25,
+        "lat": 29.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.25,
+        "lat": 30.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.3610338696,
+        "lat": 30.1407300435,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.4836216087,
+        "lat": 30.0532901304,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.5,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.5,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.5,
+        "lat": 29.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.5,
+        "lat": 30.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.6062093478,
+        "lat": 29.9658502174,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.728797087,
+        "lat": 29.8784103043,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.75,
+        "lat": 24.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.75,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.75,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 43.75,
+        "lat": 29.75,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.8513848261,
+        "lat": 29.7909703913,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 43.9739725652,
+        "lat": 29.7035304783,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 44.0,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.0,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.0,
+        "lat": 29.5,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 44.0965603043,
+        "lat": 29.6160905652,
+        "missed_samples": 3,
+        "maxgap_s": 45
+      },
+      {
+        "lon": 44.2191480435,
+        "lat": 29.5286506522,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 44.25,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.25,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.25,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.25,
+        "lat": 29.25,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 44.25,
+        "lat": 29.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.3417357826,
+        "lat": 29.4412107391,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.4643235217,
+        "lat": 29.3537708261,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.5,
+        "lat": 25.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.5,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.5,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.5,
+        "lat": 29.25,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.5869112609,
+        "lat": 29.266330913,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.709499,
+        "lat": 29.178891,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.75,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.8334466,
+        "lat": 29.1735666,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 44.9573942,
+        "lat": 29.1682422,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.0,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.2052894,
+        "lat": 29.1575934,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.329237,
+        "lat": 29.152269,
+        "missed_samples": 2,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.4531846,
+        "lat": 29.1469446,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.5,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.5771322,
+        "lat": 29.1416202,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.7010798,
+        "lat": 29.1362958,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.75,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.75,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 45.8250274,
+        "lat": 29.1309714,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 45.948975,
+        "lat": 29.125647,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.0,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.0,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.0,
+        "lat": 29.0,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.0729226,
+        "lat": 29.1203226,
+        "missed_samples": 2,
+        "maxgap_s": 30
+      },
+      {
+        "lon": 46.1968702,
+        "lat": 29.1149982,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.25,
+        "lat": 28.5,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.25,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.25,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.3208178,
+        "lat": 29.1096738,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.4447654,
+        "lat": 29.1043494,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.5,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.568713,
+        "lat": 29.099025,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.680101625,
+        "lat": 29.08696175,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.75,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.75,
+        "lat": 29.0,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.79149025,
+        "lat": 29.0748985,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 46.902878875,
+        "lat": 29.06283525,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      },
+      {
+        "lon": 47.0,
+        "lat": 28.75,
+        "missed_samples": 1,
+        "maxgap_s": 15
+      }
+    ]
+  },
+  "candidate": {
+    "inclination_deg": 33,
+    "altitude_km": 1950,
+    "raan_deg": [
+      66.0,
+      152.0,
+      130.0,
+      212.0,
+      243.0,
+      173.0,
+      266.0,
+      92.0,
+      58.0,
+      315.0,
+      26.0,
+      338.0,
+      349.0,
+      258.0,
+      208.0
+    ],
+    "phases_deg": [
+      7.0,
+      134.0,
+      207.0,
+      346.0,
+      217.0,
+      70.0,
+      96.0,
+      294.0,
+      69.0,
+      6.0,
+      148.0,
+      293.0,
+      229.0,
+      154.0,
+      297.0
+    ],
+    "screening": {
+      "step_s": 60,
+      "day_start": 24,
+      "day_end_exclusive": 31,
+      "users": 100,
+      "territory_points": 246,
+      "score": [
+        0,
+        9,
+        96
+      ],
+      "worst_territory_availability": 0.9991071428571429,
+      "city_mean_availability": 1.0
+    },
+    "evaluations": 720,
+    "elapsed_s": 6.1360697746276855,
+    "search": "Deterministic greedy coordinate search; no random proposals",
+    "accepted_moves": [
+      {
+        "sweep": 0,
+        "dimension": "raan",
+        "satellite": "Thurayya",
+        "delta": -2,
+        "score": [
+          0,
+          12,
+          250
+        ]
+      },
+      {
+        "sweep": 0,
+        "dimension": "raan",
+        "satellite": "Shihab",
+        "delta": 2,
+        "score": [
+          0,
+          11,
+          241
+        ]
+      },
+      {
+        "sweep": 0,
+        "dimension": "raan",
+        "satellite": "Madar",
+        "delta": -1,
+        "score": [
+          0,
+          11,
+          199
+        ]
+      },
+      {
+        "sweep": 0,
+        "dimension": "phase",
+        "satellite": "Thurayya",
+        "delta": 1,
+        "score": [
+          0,
+          11,
+          197
+        ]
+      },
+      {
+        "sweep": 0,
+        "dimension": "phase",
+        "satellite": "Shihab",
+        "delta": -2,
+        "score": [
+          0,
+          10,
+          192
+        ]
+      },
+      {
+        "sweep": 0,
+        "dimension": "phase",
+        "satellite": "Najm",
+        "delta": -1,
+        "score": [
+          0,
+          10,
+          182
+        ]
+      },
+      {
+        "sweep": 0,
+        "dimension": "phase",
+        "satellite": "Saqr",
+        "delta": 1,
+        "score": [
+          0,
+          10,
+          179
+        ]
+      },
+      {
+        "sweep": 0,
+        "dimension": "phase",
+        "satellite": "Sama",
+        "delta": 1,
+        "score": [
+          0,
+          10,
+          165
+        ]
+      },
+      {
+        "sweep": 1,
+        "dimension": "raan",
+        "satellite": "Thurayya",
+        "delta": -2,
+        "score": [
+          0,
+          10,
+          161
+        ]
+      },
+      {
+        "sweep": 1,
+        "dimension": "raan",
+        "satellite": "Shihab",
+        "delta": 1,
+        "score": [
+          0,
+          10,
+          156
+        ]
+      },
+      {
+        "sweep": 1,
+        "dimension": "raan",
+        "satellite": "Afaq",
+        "delta": -1,
+        "score": [
+          0,
+          10,
+          155
+        ]
+      },
+      {
+        "sweep": 1,
+        "dimension": "raan",
+        "satellite": "Sama",
+        "delta": 1,
+        "score": [
+          0,
+          10,
+          151
+        ]
+      },
+      {
+        "sweep": 1,
+        "dimension": "phase",
+        "satellite": "Suhail",
+        "delta": 2,
+        "score": [
+          0,
+          10,
+          144
+        ]
+      },
+      {
+        "sweep": 1,
+        "dimension": "phase",
+        "satellite": "Madar",
+        "delta": 1,
+        "score": [
+          0,
+          9,
+          109
+        ]
+      },
+      {
+        "sweep": 2,
+        "dimension": "raan",
+        "satellite": "Nasr",
+        "delta": -1,
+        "score": [
+          0,
+          9,
+          103
+        ]
+      },
+      {
+        "sweep": 2,
+        "dimension": "raan",
+        "satellite": "Afaq",
+        "delta": 1,
+        "score": [
+          0,
+          9,
+          96
+        ]
+      }
+    ]
+  },
+  "elapsed_s": 6.285260200500488,
+  "candidate_csv_sha256": "719d72c414ad2704e11a17854cf92b68222bc1fed9f450bcf0094c576e3fcaae"
+}

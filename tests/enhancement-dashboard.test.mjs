@@ -14,14 +14,14 @@ function dayData(day){
 }
 function panel(){
  const nodes=new Map();const get=name=>{if(!nodes.has(name))nodes.set(name,{textContent:'',innerHTML:'',style:{},attributes:{},setAttribute(name,value){this.attributes[name]=value},querySelectorAll(){return[]}});return nodes.get(name)};
- const view=Object.create(EnhancementDashboard.prototype);Object.assign(view,{manifest,$:get,state:{day:1,period:0,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false,allPaths:false}});
+ const view=Object.create(EnhancementDashboard.prototype);Object.assign(view,{manifest,$:get,state:{day:1,period:0,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false}});
  return {view,nodes};
 }
 test('Enhancement KPI summary uses all one hundred imported users, not equal regional weights',()=>{
  const {view}=panel();view.summary();
  assert.equal(view.$('coverage').textContent,'100%');assert.equal(view.$('gap').textContent,'0 s');
- assert.equal(view.$('improvement').textContent,'15.24%');
- assert.ok(Math.abs(manifest.summaries.uniformity_error_reduction_percent-15.2429275443)<1e-8);
+ assert.equal(view.$('improvement').textContent,'6.41%');assert.equal(view.$('improvement-label').textContent,'Uniformity error increase');assert.equal(view.$('improvement').style.color,'#E8CA65');
+ assert.ok(Math.abs(manifest.summaries.uniformity_error_reduction_percent-(-6.4105136285))<1e-8);
 });
 test('Enhancement scene and scope receive local window time while map geometry uses full day time',()=>{
  const {view}=panel();const day=dayData(7);view.dayData=day;Object.assign(view.state,{day:7,period:7,time:330,sat:14});
@@ -58,34 +58,41 @@ test('Initial Madinah inspection selects the actual visible satellite and draws 
  const {view}=panel();view.dayData=dayData(1);view.sim=makeSceneSimulation(manifest,view.dayData,0);view.selectBestOnNextUpdate=true;view.drawUsers=()=>{};
  let rendered,state;view.scene={update:(s,n,st)=>{rendered=s;state=st}};view.scope={update(){}};view.update();
  assert.equal(view.state.sat,12);assert.equal(view.snapshot.satellites[12].name,'Najm');
- assert.match(view.$('selected-status').textContent,/In view/);assert.equal(view.$('elevation').textContent,'51°');
- assert.match(view.$('candidates').innerHTML,/Najm/);assert.doesNotMatch(view.$('candidates').innerHTML,/Suhail/);
- assert.deepEqual(state.highlightSatellites,[12]);assert.deepEqual(rendered.geometric_links.map(l=>l.satellite_index),[12]);
- assert.equal(rendered.geometric_links[0].user_id,'U056');assert.ok(rendered.geometric_links[0].elevation_deg>50);
+ assert.match(view.$('selected-status').textContent,/In view/);assert.equal(view.$('elevation').textContent,'17.3°');
+ assert.match(view.$('candidates').innerHTML,/Najm/);assert.match(view.$('candidates').innerHTML,/Hilal/);assert.doesNotMatch(view.$('candidates').innerHTML,/Suhail/);
+ assert.deepEqual(state.highlightSatellites,[11,12]);assert.deepEqual(rendered.geometric_links.map(l=>l.satellite_index),[11,12]);
+ assert.equal(rendered.geometric_links[0].user_id,'U056');assert.ok(Math.abs(rendered.geometric_links[0].elevation_deg-10.912940019727746)<1e-9);assert.ok(Math.abs(rendered.geometric_links[1].elevation_deg-17.30955871111507)<1e-9);
 });
 test('Manual satellite inspection persists through playback while visible candidates remain correct',()=>{
  const {view}=panel();view.dayData=dayData(1);view.sim=makeSceneSimulation(manifest,view.dayData,0);view.drawUsers=()=>{};view.scene={update(){}};view.scope={update(){}};view.pause=()=>{view.state.play=false};view.selectBestOnNextUpdate=true;
  view.update();view.selectSatellite(0);view.state.time=15;view.update();
  assert.equal(view.state.sat,0);assert.match(view.$('selected-status').textContent,/Below 10°/);assert.match(view.$('candidates').innerHTML,/Najm/);
- assert.deepEqual(view.snapshot.geometric_links.map(l=>l.satellite_index),[12]);
+ assert.deepEqual(view.snapshot.geometric_links.map(l=>l.satellite_index),[11,12]);
  view.selectUser('U057');assert.equal(view.state.sat,12);assert.match(view.$('selected-status').textContent,/In view/);
 });
 
-test('Focused paths retain selected and visible satellites without changing geometry; All paths persists across users',()=>{
+test('Every enhancement render shows all recorded paths and preserves every satellite across selection changes',()=>{
  const {view}=panel();view.dayData=dayData(1);view.sim=makeSceneSimulation(manifest,view.dayData,0);view.drawUsers=()=>{};
- let rendered,state;view.scene={update:(s,n,st)=>{rendered=s;state=st}};view.scope={update(){}};view.pause=()=>{view.state.play=false};
- view.update();const positions=rendered.satellites.map(s=>s.xyz_km);
- assert.deepEqual(state.orbitIndices,[0,12]);assert.equal(rendered.satellites.length,15);
- assert.equal(view.$('all-paths').attributes['aria-pressed'],'false');assert.equal(view.$('path-caption').textContent,'Selected + visible paths');
- view.toggleAllPaths();assert.equal(state.orbitIndices,undefined);assert.equal(view.$('all-paths').attributes['aria-pressed'],'true');assert.equal(view.$('path-caption').textContent,'All recorded paths');
- assert.deepEqual(rendered.satellites.map(s=>s.xyz_km),positions);assert.equal(rendered.satellites.length,15);
- view.selectUser('U057');assert.equal(view.state.allPaths,true);assert.equal(state.orbitIndices,undefined);
- view.toggleAllPaths();assert.deepEqual(state.orbitIndices,[12]);assert.equal(rendered.satellites.length,15);
+ const frames=[];view.scene={update:(snapshot,n,state)=>frames.push({snapshot,state})};view.scope={update(){}};view.pause=()=>{view.state.play=false};
+ view.update();const positions=frames[0].snapshot.satellites.map(s=>s.xyz_km);
+ view.selectSatellite(12);view.selectUser('U057');view.selectSatellite(0);
+ for(const {snapshot,state} of frames){
+  assert.equal(state.showOrbits,true);assert.equal(Object.hasOwn(state,'orbitIndices'),false);
+  assert.equal(snapshot.satellites.length,15);assert.deepEqual(snapshot.satellites.map(s=>s.xyz_km),positions);
+ }
+ const source=fs.readFileSync(new URL('../enhancement-dashboard.js',import.meta.url),'utf8');
+ assert.match(source,/Recorded paths · 3 h/);assert.doesNotMatch(source,/all-paths|toggleAllPaths|orbitIndices/);
 });
 
-test('Dragging the timeline retains its requested time when pausing playback updates the control',()=>{
- const {view}=panel();view.bind();let rendered;view.update=()=>{rendered=view.state.time};
- view.pause=()=>{view.state.play=false;view.playback()};view.state.play=true;
- view.$('timeline').value='225';view.$('timeline').oninput({target:view.$('timeline')});
- assert.equal(view.state.time,225);assert.equal(rendered,225);assert.equal(view.state.play,false);
+test('Saudi audit reports the worst territory-grid location separately from the 100 saved users',()=>{
+ const {view}=panel();view.manifest={...manifest,country_audit:{grid_points:432,worst_grid_availability:.9987654,mean_grid_availability:.9999,maximum_grid_gap_s:45}};view.summary();
+ assert.equal(view.$('country-coverage').textContent,'99.877%');assert.equal(view.$('country-scope').textContent,'432 locations · max gap 45 s');
+ assert.equal(view.$('coverage').textContent,'100%');assert.equal(view.$('gap').textContent,'0 s');
+});
+test('Worse uniformity is labeled as an increase with caution color',()=>{
+ const {view}=panel();view.manifest={summaries:{users:[{design:'before',normal_uniform_tv_3h:.02},{design:'candidate',normal_uniform_tv_3h:.025,geometric_availability:1,max_gap_s:0}]}};view.summary();assert.equal(view.$('improvement').textContent,'25%');assert.equal(view.$('improvement-label').textContent,'Uniformity error increase');assert.equal(view.$('improvement').style.color,'#E8CA65');
+});
+
+test('Better uniformity is labeled as a reduction with mint color',()=>{
+ const {view}=panel();view.manifest={summaries:{users:[{design:'before',normal_uniform_tv_3h:.02},{design:'candidate',normal_uniform_tv_3h:.015,geometric_availability:1,max_gap_s:0}]}};view.summary();assert.equal(view.$('improvement').textContent,'25%');assert.equal(view.$('improvement-label').textContent,'Uniformity error reduction');assert.equal(view.$('improvement').style.color,'#75E4AE');
 });

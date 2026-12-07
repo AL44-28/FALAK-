@@ -1,7 +1,8 @@
-// Imported TE311 experiment: geometric access in a spherical circular model.
+// TE311 experiment: geometric access in a spherical circular model.
 // It is deliberately separate from Mission Control's SGP4 / RF simulation.
 const DAY = 86400;
 const RAD = Math.PI / 180;
+const RELEASE_VERSION = new URL(import.meta.url).searchParams.get('v');
 const COLORS = ['#95c8ff','#e8ca65','#55d6a0','#c5a2ef','#5dd4e4','#ef936f','#7ea6ff','#cbdc82','#eaa1be','#73d2b5','#edbb74','#99c1ee','#dd91b1','#aecb73','#6bd9cf'];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const finite = x => Number.isFinite(Number(x));
@@ -206,7 +207,9 @@ export class EnhancementData {
     this.manifest=manifest;this.baseUrl=new URL(baseUrl);this.fetcher=requestFunction(fetcher);this.cache=new Map();this.pending=new Map();
   }
   static async load(baseUrl = new URL('./data/enhancement/',import.meta.url), fetcher = globalThis.fetch) {
-    const url = new URL('manifest.json',baseUrl),response=await requestFunction(fetcher)(url);
+    const url = new URL('manifest.json',baseUrl);
+    if (RELEASE_VERSION) url.searchParams.set('v',RELEASE_VERSION);
+    const response=await requestFunction(fetcher)(url);
     if (!response.ok) throw Error('Could not load enhancement metadata');
     return new EnhancementData(await response.json(),baseUrl,fetcher);
   }

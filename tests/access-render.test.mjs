@@ -40,6 +40,10 @@ test('WebGL line of sight follows the true recorded satellite endpoint and retai
  assert.deepEqual(scene.orbits.map(o=>o.visible),[true,true]);
  scene.orbits.forEach((o,i)=>assert.strictEqual(o.geometry,paths[i]));
  assert.equal(scene.renderer.domElement.dataset.orbitPathGeneration,'1');
+ scene.update(snapshot(10),null,{sat:0,region:0,page:'enhancement',highlightSatellites:[]});
+ assert.equal(scene.orbits[0].material.uniforms.width.value,2.3);
+ assert.equal(scene.orbits[1].material.uniforms.width.value,1);
+ assert.equal(scene.orbits[1].material.uniforms.opacity.value,.42);
  // A normal Mission Control snapshot produces none of these extra access rays.
  scene.update({...snapshot(10),geometric_links:undefined},null,{sat:0,region:0,page:'dashboard'});
  assert.equal(scene.beamGroup.children.length,0);assert.equal(scene.labels[1].textContent,'Visible');
@@ -64,4 +68,9 @@ test('Compatibility renderer draws the same exact ECEF ray and labels visible sa
  rays.length=0;delete scene.state.orbitIndices;scene.draw();
  assert.ok(paths.every(path=>rays.some(r=>r.points===path)));
  assert.strictEqual(scene.displayFrame.orbits,paths);
+ rays.length=0;ships.length=0;scene.state.highlightSatellites=[];scene.draw();
+ const background=rays.find(r=>r.points===paths[1]);assert.equal(background.color,'#55d6a06b');assert.equal(background.width,1);
+ assert.equal(ships[1][2],3.5);assert.equal(ships[0][2],5.3);
+ delete scene.state.highlightSatellites;rays.length=0;ships.length=0;scene.draw();
+ assert.equal(rays.find(r=>r.points===paths[1]).color,'#55d6a0aa');assert.equal(ships[1][2],5.3);
 });

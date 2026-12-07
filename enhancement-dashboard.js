@@ -1,7 +1,7 @@
-import {createScene} from './scene.js?v=enhancement-access-20261207b';
+import {createScene} from './scene.js?v=enhancement-saudi-20261207';
 import {createScope} from './scope.js';
 import {chart,saveText} from './probability-plots.js';
-import {EnhancementData,makeSceneSimulation,geometricSnapshot,geometricAccessLinks,dailyDistribution,localThreePasses,aggregateThreeHourBins} from './enhancement-model.js?v=enhancement-access-20261207b';
+import {EnhancementData,makeSceneSimulation,geometricSnapshot,geometricAccessLinks,dailyDistribution,localThreePasses,aggregateThreeHourBins} from './enhancement-model.js?v=enhancement-saudi-20261207';
 
 const GREEN='#75E4AE',BLUE='#74ACFF',YELLOW='#E8CA65',RED='#FF7288',MUTED='#8394AF';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,11 +11,11 @@ const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:NaN;
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const csv=rows=>{if(!rows.length)return '';const keys=[...new Set(rows.flatMap(row=>Object.keys(row)))],cell=v=>'"'+String(v??'').replaceAll('"','""')+'"';return [keys.map(cell).join(','),...rows.map(row=>keys.map(key=>cell(row[key])).join(','))].join('\n')+'\n'};
 
-/** Separate, uploaded geometric experiment. It never changes Mission Control. */
+/** Separate geometric experiment. It never changes Mission Control. */
 export class EnhancementDashboard{
  constructor(host,{onError=()=>{}}={}){
   this.host=host;this.onError=onError;this.visible=false;this.sequence=0;this.selectBestOnNextUpdate=true;
-  this.state={day:1,period:0,region:'Madinah',user:null,sat:0,time:0,speed:100,play:false,allPaths:false};
+  this.state={day:1,period:0,region:'Madinah',user:null,sat:0,time:0,speed:100,play:false};
   this.host.classList.add('enhancement-page');this.last=performance.now();
  }
  $(name){return this.host.querySelector('[data-eh="'+name+'"]')}
@@ -36,26 +36,27 @@ export class EnhancementDashboard{
     <label>Replay window<select data-eh="period" aria-label="Enhancement replay window">${Array.from({length:8},(_,i)=>`<option value="${i}">${String(i*3).padStart(2,'0')}:00–${String(i*3+3).padStart(2,'0')}:00</option>`).join('')}</select></label>
     <button class="eh-primary" data-eh="analysis">Normal & Uniform ${icon('arrow')}</button>
    </div>
-   <div class="eh-kpis" aria-label="Seven-day geometric results">
+   <div class="eh-kpis${this.manifest.country_audit?' eh-kpis-country':''}" aria-label="Seven-day geometric results">
     <article><span>Worst-user geometric coverage</span><strong data-eh="coverage">—</strong><small>Seven days · 15 s samples</small></article>
     <article><span>Longest sampled gap</span><strong data-eh="gap">—</strong><small>Across all 100 users</small></article>
-    <article><span>Uniformity error reduction</span><strong data-eh="improvement">—</strong><small>Versus the package reference</small></article>
+    <article><span data-eh="improvement-label">Uniformity error reduction</span><strong data-eh="improvement">—</strong><small>Versus the package reference</small></article>
+    ${this.manifest.country_audit?'<article title="Worst sampled Saudi grid location over seven days; geometric elevation ≥10°. RF not evaluated."><span>Saudi territory · sampled</span><strong data-eh="country-coverage">—</strong><small data-eh="country-scope">—</small></article>':''}
    </div>
    <div class="eh-workspace">
-    <section class="eh-globe-card"><div class="eh-globe-top"><div><span class="eh-eyebrow">ACCEPTED ORBITS</span><h2>Geometric access</h2></div><div class="eh-globe-actions"><button data-eh="all-paths" aria-pressed="false" title="Show all recorded orbit paths">All paths</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from the supplied trajectories"></div><div class="eh-scene-caption"><span data-eh="visible">—</span><small data-eh="path-caption" title="Drag to rotate · Scroll to zoom">Selected + visible paths</small></div><div class="eh-visible-now"><span data-eh="visible-label">Visible now</span><div data-eh="candidates" aria-label="Satellites visible to the selected user"></div></div><div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div><div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div></section>
+    <section class="eh-globe-card"><div class="eh-globe-top"><div><span class="eh-eyebrow">ACCEPTED ORBITS</span><h2>Geometric access</h2></div><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><span data-eh="visible">—</span><small data-eh="path-caption" title="Drag to rotate · Scroll to zoom">Recorded paths · 3 h</small></div><div class="eh-visible-now"><span data-eh="visible-label">Visible now</span><div data-eh="candidates" aria-label="Satellites visible to the selected user"></div></div><div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div><div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div></section>
     <aside class="eh-sidebar">
      <section class="eh-user-card"><div class="eh-card-heading"><h2>Users</h2><span data-eh="regional-count">—</span></div><div data-eh="map" class="eh-user-map" aria-label="Regional geometric user coverage"></div><div class="eh-map-key"><span><i style="background:${GREEN}"></i><b data-eh="covered-now">—</b> Covered</span><span><i style="background:${RED}"></i><b data-eh="uncovered-now">—</b> No access</span></div><p class="eh-user-readout" data-eh="user-readout">—</p></section>
      <section class="eh-craft-card"><div class="eh-craft-access"><span data-eh="selected-status">—</span><button data-eh="best" title="Inspect the highest-elevation visible satellite">Best visible</button></div><div class="eh-craft-picker"><button data-eh="previous" aria-label="Previous enhanced satellite">‹</button><select data-eh="satellite" aria-label="Enhanced satellite"></select><button data-eh="next" aria-label="Next enhanced satellite">›</button></div><div id="enhancementScope" class="eh-craft-scope" aria-label="Selected enhanced satellite model"></div><div class="eh-facts"><div><span>Altitude</span><strong data-eh="altitude">—</strong></div><div><span>Inclination</span><strong data-eh="inclination">—</strong></div><div><span>Elevation¹</span><strong data-eh="elevation">—</strong></div></div><div class="eh-position" data-eh="position">—</div><small class="eh-footnote">¹ Selected user · visibility threshold 10°</small></section>
     </aside>
    </div>
    <div class="eh-playback" aria-label="Enhancement playback"><button data-eh="reset" title="Reset selected replay window">${icon('reset')}</button><button data-eh="play" class="eh-play" aria-label="Play enhancement">${icon('play')}<span>Play</span></button><output data-eh="time">00:00:00</output><input data-eh="timeline" aria-label="Enhancement time" type="range" min="0" max="10785" step="15" value="0"><small data-eh="end">02:59:45</small><select data-eh="speed" aria-label="Enhancement speed">${[25,50,100,200,400].map(v=>`<option value="${v}" ${v===100?'selected':''}>${v}×</option>`).join('')}</select></div>
-   <footer class="eh-source"><span data-eh="source-day">Evaluation day 1 · simulation day 24</span><span>Relative simulation time</span><a href="./data/enhancement/enhanced_orbits.csv" download>Orbit data CSV ${icon('arrow')}</a></footer>
+   <footer class="eh-source"><span data-eh="source-day">Evaluation day 1 · simulation day 24</span><span>Relative simulation time</span>${this.manifest.country_audit?`<a href="./data/enhancement/${esc(this.manifest.country_audit.file)}" download>Country audit JSON ${icon('arrow')}</a>`:''}<a href="./data/enhancement/enhanced_orbits.csv" download>Orbit data CSV ${icon('arrow')}</a></footer>
    <dialog class="eh-dialog" data-eh="dialog" aria-labelledby="ehAnalysisTitle"><div class="eh-dialog-header"><div><span class="eh-eyebrow">ACCESS-TIME DISTRIBUTIONS</span><h2 id="ehAnalysisTitle">Normal & Uniform</h2><p data-eh="analysis-context"></p></div><button data-eh="close" aria-label="Close enhancement analysis">${icon('close')}</button></div><div class="eh-analysis-toolbar"><span>Probability density · RF not evaluated</span><button data-eh="export-json">JSON</button><button data-eh="export-csv">CSV</button></div><div class="eh-chart-grid">
     <section class="eh-chart-card"><div><h3>Daily PDF</h3><span>Normal mixture & Uniform</span></div><div data-eh="pdf"></div></section>
     <section class="eh-chart-card"><div><h3>Daily CDF</h3><span>Cumulative access-time probability</span></div><div data-eh="cdf"></div></section>
     <section class="eh-chart-card"><div><h3>Three pass windows</h3><span data-eh="local-window"></span></div><div data-eh="three"></div></section>
     <section class="eh-chart-card"><div><h3>Three-hour probability mass</h3><span>Uniform reference: 1/8 per window</span></div><div data-eh="bins"></div></section>
-   </div><div class="eh-moments" data-eh="moments"></div><details class="eh-details"><summary>Pass parameters</summary><div data-eh="passes"></div></details><details class="eh-details"><summary>Five-region results · seven days</summary><div data-eh="regions"></div></details><details class="eh-details"><summary>Model & data</summary><p>These PDFs describe the timing of geometric access, not the probability of a successful radio link. Each pass uses μ = (a + b)/2 and σ = (b − a)/√12; the daily weighted Normal mixture is conditioned to 0–24 h. Uniform: f(t) = 1/24 h⁻¹, E[T] = 12 h, Var(T) = 48 h².</p><p>The package reference is a separate 15-satellite circular design at 1,950 km, not the Mission Control baseline. Days 24–30 were used in the acceptance check; sampled coverage does not certify future or continuous-time performance.</p></details></dialog>`;
+   </div><div class="eh-moments" data-eh="moments"></div><details class="eh-details"><summary>Pass parameters</summary><div data-eh="passes"></div></details><details class="eh-details"><summary>Five-region results · seven days</summary><div data-eh="regions"></div></details><details class="eh-details"><summary>Model & data</summary><p>These PDFs describe the timing of geometric access, not the probability of a successful radio link. Each pass uses μ = (a + b)/2 and σ = (b − a)/√12; the daily weighted Normal mixture is conditioned to 0–24 h. Uniform: f(t) = 1/24 h⁻¹, E[T] = 12 h, Var(T) = 48 h².</p>${this.manifest.derived_design?'<p>The adopted orbit elements were redesigned from the package. Original user coordinates and package-reference analysis are preserved. Country coverage uses sampled grid locations, not every point of Saudi territory.</p>':''}<p>The package reference is a separate 15-satellite circular design at 1,950 km, not the Mission Control baseline. Days 24–30 were used in the acceptance check; sampled coverage does not certify future or continuous-time performance.</p></details></dialog>`;
   const regions=this.regionNames();
   if(!regions.includes(this.state.region))this.state.region=regions[0];
   this.$('region').innerHTML=regions.map(name=>`<option>${esc(name)}</option>`).join('');this.$('region').value=this.state.region;
@@ -71,7 +72,9 @@ export class EnhancementDashboard{
   this.$('coverage').textContent=coverage.length?number(Math.min(...coverage)*100,3)+'%':'—';
   this.$('gap').textContent=gaps.length?number(Math.max(...gaps),0)+' s':'—';
   const a=mean(candidate.map(r=>+r.normal_uniform_tv_3h)),b=mean(before.map(r=>+r.normal_uniform_tv_3h));
-  this.$('improvement').textContent=b>0?number((1-a/b)*100,2)+'%':'—';
+  const reduction=b>0?(1-a/b)*100:NaN;this.$('improvement-label').textContent=reduction<0?'Uniformity error increase':'Uniformity error reduction';
+  this.$('improvement').textContent=Number.isFinite(reduction)?number(Math.abs(reduction),2)+'%':'—';this.$('improvement').style.color=reduction<0?YELLOW:GREEN;
+  const country=this.manifest.country_audit;if(country){this.$('country-coverage').textContent=number(100*country.worst_grid_availability,3)+'%';this.$('country-scope').textContent=`${number(country.grid_points,0)} locations · max gap ${number(country.maximum_grid_gap_s,0)} s`}
  }
  bind(){
   this.$('region').onchange=e=>this.selectRegion(e.target.value);
@@ -81,7 +84,7 @@ export class EnhancementDashboard{
   this.$('satellite').onchange=e=>this.selectSatellite(+e.target.value);
   this.$('previous').onclick=()=>this.selectSatellite(this.state.sat-1);this.$('next').onclick=()=>this.selectSatellite(this.state.sat+1);
   this.$('best').onclick=()=>{this.pause();this.selectBestOnNextUpdate=true;this.update()};
-  this.$('all-paths').onclick=()=>this.toggleAllPaths();this.$('home').onclick=()=>this.scene?.home();this.$('reset').onclick=()=>{this.pause();this.state.time=0;this.update()};
+  this.$('home').onclick=()=>this.scene?.home();this.$('reset').onclick=()=>{this.pause();this.state.time=0;this.update()};
   this.$('play').onclick=()=>{if(!this.sim)return;if(this.state.time>=this.sim.replayDuration)this.state.time=0;this.state.play=!this.state.play;this.last=performance.now();this.playback();if(this.state.play)this.startAnimation()};
   this.$('timeline').oninput=e=>{const time=+e.target.value;this.pause();this.state.time=time;this.update()};this.$('speed').onchange=e=>{this.state.speed=+e.target.value;this.last=performance.now()};
   this.$('analysis').onclick=()=>{this.pause();this.renderAnalysis();this.$('dialog').showModal()};this.$('close').onclick=()=>this.$('dialog').close();
@@ -103,7 +106,6 @@ export class EnhancementDashboard{
   }catch(error){if(sequence===this.sequence){this.loading=true;this.controlsDisabled(true)}throw error}
  }
  controlsDisabled(disabled){for(const element of this.host.querySelectorAll('select,button,input'))element.disabled=disabled}
- toggleAllPaths(){this.state.allPaths=!this.state.allPaths;this.update()}
  selectSatellite(index){if(!this.sim)return;this.pause();this.selectBestOnNextUpdate=false;this.state.sat=(index+this.manifest.satellites.length)%this.manifest.satellites.length;this.$('satellite').value=this.state.sat;this.update()}
  selectRegion(name){this.pause();this.state.region=name;this.$('region').value=name;this.fillUsers();this.selectBestOnNextUpdate=true;this.update()}
  selectUser(id){this.pause();this.state.user=id;this.$('user').value=id;this.selectBestOnNextUpdate=true;this.update()}
@@ -116,8 +118,7 @@ export class EnhancementDashboard{
    if(u?.best_satellite_index>=0){this.state.sat=u.best_satellite_index;this.$('satellite').value=this.state.sat;snapshot=geometricSnapshot(this.manifest,this.dayData,within,this.state.region,this.state.sat);u=snapshot.users.find(v=>v.id===this.state.user)}
   }
   snapshot.geometric_links=geometricAccessLinks(snapshot,this.state.user,this.manifest.earth_radius_km);this.snapshot=snapshot;
-  const state={sat:this.state.sat,region:this.sim.meta.regions.findIndex(r=>r.name===this.state.region),user:this.state.user,page:'enhancement',showOrbits:true,showLinks:false,highlightSatellites:u?.visible_satellites||[],orbitIndices:this.state.allPaths?undefined:[...new Set([this.state.sat,...(u?.visible_satellites||[])])]};
-  this.$('all-paths').setAttribute('aria-pressed',String(this.state.allPaths));this.$('path-caption').textContent=this.state.allPaths?'All recorded paths':'Selected + visible paths';
+  const state={sat:this.state.sat,region:this.sim.meta.regions.findIndex(r=>r.name===this.state.region),user:this.state.user,page:'enhancement',showOrbits:true,showLinks:false,highlightSatellites:u?.visible_satellites||[]};
   this.scene.update({...snapshot,time_s:this.state.time},null,state);this.scope.update({...snapshot,time_s:this.state.time},state);
   const s=snapshot.satellites[this.state.sat];
   this.$('altitude').textContent=number(s.altitude_km,0)+' km';this.$('inclination').textContent=number(s.inclination_deg,1)+'°';

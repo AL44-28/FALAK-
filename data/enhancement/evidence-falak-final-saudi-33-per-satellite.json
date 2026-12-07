@@ -1,0 +1,132 @@
+{
+  "days": [
+    {
+      "simulation_day": 24,
+      "satellites_reaching_all_3219_points": 15,
+      "minimum_samples_any_satellite_point": 426
+    },
+    {
+      "simulation_day": 25,
+      "satellites_reaching_all_3219_points": 15,
+      "minimum_samples_any_satellite_point": 426
+    },
+    {
+      "simulation_day": 26,
+      "satellites_reaching_all_3219_points": 15,
+      "minimum_samples_any_satellite_point": 422
+    },
+    {
+      "simulation_day": 27,
+      "satellites_reaching_all_3219_points": 15,
+      "minimum_samples_any_satellite_point": 423
+    },
+    {
+      "simulation_day": 28,
+      "satellites_reaching_all_3219_points": 15,
+      "minimum_samples_any_satellite_point": 430
+    },
+    {
+      "simulation_day": 29,
+      "satellites_reaching_all_3219_points": 15,
+      "minimum_samples_any_satellite_point": 427
+    },
+    {
+      "simulation_day": 30,
+      "satellites_reaching_all_3219_points": 15,
+      "minimum_samples_any_satellite_point": 428
+    }
+  ],
+  "satellites": [
+    {
+      "name": "Suhail",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 831.25,
+      "maximum_access_minutes_at_any_point_over_7days": 1026.25
+    },
+    {
+      "name": "Thurayya",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 830.0,
+      "maximum_access_minutes_at_any_point_over_7days": 1017.75
+    },
+    {
+      "name": "Shira",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 828.0,
+      "maximum_access_minutes_at_any_point_over_7days": 1023.75
+    },
+    {
+      "name": "Jawza",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 828.5,
+      "maximum_access_minutes_at_any_point_over_7days": 1024.5
+    },
+    {
+      "name": "Nasr",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 829.25,
+      "maximum_access_minutes_at_any_point_over_7days": 1024.0
+    },
+    {
+      "name": "Barq",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 828.5,
+      "maximum_access_minutes_at_any_point_over_7days": 1023.75
+    },
+    {
+      "name": "Shihab",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 831.5,
+      "maximum_access_minutes_at_any_point_over_7days": 1024.75
+    },
+    {
+      "name": "Afaq",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 825.25,
+      "maximum_access_minutes_at_any_point_over_7days": 1023.5
+    },
+    {
+      "name": "Madar",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 829.0,
+      "maximum_access_minutes_at_any_point_over_7days": 1025.25
+    },
+    {
+      "name": "Saraj",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 829.25,
+      "maximum_access_minutes_at_any_point_over_7days": 1026.5
+    },
+    {
+      "name": "Badr",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 832.0,
+      "maximum_access_minutes_at_any_point_over_7days": 1023.0
+    },
+    {
+      "name": "Hilal",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 833.0,
+      "maximum_access_minutes_at_any_point_over_7days": 1024.75
+    },
+    {
+      "name": "Najm",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 838.5,
+      "maximum_access_minutes_at_any_point_over_7days": 1030.25
+    },
+    {
+      "name": "Saqr",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 831.5,
+      "maximum_access_minutes_at_any_point_over_7days": 1019.25
+    },
+    {
+      "name": "Sama",
+      "tested_points_reached": 3219,
+      "minimum_access_minutes_at_any_point_over_7days": 822.5,
+      "maximum_access_minutes_at_any_point_over_7days": 1018.25
+    }
+  ],
+  "criterion": "Geometric elevation >=10deg; each satellite independently reaches each gridpoint at some sampled time, not simultaneous service"
+}
