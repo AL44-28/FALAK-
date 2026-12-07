@@ -158,7 +158,7 @@ export function geometricSnapshot(manifest, dayData, timeSecondsWithinDay, regio
     const elevations=positions.map(p=>geometricElevation(p,u,radius));
     const visible_satellites=elevations.flatMap((e,i)=>e>=threshold?[i]:[]);
     const best=visible_satellites.length?visible_satellites.reduce((a,b)=>elevations[b]>elevations[a]?b:a):-1;
-    return {...u,visible:best>=0,visible_satellites,best_satellite_index:best,best_satellite_name:best>=0?meta.satellites[best].name:null,elevation_deg:best>=0?elevations[best]:Math.max(...elevations),selected_satellite_elevation_deg:elevations[selectedSatIndex],selected_satellite_visible:elevations[selectedSatIndex]>=threshold,status:best>=0?'Good':'Outage'};
+    return {...u,visible:best>=0,visible_satellites,elevations_deg:elevations,best_satellite_index:best,best_satellite_name:best>=0?meta.satellites[best].name:null,elevation_deg:best>=0?elevations[best]:Math.max(...elevations),selected_satellite_elevation_deg:elevations[selectedSatIndex],selected_satellite_visible:elevations[selectedSatIndex]>=threshold,status:best>=0?'Good':'Outage'};
   });
   const satellites=meta.satellites.map((s,i)=>{
     const p=positions[i],r=Math.hypot(...p),access_users=users.filter(u=>u.visible_satellites.includes(i)).length;
@@ -166,6 +166,27 @@ export function geometricSnapshot(manifest, dayData, timeSecondsWithinDay, regio
   });
   const covered=users.filter(u=>u.visible).length;
   return {time_s:k*step,time_index:k,satellites,users,counts:{covered,uncovered:users.length-covered,total:users.length},footprint:[],threshold_deg:threshold,coverage_basis:'geometric'};
+}
+
+/** Actual geometric sight lines for one saved user, never an RF-success claim. */
+export function geometricAccessLinks(snapshot, userId, radius = 6371) {
+  if (!Number.isFinite(radius) || radius <= 0) throw Error('Invalid geometric Earth radius');
+  const user = snapshot.users.find(u=>u.id===userId);
+  if (!user) return [];
+  const lat=user.lat*RAD,lon=user.lon*RAD;
+  const target=[radius*Math.cos(lat)*Math.cos(lon),radius*Math.cos(lat)*Math.sin(lon),radius*Math.sin(lat)];
+  const threshold=snapshot.threshold_deg??10;
+  const links=[];
+  for (const index of new Set(user.visible_satellites)) {
+    const satellite=snapshot.satellites[index];
+    if (!satellite) continue;
+    // Recheck the exact recorded sample; do not use animated interpolation to
+    // decide access or generate a replacement spacecraft position.
+    const elevation=geometricElevation(satellite.xyz_km,user,radius);
+    if (elevation < threshold) continue;
+    links.push({satellite_index:index,user_id:user.id,target_xyz_km:[...target],color:satellite.orbit_color??satellite.color??'#55d6a0',elevation_deg:elevation,range_km:Math.hypot(...satellite.xyz_km.map((v,i)=>v-target[i]))});
+  }
+  return links;
 }
 
 async function sha256(bytes) {

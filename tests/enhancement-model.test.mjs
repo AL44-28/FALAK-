@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {normalCDF,normalPDF,dailyDistribution,localThreePasses,aggregateThreeHourBins,geometricElevation,geometricSnapshot,makeSceneSimulation,EnhancementData} from '../enhancement-model.js';
+import {normalCDF,normalPDF,dailyDistribution,localThreePasses,aggregateThreeHourBins,geometricElevation,geometricSnapshot,geometricAccessLinks,makeSceneSimulation,EnhancementData} from '../enhancement-model.js';
 import {OrbitPlayback} from '../orbit-playback.js';
 
 const root=fileURLToPath(new URL('../data/enhancement/',import.meta.url));
@@ -100,6 +100,28 @@ test('Source orbit formula agrees with raw uploaded float32 trajectories at day 
   const expected=[a*(Math.cos(O)*Math.cos(z)-Math.sin(O)*Math.sin(z)*Math.cos(I)),a*(Math.sin(O)*Math.cos(z)+Math.cos(O)*Math.sin(z)*Math.cos(I)),a*Math.sin(z)*Math.sin(I)];
   expected.forEach((v,j)=>close(day.positions[(k*15+i)*3+j],v,.0005));
  }
+});
+
+test('Selected-user access rays use the actual visible satellite and saved spherical ground point',()=>{
+ const snap=geometricSnapshot(manifest,day,0,'Madinah',0),user=snap.users.find(u=>u.id==='U056');
+ assert.equal(user.elevations_deg.length,15);
+ const before=JSON.stringify(snap),links=geometricAccessLinks(snap,user.id);
+ assert.equal(links.length,1);assert.equal(links[0].satellite_index,12);
+ assert.equal(snap.satellites[12].name,'Najm');assert.equal(links[0].user_id,'U056');
+ close(links[0].elevation_deg,50.964208203415204,1e-10);
+ close(links[0].elevation_deg,user.elevations_deg[12],1e-12);
+ assert.ok(!links.some(l=>l.satellite_index===0),'Suhail is not visible to this user');
+ const r=6371,lat=user.lat*Math.PI/180,lon=user.lon*Math.PI/180;
+ const target=[r*Math.cos(lat)*Math.cos(lon),r*Math.cos(lat)*Math.sin(lon),r*Math.sin(lat)];
+ target.forEach((v,i)=>close(links[0].target_xyz_km[i],v));
+ close(Math.hypot(...links[0].target_xyz_km),r,1e-9);
+ close(links[0].range_km,Math.hypot(...snap.satellites[12].xyz_km.map((v,i)=>v-target[i])),1e-9);
+ assert.equal(JSON.stringify(snap),before,'Rendering links must not modify positions or access results');
+ assert.deepEqual(geometricAccessLinks(snap,'unknown'),[]);
+ const stale=structuredClone(snap);stale.users[0].visible_satellites=[0];
+ assert.deepEqual(geometricAccessLinks(stale,user.id),[],'An invisible stale candidate cannot create a ray');
+ const none=structuredClone(snap);none.users[0].visible_satellites=[];
+ assert.deepEqual(geometricAccessLinks(none,user.id),[]);
 });
 
 test('Day loading is lazy, deduplicated and refuses altered imported bytes',async()=>{

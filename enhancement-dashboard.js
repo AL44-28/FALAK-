@@ -1,7 +1,7 @@
-import {createScene} from './scene.js?v=existing-planes-20261207';
+import {createScene} from './scene.js?v=enhancement-access-20261207';
 import {createScope} from './scope.js';
 import {chart,saveText} from './probability-plots.js';
-import {EnhancementData,makeSceneSimulation,geometricSnapshot,dailyDistribution,localThreePasses,aggregateThreeHourBins} from './enhancement-model.js?v=enhancement-20261207b';
+import {EnhancementData,makeSceneSimulation,geometricSnapshot,geometricAccessLinks,dailyDistribution,localThreePasses,aggregateThreeHourBins} from './enhancement-model.js?v=enhancement-access-20261207';
 
 const GREEN='#75E4AE',BLUE='#74ACFF',YELLOW='#E8CA65',RED='#FF7288',MUTED='#8394AF';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,8 +14,8 @@ const csv=rows=>{if(!rows.length)return '';const keys=[...new Set(rows.flatMap(r
 /** Separate, uploaded geometric experiment. It never changes Mission Control. */
 export class EnhancementDashboard{
  constructor(host,{onError=()=>{}}={}){
-  this.host=host;this.onError=onError;this.visible=false;this.sequence=0;
-  this.state={day:1,period:0,region:'Madinah',user:null,sat:0,time:0,speed:100,play:false};
+  this.host=host;this.onError=onError;this.visible=false;this.sequence=0;this.selectBestOnNextUpdate=true;
+  this.state={day:1,period:0,region:'Madinah',user:null,sat:0,time:0,speed:100,play:false,allPaths:false};
   this.host.classList.add('enhancement-page');this.last=performance.now();
  }
  $(name){return this.host.querySelector('[data-eh="'+name+'"]')}
@@ -42,10 +42,10 @@ export class EnhancementDashboard{
     <article><span>Uniformity error reduction</span><strong data-eh="improvement">—</strong><small>Versus the package reference</small></article>
    </div>
    <div class="eh-workspace">
-    <section class="eh-globe-card"><div class="eh-globe-top"><div><span class="eh-eyebrow">ACCEPTED ORBITS</span><h2>Geometric access</h2></div><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from the supplied trajectories"></div><div class="eh-scene-caption"><span data-eh="visible">—</span><small>Drag to rotate · Scroll to zoom</small></div><div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div><div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div></section>
+    <section class="eh-globe-card"><div class="eh-globe-top"><div><span class="eh-eyebrow">ACCEPTED ORBITS</span><h2>Geometric access</h2></div><div class="eh-globe-actions"><button data-eh="all-paths" aria-pressed="false" title="Show all recorded orbit paths">All paths</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from the supplied trajectories"></div><div class="eh-scene-caption"><span data-eh="visible">—</span><small data-eh="path-caption" title="Drag to rotate · Scroll to zoom">Selected + visible paths</small></div><div class="eh-visible-now"><span data-eh="visible-label">Visible now</span><div data-eh="candidates" aria-label="Satellites visible to the selected user"></div></div><div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div><div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div></section>
     <aside class="eh-sidebar">
      <section class="eh-user-card"><div class="eh-card-heading"><h2>Users</h2><span data-eh="regional-count">—</span></div><div data-eh="map" class="eh-user-map" aria-label="Regional geometric user coverage"></div><div class="eh-map-key"><span><i style="background:${GREEN}"></i><b data-eh="covered-now">—</b> Covered</span><span><i style="background:${RED}"></i><b data-eh="uncovered-now">—</b> No access</span></div><p class="eh-user-readout" data-eh="user-readout">—</p></section>
-     <section class="eh-craft-card"><div class="eh-craft-picker"><button data-eh="previous" aria-label="Previous enhanced satellite">‹</button><select data-eh="satellite" aria-label="Enhanced satellite"></select><button data-eh="next" aria-label="Next enhanced satellite">›</button></div><div id="enhancementScope" class="eh-craft-scope" aria-label="Selected enhanced satellite model"></div><div class="eh-facts"><div><span>Altitude</span><strong data-eh="altitude">—</strong></div><div><span>Inclination</span><strong data-eh="inclination">—</strong></div><div><span>Elevation¹</span><strong data-eh="elevation">—</strong></div></div><div class="eh-position" data-eh="position">—</div><small class="eh-footnote">¹ Selected user · visibility threshold 10°</small></section>
+     <section class="eh-craft-card"><div class="eh-craft-access"><span data-eh="selected-status">—</span><button data-eh="best" title="Inspect the highest-elevation visible satellite">Best visible</button></div><div class="eh-craft-picker"><button data-eh="previous" aria-label="Previous enhanced satellite">‹</button><select data-eh="satellite" aria-label="Enhanced satellite"></select><button data-eh="next" aria-label="Next enhanced satellite">›</button></div><div id="enhancementScope" class="eh-craft-scope" aria-label="Selected enhanced satellite model"></div><div class="eh-facts"><div><span>Altitude</span><strong data-eh="altitude">—</strong></div><div><span>Inclination</span><strong data-eh="inclination">—</strong></div><div><span>Elevation¹</span><strong data-eh="elevation">—</strong></div></div><div class="eh-position" data-eh="position">—</div><small class="eh-footnote">¹ Selected user · visibility threshold 10°</small></section>
     </aside>
    </div>
    <div class="eh-playback" aria-label="Enhancement playback"><button data-eh="reset" title="Reset selected replay window">${icon('reset')}</button><button data-eh="play" class="eh-play" aria-label="Play enhancement">${icon('play')}<span>Play</span></button><output data-eh="time">00:00:00</output><input data-eh="timeline" aria-label="Enhancement time" type="range" min="0" max="10785" step="15" value="0"><small data-eh="end">02:59:45</small><select data-eh="speed" aria-label="Enhancement speed">${[25,50,100,200,400].map(v=>`<option value="${v}" ${v===100?'selected':''}>${v}×</option>`).join('')}</select></div>
@@ -74,13 +74,14 @@ export class EnhancementDashboard{
   this.$('improvement').textContent=b>0?number((1-a/b)*100,2)+'%':'—';
  }
  bind(){
-  this.$('region').onchange=e=>{this.pause();this.state.region=e.target.value;this.fillUsers();this.update()};
-  this.$('user').onchange=e=>{this.pause();this.state.user=e.target.value;this.update()};
+  this.$('region').onchange=e=>this.selectRegion(e.target.value);
+  this.$('user').onchange=e=>this.selectUser(e.target.value);
   this.$('day').onchange=e=>{this.state.day=+e.target.value;this.loadWindow().catch(error=>this.fail(error))};
   this.$('period').onchange=e=>{this.state.period=+e.target.value;this.loadWindow().catch(error=>this.fail(error))};
   this.$('satellite').onchange=e=>this.selectSatellite(+e.target.value);
   this.$('previous').onclick=()=>this.selectSatellite(this.state.sat-1);this.$('next').onclick=()=>this.selectSatellite(this.state.sat+1);
-  this.$('home').onclick=()=>this.scene?.home();this.$('reset').onclick=()=>{this.pause();this.state.time=0;this.update()};
+  this.$('best').onclick=()=>{this.pause();this.selectBestOnNextUpdate=true;this.update()};
+  this.$('all-paths').onclick=()=>this.toggleAllPaths();this.$('home').onclick=()=>this.scene?.home();this.$('reset').onclick=()=>{this.pause();this.state.time=0;this.update()};
   this.$('play').onclick=()=>{if(!this.sim)return;if(this.state.time>=this.sim.replayDuration)this.state.time=0;this.state.play=!this.state.play;this.last=performance.now();this.playback();if(this.state.play)this.startAnimation()};
   this.$('timeline').oninput=e=>{this.pause();this.state.time=+e.target.value;this.update()};this.$('speed').onchange=e=>{this.state.speed=+e.target.value;this.last=performance.now()};
   this.$('analysis').onclick=()=>{this.pause();this.renderAnalysis();this.$('dialog').showModal()};this.$('close').onclick=()=>this.$('dialog').close();
@@ -91,9 +92,9 @@ export class EnhancementDashboard{
   this.pause();const sequence=++this.sequence;this.loading=true;this.$('loading').hidden=false;this.$('loading').textContent='Loading recorded trajectories…';this.controlsDisabled(true);
   try{
    const data=await this.data.loadDay(this.state.day);if(sequence!==this.sequence)return;
-   this.dayData=data;this.sim=makeSceneSimulation(this.manifest,data,this.state.period);this.state.time=0;
+   this.dayData=data;this.sim=makeSceneSimulation(this.manifest,data,this.state.period);this.state.time=0;this.selectBestOnNextUpdate=true;
    this.scene?.dispose();this.scope?.dispose();this.scene=null;this.scope=null;
-   const handlers={sat:i=>this.selectSatellite(i),region:i=>{this.state.region=this.sim.meta.regions[i].name;this.$('region').value=this.state.region;this.fillUsers();this.update()},user:id=>{this.state.user=id;this.$('user').value=id;this.update()}};
+   const handlers={sat:i=>this.selectSatellite(i),region:i=>this.selectRegion(this.sim.meta.regions[i].name),user:id=>this.selectUser(id)};
    const [scene,scope]=await Promise.all([createScene('enhancementEarth',this.sim.meta,handlers,this.sim),createScope('enhancementScope',this.sim.meta,this.sim)]);
    if(sequence!==this.sequence){scene.dispose();scope.dispose();return}
    this.scene=scene;this.scope=scope;this.$('timeline').max=this.sim.replayDuration;this.$('end').textContent=clock(this.state.period*10800+this.sim.replayDuration);
@@ -102,24 +103,41 @@ export class EnhancementDashboard{
   }catch(error){if(sequence===this.sequence){this.loading=true;this.controlsDisabled(true)}throw error}
  }
  controlsDisabled(disabled){for(const element of this.host.querySelectorAll('select,button,input'))element.disabled=disabled}
- selectSatellite(index){if(!this.sim)return;this.pause();this.state.sat=(index+this.manifest.satellites.length)%this.manifest.satellites.length;this.$('satellite').value=this.state.sat;this.update()}
+ toggleAllPaths(){this.state.allPaths=!this.state.allPaths;this.update()}
+ selectSatellite(index){if(!this.sim)return;this.pause();this.selectBestOnNextUpdate=false;this.state.sat=(index+this.manifest.satellites.length)%this.manifest.satellites.length;this.$('satellite').value=this.state.sat;this.update()}
+ selectRegion(name){this.pause();this.state.region=name;this.$('region').value=name;this.fillUsers();this.selectBestOnNextUpdate=true;this.update()}
+ selectUser(id){this.pause();this.state.user=id;this.$('user').value=id;this.selectBestOnNextUpdate=true;this.update()}
  update(){
   if(this.loading||!this.sim||!this.dayData||!this.scene)return;
   const within=this.sim.periodStartSeconds+this.state.time;
-  const snapshot=geometricSnapshot(this.manifest,this.dayData,within,this.state.region,this.state.sat);this.snapshot=snapshot;
-  const state={sat:this.state.sat,region:this.sim.meta.regions.findIndex(r=>r.name===this.state.region),user:this.state.user,page:'enhancement',showOrbits:true,showLinks:false};
+  let snapshot=geometricSnapshot(this.manifest,this.dayData,within,this.state.region,this.state.sat),u=snapshot.users.find(v=>v.id===this.state.user);
+  if(this.selectBestOnNextUpdate){
+   this.selectBestOnNextUpdate=false;
+   if(u?.best_satellite_index>=0){this.state.sat=u.best_satellite_index;this.$('satellite').value=this.state.sat;snapshot=geometricSnapshot(this.manifest,this.dayData,within,this.state.region,this.state.sat);u=snapshot.users.find(v=>v.id===this.state.user)}
+  }
+  snapshot.geometric_links=geometricAccessLinks(snapshot,this.state.user,this.manifest.earth_radius_km);this.snapshot=snapshot;
+  const state={sat:this.state.sat,region:this.sim.meta.regions.findIndex(r=>r.name===this.state.region),user:this.state.user,page:'enhancement',showOrbits:true,showLinks:false,highlightSatellites:u?.visible_satellites||[],orbitIndices:this.state.allPaths?undefined:[...new Set([this.state.sat,...(u?.visible_satellites||[])])]};
+  this.$('all-paths').setAttribute('aria-pressed',String(this.state.allPaths));this.$('path-caption').textContent=this.state.allPaths?'All recorded paths':'Selected + visible paths';
   this.scene.update({...snapshot,time_s:this.state.time},null,state);this.scope.update({...snapshot,time_s:this.state.time},state);
-  const s=snapshot.satellites[this.state.sat],u=snapshot.users.find(v=>v.id===this.state.user);
+  const s=snapshot.satellites[this.state.sat];
   this.$('altitude').textContent=number(s.altitude_km,0)+' km';this.$('inclination').textContent=number(s.inclination_deg,1)+'°';
-  const selectedUser=this.manifest.users.find(v=>v.id===this.state.user);this.$('elevation').textContent=number(this.elevation(s.xyz_km,selectedUser),1)+'°';
+  this.$('elevation').textContent=number(u?.selected_satellite_elevation_deg,1)+'°';
+  const inView=Boolean(u?.selected_satellite_visible);this.$('selected-status').textContent=inView?'In view · '+this.state.user:'Below 10° · '+this.state.user;this.$('selected-status').style.color=inView?GREEN:RED;this.$('best').disabled=!u?.visible_satellites.length;
   this.$('position').textContent=`${number(Math.abs(s.lat),2)}° ${s.lat>=0?'N':'S'} / ${number(Math.abs(s.lon),2)}° ${s.lon>=0?'E':'W'}`;
   this.$('visible').textContent=`${this.state.region} · ${snapshot.satellites.filter(v=>v.access_users>0).length} satellites in view`;
   this.$('regional-count').textContent=`${snapshot.users.length} users`;this.$('covered-now').textContent=snapshot.counts.covered;this.$('uncovered-now').textContent=snapshot.counts.uncovered;
   this.$('user-readout').textContent=u?`${u.id} · ${u.visible_satellites.length} visible ${u.visible_satellites.length===1?'satellite':'satellites'}`:'—';
+  this.renderCandidates(u,snapshot);
   this.$('satellite').style.color=s.orbit_color||s.color||BLUE;
   this.$('legend').innerHTML=this.sim.meta.satellites.map((v,i)=>`<button data-satellite="${i}" aria-pressed="${i===this.state.sat}" style="--eh-orbit:${v.orbit_color||v.color||BLUE}"><i></i>${esc(v.name)}</button>`).join('');
   for(const button of this.$('legend').querySelectorAll('button'))button.onclick=()=>this.selectSatellite(+button.dataset.satellite);
   this.drawUsers(snapshot.users);this.playback();
+ }
+ renderCandidates(user,snapshot){
+  this.$('visible-label').textContent=`Visible now · ${this.state.user}`;
+  const visible=(user?.visible_satellites||[]).map(index=>({sat:snapshot.satellites[index],elevation:user.elevations_deg[index]})).sort((a,b)=>b.elevation-a.elevation);
+  this.$('candidates').innerHTML=visible.length?visible.map(({sat,elevation})=>`<button data-visible-satellite="${sat.index}" aria-pressed="${sat.index===this.state.sat}" title="Inspect ${esc(sat.name)} · geometric elevation ${number(elevation,1)}°" style="--eh-orbit:${sat.orbit_color||sat.color||BLUE}"><i></i><strong>${esc(sat.name)}</strong><span>${number(elevation,1)}°</span></button>`).join(''):'<small>No satellite above 10°</small>';
+  for(const button of this.$('candidates').querySelectorAll('button'))button.onclick=()=>this.selectSatellite(+button.dataset.visibleSatellite);
  }
  elevation(position,user){if(!user)return NaN;const r=this.manifest.earth_radius_km||this.manifest.constants?.earth_radius_km||6371,lat=user.lat*Math.PI/180,lon=user.lon*Math.PI/180,up=[Math.cos(lat)*Math.cos(lon),Math.cos(lat)*Math.sin(lon),Math.sin(lat)],delta=position.map((v,i)=>v-r*up[i]);return Math.asin(Math.max(-1,Math.min(1,delta.reduce((n,v,i)=>n+v*up[i],0)/Math.hypot(...delta))))*180/Math.PI}
  drawUsers(users){
@@ -131,7 +149,7 @@ export class EnhancementDashboard{
   for(const u of points){const x=cx+u.x*scale,y=cy-u.y*scale,color=u.visible?GREEN:RED,selected=u.id===this.state.user;svg+=`<g data-user="${esc(u.id)}" role="button" tabindex="0" aria-label="${esc(u.id)}, ${u.visible?'covered':'no geometric access'}" transform="translate(${x},${y})" class="eh-person">${selected?`<circle r="13" fill="${BLUE}20" stroke="${BLUE}" stroke-width="1.3"/>`:''}<circle cy="-7" r="2.3" fill="${color}"/><path d="M0-3V5M-4 1L0-3 4 1M-3 10L0 5 3 10" stroke="${color}" stroke-width="1.7" stroke-linecap="round" fill="none"/><title>${esc(u.id)} · ${u.visible_satellites.length} satellites visible</title></g>`}
   const km=scale>50?1:2;svg+=`<path d="M23 165V169H${23+km*scale}V165" stroke="#8394AF" fill="none"/><text x="23" y="183" fill="#8394AF" font-size="9">${km} km</text></svg>`;
   this.$('map').innerHTML=svg;
-  for(const node of this.$('map').querySelectorAll('[data-user]')){const select=()=>{this.pause();this.state.user=node.dataset.user;this.$('user').value=this.state.user;this.update()};node.onclick=select;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}}
+  for(const node of this.$('map').querySelectorAll('[data-user]')){const select=()=>this.selectUser(node.dataset.user);node.onclick=select;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}}
  }
  playback(){if(!this.$('play'))return;this.$('play').innerHTML=icon('play')+`<span>${this.state.play?'Pause':'Play'}</span>`;this.$('play').setAttribute('aria-label',this.state.play?'Pause enhancement':'Play enhancement');this.$('timeline').value=this.state.time;this.$('time').textContent=clock(this.state.period*10800+this.state.time)}
  pause(){this.state.play=false;cancelAnimationFrame(this.raf);this.raf=null;this.playback()}

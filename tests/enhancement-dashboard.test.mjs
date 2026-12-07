@@ -13,8 +13,8 @@ function dayData(day){
  return {day,definition,positions:new Float32Array(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength)),analysis:JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL(definition.analysis,root))))};
 }
 function panel(){
- const nodes=new Map();const get=name=>{if(!nodes.has(name))nodes.set(name,{textContent:'',innerHTML:'',style:{},setAttribute(){},querySelectorAll(){return[]}});return nodes.get(name)};
- const view=Object.create(EnhancementDashboard.prototype);Object.assign(view,{manifest,$:get,state:{day:1,period:0,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false}});
+ const nodes=new Map();const get=name=>{if(!nodes.has(name))nodes.set(name,{textContent:'',innerHTML:'',style:{},attributes:{},setAttribute(name,value){this.attributes[name]=value},querySelectorAll(){return[]}});return nodes.get(name)};
+ const view=Object.create(EnhancementDashboard.prototype);Object.assign(view,{manifest,$:get,state:{day:1,period:0,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false,allPaths:false}});
  return {view,nodes};
 }
 test('Enhancement KPI summary uses all one hundred imported users, not equal regional weights',()=>{
@@ -53,4 +53,32 @@ test('Leaving enhancement stops playback and reopening never resumes the hidden 
 test('Unfinished or failed day loading cannot display the previous day as the new selection',()=>{
  const {view}=panel();view.loading=true;view.sim={};view.dayData={};view.scene={update(){throw Error('Stale data rendered')}};
  assert.doesNotThrow(()=>view.update());
+});
+test('Initial Madinah inspection selects the actual visible satellite and draws only valid user access links',()=>{
+ const {view}=panel();view.dayData=dayData(1);view.sim=makeSceneSimulation(manifest,view.dayData,0);view.selectBestOnNextUpdate=true;view.drawUsers=()=>{};
+ let rendered,state;view.scene={update:(s,n,st)=>{rendered=s;state=st}};view.scope={update(){}};view.update();
+ assert.equal(view.state.sat,12);assert.equal(view.snapshot.satellites[12].name,'Najm');
+ assert.match(view.$('selected-status').textContent,/In view/);assert.equal(view.$('elevation').textContent,'51°');
+ assert.match(view.$('candidates').innerHTML,/Najm/);assert.doesNotMatch(view.$('candidates').innerHTML,/Suhail/);
+ assert.deepEqual(state.highlightSatellites,[12]);assert.deepEqual(rendered.geometric_links.map(l=>l.satellite_index),[12]);
+ assert.equal(rendered.geometric_links[0].user_id,'U056');assert.ok(rendered.geometric_links[0].elevation_deg>50);
+});
+test('Manual satellite inspection persists through playback while visible candidates remain correct',()=>{
+ const {view}=panel();view.dayData=dayData(1);view.sim=makeSceneSimulation(manifest,view.dayData,0);view.drawUsers=()=>{};view.scene={update(){}};view.scope={update(){}};view.pause=()=>{view.state.play=false};view.selectBestOnNextUpdate=true;
+ view.update();view.selectSatellite(0);view.state.time=15;view.update();
+ assert.equal(view.state.sat,0);assert.match(view.$('selected-status').textContent,/Below 10°/);assert.match(view.$('candidates').innerHTML,/Najm/);
+ assert.deepEqual(view.snapshot.geometric_links.map(l=>l.satellite_index),[12]);
+ view.selectUser('U057');assert.equal(view.state.sat,12);assert.match(view.$('selected-status').textContent,/In view/);
+});
+
+test('Focused paths retain selected and visible satellites without changing geometry; All paths persists across users',()=>{
+ const {view}=panel();view.dayData=dayData(1);view.sim=makeSceneSimulation(manifest,view.dayData,0);view.drawUsers=()=>{};
+ let rendered,state;view.scene={update:(s,n,st)=>{rendered=s;state=st}};view.scope={update(){}};view.pause=()=>{view.state.play=false};
+ view.update();const positions=rendered.satellites.map(s=>s.xyz_km);
+ assert.deepEqual(state.orbitIndices,[0,12]);assert.equal(rendered.satellites.length,15);
+ assert.equal(view.$('all-paths').attributes['aria-pressed'],'false');assert.equal(view.$('path-caption').textContent,'Selected + visible paths');
+ view.toggleAllPaths();assert.equal(state.orbitIndices,undefined);assert.equal(view.$('all-paths').attributes['aria-pressed'],'true');assert.equal(view.$('path-caption').textContent,'All recorded paths');
+ assert.deepEqual(rendered.satellites.map(s=>s.xyz_km),positions);assert.equal(rendered.satellites.length,15);
+ view.selectUser('U057');assert.equal(view.state.allPaths,true);assert.equal(state.orbitIndices,undefined);
+ view.toggleAllPaths();assert.deepEqual(state.orbitIndices,[12]);assert.equal(rendered.satellites.length,15);
 });

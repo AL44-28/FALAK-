@@ -69,3 +69,22 @@ window explicitly loads that part of the record.
 labels, and summaries. The conversion and verification command is implemented
 in `tools/prepare_enhancement_data.py`. The normal dashboard and the enhanced
 dataset have separate controls, clocks, and calculations.
+
+## Visible access in the globe
+
+On loading a day/window or changing region/user, the inspection card selects
+the visible satellite with highest geometric elevation for that user. Manual
+inspection is preserved during playback. The visible-candidate strip, labels,
+and geometric line-of-sight rays remain tied to that user's actual access
+mask, including when the inspected satellite is below the 10-degree threshold.
+These are geometric sight lines, not an implemented RF handover or beam model.
+
+The default globe shows the selected and visible satellites' recorded paths;
+**All paths** reveals the complete three-hour track set. This declutters the
+view without moving satellites, changing their recorded paths, or altering
+coverage calculations.
+
+A reproducible check is evaluation day 1, Madinah user U056: at 00:00:00,
+Najm has elevation 50.964208 degrees and slant range 2,340.955058 km; at
+00:03:45 its elevation is 88.074459 degrees. Suhail is below the horizon
+at the first sample and must not be depicted as that user's access satellite.
