@@ -291,7 +291,7 @@ export class PythonWorkspace {
     const current=this.current(),selection={time:current.time,region:current.region,sat:current.sat,user:current.user};
     const data=this.sim.snapshot(selection.time,selection.region,selection.sat);
     const network=this.sim.regionSnapshot?.(selection.time,selection.region)||{users:data.users,counts:data.counts};
-    return clone({coverage_history:this.sim.meta.regions.map((r,i)=>({region:r.name,...this.sim.access(i)})),data,network,region_users:network.users,history:this.sim.history(selection.region,selection.sat,selection.user),selection,
+    return clone({data,network,region_users:network.users,history:this.sim.history(selection.region,selection.sat,selection.user),selection,
       user:data.users.find(user=>user.id===selection.user),region:this.sim.meta.regions[selection.region],satellite:this.sim.meta.satellites[selection.sat],radio:this.sim.radio||this.sim.meta.radio,
       analysis_window:{start_s:Math.min(7,Math.floor(selection.time/10800))*10800,end_s:(Math.min(7,Math.floor(selection.time/10800))+1)*10800},model_settings:this.sim.config,
       meta:{epoch:this.sim.meta.epoch,region_counts:this.sim.meta.region_counts,source_hash:this.sim.meta.source_hash,user_hash:this.sim.meta.user_hash,service_policy:this.sim.meta.service_policy,allocation_policy:this.sim.meta.allocation_policy,provenance:this.sim.meta.provenance}});
