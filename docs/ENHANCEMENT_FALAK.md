@@ -91,12 +91,19 @@ not the 630 km SGP4 Mission Control baseline. Its original analyses are preserve
 
 ## Browser behavior
 
+The live tab reads only [the first day](../data/enhancement/manifest-day-1.json)
+of the archived study. Its 5,760 timestamps are 00:00:00 through 23:59:45
+at 15-second intervals. Run `python tools/build_enhancement_day.py` to reproduce
+the daily index and [country audit](../data/enhancement/country-day-1.json)
+from the original positions, user analyses and grid. The study tables above
+are archival, not the daily dashboard KPIs.
+
 Data load only when the enhancement tab opens. Every candidate position and
 statistical component was rebuilt from the adopted physical CSV. Unique
 versioned day filenames and SHA-256 checks prevent mixing old and new data.
-The three-hour replay uses immutable recorded Earth-relative trajectories;
+The 24-hour replay shows immutable three-hour segments of the recorded Earth-relative trajectories;
 Earth and camera do not automatically rotate or follow a spacecraft.
-Changing the day or window explicitly selects another part of the record.
+The time slider covers all samples. Jump to moves to a three-hour boundary without a reload.
 
 **All 15 paths are visible by default.** Selected and geometrically visible
 spacecraft receive emphasis; contextual paths remain thinner. Selecting a user,

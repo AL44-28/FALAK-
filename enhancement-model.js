@@ -133,13 +133,15 @@ export function enhancementMetadata(manifest) {
 }
 
 export function makeSceneSimulation(manifest, dayData, periodIndex = 0) {
-  if (!Number.isInteger(periodIndex) || periodIndex < 0 || periodIndex > 7) throw Error('Invalid three-hour period');
+  const fullDay = periodIndex === null;
+  if (!fullDay && (!Number.isInteger(periodIndex) || periodIndex < 0 || periodIndex > 7)) throw Error('Invalid three-hour period');
   const step = Number(manifest.sample_seconds), ns = manifest.satellites.length;
-  const N = 10800 / step, offset = periodIndex*N;
+  const N = (fullDay ? DAY : 10800) / step, offset = fullDay ? 0 : periodIndex*N;
   if (!Number.isInteger(N) || dayData.positions.length !== manifest.frames_per_day*ns*3) throw Error('Invalid enhancement position shape');
   const meta = {...enhancementMetadata(manifest),step_s:step,times:Array.from({length:N},(_,i)=>i*step),duration_s:(N-1)*step};
   return {
-    meta,N,periodIndex,periodStartSeconds:periodIndex*10800,replayDuration:(N-1)*step,
+    meta,N,periodIndex,periodStartSeconds:offset*step,replayDuration:(N-1)*step,
+    trackSamples:10800/step,
     idx: t=>clamp(Math.floor((Number(t)||0)/step),0,N-1),
     vec(name,k,s) {
       if (name !== 'pos_ecef' || !Number.isInteger(k) || k<0 || k>=N || !Number.isInteger(s) || s<0 || s>=ns) throw Error('Invalid enhancement position request');
@@ -206,8 +208,17 @@ export class EnhancementData {
     if (manifest.schema!==1 || !Array.isArray(manifest.satellites) || !Array.isArray(manifest.users) || !Array.isArray(manifest.days) || !(manifest.sample_seconds>0) || manifest.frames_per_day*manifest.sample_seconds!==DAY) throw Error('Invalid enhancement manifest');
     this.manifest=manifest;this.baseUrl=new URL(baseUrl);this.fetcher=requestFunction(fetcher);this.cache=new Map();this.pending=new Map();
   }
-  static async load(baseUrl = new URL('./data/enhancement/',import.meta.url), fetcher = globalThis.fetch) {
-    const url = new URL('manifest.json',baseUrl);
+  static async loadDaily(baseUrl, fetcher) {
+    const data = await EnhancementData.load(baseUrl, fetcher, 'manifest-day-1.json');
+    const m = data.manifest;
+    if (m.days.length !== 1 || m.days[0].day !== 1 || m.frame_count !== m.frames_per_day ||
+        m.country_audit?.samples !== m.frame_count || m.summaries.users.some(row => row.day !== 1)) {
+      throw Error('Expected one complete day of enhancement data');
+    }
+    return data;
+  }
+  static async load(baseUrl = new URL('./data/enhancement/',import.meta.url), fetcher = globalThis.fetch, filename = 'manifest.json') {
+    const url = new URL(filename,baseUrl);
     if (RELEASE_VERSION) url.searchParams.set('v',RELEASE_VERSION);
     const response=await requestFunction(fetcher)(url);
     if (!response.ok) throw Error('Could not load enhancement metadata');

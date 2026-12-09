@@ -6,7 +6,7 @@ import {EnhancementDashboard} from '../enhancement-dashboard.js';
 import {makeSceneSimulation} from '../enhancement-model.js';
 
 const root=new URL('../data/enhancement/',import.meta.url);
-const manifest=JSON.parse(fs.readFileSync(new URL('manifest.json',root)));
+const manifest=JSON.parse(fs.readFileSync(new URL('manifest-day-1.json',root)));
 function dayData(day){
  const definition=manifest.days.find(d=>d.day===day);
  const raw=zlib.gunzipSync(fs.readFileSync(new URL(definition.positions,root)));
@@ -30,16 +30,16 @@ test('Playback ticks preserve the pause button pointer target while updating the
 test('Enhancement KPI summary uses all one hundred imported users, not equal regional weights',()=>{
  const {view}=panel();view.summary();
  assert.equal(view.$('coverage').textContent,'100%');assert.equal(view.$('gap').textContent,'0 s');
- assert.equal(view.$('improvement').textContent,'6.41%');assert.equal(view.$('improvement-label').textContent,'Uniformity error increase');assert.equal(view.$('improvement').style.color,'#E8CA65');
- assert.ok(Math.abs(manifest.summaries.uniformity_error_reduction_percent-(-6.4105136285))<1e-8);
+ assert.equal(view.$('improvement').textContent,'2.88%');assert.equal(view.$('improvement-label').textContent,'Uniformity error reduction');assert.equal(view.$('improvement').style.color,'#75E4AE');
+ assert.equal(view.$('country-coverage').textContent,'99.913%');
 });
-test('Enhancement scene and scope receive local window time while map geometry uses full day time',()=>{
- const {view}=panel();const day=dayData(7);view.dayData=day;Object.assign(view.state,{day:7,period:7,time:330,sat:14});
- view.sim=makeSceneSimulation(manifest,day,7);const captured=[];
+test('Enhancement scene, scope and time slider agree near the end of day one',()=>{
+ const {view}=panel();const day=dayData(1);view.dayData=day;Object.assign(view.state,{time:75930,sat:14});
+ view.sim=makeSceneSimulation(manifest,day,null);const captured=[];
  view.scene={update:s=>captured.push(s)};view.scope={update:s=>captured.push(s)};view.drawUsers=()=>{};
  view.update();
- assert.equal(view.snapshot.time_s,75930);assert.equal(captured.length,2);
- for(const snap of captured){assert.equal(snap.time_s,330);assert.deepEqual(snap.satellites[14].xyz_km,view.sim.vec('pos_ecef',22,14))}
+ assert.equal(view.snapshot.time_s,75930);assert.equal(view.$('time').textContent,'21:05:30');assert.equal(view.$('period').value,'7');assert.equal(captured.length,2);
+ for(const snap of captured){assert.equal(snap.time_s,75930);assert.deepEqual(snap.satellites[14].xyz_km,view.sim.vec('pos_ecef',5062,14))}
  assert.equal(view.$('covered-now').textContent,15);assert.equal(view.$('uncovered-now').textContent,0);
 });
 test('Enhancement renders both lecture-style daily distributions and actual three-pass data without relabeling RF results',()=>{

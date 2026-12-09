@@ -24,6 +24,20 @@ export class OrbitPlayback {
         Object.freeze(simulation.vec('pos_ecef', k, s))))));
   }
 
+  // Keep one immutable three-hour trace visible while the daily clock runs.
+  // Include the next boundary point so the last segment stays on the trace.
+  tracksAt(k) {
+    const size = this.sim.trackSamples;
+    if (!size || size >= this.endIndex + 1) return this.orbits;
+    const start = Math.floor(k / size) * size;
+    if (this.trackStart !== start) {
+      this.trackStart = start;
+      this.tracks = Object.freeze(this.orbits.map(path =>
+        Object.freeze(path.slice(start, start + size + 1))));
+    }
+    return this.tracks;
+  }
+
   at(time) {
     const sim = this.sim, t = Math.max(0, Math.min(this.duration, time));
     const k = Math.min(this.endIndex, sim.idx(t)), next = Math.min(k + 1, this.endIndex);
@@ -32,6 +46,6 @@ export class OrbitPlayback {
     // Linear interpolation stays exactly on the recorded polyline. It only
     // smooths presentation between samples; it never feeds RF calculations.
     const positions = this.orbits.map(points => points[k].map((x, j) => x + u * (points[next][j] - x)));
-    return {time_s: t, positions, orbits: this.orbits, mode: 'recorded-replay-tracks'};
+    return {time_s: t, positions, orbits: this.tracksAt(k), mode: 'recorded-replay-tracks'};
   }
 }

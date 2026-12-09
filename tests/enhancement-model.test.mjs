@@ -245,3 +245,41 @@ test('Native fetch retains its global receiver while injected readers stay unbou
  const loaded=await custom.loadDay(1);
  assert.equal(loaded.positions.length,5760*15*3);
 });
+
+test('Daily view requests only day one, with daily statistics, not the study averages',async()=>{
+ const files=[];
+ const live=await EnhancementData.loadDaily('https://falak.test/data/enhancement/',async url=>{
+  const file=path.basename(url.pathname);files.push(file);
+  return new Response(await fs.readFile(path.join(root,file)));
+ });
+ const m=live.manifest, first=await live.loadDay(1);
+ await assert.rejects(live.loadDay(2),/Unknown enhancement day/);
+ assert.deepEqual(files.sort(),['manifest-day-1.json',day.definition.positions,day.definition.analysis].sort());
+ assert.equal(m.frame_count,5760);assert.equal(m.summaries.users.length,200);
+ for(const row of m.summaries.users) {
+  const record=first.analysis.users[row.user_id][row.design].daily;
+  assert.equal(row.normal_uniform_tv_3h,record.normal_uniform_tv_3h);
+  assert.equal(row.geometric_availability,record.geometric_availability);
+ }
+ const audit=JSON.parse(await fs.readFile(path.join(root,m.country_audit.file),'utf8'));
+ assert.equal(audit.samples,5760);assert.equal(audit.end_sample_time_s-audit.start_time_s,86385);
+ assert.equal(audit.positions_sha256,day.definition.positions_asset.sha256);
+ assert.equal(audit.worst_grid_availability,m.country_audit.worst_grid_availability);
+});
+
+test('Daily clock crosses all eight trace segments on the same recorded trajectories',()=>{
+ const sim=makeSceneSimulation(manifest,day,null), replay=new OrbitPlayback(sim);
+ assert.equal(sim.N,5760);assert.equal(sim.replayDuration,86385);
+ for(let part=0;part<8;part++){
+  const begin=part*10800, start=replay.at(begin);
+  const end=replay.at(Math.min(begin+10799,86385));
+  assert.equal(end.orbits,start.orbits);
+  assert.equal(start.orbits[0].length,part===7?720:721);
+  for(let s=0;s<15;s++){
+   assert.deepEqual(start.positions[s],sim.vec('pos_ecef',part*720,s));
+   assert.deepEqual(start.positions[s],start.orbits[s][0]);
+   if(part<7)assert.deepEqual(end.orbits[s].at(-1),sim.vec('pos_ecef',(part+1)*720,s));
+  }
+ }
+ assert.deepEqual(replay.at(86400).positions[0],sim.vec('pos_ecef',5759,0));
+});
