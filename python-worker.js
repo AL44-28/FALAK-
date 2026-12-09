@@ -73,6 +73,7 @@ radio = _payload['radio']
 network = _payload.get('network', {})
 region_users = _payload.get('region_users', network.get('users', []))
 meta = _payload.get('meta', {})
+coverage_history = _payload.get('coverage_history', [])
 del _payload, _context_json
 `;
 
