@@ -50,3 +50,16 @@ test('Changed base radio metadata cannot silently reuse an audited schedule',asy
  };
  try{await assert.rejects(()=>new ProbabilitySimulation().init(),/source metadata and RF mismatch/)}finally{globalThis.fetch=original}
 });
+
+test('Original Control uses the original ten-spacecraft schedule and per-spacecraft velocities',async()=>{
+ const fetchOriginal=globalThis.fetch;
+ globalThis.fetch=async url=>new Response(fs.readFileSync(new URL(url)));
+ let sim;
+ try{sim=await new ProbabilitySimulation().init('./data/orbit-design-10-satellites.json')}finally{globalThis.fetch=fetchOriginal}
+ const policy=json('data/allocation-schedule-10-satellites.json');
+ assert.equal(sim.design.id,policy.design_id);
+ assert.equal(sim.savedAllocation.length,policy.samples*10);
+ const craft=sim.snapshot(0,0,0).satellites;
+ assert.equal(craft.length,10);assert.equal(craft[0].name,'Suhail');assert.equal(craft.at(-1).name,'Saraj');
+ assert.ok(craft.every(s=>s.velocity_km_s>7 && s.velocity_km_s<8));
+});

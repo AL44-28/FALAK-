@@ -18,7 +18,9 @@ export class OrbitPlayback {
   constructor(simulation) {
     this.sim = simulation;
     this.duration = simulation.replayDuration;
-    this.endIndex = simulation.idx(this.duration);
+    const lastSample = simulation.idx(this.duration);
+    this.endIndex = simulation.meta.times[lastSample] < this.duration && lastSample + 1 < simulation.meta.times.length
+      ? lastSample + 1 : lastSample;
     this.orbits = Object.freeze(simulation.meta.satellites.map((_, s) =>
       Object.freeze(Array.from({length: this.endIndex + 1}, (_, k) =>
         Object.freeze(simulation.vec('pos_ecef', k, s))))));

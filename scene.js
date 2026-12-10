@@ -2,8 +2,8 @@ import * as THREE from './vendor/three/build/three.module.js';
 import {OrbitControls} from './vendor/three/examples/jsm/controls/OrbitControls.js';
 import {loadCraft,makeRenderer,orbitColor,orbitRepresentatives,addCraftAccent} from './craft-renderer.js';
 import {RoomEnvironment} from './vendor/three/examples/jsm/environments/RoomEnvironment.js';
-import {SoftwareScene} from './software-scene.js?v=single-day-20261209';
-import {cameraClipping,OrbitPlayback} from './orbit-playback.js?v=single-day-20261209';
+import {SoftwareScene} from './software-scene.js?v=regional-handover-1';
+import {cameraClipping,OrbitPlayback} from './orbit-playback.js?v=regional-handover-1';
 import {modelAxes} from './scope.js';
 
 export const EARTH_A=6378.137,EARTH_B=6356.752314245;

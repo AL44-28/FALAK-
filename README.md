@@ -2,16 +2,16 @@
 
 D2D LEO mission simulation and probability experiments. The published application runs entirely in the browser: **https://al44-28.github.io/FALAK-/**.
 
-- Fifteen synthetic spacecraft, five regions and the same 100 clustered users.
-- Ten preserved adopted orbital planes; five additions share existing parent planes with new initial phases. All trajectories are propagated for 24 hours with eight 3-hour summaries.
+- **Mission Control** uses the saved ten-spacecraft constellation and its allocation schedule for 100 users in five Saudi regions.
+- Select a spacecraft to see its orbital speed, or open **Original Control** to inspect speeds for the full fleet at the selected time.
 - Fixed recorded Earth-relative tracks and a stationary playback camera; Focus adjusts the view once.
 - Compact user map with an expandable view; one analysis at a time.
 - Paired SNR PDF/CDF, conditional three-satellite backup, Weibull threshold-crossing estimates, SNR/ACF and binomial packet delivery.
 - Part 2A receiver experiment: random input, ideal LTI low-pass filter, PSD, correlation and power.
-- Four Python notebooks, browser-local Save, import/export and plots; Python loads only when Run is pressed.
-- **Enhancement FALAK** loads the supplied Normal/Uniform dataset in a separate tab: 15 circular satellites at 1,950 km, seven days of sampled geometric coverage, and access-time PDF/CDF analysis. [Dataset scope and interpretation](docs/ENHANCEMENT_FALAK.md).
+- Five Python notebooks, including **Original Control**, support browser-local Save, workspace import/export and .ipynb download.
+- **★ Enhancement FALAK** replays one day with 15 spacecraft across two planes (8 + 7) and five simultaneous beams per spacecraft. Regional handovers use the outgoing pass’s μ + σ and successor visibility. The regional plot compares the first ten with all fifteen in the same orbital layout.
 
-[Five satellites on existing planes: OMM inputs, method and measured results](docs/FIFTEEN_SATELLITES.md). The current design improves the original ten-satellite system. It has longer full-day gaps than the superseded design with new planes; the 95% availability target remains unmet.
+Historical experiments are documented in [Five satellites on existing planes](docs/FIFTEEN_SATELLITES.md) and [Normal/Uniform dataset](docs/ENHANCEMENT_FALAK.md).
 
 ## Validation
 

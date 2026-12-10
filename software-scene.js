@@ -1,4 +1,4 @@
-import {OrbitPlayback} from './orbit-playback.js?v=single-day-20261209';
+import {OrbitPlayback} from './orbit-playback.js?v=regional-handover-1';
 import {orbitColor,orbitRepresentatives} from './craft-renderer.js';
 import {spacecraftSprite} from './mesh-raster.js';
 // CPU projection of the same Earth coordinates and GLB triangle mesh.

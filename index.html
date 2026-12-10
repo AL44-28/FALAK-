@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./receiver-panel.css?v=receiver-20261206b">
   <link rel="stylesheet" href="./markov-panel.css?v=markov-orbit-20261206c">
   <link rel="stylesheet" href="./enhancement-dashboard.css?v=enhancement-saudi-20261207b">
+  <link rel="stylesheet" href="./mission-theme.css?v=1">
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -35,23 +36,31 @@
 
   <header class="app-header">
     <a class="wordmark" href="#dashboard" aria-label="FALAK Mission Control"><img class="brand-logo" src="./assets/falak-logo.png" width="953" height="411" alt="فلك · FALAK" decoding="async"></a>
-    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navEnhancement">Enhancement FALAK</button><button id="navProbability">Probability engine</button><button id="navScenarios">Python</button></nav>
+    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navEnhancement"><span class="nav-star" aria-hidden="true">★</span>Enhancement FALAK</button><button id="navScenarios">Python</button></nav>
 
   </header>
 
   <main id="dashboardPage" class="dashboard-page">
+    <header class="mission-heading"><div><h1>Mission Control<span class="heading-dot">.</span></h1>
+      <dl class="fleet-totals" aria-label="Original constellation"><div><dd id="totalSatellites">—</dd><dt>satellites</dt></div><div><dd id="totalRegions">5</dd><dt>regions</dt></div><div><dd id="totalUsers">100</dd><dt>users</dt></div></dl></div>
+      <button type="button" class="mission-action" id="originalNotebook">Original Control <span class="notebook-type">Python</span></button>
+    </header>
     <section class="mission-hero" aria-label="Mission overview">
+      <section class="control-globe" aria-label="Original orbit replay">
+      <h2 class="stage-title">Orbital replay</h2>
       <div id="earthScene" class="earth-scene" aria-label="Interactive Earth and satellite constellation"></div>
-      <div class="hero-heading"><span class="overline">D2D LOW EARTH ORBIT</span><h1>Mission Control<span class="heading-dot">.</span></h1><dl class="mission-totals" aria-label="Constellation totals"><div data-insight="continuity" role="button" tabindex="0" aria-label="Open three-satellite continuity"><dt>Satellites</dt><dd id="totalSatellites">—</dd></div><div><dt>Regions</dt><dd id="totalRegions">5</dd></div><div data-insight="users" role="button" tabindex="0" aria-label="Open user distributions"><dt>Users</dt><dd id="totalUsers">100</dd></div></dl><p id="regionSummary">Explore the constellation.</p></div>
       <div class="camera-controls" aria-label="Camera controls"><button id="focusSaudi" title="Saudi Arabia overview"><svg class="icon"><use href="#i-globe"/></svg><span>Overview</span></button><button id="focusRegion" title="Focus selected region"><svg class="icon"><use href="#i-pin"/></svg><span>Region</span></button><button id="focusSat" title="Focus selected satellite; camera remains fixed"><svg class="icon"><use href="#i-sat"/></svg><span>Focus</span></button></div>
+      <p id="regionSummary" class="original-region-status"></p>
       <div id="sceneLegend" class="scene-legend" aria-label="Satellite and orbit colors"></div>
       <div class="scene-instructions"><span title="Fixed Earth-relative SGP4 trajectories for the selected phase design; paths are not artificially closed. The 3-hour statistical summaries are separate.">SGP4 replay · 100 min</span> <span>·</span> Drag to rotate / Scroll to zoom</div>
 
+      </section>
+      <div class="control-sidebar">
       <aside class="satellite-panel panel" aria-label="Selected spacecraft">
         <div class="panel-heading"><span class="overline">SPACECRAFT</span><span id="satState" class="satellite-state">—</span></div>
         <div class="satellite-picker"><button id="prevSat" class="circle-button" aria-label="Previous spacecraft">‹</button><select id="satSelect" aria-label="Select spacecraft"><option>Suhail</option></select><button id="nextSat" class="circle-button" aria-label="Next spacecraft">›</button></div>
         <div class="satellite-viewport"><div id="satScopeScene" aria-label="Selected spacecraft tracking view"></div><span id="satName" class="scope-caption">Suhail</span><svg class="scope-target" aria-hidden="true" viewBox="0 0 100 100"><path d="M10 25V10h15m50 0h15v15m0 50v15H75m-50 0H10V75"/></svg></div>
-        <div class="orbit-facts"><div><span>Altitude</span><strong id="satAltitude">—</strong></div><div><span>Velocity</span><strong id="satVelocity">—</strong></div><div><span>Inclination</span><strong id="satInclination">—</strong></div></div>
+        <div class="orbit-facts"><div><span>Orbital speed</span><strong id="satVelocity">—</strong></div><div><span>Inclination</span><strong id="satInclination">—</strong></div></div>
         <div class="coordinate-line"><span>Position</span><strong id="satLatLon">—</strong></div>
         <div class="satellite-users"><div><strong id="satCovered">—</strong><span>Users covered</span></div><div><strong id="satConnected">—</strong><span>Link test</span></div></div>
         <div class="radio-row"><div><span>UL</span><strong id="radioUL">1.995 GHz</strong></div><div><span>DL</span><strong id="radioDL">2.185 GHz</strong></div><button id="radioInfo" class="icon-button" title="Radio settings" aria-label="Radio settings"><svg class="icon"><use href="#i-info"/></svg></button></div>
@@ -60,17 +69,9 @@
     <section class="instrument-deck" aria-label="Regional users">
       <article id="regionalUsers" class="panel region-panel"><div class="instrument-heading"><div><h2>Users</h2></div><div class="region-tools"><button id="userDistribution" class="context-trigger" data-insight="users" aria-label="Open user distributions" title="User distributions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M8 20v-7m5 7V8m5 12V4"/></svg></button><select id="regionSelect" aria-label="Select region"><option>Riyadh</option></select><button id="expandUserMap" aria-label="Expand user map" aria-expanded="false" title="Expand user map"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg></button></div></div><div class="region-visuals"><div class="saudi-outline"><svg id="saudiMap" viewBox="0 0 220 190" role="img" aria-label="Saudi Arabia with five user regions"></svg></div><div class="user-map-wrap"><canvas id="userMap" aria-label="User positions in selected region"></canvas></div></div><div class="region-footer"><div id="stateCounts" class="state-counts" aria-label="Expected regional two-direction packet delivery" title="Expected regional two-direction packet delivery"><span class="good">— Strong</span><span class="weak">— Weak</span><span class="bad">— No connection</span></div><div class="user-selection"><select id="userSelect" aria-label="Select user"><option>User 01</option></select><button id="userDetails" class="icon-button" title="User details" aria-label="Open user details"><svg class="icon"><use href="#i-arrow"/></svg></button></div></div></article>
     </section>
-    </section>
-
-    <section class="decision-strip" aria-label="Probability decisions">
-      <div class="decision-strip-header"><span>Model decisions</span><label>Analysis window<select id="insightPeriod" aria-label="Decision summary window"></select></label></div>
-      <div class="decision-cards">
-        <button id="openContinuity" class="decision-card" data-insight="continuity"><span class="decision-topline"><span><svg><use href="#i-globe"/></svg>Three-satellite continuity</span><span id="insightOrbitStatus" class="decision-badge">2 → 3</span></span><strong id="insightOrbitValue" class="decision-value applied">—</strong><span id="insightOrbitDetail" class="decision-detail">Same user · same three-hour window</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
-        <button class="decision-card" data-insight="users"><span class="decision-topline"><span><svg><use href="#i-pin"/></svg>Users</span><span class="decision-badge">PMF</span></span><strong id="insightUserValue" class="decision-value">—</strong><span id="insightUserDetail" class="decision-detail">Regional connection states</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
-        <button class="decision-card" data-insight="packets"><span class="decision-topline"><span><svg><use href="#i-arrow"/></svg>Packet delivery</span><span id="insightCopies" class="decision-badge">4 copies</span></span><strong id="insightPacketValue" class="decision-value">—</strong><span id="insightPacketDetail" class="decision-detail">Selected user's allocated link</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
-        <button class="decision-card" data-insight="handover"><span class="decision-topline"><span><svg><use href="#i-sat"/></svg>Handover candidates</span><span class="decision-badge">Conditional</span></span><strong id="insightHandoverValue" class="decision-value">—</strong><span id="insightHandoverDetail" class="decision-detail">Candidate eligibility</span><span class="decision-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
       </div>
     </section>
+
   </main>
 
   <main id="enhancementPage" class="enhancement-page" aria-label="Enhancement FALAK" hidden></main>
@@ -86,6 +87,6 @@
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
   <div id="loading" class="loading-screen"><img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411"><div class="loading-orbit" aria-hidden="true"><i></i></div><p id="loadingText">Preparing the constellation…</p></div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=single-day-20261209"></script>
+  <script type="module" src="./main.js?v=original-control-1"></script>
 </body>
 </html>

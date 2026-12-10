@@ -20,8 +20,8 @@ export function validateScheduleBinding(policy,audit,design,manifest,omm){
  if(!(manifest.design_crosscheck?.samples>=4*omm.length)||manifest.design_crosscheck.samples_per_satellite?.length!==omm.length||manifest.design_crosscheck.samples_per_satellite.some(n=>n<4)||manifest.design_crosscheck.maximum_position_error_km>.002)throw Error('Allocation schedule requires independent SGP4 position checks');
 }
 export class ProbabilitySimulation extends Simulation{
- async init(){
-  const [metaBytes,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.arrayBuffer()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read('./data/orbit-design.json?v=existing-planes-20261207').then(r=>r.json())]);
+ async init(designFile = './data/orbit-design.json'){
+  const [metaBytes,manifest,omm,response,design]=await Promise.all([read('./data/meta.json').then(r=>r.arrayBuffer()),read('./data/probability/manifest.json').then(r=>r.json()),read('./data/probability/omm.json').then(r=>r.json()),read('./data/probability/states.bin.gz'),read(designFile).then(r=>r.json())]);
   const meta=JSON.parse(new TextDecoder().decode(metaBytes));
   const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(buffer.byteLength!==manifest.bytes)throw Error('Incomplete orbital dataset');

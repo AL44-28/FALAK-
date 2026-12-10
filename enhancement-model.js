@@ -128,19 +128,23 @@ export function enhancementMetadata(manifest) {
     const group = users.filter(u=>u.region===name);
     return {...original,name,index:i,user_count:group.length,lat:original.lat??group.reduce((s,u)=>s+u.lat,0)/group.length,lon:original.lon??group.reduce((s,u)=>s+u.lon,0)/group.length,color:original.color??COLORS[i]};
   });
-  const satellites = manifest.satellites.map((s,i)=>({...s,index:i,plane:i,color:s.color??COLORS[i%COLORS.length],orbit_color:s.color??COLORS[i%COLORS.length]}));
-  return {satellites,users,regions,planes:satellites.map(s=>({index:s.plane,color:s.orbit_color})),model:'spherical-circular-two-body',coverage_basis:'geometric'};
+  const satellites = manifest.satellites.map((s,i)=>({...s,index:i,plane:s.plane??i,color:s.color??COLORS[i%COLORS.length],orbit_color:s.color??COLORS[i%COLORS.length]}));
+  const planes = [];
+  for (const sat of satellites) {
+    if (!planes.some(plane=>plane.index===sat.plane)) planes.push({index:sat.plane,color:sat.orbit_color,raan_deg:sat.raan_deg,inclination_deg:sat.inclination_deg});
+  }
+  return {satellites,users,regions,planes,model:manifest.service?'SGP4':'spherical-circular-two-body',coverage_basis:'geometric'};
 }
 
 export function makeSceneSimulation(manifest, dayData, periodIndex = 0) {
   const fullDay = periodIndex === null;
   if (!fullDay && (!Number.isInteger(periodIndex) || periodIndex < 0 || periodIndex > 7)) throw Error('Invalid three-hour period');
   const step = Number(manifest.sample_seconds), ns = manifest.satellites.length;
-  const N = (fullDay ? DAY : 10800) / step, offset = fullDay ? 0 : periodIndex*N;
-  if (!Number.isInteger(N) || dayData.positions.length !== manifest.frames_per_day*ns*3) throw Error('Invalid enhancement position shape');
+  const N = (fullDay ? DAY : 10800) / step + Number(fullDay && !!dayData.endpoint), offset = fullDay ? 0 : periodIndex*N;
+  if (!Number.isInteger(N) || dayData.positions.length !== (manifest.frames_per_day+Number(!!dayData.endpoint))*ns*3) throw Error('Invalid enhancement position shape');
   const meta = {...enhancementMetadata(manifest),step_s:step,times:Array.from({length:N},(_,i)=>i*step),duration_s:(N-1)*step};
   return {
-    meta,N,periodIndex,periodStartSeconds:offset*step,replayDuration:(N-1)*step,
+    meta,N,periodIndex,periodStartSeconds:offset*step,replayDuration:fullDay&&dayData.endpoint?DAY-manifest.decision_step_s:(N-1)*step,
     trackSamples:10800/step,
     idx: t=>clamp(Math.floor((Number(t)||0)/step),0,N-1),
     vec(name,k,s) {

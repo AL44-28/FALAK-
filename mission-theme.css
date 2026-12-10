@@ -1,0 +1,89 @@
+:root {
+  --space: #050b12;
+  --surface: #0b1720ed;
+  --outline: #29404a;
+  --mint: #83e5b7;
+  --stars: radial-gradient(1.2px 1.2px at 15px 29px,#f4fbff 80%,transparent),
+    radial-gradient(1px 1px at 112px 60px,#abc6ed 85%,transparent),
+    radial-gradient(1.4px 1.4px at 240px 153px,#ccdaed 75%,transparent),
+    radial-gradient(.9px .9px at 163px 105px,#e5f4ff 85%,transparent),
+    radial-gradient(.8px .8px at 52px 12px,#a1bacc 80%,transparent);
+}
+body,#earthScene,#enhancementEarth {
+  background-color:var(--space);
+  background-image:var(--stars);
+  background-size:163px 181px,233px 197px,311px 241px,211px 137px,99px 107px;
+}
+#dashboardPage,#enhancementPage {
+  width:100%; max-width:1550px; margin-inline:auto; padding:1.5rem clamp(1rem,3vw,2.8rem) 2.25rem;
+  background:transparent; height:auto; min-height:calc(100dvh - var(--header-height));
+}
+#dashboardPage {padding-bottom:calc(var(--timeline-height) + 1.25rem)}
+.mission-heading {display:flex;justify-content:space-between;align-items:flex-end;gap:1.25rem;margin:0 0 1.5rem}
+.mission-heading h1 {font:600 clamp(1.9rem,3vw,3rem)/1.06 Inter,'Segoe UI',sans-serif;letter-spacing:-.045em;color:#f1f8f6;margin:0}
+.heading-dot,.enhancement-star,.nav-star {color:var(--mint)}
+.enhancement-star {display:block;font-size:1rem;line-height:1.2;margin-bottom:.35rem}
+.primary-nav #navEnhancement {position:relative}
+.nav-star {position:absolute;top:calc(50% - 1.5rem);left:50%;transform:translateX(-50%);font-size:.67rem;line-height:1}
+.fleet-totals,.fleet-totals div {display:flex;gap:.32rem;align-items:baseline}
+.fleet-totals {gap:1.2rem;margin:.7rem 0 0;color:#a8bdc8;font-size:.94rem}
+.fleet-totals dd,.fleet-totals dt {margin:0}
+.fleet-totals dd {color:#e7f2f0;font-weight:600}
+.mission-action,.handover-study summary {color:#c5f1dd;font-weight:550}
+.mission-action {background:#102923;border:1px solid #31594a;border-radius:.64rem;padding:.6rem .95rem;min-height:2.65rem}
+.mission-action:hover {background:#16382d}
+.notebook-type {font-size:.8rem;color:#9ec6ba;margin-inline-start:.5rem}
+#dashboardPage .mission-hero,.eh-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,21rem);gap:1rem;height:auto;min-height:0;padding:0}
+.control-globe,.eh-globe-card,.eh-user-card,.eh-craft-card,#dashboardPage .satellite-panel,#dashboardPage .region-panel,.handover-study {
+  background-color:var(--surface);border:1px solid var(--outline);border-radius:1rem;color:#e6f2f4;box-shadow:none;
+}
+.control-globe {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(350px,1fr) auto auto auto;position:relative;overflow:hidden}
+.stage-title,.eh-globe-top h2 {margin:0;font-size:1.18rem;font-weight:600;color:#e5f3ed;letter-spacing:-.02em}
+.stage-title {padding:1rem 1.1rem}
+#dashboardPage .earth-scene {position:relative;inset:auto;grid-row:2;min-height:350px;height:auto;width:100%;margin:0}
+#dashboardPage .camera-controls {position:absolute;inset:.65rem .85rem auto auto;display:flex;flex-direction:row;gap:.3rem;margin:0}
+#dashboardPage .camera-controls button {min-height:30px;padding:.25rem .45rem;white-space:nowrap}
+#dashboardPage .scene-legend {position:static;display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:.35rem 1rem;grid-row:4;pointer-events:auto}
+#dashboardPage .scene-legend button,.eh-satellites button {border-radius:.45rem;min-height:30px}
+#dashboardPage .scene-instructions {position:static;grid-row:5;margin:0;padding:.5rem 1rem 1rem;color:#a5bac5}
+.original-region-status {grid-row:3;margin:0;padding:.7rem 1rem .3rem;color:#bccecf}
+.control-sidebar,.eh-sidebar {display:flex;flex-direction:column;gap:1rem;min-width:0}
+#dashboardPage .satellite-panel,#dashboardPage .mission-hero .instrument-deck {
+  position:static;inset:auto;width:100%;height:auto;min-height:0;max-height:none;margin:0;overflow:visible
+}
+#dashboardPage .satellite-panel {order:2;padding:1rem;background:var(--surface);display:flex}
+#dashboardPage .mission-hero .instrument-deck {order:1;display:block;padding:0}
+#dashboardPage .instrument-deck .region-panel {margin:0;width:100%;height:auto;max-width:none;padding:1rem;background:var(--surface)}
+#dashboardPage .region-visuals {height:104px}
+#dashboardPage .satellite-viewport {flex:0 0 115px;min-height:115px}
+#dashboardPage .orbit-facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+.eh-filterbar {margin:0 0 1rem}
+.eh-earth {min-height:350px}
+.eh-user-card,.eh-craft-card {background:var(--surface)}
+.eh-user-card {flex:0 0 auto}
+.eh-craft-card {flex:1 1 auto}
+.handover-status {margin:.75rem 1.1rem;display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem .9rem;font-size:.92rem}
+.handover-status span,.handover-status small {color:#acc1c8}
+.handover-status strong,.added-sat {color:var(--mint)}
+.handover-study {margin-top:1rem;padding:1rem 1.1rem;line-height:1.55}
+.handover-study summary {cursor:pointer}
+.handover-study p {max-width:95ch;color:#b8cbd0}
+.handover-study img {width:100%;height:auto;display:block;border-radius:.6rem}
+.py-slots {grid-template-columns:repeat(auto-fit,minmax(142px,1fr))}
+@media(max-width:850px) {
+  #dashboardPage .mission-hero,.eh-workspace {grid-template-columns:minmax(0,1fr)}
+  .control-sidebar,.eh-sidebar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .control-globe {grid-template-rows:auto 400px auto auto auto}
+  .eh-globe-card {min-height:480px}
+}
+@media(max-width:620px) {
+  #dashboardPage,#enhancementPage {padding-inline:.8rem}
+  .mission-heading {flex-wrap:wrap;gap:.8rem}
+  .control-sidebar,.eh-sidebar {display:flex}
+  .control-globe {grid-template-rows:auto 320px auto auto auto}
+  #dashboardPage .earth-scene,.eh-earth {min-height:320px}
+  #dashboardPage .camera-controls span {display:none}
+  .primary-nav {gap:.5rem}
+  .fleet-totals {gap:.7rem}
+  .py-slots {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
