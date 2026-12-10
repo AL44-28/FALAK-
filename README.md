@@ -4,12 +4,13 @@ D2D LEO mission simulation and probability experiments. The published applicatio
 
 - **Mission Control** uses the saved ten-spacecraft constellation and its allocation schedule for 100 users in five Saudi regions.
 - Select a spacecraft to see its orbital speed, or open **Original Control** to inspect speeds for the full fleet at the selected time.
-- Fixed recorded Earth-relative tracks and a stationary playback camera; Focus adjusts the view once.
-- Compact user map with an expandable view; one analysis at a time.
+- Original Mission Control displays the recorded Earth-relative tracks. A dashed line follows a satellite with beam access to the selected region.
+- The original user map spans the dashboard below the globe. The Saudi map marks each active crossing with a dashed ground track. Click a person for individual link data or expand the map.
 - Paired SNR PDF/CDF, conditional three-satellite backup, Weibull threshold-crossing estimates, SNR/ACF and binomial packet delivery.
 - Part 2A receiver experiment: random input, ideal LTI low-pass filter, PSD, correlation and power.
 - The **Original Control** Python notebook supports browser-local Save, workspace import/export and .ipynb download.
 - **★ Enhancement FALAK** replays one day with 15 spacecraft across two planes (8 + 7) and five simultaneous beams per spacecraft. Regional handovers use the outgoing pass’s μ + σ and successor visibility. The user map opens at the region level. A user outside the planned regional beam takes an eligible backup in the same time step. Select a spacecraft to jump to its Saudi overflight, next scheduled regional entry, or a verified gap it fills. Click a person for the assigned satellite, geometric range, directional SNR, BER and modelled goodput.
+- The enhanced globe draws both orbits on one nominal 1,950 km shell. Both curves follow the positions of their members at the playback time. The view opens during Nasr’s first Saudi crossing. A marker and a short dashed ground track show where the spacecraft passes over Saudi land. A separate dashed line shows beam access to the selected region or user. Amber users have a beam, green users meet both RF thresholds, and red users have no beam.
 - The pass audit samples the synthetic day every two seconds. Overflight uses the WGS84 subpoint and the Saudi boundary. A gap filled by an added satellite is measured against the same first ten spacecraft. For an original satellite the gap example requires it to be the only eligible spacecraft. `python tools/audit_saudi_passes.py` regenerates the JSON with Node and NumPy. Five independently pointed regional beams assume the configured per-beam EIRP density. Two-way RF service requires both directional SNRs to reach 3 dB.
 
 Historical experiments are documented in [Five satellites on existing planes](docs/FIFTEEN_SATELLITES.md) and [Normal/Uniform dataset](docs/ENHANCEMENT_FALAK.md).

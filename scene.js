@@ -2,8 +2,8 @@ import * as THREE from './vendor/three/build/three.module.js';
 import {OrbitControls} from './vendor/three/examples/jsm/controls/OrbitControls.js';
 import {loadCraft,makeRenderer,orbitColor,orbitRepresentatives,addCraftAccent} from './craft-renderer.js';
 import {RoomEnvironment} from './vendor/three/examples/jsm/environments/RoomEnvironment.js';
-import {SoftwareScene} from './software-scene.js?v=regional-handover-1';
-import {cameraClipping,OrbitPlayback} from './orbit-playback.js?v=regional-handover-1';
+import {SoftwareScene} from './software-scene.js?v=saudi-shell-2';
+import {cameraClipping,OrbitPlayback} from './orbit-playback.js?v=saudi-shell-2';
 import {modelAxes} from './scope.js';
 
 export const EARTH_A=6378.137,EARTH_B=6356.752314245;
@@ -31,22 +31,48 @@ export class GlobeScene{
   const atmosphere=new THREE.Mesh(earthGeometry(85),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{glow:{value:new THREE.Color('#589efc')}},vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 glow;varying vec3 vN;varying vec3 vV;void main(){float edge=pow(1.-abs(dot(normalize(vN),normalize(vV))),3.0);gl_FragColor=vec4(glow,edge*.32);}'}));this.scene.add(atmosphere);
   this.scene.add(new THREE.AmbientLight(0xd7e8ff,1.75));const sun=new THREE.DirectionalLight(0xfff5df,2.0);sun.position.copy(surface(5,45).multiplyScalar(5));this.scene.add(sun);const fill=new THREE.DirectionalLight(0x9fcaff,.7);fill.position.copy(surface(85,10).multiplyScalar(5));this.scene.add(fill);
   const env=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer);this.environment=pmrem.fromScene(env,.04);this.scene.environment=this.environment.texture;env.dispose();pmrem.dispose();
-  for(const s of this.meta.satellites){const color=orbitColor(this.meta,s),m=new THREE.Group(),craft=template.clone(true);addCraftAccent(craft,color);m.add(craft);m.userData.satelliteIndex=s.index;this.scene.add(m);this.models.push(m);const l=orbitRibbon(color);l.visible=false;this.scene.add(l);this.orbits.push(l);const label=makeLabel(this.overlay,s.name,color,'satellite-label');label.onclick=()=>this.handlers.sat?.(s.index);this.labels.push(label);const accent=document.createElement('div');accent.style.cssText=`position:absolute;pointer-events:none;width:10px;height:3px;border-radius:2px;background:${color};transform:translate(-50%,-50%);box-shadow:0 0 0 1px #071125aa`;this.overlay.append(accent);this.accents.push(accent);}
+  for(const s of this.meta.satellites){const color=orbitColor(this.meta,s),m=new THREE.Group(),craft=template.clone(true);addCraftAccent(craft,color);m.add(craft);m.userData.satelliteIndex=s.index;this.scene.add(m);this.models.push(m);const label=makeLabel(this.overlay,s.name,color,'satellite-label');label.onclick=()=>this.handlers.sat?.(s.index);this.labels.push(label);const accent=document.createElement('div');accent.style.cssText=`position:absolute;pointer-events:none;width:10px;height:3px;border-radius:2px;background:${color};transform:translate(-50%,-50%);box-shadow:0 0 0 1px #071125aa`;this.overlay.append(accent);this.accents.push(accent);}
+  const orbitColors=this.sim.sharedPlanes?.map(plane=>plane.color)??this.meta.satellites.map(s=>orbitColor(this.meta,s));
+  for(const color of orbitColors){const ribbon=orbitRibbon(color);ribbon.visible=false;this.scene.add(ribbon);this.orbits.push(ribbon);}
   for(const [i,r]of this.meta.regions.entries()){const marker=new THREE.Mesh(new THREE.SphereGeometry(.003,10,6),new THREE.MeshBasicMaterial({color:r.color||'#b7dcff'}));marker.position.copy(surface(r.lon,r.lat,1));this.scene.add(marker);const label=makeLabel(this.overlay,r.name,'#dcecff','city-label');label.onclick=()=>this.handlers.region?.(i);this.regionLabels.push({label,marker,index:i});}
   const rings=geo.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.flat());for(const ring of rings)this.scene.add(line(ring.map(p=>surface(p[0],p[1],.7)),0xf9dfb2,.55));
   this.resize();this.running=true;const tick=()=>{if(!this.running)return;this.controls.update();this.raf=requestAnimationFrame(tick)};tick();return this;
  }
  recordedFrame(time){this.recordedReplay??=new OrbitPlayback(this.sim);return this.recordedReplay.at(time)}
+ updatePlaneOrbits(frame,state){
+  for(const [i,plane] of frame.planePaths.entries()){
+   const ribbon=this.orbits[i],points=plane.points;
+   ribbon.visible=state.showOrbits!==false;
+   if(ribbon.geometry.getAttribute('position')?.count!==points.length*2){
+    ribbon.geometry.dispose();ribbon.geometry=orbitRibbonGeometry(points.map(toWorld));ribbon.frustumCulled=false;
+   }else{
+    const attrs=ribbon.geometry.attributes;
+    for(let j=0;j<points.length;j++){
+     const before=points[j===0?points.length-2:j-1], after=points[j===points.length-1?1:j+1];
+     for(let k=2*j;k<=2*j+1;k++){
+      const v=points[j];
+      attrs.position.setXYZ(k,v[0]/EARTH_A,v[2]/EARTH_A,-v[1]/EARTH_A);
+      attrs.previous.setXYZ(k,before[0]/EARTH_A,before[2]/EARTH_A,-before[1]/EARTH_A);
+      attrs.next.setXYZ(k,after[0]/EARTH_A,after[2]/EARTH_A,-after[1]/EARTH_A);
+     }
+    }
+    attrs.position.needsUpdate=attrs.previous.needsUpdate=attrs.next.needsUpdate=true;
+   }
+   ribbon.material.uniforms.opacity.value=.94;
+   ribbon.material.uniforms.width.value=plane.members.includes(state.sat)?2.7:2;
+  }
+ }
  update(snap,network,state){const frame=this.recordedFrame(snap.render_frame?.time_s??snap.time_s);this.snap={...snap,render_frame:frame};this.network=network;this.state={...state};this.renderer.domElement.dataset.time=String(snap.time_s);this.renderer.domElement.dataset.renderer='webgl';this.renderer.domElement.dataset.orbitSource='recorded-ecef';this.renderer.domElement.dataset.orbitFrame='earth-fixed-ecef';this.renderer.domElement.dataset.orbitMode=frame.mode;
   const orbitPoints=frame.orbits;let regenerated=false;
   const representatives=new Set(orbitRepresentatives(this.meta,state.sat)),highlighted=new Set(state.highlightSatellites||[]),accessMode=Array.isArray(state.highlightSatellites),orbitIndices=Array.isArray(state.orbitIndices)?new Set(state.orbitIndices):null;
-  for(const [i,s]of snap.satellites.entries()){const m=this.models[i];m.position.copy(toWorld(frame.positions[i]));m.quaternion.copy(attitude(this.sim,this.sim.idx(snap.time_s),i));const l=this.orbits[i];l.visible=state.showOrbits!==false&&(!orbitIndices||orbitIndices.has(i));{if(l.userData.points!==orbitPoints[i]){l.geometry.dispose();l.geometry=orbitRibbonGeometry(orbitPoints[i].map(toWorld));l.userData.points=orbitPoints[i];regenerated=true;}l.material.uniforms.opacity.value=i===state.sat?.98:highlighted.has(i)?.9:accessMode?.42:representatives.has(i)?.66:.28;l.material.uniforms.width.value=i===state.sat?(accessMode?2.3:2.6):highlighted.has(i)?1.8:accessMode?1:representatives.has(i)?1.5:1;}this.labels[i].style.fontWeight=i===state.sat||highlighted.has(i)?'700':'500';this.accents[i].style.width=i===state.sat||highlighted.has(i)?'15px':'10px';this.accents[i].style.boxShadow=highlighted.has(i)?`0 0 0 3px ${orbitColor(this.meta,i)}40`:'0 0 0 1px #071125aa';const access=snap.geometric_links?.find(l=>l.satellite_index===i);this.labels[i].textContent=access?`${s.name} · ${access.elevation_deg.toFixed(1)}°`:s.name;}
+  if(frame.planePaths)this.updatePlaneOrbits(frame,state);
+  for(const [i,s]of snap.satellites.entries()){const m=this.models[i];m.position.copy(toWorld(frame.positions[i]));m.quaternion.copy(attitude(this.sim,this.sim.idx(snap.time_s),i));if(!frame.planePaths){const l=this.orbits[i];l.visible=state.showOrbits!==false&&(!orbitIndices||orbitIndices.has(i));if(l.userData.points!==orbitPoints[i]){l.geometry.dispose();l.geometry=orbitRibbonGeometry(orbitPoints[i].map(toWorld));l.userData.points=orbitPoints[i];regenerated=true;}l.material.uniforms.opacity.value=i===state.sat?.98:highlighted.has(i)?.9:accessMode?.42:representatives.has(i)?.66:.28;l.material.uniforms.width.value=i===state.sat?(accessMode?2.3:2.6):highlighted.has(i)?1.8:accessMode?1:representatives.has(i)?1.5:1;}this.labels[i].style.fontWeight=i===state.sat||highlighted.has(i)?'700':'500';this.accents[i].style.width=i===state.sat||highlighted.has(i)?'15px':'10px';this.accents[i].style.boxShadow=highlighted.has(i)?`0 0 0 3px ${orbitColor(this.meta,i)}40`:'0 0 0 1px #071125aa';const access=snap.geometric_links?.find(l=>l.satellite_index===i);this.labels[i].textContent=access?`${s.name} · ${access.elevation_deg.toFixed(1)}°`:s.name;}
   this.renderer.domElement.dataset.displayedOrbitIndices=this.orbits.flatMap((l,i)=>l.visible?[i]:[]).join(',');
   if(regenerated)this.orbitPathGeneration=(this.orbitPathGeneration||0)+1;this.renderer.domElement.dataset.orbitPathGeneration=String(this.orbitPathGeneration||0);
   this.clearGroup(this.beamGroup);const beams=snap.dual_footprints?.length?snap.dual_footprints:[{satellite_index:state.sat,color:orbitColor(this.meta,state.sat),points:snap.footprint}];
-  for(const beam of beams){const b={...beam,color:orbitColor(this.meta,beam.satellite_index)};if(!b.points||b.points.length<3)continue;this.beamGroup.add(line(b.points.map(p=>surface(p[0],p[1],.8)),b.color,.75));const r=this.meta.regions[state.region];const from=toWorld(frame.positions[b.satellite_index]),to=surface(r.lon,r.lat,.7);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([from,to]),new THREE.LineDashedMaterial({color:b.color,transparent:true,opacity:.32,dashSize:.006,gapSize:.006}));l.userData.satelliteIndex=b.satellite_index;l.computeLineDistances();this.beamGroup.add(l)}
-  // Geometric line of sight to the selected user's actual ECEF location.
-  // This is not an allocated beam or an RF-success indicator.
+  for(const beam of beams){const b={...beam,color:orbitColor(this.meta,beam.satellite_index)};if(!b.points||b.points.length<3)continue;this.beamGroup.add(line(b.points.map(p=>surface(p[0],p[1],.8)),b.color,.75));if(snap.geometric_links?.some(link=>link.satellite_index===b.satellite_index))continue;const r=this.meta.regions[state.region];const from=toWorld(frame.positions[b.satellite_index]),to=surface(r.lon,r.lat,.7);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([from,to]),new THREE.LineDashedMaterial({color:b.color,transparent:true,opacity:.32,dashSize:.006,gapSize:.006}));l.userData.satelliteIndex=b.satellite_index;l.computeLineDistances();this.beamGroup.add(l)}
+  // A dashed sight line tracks the current region or inspected user.
+  // It remains visible during an RF outage when line of sight still exists.
   const accessLinks=snap.geometric_links||[];
   this.renderer.domElement.dataset.geometricLinks=accessLinks.map(l=>l.satellite_index).join(',');
   for(const access of accessLinks){
@@ -54,6 +80,15 @@ export class GlobeScene{
     if(!frame.positions[i]||!Array.isArray(target)||target.length!==3||!target.every(Number.isFinite))continue;
     const ray=new THREE.Line(new THREE.BufferGeometry().setFromPoints([toWorld(frame.positions[i]),toWorld(target)]),new THREE.LineDashedMaterial({color:access.color||orbitColor(this.meta,i),transparent:true,opacity:.92,dashSize:.012,gapSize:.006,depthWrite:false}));
     ray.userData.satelliteIndex=i;ray.userData.geometricAccess=true;ray.userData.userId=access.user_id;ray.computeLineDistances();this.beamGroup.add(ray);
+  }
+  for(const trail of snap.ground_tracks||[]){
+   const points=trail.points.map(toWorld),tip=points.at(-1);
+   if(points.length>1){
+    const path=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineDashedMaterial({color:trail.color,dashSize:.012,gapSize:.008,depthWrite:false}));
+    path.computeLineDistances();this.beamGroup.add(path);
+   }
+   const marker=new THREE.Mesh(new THREE.SphereGeometry(.008,10,8),new THREE.MeshBasicMaterial({color:trail.color}));
+   marker.position.copy(tip);this.beamGroup.add(marker);
   }
   if(network&&(state.showLinks||state.page==='scenarios'))for(const e of network.edges){if(!e.earth_clear)continue;const inPath=network.path.some((s,i)=>i<network.path.length-1&&((s===e.a&&network.path[i+1]===e.b)||(s===e.b&&network.path[i+1]===e.a)));if(!inPath&&e.a!==state.source&&e.b!==state.source)continue;this.beamGroup.add(line([toWorld(snap.satellites[e.a].xyz_km),toWorld(snap.satellites[e.b].xyz_km)],e.failed?'#ff728c':inPath?'#ffd99c':'#98c7ff',inPath?.8:.25))}
   this.clearGroup(this.userGroup);if(this.mode==='region')for(const u of snap.users){const p=surface(u.lon,u.lat,.06),dot=new THREE.Mesh(new THREE.SphereGeometry(.000025,8,6),new THREE.MeshBasicMaterial({color:{Good:'#4BDA8D',Weak:'#F59E0B',Outage:'#FF5B68'}[u.status]}));dot.position.copy(p);dot.userData.userId=u.id;this.userGroup.add(dot)}
@@ -63,12 +98,22 @@ export class GlobeScene{
   if(!this.snap)return;
   const frame=this.recordedFrame(input.time_s);
   this.renderer.domElement.dataset.renderTime=String(frame.time_s);
+  if(frame.planePaths)this.updatePlaneOrbits(frame,this.state);
   this.models.forEach((m,i)=>m.position.copy(toWorld(frame.positions[i])));
   for(const beam of this.beamGroup.children){const i=beam.userData.satelliteIndex;if(i===undefined)continue;const p=toWorld(frame.positions[i]),position=beam.geometry.getAttribute('position');position.setXYZ(0,p.x,p.y,p.z);position.needsUpdate=true;beam.computeLineDistances();}
   this.render();
  }
  clearGroup(group){for(const o of [...group.children]){group.remove(o);o.geometry?.dispose();o.material?.dispose()}}
- home(){this.mode='earth';this.controls.target.set(0,0,0);this.controls.minDistance=1.06;this.controls.maxDistance=12;this.camera.position.copy(surface(44,24).normalize().multiplyScalar(3.12));this.camera.lookAt(0,0,0);this.controls.update();this.render()}
+ home(){
+  this.mode='earth';this.controls.target.set(0,0,0);this.controls.minDistance=1.06;this.controls.maxDistance=12;
+  if(this.sim.sharedPlanes){
+   const aspect=(this.el.clientWidth||1)/(this.el.clientHeight||1);
+   const angle=Math.atan(Math.tan(this.camera.fov*RAD/2)*Math.min(1,aspect));
+   const radius=1+this.meta.satellites[0].altitude_km/EARTH_A;
+   this.camera.position.copy(surface(17,16).normalize().multiplyScalar(1.08*radius/Math.sin(angle)));
+  }else this.camera.position.copy(surface(44,24).normalize().multiplyScalar(3.12));
+  this.camera.lookAt(0,0,0);this.controls.update();this.render();
+ }
  region(index=this.state?.region??0){const r=this.meta.regions[index];this.mode='region';const p=surface(r.lon,r.lat,.1);this.controls.target.copy(p);this.camera.position.copy(p.clone().add(p.clone().normalize().multiplyScalar(.024)));this.controls.minDistance=.001;this.controls.maxDistance=12;this.controls.update();if(this.snap)this.update(this.snap,this.network,this.state)}
  satellite(index=this.state?.sat??0){if(!this.snap)return;this.mode='satellite-focus';const p=this.models[index].position;this.controls.target.copy(p);this.camera.position.copy(p.clone().add(new THREE.Vector3(.11,.055,.11)));this.controls.minDistance=.035;this.controls.maxDistance=12;this.controls.update();this.render()}
  resize(){const w=this.el.clientWidth,h=this.el.clientHeight;if(!w||!h)return;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.render()}

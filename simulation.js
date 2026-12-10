@@ -4,7 +4,7 @@ import {lab,recovery} from './statistics.js';
 const A=6378.137,E2=6.69437999014e-3,B=A*Math.sqrt(1-E2),C=299792.458,K=1.380649e-23,D=Math.PI/180;
 const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),sub=(a,b)=>a.map((x,i)=>x-b[i]),norm=a=>Math.hypot(...a),unit=a=>{let n=norm(a);return a.map(x=>x/n)},clamp=(x,l=-1,h=1)=>Math.max(l,Math.min(h,x));
 export function ecef(lat,lon){let la=lat*D,lo=lon*D,n=A/Math.sqrt(1-E2*Math.sin(la)**2);return[n*Math.cos(la)*Math.cos(lo),n*Math.cos(la)*Math.sin(lo),n*(1-E2)*Math.sin(la)]}
-function geodetic(p){let r=Math.hypot(p[0],p[1]),lo=Math.atan2(p[1],p[0]),la=Math.atan2(p[2],r*(1-E2)),n;for(let i=0;i<10;i++){n=A/Math.sqrt(1-E2*Math.sin(la)**2);la=Math.atan2(p[2]+E2*n*Math.sin(la),r)}n=A/Math.sqrt(1-E2*Math.sin(la)**2);return[la/D,lo/D,r/Math.cos(la)-n]}
+export function geodetic(p){let r=Math.hypot(p[0],p[1]),lo=Math.atan2(p[1],p[0]),la=Math.atan2(p[2],r*(1-E2)),n;for(let i=0;i<10;i++){n=A/Math.sqrt(1-E2*Math.sin(la)**2);la=Math.atan2(p[2]+E2*n*Math.sin(la),r)}n=A/Math.sqrt(1-E2*Math.sin(la)**2);return[la/D,lo/D,r/Math.cos(la)-n]}
 export function geometry(sat,ground,center){let delta=sub(sat,ground),range=norm(delta),normal=unit([ground[0]/(A*A),ground[1]/(A*A),ground[2]/(B*B)]),elevation=Math.asin(clamp(dot(delta,normal)/range))/D,bore=unit(sub(center,sat)),off_axis=Math.acos(clamp(dot(delta.map(x=>-x/range),bore)))/D;return{range,elevation,off_axis,access:elevation>=10&&off_axis<=4.416}}
 // Numerical Recipes erfc approximation; maximum fractional error ~1.2e-7.
 function erfc(x){let z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}

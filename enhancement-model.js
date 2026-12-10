@@ -4,6 +4,7 @@ const DAY = 86400;
 const RAD = Math.PI / 180;
 const RELEASE_VERSION = new URL(import.meta.url).searchParams.get('v');
 const COLORS = ['#95c8ff','#e8ca65','#55d6a0','#c5a2ef','#5dd4e4','#ef936f','#7ea6ff','#cbdc82','#eaa1be','#73d2b5','#edbb74','#99c1ee','#dd91b1','#aecb73','#6bd9cf'];
+const SHELL_ORBIT_COLORS = ['#72B9FF','#89E3B5'];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const finite = x => Number.isFinite(Number(x));
 
@@ -128,7 +129,11 @@ export function enhancementMetadata(manifest) {
     const group = users.filter(u=>u.region===name);
     return {...original,name,index:i,user_count:group.length,lat:original.lat??group.reduce((s,u)=>s+u.lat,0)/group.length,lon:original.lon??group.reduce((s,u)=>s+u.lon,0)/group.length,color:original.color??COLORS[i]};
   });
-  const satellites = manifest.satellites.map((s,i)=>({...s,index:i,plane:s.plane??i,color:s.color??COLORS[i%COLORS.length],orbit_color:s.color??COLORS[i%COLORS.length]}));
+  const satellites = manifest.satellites.map((s,i)=>{
+    const color=s.color??COLORS[i%COLORS.length];
+    const orbitColor=manifest.service?SHELL_ORBIT_COLORS[s.plane]:color;
+    return {...s,index:i,plane:s.plane??i,color,orbit_color:orbitColor};
+  });
   const planes = [];
   for (const sat of satellites) {
     if (!planes.some(plane=>plane.index===sat.plane)) planes.push({index:sat.plane,color:sat.orbit_color,raan_deg:sat.raan_deg,inclination_deg:sat.inclination_deg});
@@ -143,8 +148,13 @@ export function makeSceneSimulation(manifest, dayData, periodIndex = 0) {
   const N = (fullDay ? DAY : 10800) / step + Number(fullDay && !!dayData.endpoint), offset = fullDay ? 0 : periodIndex*N;
   if (!Number.isInteger(N) || dayData.positions.length !== (manifest.frames_per_day+Number(!!dayData.endpoint))*ns*3) throw Error('Invalid enhancement position shape');
   const meta = {...enhancementMetadata(manifest),step_s:step,times:Array.from({length:N},(_,i)=>i*step),duration_s:(N-1)*step};
+  const sharedPlanes=manifest.service?meta.planes.map(plane=>({
+    ...plane,
+    members:meta.satellites.filter(s=>s.plane===plane.index)
+      .sort((a,b)=>a.initial_phase_deg-b.initial_phase_deg).map(s=>s.index)
+  })):null;
   return {
-    meta,N,periodIndex,periodStartSeconds:offset*step,replayDuration:fullDay&&dayData.endpoint?DAY-manifest.decision_step_s:(N-1)*step,
+    meta,N,sharedPlanes,periodIndex,periodStartSeconds:offset*step,replayDuration:fullDay&&dayData.endpoint?DAY-manifest.decision_step_s:(N-1)*step,
     trackSamples:10800/step,
     idx: t=>clamp(Math.floor((Number(t)||0)/step),0,N-1),
     vec(name,k,s) {

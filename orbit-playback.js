@@ -14,6 +14,28 @@ export function cameraClipping(distance) {
   return {near: Math.max(.00005, Math.min(.05, distance * .02)), far: 30};
 }
 
+// A scheduled shell has one orbital curve per plane at the displayed instant.
+// Interpolate short arcs between neighbouring spacecraft, preserving each measured
+// radius and every position at an arc boundary. Never join samples at different times.
+function planeCurve(members, positions) {
+  const points = [];
+  const subdivisions = Math.ceil(144 / members.length);
+  for (let i=0; i<members.length; i++) {
+    const a=positions[members[i]], b=positions[members[(i+1)%members.length]];
+    const ra=Math.hypot(...a), rb=Math.hypot(...b);
+    points.push(a);
+    for (let j=1; j<subdivisions; j++) {
+      const f=j/subdivisions;
+      const direction=a.map((v,k)=>(1-f)*v/ra+f*b[k]/rb);
+      const radius=ra+(rb-ra)*f;
+      const scale=radius/Math.hypot(...direction);
+      points.push(direction.map(v=>v*scale));
+    }
+  }
+  points.push(points[0]);
+  return points;
+}
+
 export class OrbitPlayback {
   constructor(simulation) {
     this.sim = simulation;
@@ -21,6 +43,7 @@ export class OrbitPlayback {
     const lastSample = simulation.idx(this.duration);
     this.endIndex = simulation.meta.times[lastSample] < this.duration && lastSample + 1 < simulation.meta.times.length
       ? lastSample + 1 : lastSample;
+    if (simulation.sharedPlanes) return;
     this.orbits = Object.freeze(simulation.meta.satellites.map((_, s) =>
       Object.freeze(Array.from({length: this.endIndex + 1}, (_, k) =>
         Object.freeze(simulation.vec('pos_ecef', k, s))))));
@@ -47,6 +70,14 @@ export class OrbitPlayback {
     const u = dt ? (t - sim.meta.times[k]) / dt : 0;
     // Linear interpolation stays exactly on the recorded polyline. It only
     // smooths presentation between samples; it never feeds RF calculations.
+    if (sim.sharedPlanes) {
+      const positions=sim.meta.satellites.map((_,i)=>{
+        const a=sim.vec('pos_ecef',k,i), b=sim.vec('pos_ecef',next,i);
+        return a.map((v,j)=>v+u*(b[j]-v));
+      });
+      const planePaths=sim.sharedPlanes.map(plane=>({...plane,points:planeCurve(plane.members,positions)}));
+      return {time_s:t, positions, planePaths, mode:'instantaneous-orbital-planes'};
+    }
     const positions = this.orbits.map(points => points[k].map((x, j) => x + u * (points[next][j] - x)));
     return {time_s: t, positions, orbits: this.tracksAt(k), mode: 'recorded-replay-tracks'};
   }

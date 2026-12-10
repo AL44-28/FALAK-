@@ -1,10 +1,11 @@
+import {recordedGroundTrails,regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {directionalRadio,snrLabel} from './directional-radio.js';
 import {orbitColor} from './craft-renderer.js';
 import {simulation} from './probability-simulation.js?v=original-control-1';
-import {createScene} from './scene.js?v=regional-handover-1';
-import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=regional-handover-1';
+import {createScene} from './scene.js?v=saudi-shell-2';
+import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=saudi-shell-2';
 import {createScope} from './scope.js';
-import {UsersViz} from './users-viz.js';
+import {UsersViz,geoRings} from './users-viz.js?v=saudi-shell-2';
 import {Scenarios} from './scenarios.js?v=ui-cleanup-1';
 import {ORIGINAL_CONTROL_SLOT} from './python-workspace.js?v=ui-cleanup-1';
 import {advancePlayback} from './playback.js?v=constant-speed-20261206';
@@ -14,7 +15,7 @@ const state={time:0,region:0,sat:3,user:1,play:false,speed:100,page:'dashboard',
 let meta,snap,regionalSnap,network,scene,scope,usersViz,scenarios,probability,ready=false,drawing=false;
 let insights;
 let enhancement,enhancementLoading;
-let last=performance.now(),playhead=0,orbitPlayback;
+let last=performance.now(),playhead=0,orbitPlayback,saudiRings;
 const colors={Good:'#4BDA8D',Weak:'#F59E0B',Outage:'#FF5B68'};
 const labels={Good:'Strong',Weak:'Weak',Outage:'No connection'};
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -46,7 +47,7 @@ function info(){
  $('satUlSnr').textContent=snrLabel(radio?.ul);$('satDlSnr').textContent=snrLabel(radio?.dl);
  $('regionSelect').value=String(state.region);
  const visibleCount=snap.satellites.filter(s=>s.access_users>0).length;
- $('regionSummary').textContent=`${meta.regions[state.region].name} · ${visibleCount} ${visibleCount===1?'satellite':'satellites'} in view`;
+ $('regionSummary').textContent=`${meta.regions[state.region].name} · ${visibleCount} ${visibleCount===1?'satellite':'satellites'} in view`+(snap.geometric_links?.length?' · Tracking '+snap.satellites[snap.geometric_links[0].satellite_index].name:'')+(snap.ground_tracks?.length?' · Over Saudi Arabia: '+snap.ground_tracks.map(t=>t.name).join(', '):'');
  $('sceneLegend').innerHTML=meta.satellites.map(s=>`<button type="button" data-legend-sat="${s.index}" aria-pressed="${s.index===state.sat}" class="${s.index===state.sat?'active':''}" style="--satellite-color:${orbitColor(meta,s)}"><i style="background:${orbitColor(meta,s)}"></i>${escape(s.name)}</button>`).join('');
  $('sceneLegend').querySelectorAll('[data-legend-sat]').forEach(b=>b.onclick=()=>{chooseSat(+b.dataset.legendSat);openDetail('satellite',b)});
 }
@@ -68,8 +69,10 @@ function refresh(){
   snap=simulation.snapshot(state.time,state.region,state.sat);regionalSnap=simulation.regionSnapshot(state.time,state.region);network=simulation.network(state.time,state.source,state.destination,state.failed);
   const beams=regionalSnap.allocated_satellites;
   snap.dual_footprints=beams.map(i=>({satellite_index:i,color:meta.satellites[i].color,points:simulation.footprint(snap.time_index,state.region,i)}));
+  snap.geometric_links=regionTrackingLink(snap,meta.regions[state.region],simulation.centers[state.region],simulation.config,[state.sat,...beams]);
+  snap.ground_tracks=recordedGroundTrails(simulation,snap,saudiRings);
   playback();info();
-  if(state.page==='dashboard'){scene.update({...snap,render_frame:orbitPlayback.at(playhead),footprint:[],users:regionalSnap.users,counts:regionalSnap.counts},network,state);scope.update(snap,state);usersViz.update(regionalSnap,state)}
+  if(state.page==='dashboard'){scene.update({...snap,render_frame:orbitPlayback.at(playhead),footprint:[],users:regionalSnap.users,counts:regionalSnap.counts},network,state);scope.update(snap,state);usersViz.update(regionalSnap,state,snap.ground_tracks)}
   else if(state.page==='scenarios')scenarios.update(snap,network,state);
   if(!$('selectedPanel').hidden)showUser();if($('analysisDialog').open){probability?.sync();insights?.update()}
  }finally{drawing=false}
@@ -91,7 +94,7 @@ async function openEnhancement(){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=saudi-pass-1');const view=new EnhancementDashboard(host,{onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=saudi-shell-2');const view=new EnhancementDashboard(host,{onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement')enhancement.show();else enhancement.hide()}
  catch(e){enhancement?.dispose?.();enhancement=undefined;host.replaceChildren();const message=document.createElement('p');message.className='enh-loading';message.textContent='Enhancement data could not load: '+e.message;const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>run(openEnhancement);host.append(message,retry);host.setAttribute('aria-busy','false');error(e)}
@@ -153,6 +156,7 @@ async function init(){
  const handlers={sat:i=>run(()=>{chooseSat(i);openDetail('satellite')}),region:i=>run(()=>chooseRegion(i)),user:id=>run(()=>chooseUser(id))};
  [scene,scope]=await Promise.all([createScene('earthScene',meta,handlers,simulation),createScope('satScopeScene',meta,simulation)]);
  usersViz=await new UsersViz({userMap:'userMap',saudiMap:'saudiMap',stateCounts:'stateCounts'},meta,{user:id=>run(()=>chooseUser(id)),region:i=>run(()=>chooseRegion(i))}).init();
+ saudiRings=geoRings(usersViz.geo);
  scenarios=await new Scenarios({tabs:'scenarioTabs',content:'scenariosContent'},simulation,{getState:()=>state,onTime:t=>run(()=>{stop();setTime(t)}),onSatellite:i=>run(()=>chooseSat(i)),onRegion:i=>run(()=>chooseRegion(i,false)),onUser:id=>run(()=>chooseUser(id,false)),onError:error,onNetworkChange:changes=>{Object.assign(state,changes);run(refresh)}}).init();
  bind();ready=true;refresh();$('loading').remove();document.body.dataset.ready='true';document.body.dataset.renderer=scene.kind||'webgl';scene.resize?.();scope.resize?.();
  if(location.hash==='#enhancement')await openEnhancement();

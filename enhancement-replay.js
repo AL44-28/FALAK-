@@ -1,12 +1,10 @@
 import {directionalRadio} from './directional-radio.js';
 import {json2satrec, sgp4, gstime, eciToEcf} from './vendor/satellite/satellite.es.js';
-import {ecef, geometry} from './simulation.js';
-import {normalCDF, normalPDF} from './enhancement-model.js';
+import {ecef, geodetic, geometry} from './simulation.js?v=saudi-shell-2';
+import {enhancementMetadata, normalCDF, normalPDF} from './enhancement-model.js?v=saudi-shell-2';
 
 const DAY = 86400;
-const radians = Math.PI / 180;
 const vector = ({x,y,z}) => [x,y,z];
-const clamp = x => Math.min(1, Math.max(-1,x));
 async function readJSON(path) {
   const response = await fetch(new URL(path, import.meta.url));
   if (!response.ok) throw Error('Could not load the constellation replay.');
@@ -34,6 +32,7 @@ export class BeamReplay {
   constructor(manifest,catalog,radio=null,audit=null) {
     this.radio=radio;this.audit=audit;
     this.manifest=manifest;
+    this.satellites=enhancementMetadata(manifest).satellites;
     this.start=Date.parse(manifest.epoch);
     this.offset=(this.start-Date.parse(catalog[0].EPOCH+'Z'))/1000;
     const original=sgp4(json2satrec(catalog[0]),this.offset/60).position;
@@ -87,24 +86,51 @@ export class BeamReplay {
       const covered=assigned>=0;
       const assignedRadio=directionalRadio(links[assigned],this.radio);
       const inspectedRadio=selected===assigned?assignedRadio:directionalRadio(links[selected],this.radio);
-      return {...u,visible:covered,assigned,assignedRadio,inspectedRadio,status:covered?'Good':'Outage',visible_satellites:eligible,
+      return {...u,visible:covered,assigned,assignedRadio,inspectedRadio,status:assignedRadio?.connected?'Good':covered?'Weak':'Outage',visible_satellites:eligible,
         best_satellite_index:best,selected_satellite_visible:links[selected].access,
         selected_satellite_elevation_deg:links[selected].elevation,elevations_deg:links.map(l=>l.elevation)};
     });
-    const satellites=m.satellites.map((sat,i)=>{
-      const p=states[i].position;
-      return {...sat,index:i,orbit_color:sat.color,xyz_km:p,velocity_km_s:states[i].speed,
-        lat:Math.asin(clamp(p[2]/Math.hypot(...p)))/radians,lon:Math.atan2(p[1],p[0])/radians,
+    const satellites=this.satellites.map((sat,i)=>{
+      const p=states[i].position,[lat,lon]=geodetic(p);
+      return {...sat,index:i,xyz_km:p,velocity_km_s:states[i].speed,lat,lon,
         access_users:users.filter(u=>u.visible_satellites.includes(i)).length};
     });
     const covered=users.filter(u=>u.visible).length;
-    return {time_s:t,satellites,users,serving,entry,counts:{covered,uncovered:users.length-covered,total:users.length},footprint:[]};
+    const connected=users.filter(u=>u.assignedRadio?.connected).length;
+    return {time_s:t,satellites,users,serving,entry,counts:{covered,connected,beamOnly:covered-connected,uncovered:users.length-covered,total:users.length},footprint:[]};
   }
   links(snapshot,user) {
     if (!user?.visible)return [];
     const sat=snapshot.satellites[user.assigned],target=this.ground.get(user.id);
-    return [{satellite_index:sat.index,user_id:user.id,target_xyz_km:target,color:sat.color,
+    return [{satellite_index:sat.index,user_id:user.id,target_xyz_km:target,color:sat.orbit_color,
       elevation_deg:user.elevations_deg[sat.index],range_km:Math.hypot(...sat.xyz_km.map((v,i)=>v-target[i]))}];
+  }
+  overflightsAt(t) {
+    const overhead=[];
+    for(const [index,sat] of (this.audit?.satellites??[]).entries()){
+      const window=sat.overflights.find(([start,end])=>start<=t&&t<end);
+      if(window)overhead.push({index,start:window[0],end:window[1]});
+    }
+    return overhead;
+  }
+  // The short dashed trail is the recent sub-satellite track inside the country.
+  // A slight visual lift keeps the line above the surface mesh.
+  groundTrails(snapshot,overhead) {
+    const m=this.manifest,step=m.sample_seconds,n=this.satellites.length;
+    const onSurface=(p)=>{
+      const [lat,lon]=geodetic(p);
+      return ecef(lat,lon).map(v=>v*1.0008);
+    };
+    return overhead.map(({index,start})=>{
+      const points=[];
+      const first=Math.max(start,snapshot.time_s-100);
+      for(let t=Math.ceil(first/step)*step;t<snapshot.time_s;t+=step){
+        const offset=(t/step*n+index)*3;
+        points.push(onSurface(this.day.positions.subarray(offset,offset+3)));
+      }
+      points.push(onSurface(snapshot.satellites[index].xyz_km));
+      return {satellite_index:index,points,color:snapshot.satellites[index].orbit_color};
+    });
   }
   userDistribution(id) {
     if(this.distributions.has(id))return this.distributions.get(id);

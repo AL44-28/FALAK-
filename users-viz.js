@@ -153,6 +153,10 @@ export class UsersViz {
     const title = svgNode('title'); title.textContent = 'Saudi Arabia'; this.svg.append(title);
     const d = fit.rings.map(ring => ring.map((p, i) => (i ? 'L' : 'M') + fit.project(p).map(n => n.toFixed(3)).join(',')).join(' ') + 'Z').join(' ');
     this.svg.append(svgNode('path', {d, fill: '#213B56', 'fill-rule': 'evenodd', stroke: '#90AEC9', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke'}));
+    this.projectSaudi=fit.project;
+    this.trailLayer=svgNode('g',{'pointer-events':'none','class':'saudi-pass-trails'});
+    this.svg.append(this.trailLayer);
+    this.drawGroundTrails();
     // Labels move for legibility; their city anchors always use the exact coordinates.
     const labelOffsets = {
       Riyadh: {dx: 10, dy: 18, anchor: 'start'},
@@ -197,8 +201,22 @@ export class UsersViz {
     this.updateSaudiSelection();
   }
 
-  update(snap, state) {
+  drawGroundTrails(){
+    this.trailLayer.replaceChildren();
+    for(const track of this.groundTracks??[]){
+      const points=track.coordinates.map(this.projectSaudi);
+      const [x,y]=points.at(-1);
+      const trail=svgNode('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:track.color,'stroke-width':2,'stroke-dasharray':'4 3'});
+      const tip=svgNode('circle',{cx:x,cy:y,r:3,fill:track.color,stroke:'#081320','data-overhead':track.name});
+      const title=svgNode('title');title.textContent=track.name;tip.append(title);
+      this.trailLayer.append(trail,tip);
+    }
+  }
+
+  update(snap, state, groundTracks=[]) {
     const oldRegion = this.state.region;
+    this.groundTracks=groundTracks;
+    this.drawGroundTrails();
     this.state = {...this.state, ...state};
     const region = this.meta.regions[this.state.region];
     const inRegion = u => u.region_index != null ? Number(u.region_index) === Number(this.state.region) : u.region ? u.region === region.name : true;
