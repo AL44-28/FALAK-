@@ -1,5 +1,5 @@
 import {recordedGroundTrails,regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
-import {directionalRadio,snrLabel} from './directional-radio.js';
+import {directionalRadio,snrLabel} from './directional-radio.js?v=user-packets-1';
 import {orbitColor} from './craft-renderer.js';
 import {simulation} from './probability-simulation.js?v=original-control-1';
 import {createScene} from './scene.js?v=saudi-800-1';
@@ -74,7 +74,7 @@ function showUser(){
  $('selectedContent').innerHTML=`<h2>User ${String(u.id).padStart(2,'0')}</h2><p style="color:${colors[u.status]}">${labels[u.status]}</p>`+
  row('Region',u.region)+row('Connection mode','Automatic network')+row('Serving satellite',u.serving_satellite||'—')+row('Assigned satellite',u.candidate||'—')+row('SNR',u.snr_db==null?'—':format(u.snr_db,2)+' dB')+
  row('Uplink SNR',snrLabel(link?.ul))+row('Downlink SNR',snrLabel(link?.dl))+row('BER',u.ber==null?'—':u.ber.toExponential(2))+row('RF design margin',u.margin_db==null?'—':format(u.margin_db,2)+' dB')+
- row('UL / DL delivery',format(u.ul_delivery_fraction*100,0)+'% / '+format(u.dl_delivery_fraction*100,0)+'%')+row('Classification','Expected packet delivery')+row('UL / DL goodput',format(u.ul_bps)+' / '+format(u.dl_bps)+' bit/s')+row('Elevation',format(u.elevation_deg)+'°')+row('Slant range',format(u.range_km)+' km')+
+ row('UL / DL delivery',format(u.ul_delivery_fraction*100,0)+'% / '+format(u.dl_delivery_fraction*100,0)+'%')+row('Expected two-way success',u.p_success==null?'—':format(u.p_success*100,2)+'%')+row('Classification','Expected packet delivery')+row('UL / DL goodput',format(u.ul_bps)+' / '+format(u.dl_bps)+' bit/s')+row('Elevation',format(u.elevation_deg)+'°')+row('Slant range',format(u.range_km)+' km')+
  row('Position',format(u.lat,5)+'°, '+format(u.lon,5)+'°')+(u.reason?`<p class="user-reason">${escape(u.reason)}</p>`:'');
 }
 function refresh(){
@@ -108,7 +108,7 @@ async function openEnhancement(){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=compare-100m');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=user-packets-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement')enhancement.show();else enhancement.hide()}
  catch(e){enhancement?.dispose?.();enhancement=undefined;host.replaceChildren();const message=document.createElement('p');message.className='enh-loading';message.textContent='Enhancement data could not load: '+e.message;const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>run(openEnhancement);host.append(message,retry);host.setAttribute('aria-busy','false');error(e)}

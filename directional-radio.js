@@ -8,11 +8,13 @@ export function directionalRadio(geometry, radio, threshold=3) {
   const snrOffset=10*Math.log10(radio.phy_rate_bps/bandwidth);
   const direction=(ebno,ber)=>{
     const snr=ebno+snrOffset,pass=snr>=threshold;
-    const packet= Math.exp(radio.packet_bits*Math.log1p(-ber));
-    return {snr,ber,pass,goodput:pass?radio.packet_bits*radio.packets_per_second_per_user*delivery(packet,radio.copies):0};
+    const packet=Math.exp(radio.packet_bits*Math.log1p(-ber));
+    const deliveryProbability=pass?delivery(packet,radio.copies):0;
+    return {snr,ber,pass,deliveryProbability,goodput:radio.packet_bits*radio.packets_per_second_per_user*deliveryProbability};
   };
   const ul=direction(values.ul_ebno_db,values.ul_ber),dl=direction(values.dl_ebno_db,values.dl_ber);
-  return {ul,dl,connected:ul.pass&&dl.pass,threshold,range:geometry.range,elevation:geometry.elevation};
+  return {ul,dl,connected:ul.pass&&dl.pass,exchangeProbability:ul.deliveryProbability*dl.deliveryProbability,
+    threshold,range:geometry.range,elevation:geometry.elevation};
 }
 
 export const snrLabel=link=>link?link.snr.toFixed(2)+' dB':'—';

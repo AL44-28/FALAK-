@@ -108,19 +108,21 @@ test('The original country map and globe draw the same in-country samples, stopp
  assert.deepEqual(at(3),[]);
 });
 
-test('An assigned user becomes connected only when both radio directions meet the threshold',()=>{
+test('Both radio directions must qualify before a recent packet exchange can count as connected',()=>{
  const pass=schedule.service.Madinah.find(e=>e.basis==='two_way' && e.start>=0 && e.end-e.start>80);
  const time=pass.start+2*Math.floor((pass.end-pass.start)/4);
  for(const [ulBoost,dlBoost] of [[-30,-30],[0,-30],[-30,0],[0,0]]){
   const testRadio={...radio,sat_gt_dbk:radio.sat_gt_dbk+ulBoost,eirp_density_dbw_mhz:radio.eirp_density_dbw_mhz+dlBoost};
   const snap=new BeamReplay(schedule,catalog,testRadio,audit).snapshot(time,'Madinah',pass.satellite);
   const connected=ulBoost===0&&dlBoost===0;
-  assert.equal(snap.counts.connected,connected?snap.users.length:0);
+  assert.equal(snap.counts.connected,snap.users.filter(u=>connected&&u.packets.exchanges>0).length);
+  if(!connected)assert.equal(snap.counts.connected,0);
   assert.equal(snap.counts.beamOnly,snap.users.length-snap.counts.connected);
   for(const u of snap.users){
    assert.equal(u.assignedRadio.ul.pass,ulBoost===0);
    assert.equal(u.assignedRadio.dl.pass,dlBoost===0);
-   assert.equal(u.status,connected?'Good':'Weak');
+   assert.equal(u.packets.connected,connected&&u.packets.exchanges>0);
+   assert.equal(u.status,u.packets.strong?'Good':u.packets.connected?'Weak':'Outage');
   }
  }
 });

@@ -25,7 +25,7 @@ function panel(){
  const view=Object.create(EnhancementDashboard.prototype);
  Object.assign(view,{
   manifest,data:replay,dayData:day,sim,duration,$:get,host:{hidden:false},
-  candidateButtons:[],regionGauges:manifest.regions.map(r=>({button:get('gauge-'+r.name),assigned:get('assigned-'+r.name),connected:get('connected-'+r.name)})),
+  candidateButtons:[],regionGauges:manifest.regions.map(r=>({button:get('gauge-'+r.name),assigned:get('assigned-'+r.name),connected:get('connected-'+r.name),others:get('others-'+r.name)})),
   state:{day:1,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false},
   scene:{update:(snapshot,network,state)=>frames.push({kind:'scene',snapshot,state})},
   scope:{update:(snapshot,state)=>frames.push({kind:'scope',snapshot,state})},drawUsers(){}
@@ -87,10 +87,12 @@ test('Every city counts the selected satellite’s own assignments and successfu
   view.state.time=t;view.state.sat=badr;view.update();
   assert.equal(view.$('service-satellite').textContent,'Badr');
   for(const {name} of manifest.regions){
-   const assigned=replay.snapshot(t,name,badr).users.filter(u=>u.assigned===badr);
-   const connected=assigned.filter(u=>u.assignedRadio?.ul.pass&&u.assignedRadio?.dl.pass);
+   const {users}=replay.snapshot(t,name,badr),assigned=users.filter(u=>u.assigned===badr);
+   const connected=assigned.filter(u=>u.assignedRadio?.ul.pass&&u.assignedRadio?.dl.pass&&u.packets.exchanges>0);
+   const others=users.filter(u=>u.assigned!==badr&&u.packets.connected);
    assert.equal(+view.$('assigned-'+name).textContent,assigned.length);
    assert.equal(+view.$('connected-'+name).textContent,connected.length);
+   assert.equal(+view.$('others-'+name).textContent,others.length);
    assert.equal(view.$('gauge-'+name).style['--connected'],`${100*connected.length/replay.groups.get(name).length}%`);
    served||=connected.length>0;weak||=connected.length<assigned.length;
   }
@@ -98,6 +100,21 @@ test('Every city counts the selected satellite’s own assignments and successfu
  assert.ok(served&&weak);
  view.pause=()=>{};view.selectSatellite(badr);view.selectRegion('Dammam');
  assert.equal(view.state.sat,badr);assert.equal(view.$('service-satellite').textContent,'Badr');
+});
+test('Badr can point at a whole city while only individual users deliver packets',()=>{
+ const {view}=panel();view.state.sat=10;view.state.time=1530;view.update();
+ assert.equal(+view.$('assigned-Dammam').textContent,20);assert.equal(+view.$('connected-Dammam').textContent,0);
+ const dammam=replay.snapshot(1530,'Dammam',10);
+ assert.ok(dammam.users.every(u=>u.assignedRadio.connected&&u.status==='Outage'));
+ const madinah=replay.snapshot(1530,'Madinah',10);
+ assert.equal(madinah.counts.connected,15);assert.equal(madinah.counts.strong,1);
+ assert.ok(new Set(madinah.users.map(u=>u.packets.exchanges)).size>1);
+ const next=replay.snapshot(1531,'Madinah',10);
+ assert.equal(next.packet_time_s,1531);assert.equal(next.serving,madinah.serving);
+ assert.notDeepEqual(next.users.map(u=>u.packets),madinah.users.map(u=>u.packets));
+ assert.deepEqual(replay.snapshot(1530,'Madinah',10).users.map(u=>u.packets),madinah.users.map(u=>u.packets));
+ view.state.time=1360;view.update();
+ assert.equal(+view.$('assigned-Dammam').textContent,0);assert.ok(+view.$('others-Dammam').textContent>0);
 });
 test('Region view aggregates eligible satellites and keeps individual inspection on the map',()=>{
  const {view,frames}=panel();
@@ -139,7 +156,7 @@ test('Only the assigned link serves a user even when a higher satellite is eligi
 test('Manual inspection preserves the selection while all recorded tracks remain visible',()=>{
  const {view,frames}=panel();view.pause=()=>{view.state.play=false};view.selectBestOnNextUpdate=true;
  view.update();const positions=frames[0].snapshot.satellites.map(s=>s.xyz_km);
- view.selectSatellite(0);view.selectUser('U057');assert.equal(view.state.sat,view.snapshot.users[1].best_satellite_index);
+ view.selectSatellite(0);view.selectUser('U057');assert.equal(view.state.sat,0);assert.equal(view.$('service-satellite').textContent,'Suhail');
  view.selectSatellite(0);view.state.time=16;view.update();
  assert.equal(view.state.sat,0);assert.match(view.$('selected-status').textContent,/Outside beam/);
  for(const {snapshot,state} of frames.filter(f=>f.kind==='scene')){

@@ -1,4 +1,5 @@
-import {directionalRadio} from './directional-radio.js';
+import {directionalRadio} from './directional-radio.js?v=user-packets-1';
+import {packetWindowSeconds,packetOutcome,userPacketKey,userPacketWindow} from './packet-service.js?v=user-packets-1';
 import {json2satrec, sgp4, gstime, eciToEcf} from './vendor/satellite/satellite.es.js';
 import {ecef, geodetic, geometry} from './simulation.js?v=saudi-shell-2';
 import {enhancementMetadata, normalCDF, normalPDF} from './enhancement-model.js?v=compare-100m';
@@ -54,6 +55,8 @@ export class BeamReplay {
       return [region.name,[0,1,2].map(j=>users.reduce((n,u)=>n+this.ground.get(u.id)[j],0)/users.length)];
     }));
     this.usersById=new Map(manifest.users.map(u=>[u.id,u]));
+    this.packetKeys=new Map(manifest.users.map(u=>[u.id,userPacketKey(u.id,radio?.seed??0)]));
+    this.frames=new Map();
     this.distributions=new Map();
   }
   statesAt(time) {
@@ -82,14 +85,19 @@ export class BeamReplay {
   }
   frameAt(time) {
     const m=this.manifest, t=Math.floor(time/m.decision_step_s)*m.decision_step_s;
-    if(this.frame?.time!==t)this.frame={time:t,states:this.statesAt(t),regions:new Map()};
-    return this.frame;
+    let frame=this.frames.get(t);
+    if(!frame){
+      frame={time:t,states:this.statesAt(t),regions:new Map()};
+      if(this.frames.size>=packetWindowSeconds+1)this.frames.delete(this.frames.keys().next().value);
+      this.frames.set(t,frame);
+    }
+    return frame;
   }
   regionalAssignments(frame,region) {
     if(frame.regions.has(region))return frame.regions.get(region);
     const center=this.centers.get(region),entry=serviceAt(this.manifest,region,frame.time);
     const serving=entry?.satellite??-1;
-    const counts=this.records.map(()=>({eligible:0,assigned:0,connected:0}));
+    const counts=this.records.map(()=>({eligible:0,assigned:0}));
     const users=this.groups.get(region).map(u=>{
       const ground=this.ground.get(u.id);
       const links=frame.states.map(state=>geometry(state.position,ground,center));
@@ -99,28 +107,55 @@ export class BeamReplay {
       const assigned=serving>=0 && links[serving].access?serving:best;
       const covered=assigned>=0;
       const assignedRadio=directionalRadio(links[assigned],this.radio);
-      if(covered){
-        counts[assigned].assigned++;
-        if(assignedRadio?.connected)counts[assigned].connected++;
-      }
-      return {...u,links,visible:covered,assigned,assignedRadio,status:assignedRadio?.connected?'Good':covered?'Weak':'Outage',
+      if(covered)counts[assigned].assigned++;
+      return {...u,links,visible:covered,assigned,assignedRadio,
         visible_satellites:eligible,best_satellite_index:best};
     });
-    const assignments={entry,serving,users,counts};
+    const assignments={entry,serving,users,counts,outcomes:new Map(),services:new Map()};
     frame.regions.set(region,assignments);
     return assignments;
   }
+  packetService(frame,region,secondNow) {
+    const assignment=this.regionalAssignments(frame,region);
+    if(assignment.services.has(secondNow))return assignment.services.get(secondNow);
+    const history=[],start=Math.max(0,secondNow-packetWindowSeconds+1);
+    for(let second=secondNow;second>=start;second--){
+      const sample=this.regionalAssignments(this.frameAt(second),region);
+      if(!sample.outcomes.has(second)){
+        sample.outcomes.set(second,Uint8Array.from(sample.users,u=>
+          packetOutcome(this.packetKeys.get(u.id),u.assigned,second,u.assignedRadio)));
+      }
+      history.push({users:sample.users,outcomes:sample.outcomes.get(second)});
+    }
+    const bySatellite=this.records.map(()=>({connected:0,strong:0}));
+    let connected=0,strong=0;
+    const packets=assignment.users.map((u,i)=>{
+      const result=userPacketWindow(history,i,u);
+      if(result.connected){
+        const sat=bySatellite[u.assigned];connected++;sat.connected++;
+        if(result.strong){strong++;sat.strong++}
+      }
+      return result;
+    });
+    const service={packets,bySatellite,connected,strong};
+    assignment.services.set(secondNow,service);
+    return service;
+  }
   satelliteUsersByRegion(time,selected) {
-    const frame=this.frameAt(time);
+    const second=Math.floor(time),frame=this.frameAt(second);
     return this.manifest.regions.map(({name})=>{
       const {users,counts}=this.regionalAssignments(frame,name);
-      return {region:name,total:users.length,assigned:counts[selected].assigned,connected:counts[selected].connected};
+      const delivery=this.packetService(frame,name,second),sat=delivery.bySatellite[selected];
+      return {region:name,total:users.length,assigned:counts[selected].assigned,connected:sat.connected,
+        strong:sat.strong,otherConnected:delivery.connected-sat.connected};
     });
   }
   snapshot(time,region,selected) {
-    const frame=this.frameAt(time),{states}=frame;
+    const second=Math.floor(time),frame=this.frameAt(second),{states}=frame;
     const {entry,serving,users:assignments,counts}=this.regionalAssignments(frame,region);
-    const users=assignments.map(({links,...u})=>({...u,
+    const service=this.packetService(frame,region,second);
+    const users=assignments.map(({links,...u},i)=>({...u,packets:service.packets[i],
+      status:service.packets[i].strong?'Good':service.packets[i].connected?'Weak':'Outage',
       inspectedRadio:selected===u.assigned?u.assignedRadio:directionalRadio(links[selected],this.radio),
       selected_satellite_visible:links[selected].access,selected_satellite_elevation_deg:links[selected].elevation,
       elevations_deg:links.map(l=>l.elevation)}));
@@ -130,8 +165,9 @@ export class BeamReplay {
         access_users:counts[i].eligible};
     });
     const covered=users.filter(u=>u.visible).length;
-    const connected=users.filter(u=>u.assignedRadio?.connected).length;
-    return {time_s:frame.time,satellites,users,serving,entry,counts:{covered,connected,beamOnly:covered-connected,uncovered:users.length-covered,total:users.length},footprint:[]};
+    const {connected,strong}=service;
+    return {time_s:frame.time,packet_time_s:second,satellites,users,serving,entry,
+      counts:{covered,connected,strong,partial:connected-strong,beamOnly:covered-connected,uncovered:users.length-covered,total:users.length},footprint:[]};
   }
   links(snapshot,user) {
     if (!user?.visible)return [];
