@@ -86,8 +86,8 @@ export class PythonRunner {
   dispose() { this.cancel('Python workspace closed.'); }
 }
 
-export const ORIGINAL_CONTROL_SLOT = 4;
-export const SCENARIO_COUNT = ORIGINAL_CONTROL_SLOT + 1;
+export const ORIGINAL_CONTROL_SLOT = 0;
+const OLD_ORIGINAL_INDEX = 4;
 
 const ORIGINAL_PYTHON = `# Orbital speed in the Original Control snapshot
 craft = data["satellites"]
@@ -107,7 +107,8 @@ results = {"satellite": names, "speed_km_s": speeds}
 `;
 function originalNotebook(){return {title:'Original Control',source:ORIGINAL_PYTHON};}
 
-export const SCENARIO_STORAGE_KEY = 'falak.python.scenarios.v4';
+export const SCENARIO_STORAGE_KEY = 'falak.python.scenarios.v5';
+const MULTI_NOTEBOOK_KEY = 'falak.python.scenarios.v4';
 const PREVIOUS_SCENARIO_STORAGE_KEY = 'falak.python.scenarios.v3';
 const WORKSPACE_SCHEMA = 'falak.workspace.v1';
 const MAX_SOURCE_LENGTH = 250000;
@@ -133,27 +134,27 @@ function uniqueRecords(records) {
 export function parseWorkspaceBackup(text) {
   if (typeof text !== 'string' || text.length > MAX_BACKUP_LENGTH) throw Error('Choose a workspace JSON file smaller than 5 MB.');
   let value; try {value=JSON.parse(text);} catch {throw Error('This file is not valid JSON.');}
-  if (value?.schema !== WORKSPACE_SCHEMA || !Array.isArray(value.scenarios) || ![ORIGINAL_CONTROL_SLOT, SCENARIO_COUNT].includes(value.scenarios.length) || (value.archived_scenarios != null && !Array.isArray(value.archived_scenarios))) throw Error('Choose a FALAK workspace backup containing four or five notebooks.');
+  if (value?.schema !== WORKSPACE_SCHEMA || !Array.isArray(value.scenarios) || ![1,4,5].includes(value.scenarios.length) || (value.archived_scenarios != null && !Array.isArray(value.archived_scenarios))) throw Error('Choose a FALAK notebook backup.');
   const records=value.scenarios.map((record,index)=>sourceRecord(record,index,true));
-  if(records.length===ORIGINAL_CONTROL_SLOT)records.push(originalNotebook());
-  const archive=(value.archived_scenarios||[]).map((record,index)=>sourceRecord(record,SCENARIO_COUNT+index,true));
-  return {schema:WORKSPACE_SCHEMA,scenarios:records,archived_scenarios:uniqueRecords(archive),saved_at:typeof value.saved_at==='string'?value.saved_at:null};
+  const single=records.length===1;
+  const active=single?records[0]:(records[OLD_ORIGINAL_INDEX]??originalNotebook());
+  const archive=(value.archived_scenarios||[]).map((record,index)=>sourceRecord(record,records.length+index,true));
+  if(!single)archive.push(...records.slice(0,OLD_ORIGINAL_INDEX));
+  return {schema:WORKSPACE_SCHEMA,scenarios:[active],archived_scenarios:uniqueRecords(archive),saved_at:typeof value.saved_at==='string'?value.saved_at:null};
 }
 export function readScenarioWorkspace(storage = browserStorage()) {
   let previous = [], legacy, error = '', current;
   try {
     if (!storage) throw Error('Browser storage is unavailable.');
-    current=storage.getItem(SCENARIO_STORAGE_KEY);
+    current=storage.getItem(SCENARIO_STORAGE_KEY)??storage.getItem(MULTI_NOTEBOOK_KEY);
     if (current) return {...parseWorkspaceBackup(current), persisted:true, error:''};
     const raw=storage.getItem(PREVIOUS_SCENARIO_STORAGE_KEY);
     if(raw) {const value=JSON.parse(raw);if(Array.isArray(value))previous=value;}
     legacy=storage.getItem(STORAGE_KEY);
   } catch (issue) {error=issue.message || 'Saved notebooks could not be read.';}
-  const records=Array.from({length:ORIGINAL_CONTROL_SLOT},(_,index)=>previous[index]
-    ? sourceRecord(previous[index],index)
-    : {title:`Notebook ${index+1}`,source:index===0&&typeof legacy==='string'?legacy:DEFAULT_PYTHON});
-  records.push(originalNotebook());
-  return {schema:WORKSPACE_SCHEMA,scenarios:records,archived_scenarios:previous.slice(ORIGINAL_CONTROL_SLOT).map((record,index)=>sourceRecord(record,index+ORIGINAL_CONTROL_SLOT)),saved_at:null,persisted:false,error};
+  const archive=previous.map((record,index)=>sourceRecord(record,index));
+  if(typeof legacy==='string')archive.push({title:'Notebook 1',source:legacy});
+  return {schema:WORKSPACE_SCHEMA,scenarios:[originalNotebook()],archived_scenarios:uniqueRecords(archive),saved_at:null,persisted:false,error};
 }
 export function createScenarioSlots(storage = browserStorage()) {
   return readScenarioWorkspace(storage).scenarios.map(runtimeSlot);
@@ -164,7 +165,7 @@ export function workspaceBackup(slots, archived = [], savedAt = null) {
 export function persistScenarioWorkspace(slots, archived = [], storage = browserStorage()) {
   if (!storage) throw Error('Browser storage is unavailable. Export a workspace backup to keep your code.');
   const payload=workspaceBackup(slots,archived,new Date().toISOString());
-  if(payload.scenarios.length!==SCENARIO_COUNT)throw Error('A workspace must contain five notebooks.');
+  if(payload.scenarios.length!==1)throw Error('A workspace must contain one notebook.');
   const serialized=JSON.stringify(payload);
   if(serialized.length>MAX_BACKUP_LENGTH)throw Error('The workspace is too large to save. Export a backup first.');
   try {
@@ -218,24 +219,22 @@ export class PythonWorkspace {
   get slot(){return this.slots[this.activeIndex]}
   mount(root) {
     this.root=root;
-    root.innerHTML=`<div class="py-slots" role="tablist" aria-label="Python notebooks">${this.slots.map((slot,i)=>`<button type="button" role="tab" data-slot="${i}" aria-controls="pythonScenarioPanel"><span class="py-slot-number">0${i+1}</span><span class="py-slot-copy"><strong data-slot-title="${i}"></strong><small data-slot-state="${i}"></small></span></button>`).join('')}</div>
-    <section id="pythonScenarioPanel" role="tabpanel" class="sc-module py-workspace">
-      <div class="python-command-bar"><input data-py="name" class="notebook-name" type="text" maxlength="70" aria-label="Notebook name"><span data-py="saveStatus" role="status" aria-live="polite"></span><button data-py="saveChanges" class="sc-secondary">Save</button><button data-py="run" class="sc-action">Run</button><button data-py="cancel" class="sc-secondary" disabled hidden>Stop</button><details class="python-menu"><summary aria-label="Python files and options">•••</summary><div class="python-menu-content"><span class="menu-label">Files</span><button data-py="ipynb" class="sc-secondary">Download .ipynb</button><button data-py="save" class="sc-secondary">Download .py</button><label class="py-file-label sc-secondary">Load .py<input data-py="file" type="file" accept=".py,.txt,text/plain"></label><button data-py="backup" class="sc-secondary">Export notebooks</button><label class="py-file-label sc-secondary">Import notebooks<input data-py="importWorkspace" type="file" accept=".json,application/json"></label><span class="menu-label">Data</span><button data-py="json" class="sc-secondary">JSON</button><button data-py="history" class="sc-secondary">History CSV</button><button data-py="users" class="sc-secondary">Users CSV</button><button data-py="results" class="sc-secondary">Results CSV</button><small data-py="exportContext"></small><span class="menu-label">Runtime</span><button data-py="reset" class="sc-secondary">Reset</button><button data-py="example" class="sc-secondary">Load example</button><p>Save keeps code in this browser. Export notebooks to transfer it.</p><p data-py="archiveNote" hidden></p></div></details></div>
+    root.innerHTML=`<section id="pythonScenarioPanel" aria-label="Python notebook" class="sc-module py-workspace">
+      <div class="python-command-bar"><input data-py="name" class="notebook-name" type="text" maxlength="70" aria-label="Notebook name"><span data-py="saveStatus" role="status" aria-live="polite"></span><button data-py="saveChanges" class="sc-secondary">Save</button><button data-py="run" class="sc-action">Run</button><button data-py="cancel" class="sc-secondary" disabled hidden>Stop</button><details class="python-menu"><summary aria-label="Python files and options">•••</summary><div class="python-menu-content"><span class="menu-label">Files</span><button data-py="ipynb" class="sc-secondary">Download .ipynb</button><button data-py="save" class="sc-secondary">Download .py</button><label class="py-file-label sc-secondary">Load .py<input data-py="file" type="file" accept=".py,.txt,text/plain"></label><button data-py="backup" class="sc-secondary">Export workspace</button><label class="py-file-label sc-secondary">Import workspace<input data-py="importWorkspace" type="file" accept=".json,application/json"></label><span class="menu-label">Data</span><button data-py="json" class="sc-secondary">JSON</button><button data-py="history" class="sc-secondary">History CSV</button><button data-py="users" class="sc-secondary">Users CSV</button><button data-py="results" class="sc-secondary">Results CSV</button><small data-py="exportContext"></small><span class="menu-label">Runtime</span><button data-py="reset" class="sc-secondary">Reset</button><button data-py="example" class="sc-secondary">Load example</button><p>Save keeps code in this browser. Export workspace to transfer it.</p><p data-py="archiveNote" hidden></p></div></details></div>
       <p data-py="saveError" class="py-save-error" role="alert" hidden></p>
-      <div class="py-context"><span data-py="context"></span><span data-py="status" role="status" aria-live="polite"></span></div>
+      <div class="py-context"><span data-py="status" role="status" aria-live="polite"></span></div>
       <div class="py-panels"><div class="py-editor-panel"><div class="py-panel-title"><span data-py="filename"></span><small>Ctrl + Enter</small></div><textarea data-py="editor" class="py-editor" aria-label="Python code editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div><div class="py-results-panel"><div class="py-panel-title"><span>Plots</span><span data-py="resultContext"></span></div><div data-py="plots" class="py-plots"></div></div></div>
       <div class="py-console"><div class="py-panel-title"><span>Output</span><button data-py="clear" type="button">Clear</button></div><pre data-py="stdout" aria-label="Python standard output"></pre><pre data-py="error" class="py-error" aria-label="Python errors" hidden></pre></div>
       <details class="python-reference"><summary>Variables</summary><p><code>data</code> · <code>history</code> · <code>user</code> · <code>network</code> · <code>region_users</code> · <code>selection</code> · <code>np</code> · <code>plt</code></p><p>Run captures the current selection. Set <code>results</code> to rows or equal-length columns for CSV export. Ctrl + S saves. Python loads on first Run.</p></details></section>`;
-    this.root.querySelectorAll('[data-slot]').forEach(button=>{button.onclick=()=>this.selectSlot(+button.dataset.slot)});
     this.$('editor').oninput=()=>{this.slot.source=this.$('editor').value;this.edited()};
-    this.$('name').oninput=()=>{this.slot.title=this.$('name').value||`Notebook ${this.slot.id}`;this.edited();this.paintSlots()};
+    this.$('name').oninput=()=>{this.slot.title=this.$('name').value||`Notebook ${this.slot.id}`;this.edited()};
     this.$('editor').onkeydown=event=>{
       if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();this.run()}
       if(event.key==='Tab'){event.preventDefault();const el=this.$('editor');el.setRangeText('    ',el.selectionStart,el.selectionEnd,'end');this.slot.source=el.value;this.edited()}
     };
     this.$('run').onclick=()=>this.run();this.$('cancel').onclick=()=>this.runner.cancel();
     this.$('reset').onclick=()=>{this.runner.cancel('Runtime reset.');if(!this.busy){this.slot.status='Runtime reset';this.paint()}};
-    this.$('example').onclick=()=>{this.slot.source=this.activeIndex===ORIGINAL_CONTROL_SLOT?ORIGINAL_PYTHON:DEFAULT_PYTHON;this.$('editor').value=this.slot.source;this.edited()};
+    this.$('example').onclick=()=>{this.slot.source=ORIGINAL_PYTHON;this.$('editor').value=this.slot.source;this.edited()};
     this.root.onkeydown=event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();this.saveChanges()}};
     globalThis.addEventListener?.('beforeunload',this.beforeUnload);
     this.$('saveChanges').onclick=()=>this.saveChanges();
@@ -254,7 +253,7 @@ export class PythonWorkspace {
           'globals().update(json.loads('+JSON.stringify(JSON.stringify(context))+'))';
         const cell=source=>({cell_type:'code',execution_count:null,metadata:{},outputs:[],source});
         const file={nbformat:4,nbformat_minor:4,metadata:{kernelspec:{display_name:'Python 3',language:'python',name:'python3'}},cells:[cell(setup),cell(this.$('editor').value)]};
-        download(this.activeIndex===ORIGINAL_CONTROL_SLOT?'Original_Control.ipynb':this.filename('ipynb'),JSON.stringify(file),'application/x-ipynb+json');
+        download('Original_Control.ipynb',JSON.stringify(file),'application/x-ipynb+json');
       }catch(error){this.slot.error=error.message;this.paint()}
     };
     this.$('save').onclick=()=>download(this.filename('py'),this.$('editor').value);
@@ -308,7 +307,7 @@ export class PythonWorkspace {
   }
   filename(extension,kind='analysis'){return `falak_notebook_${String(this.slot.id).padStart(2,'0')}_${kind}.${extension}`}
   selectSlot(index){
-    if(!Number.isInteger(index)||index<0||index>=this.slots.length)throw Error('Choose one of the five notebooks.');
+    if(!Number.isInteger(index)||index<0||index>=this.slots.length)throw Error('Unknown notebook.');
     if(this.$('editor'))this.slot.source=this.$('editor').value;
     this.activeIndex=index;
     if(this.$('editor')){this.$('editor').value=this.slot.source;this.$('name').value=this.slot.title;this.$('filename').textContent=this.filename('py')}
@@ -317,8 +316,7 @@ export class PythonWorkspace {
   current(){return this.callbacks.getState?.()||this.state||{time:0,region:0,sat:0,user:1}}
   update(snapshot,state){
     if(state)this.state=state;
-    const selected=this.current(),meta=this.sim.meta;
-    if(this.$('context'))this.$('context').textContent=`${meta.regions[selected.region].name} · ${meta.satellites[selected.sat].name} · User ${selected.user} · T+${selected.time} s`;
+
   }
   context(){
     const current=this.current(),selection={time:current.time,region:current.region,sat:current.sat,user:current.user};
@@ -362,22 +360,14 @@ export class PythonWorkspace {
       else slot.output=(slot.output+message.text).slice(0,120000);
     }
     if(message.type==='progress'||message.type==='running')slot.status=message.text;
-    this.paintSlots();
+
     if(slot!==this.slot)return;
     if(this.$('status'))this.$('status').textContent=slot.status;
     if(this.$('stdout'))this.$('stdout').textContent=slot.output;
     if(this.$('error')){this.$('error').textContent=slot.error;this.$('error').hidden=!slot.error}
   }
-  paintSlots(){
-    this.root?.querySelectorAll('[data-slot]').forEach((button,index)=>{
-      const slot=this.slots[index],selected=index===this.activeIndex;
-      button.classList.toggle('active',selected);button.setAttribute('aria-selected',String(selected));button.setAttribute('aria-label',`Notebook ${index+1}: ${slot.title}`);
-      button.querySelector('[data-slot-title]').textContent=slot.title;
-      button.querySelector('[data-slot-state]').textContent=this.runningSlot===slot?'Running…':slot.lastRun?slot.status:'Ready to run';
-    });
-  }
   paint(){
-    this.paintSlots();this.paintSave();if(!this.$('editor'))return;
+    this.paintSave();if(!this.$('editor'))return;
     const slot=this.slot,running=this.runningSlot===slot;
     this.$('run').disabled=this.busy;this.$('run').textContent=running?'Running…':'Run';this.$('cancel').disabled=!this.busy;this.$('cancel').hidden=!this.busy;
     this.$('status').textContent=slot.status;this.$('stdout').textContent=slot.output||'';

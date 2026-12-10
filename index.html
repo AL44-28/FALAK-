@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./receiver-panel.css?v=receiver-20261206b">
   <link rel="stylesheet" href="./markov-panel.css?v=markov-orbit-20261206c">
   <link rel="stylesheet" href="./enhancement-dashboard.css?v=enhancement-saudi-20261207b">
-  <link rel="stylesheet" href="./mission-theme.css?v=1">
+  <link rel="stylesheet" href="./mission-theme.css?v=saudi-pass-1">
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -36,7 +36,7 @@
 
   <header class="app-header">
     <a class="wordmark" href="#dashboard" aria-label="FALAK Mission Control"><img class="brand-logo" src="./assets/falak-logo.png" width="953" height="411" alt="فلك · FALAK" decoding="async"></a>
-    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navEnhancement"><span class="nav-star" aria-hidden="true">★</span>Enhancement FALAK</button><button id="navScenarios">Python</button></nav>
+    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navEnhancement"><span class="nav-star" aria-hidden="true">★</span><span>Enhancement FALAK</span></button><button id="navScenarios">Python</button></nav>
 
   </header>
 
@@ -64,10 +64,11 @@
         <div class="coordinate-line"><span>Position</span><strong id="satLatLon">—</strong></div>
         <div class="satellite-users"><div><strong id="satCovered">—</strong><span>Users covered</span></div><div><strong id="satConnected">—</strong><span>Link test</span></div></div>
         <div class="radio-row"><div><span>UL</span><strong id="radioUL">1.995 GHz</strong></div><div><span>DL</span><strong id="radioDL">2.185 GHz</strong></div><button id="radioInfo" class="icon-button" title="Radio settings" aria-label="Radio settings"><svg class="icon"><use href="#i-info"/></svg></button></div>
+        <div class="eh-rf"><small>Modelled SNR · highest eligible elevation in region</small><div><span>Uplink</span><strong id="satUlSnr">—</strong></div><div><span>Downlink</span><strong id="satDlSnr">—</strong></div></div>
         <button id="openDistribution" class="distribution-link">View distribution</button>
       </aside>
     <section class="instrument-deck" aria-label="Regional users">
-      <article id="regionalUsers" class="panel region-panel"><div class="instrument-heading"><div><h2>Users</h2></div><div class="region-tools"><button id="userDistribution" class="context-trigger" data-insight="users" aria-label="Open user distributions" title="User distributions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M8 20v-7m5 7V8m5 12V4"/></svg></button><select id="regionSelect" aria-label="Select region"><option>Riyadh</option></select><button id="expandUserMap" aria-label="Expand user map" aria-expanded="false" title="Expand user map"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg></button></div></div><div class="region-visuals"><div class="saudi-outline"><svg id="saudiMap" viewBox="0 0 220 190" role="img" aria-label="Saudi Arabia with five user regions"></svg></div><div class="user-map-wrap"><canvas id="userMap" aria-label="User positions in selected region"></canvas></div></div><div class="region-footer"><div id="stateCounts" class="state-counts" aria-label="Expected regional two-direction packet delivery" title="Expected regional two-direction packet delivery"><span class="good">— Strong</span><span class="weak">— Weak</span><span class="bad">— No connection</span></div><div class="user-selection"><select id="userSelect" aria-label="Select user"><option>User 01</option></select><button id="userDetails" class="icon-button" title="User details" aria-label="Open user details"><svg class="icon"><use href="#i-arrow"/></svg></button></div></div></article>
+      <article id="regionalUsers" class="panel region-panel"><div class="instrument-heading"><div><h2>Users</h2></div><div class="region-tools"><button id="userDistribution" class="context-trigger" data-insight="users" aria-label="Open user distributions" title="User distributions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M8 20v-7m5 7V8m5 12V4"/></svg></button><select id="regionSelect" aria-label="Select region"><option>Riyadh</option></select><button id="expandUserMap" aria-label="Expand user map" aria-expanded="false" title="Expand user map"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg></button></div></div><div class="region-visuals"><div class="saudi-outline"><svg id="saudiMap" viewBox="0 0 220 190" role="img" aria-label="Saudi Arabia with five user regions"></svg></div><div class="user-map-wrap"><canvas id="userMap" aria-label="User positions in selected region"></canvas></div></div><div class="region-footer"><div id="stateCounts" class="state-counts" aria-label="Expected regional two-direction packet delivery" title="Expected regional two-direction packet delivery"><span class="good">— Strong</span><span class="weak">— Weak</span><span class="bad">— No connection</span></div></div></article>
     </section>
       </div>
     </section>
@@ -87,6 +88,6 @@
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
   <div id="loading" class="loading-screen"><img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411"><div class="loading-orbit" aria-hidden="true"><i></i></div><p id="loadingText">Preparing the constellation…</p></div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=original-control-1"></script>
+  <script type="module" src="./main.js?v=saudi-pass-1"></script>
 </body>
 </html>

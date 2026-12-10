@@ -1,7 +1,7 @@
-import {PythonWorkspace} from './python-workspace.js?v=original-control-1';
+import {PythonWorkspace} from './python-workspace.js?v=ui-cleanup-1';
 const resolve=value=>typeof value==='string'?document.getElementById(value.replace(/^#/,'')):value;
 
-/** Independent research notebooks share one lazy browser Python runtime. */
+/** Browser Python workspace for the original mission. */
 export class Scenarios {
   constructor({tabs,content},simulation,callbacks={}){
     this.tabs=resolve(tabs);this.content=resolve(content);this.sim=simulation;this.callbacks=callbacks;

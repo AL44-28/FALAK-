@@ -37,7 +37,9 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.match(enhanced,/class="mission-heading"/);assert.match(enhanced,/enhancement-star[^>]*>★/);
  assert.match(theme,/background-image:var\(--stars\)/);
  assert.doesNotMatch(original+enhanced,/Probability engine|Model decisions|Worst-user geometric coverage|Longest sampled gap|Uniformity error reduction|Saudi territory · sampled|Satellite altitude/i);
- assert.match(enhanced,/Regional handovers/);assert.match(enhanced,/regional-handovers\.png/);
+ assert.doesNotMatch(enhanced,/Regional handovers · 10|regional-handovers\.png|Normal &amp; Uniform|ehAnalysisTitle|data-eh="user"/);
+ assert.doesNotMatch(original,/id="userSelect"/);
+ assert.match(enhanced,/data-eh="map"/);
 });
 
 test('Playback preserves the pause control and updates the elapsed clock',()=>{
@@ -69,28 +71,24 @@ test('All 15 propagated spacecraft, velocities, and the scene clock agree late i
  assert.ok(end.positions[0].every((v,j)=>Math.abs(v-replay.statesAt(86398)[0].position[j])<.1));
 });
 
-test('Daily access-time distributions compare ten and fifteen in the same layout',()=>{
- const {view}=panel();view.renderAnalysis();
- assert.match(view.$('pdf').innerHTML,/Daily access-time PDF/);assert.match(view.$('cdf').innerHTML,/Daily access-time CDF/);
- assert.match(view.$('pdf').innerHTML,/10 in matched layout/);assert.match(view.$('pdf').innerHTML,/15 in matched layout/);
- assert.match(view.$('bins').innerHTML,/Probability mass/);assert.match(view.$('three').innerHTML,/Three actual geometric pass windows/);
- assert.match(view.$('analysis-context').textContent,/8,640 samples/);
- assert.match(view.$('moments').innerHTML,/Sampled geometric coverage/);
- const {before,candidate}=view.analysisRecord;
- for(const d of [before,candidate]){
-  assert.ok(Math.abs(d.bins.reduce((s,b)=>s+b.normal_mass,0)-1)<1e-5);
-  assert.ok(Math.abs(d.bins.reduce((s,b)=>s+b.empirical_mass,0)-1)<1e-9);
- }
- assert.ok(before.components.every(c=>c.satellite<=10));
- assert.ok(candidate.components.some(c=>c.satellite>10));
+test('Region view aggregates eligible satellites and keeps individual inspection on the map',()=>{
+ const {view,frames}=panel();
+ view.pause=()=>{};view.selectRegion('Madinah');
+ assert.equal(view.state.user,null);
+ assert.equal(view.$('visible-label').textContent,'Beam eligible · Madinah');
+ assert.equal(view.$('user-readout').hidden,true);
+ assert.match(view.$('selected-status').textContent,/of 15 users in beam/);
+ assert.ok(frames[0].state.highlightSatellites.length>0);
+ view.selectUser('U056');assert.equal(view.$('user-readout').hidden,false);
+ assert.match(view.$('visible-label').textContent,/U056/);
 });
 
 test('Leaving the enhancement pauses it and suppresses stale renders while loading',()=>{
  const {view,frames}=panel(),oldCancel=globalThis.cancelAnimationFrame,oldRequest=globalThis.requestAnimationFrame;
  const cancelled=[];globalThis.cancelAnimationFrame=id=>cancelled.push(id);globalThis.requestAnimationFrame=()=>99;
  try {
-  let closed=0;view.$('dialog').close=()=>closed++;view.state.play=true;view.visible=true;view.raf=42;
-  view.hide();assert.equal(view.host.hidden,true);assert.equal(view.state.play,false);assert.ok(cancelled.includes(42));assert.equal(closed,1);
+  view.state.play=true;view.visible=true;view.raf=42;
+  view.hide();assert.equal(view.host.hidden,true);assert.equal(view.state.play,false);assert.ok(cancelled.includes(42));
   view.show();assert.equal(view.visible,true);assert.equal(view.host.hidden,false);assert.equal(view.state.play,false);
   view.loading=true;view.update();assert.equal(frames.length,0);
  } finally { globalThis.cancelAnimationFrame=oldCancel;globalThis.requestAnimationFrame=oldRequest; }
@@ -138,6 +136,6 @@ test('The regional schedule follows the published handovers and identifies the f
  view.state.time=38410;view.update();
  assert.equal(view.$('serving').textContent,'Badr · added');
  assert.equal(saudiClock(manifest,serviceAt(manifest,'Madinah',38410).start),'14:25:55');
- assert.equal(view.snapshot.counts.covered,3);assert.equal(view.snapshot.geometric_links.length,0);
+ assert.equal(view.snapshot.counts.covered,15);assert.deepEqual(view.snapshot.geometric_links.map(link=>link.satellite_index),[11]);
  assert.equal(serviceAt(manifest,'Madinah',-1000),null);
 });

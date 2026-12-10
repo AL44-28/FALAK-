@@ -1,3 +1,4 @@
+import {directionalRadio} from './directional-radio.js';
 import {json2satrec, sgp4, gstime, eciToEcf} from './vendor/satellite/satellite.es.js';
 import {ecef, geometry} from './simulation.js';
 import {normalCDF, normalPDF} from './enhancement-model.js';
@@ -24,12 +25,14 @@ export function saudiClock(manifest, seconds) {
 
 export class BeamReplay {
   static async load() {
-    const [manifest,catalog] = await Promise.all([
-      readJSON('./data/enhancement/beam-schedule.json'), readJSON('./data/falak-15-satellites.omm.json')
+    const [manifest,catalog,meta,audit] = await Promise.all([
+      readJSON('./data/enhancement/beam-schedule.json'), readJSON('./data/falak-15-satellites.omm.json'),
+      readJSON('./data/meta.json'),readJSON('./data/enhancement/saudi-pass-audit.json')
     ]);
-    return new BeamReplay(manifest,catalog);
+    return new BeamReplay(manifest,catalog,meta.radio,audit);
   }
-  constructor(manifest,catalog) {
+  constructor(manifest,catalog,radio=null,audit=null) {
+    this.radio=radio;this.audit=audit;
     this.manifest=manifest;
     this.start=Date.parse(manifest.epoch);
     this.offset=(this.start-Date.parse(catalog[0].EPOCH+'Z'))/1000;
@@ -80,8 +83,11 @@ export class BeamReplay {
       const links=states.map(state=>geometry(state.position,ground,center));
       const eligible=links.flatMap((link,i)=>link.access?[i]:[]);
       const best=eligible.reduce((a,b)=>a<0||links[b].elevation>links[a].elevation?b:a,-1);
-      const covered=serving>=0 && links[serving].access;
-      return {...u,visible:covered,status:covered?'Good':'Outage',visible_satellites:eligible,
+      const assigned=serving>=0 && links[serving].access?serving:best;
+      const covered=assigned>=0;
+      const assignedRadio=directionalRadio(links[assigned],this.radio);
+      const inspectedRadio=selected===assigned?assignedRadio:directionalRadio(links[selected],this.radio);
+      return {...u,visible:covered,assigned,assignedRadio,inspectedRadio,status:covered?'Good':'Outage',visible_satellites:eligible,
         best_satellite_index:best,selected_satellite_visible:links[selected].access,
         selected_satellite_elevation_deg:links[selected].elevation,elevations_deg:links.map(l=>l.elevation)};
     });
@@ -96,7 +102,7 @@ export class BeamReplay {
   }
   links(snapshot,user) {
     if (!user?.visible)return [];
-    const sat=snapshot.satellites[snapshot.serving],target=this.ground.get(user.id);
+    const sat=snapshot.satellites[user.assigned],target=this.ground.get(user.id);
     return [{satellite_index:sat.index,user_id:user.id,target_xyz_km:target,color:sat.color,
       elevation_deg:user.elevations_deg[sat.index],range_km:Math.hypot(...sat.xyz_km.map((v,i)=>v-target[i]))}];
   }

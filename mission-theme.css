@@ -22,19 +22,19 @@ body,#earthScene,#enhancementEarth {
 .mission-heading {display:flex;justify-content:space-between;align-items:flex-end;gap:1.25rem;margin:0 0 1.5rem}
 .mission-heading h1 {font:600 clamp(1.9rem,3vw,3rem)/1.06 Inter,'Segoe UI',sans-serif;letter-spacing:-.045em;color:#f1f8f6;margin:0}
 .heading-dot,.enhancement-star,.nav-star {color:var(--mint)}
-.enhancement-star {display:block;font-size:1rem;line-height:1.2;margin-bottom:.35rem}
-.primary-nav #navEnhancement {position:relative}
-.nav-star {position:absolute;top:calc(50% - 1.5rem);left:50%;transform:translateX(-50%);font-size:.67rem;line-height:1}
+.enhancement-star {font-size:.62em;vertical-align:.12em}
+.primary-nav #navEnhancement {display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+.nav-star {font-size:.75em;line-height:1}
 .fleet-totals,.fleet-totals div {display:flex;gap:.32rem;align-items:baseline}
 .fleet-totals {gap:1.2rem;margin:.7rem 0 0;color:#a8bdc8;font-size:.94rem}
 .fleet-totals dd,.fleet-totals dt {margin:0}
 .fleet-totals dd {color:#e7f2f0;font-weight:600}
-.mission-action,.handover-study summary {color:#c5f1dd;font-weight:550}
+.mission-action {color:#c5f1dd;font-weight:550}
 .mission-action {background:#102923;border:1px solid #31594a;border-radius:.64rem;padding:.6rem .95rem;min-height:2.65rem}
 .mission-action:hover {background:#16382d}
 .notebook-type {font-size:.8rem;color:#9ec6ba;margin-inline-start:.5rem}
 #dashboardPage .mission-hero,.eh-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,21rem);gap:1rem;height:auto;min-height:0;padding:0}
-.control-globe,.eh-globe-card,.eh-user-card,.eh-craft-card,#dashboardPage .satellite-panel,#dashboardPage .region-panel,.handover-study {
+.control-globe,.eh-globe-card,.eh-user-card,.eh-craft-card,#dashboardPage .satellite-panel,#dashboardPage .region-panel {
   background-color:var(--surface);border:1px solid var(--outline);border-radius:1rem;color:#e6f2f4;box-shadow:none;
 }
 .control-globe {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(350px,1fr) auto auto auto;position:relative;overflow:hidden}
@@ -65,11 +65,7 @@ body,#earthScene,#enhancementEarth {
 .handover-status {margin:.75rem 1.1rem;display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem .9rem;font-size:.92rem}
 .handover-status span,.handover-status small {color:#acc1c8}
 .handover-status strong,.added-sat {color:var(--mint)}
-.handover-study {margin-top:1rem;padding:1rem 1.1rem;line-height:1.55}
-.handover-study summary {cursor:pointer}
-.handover-study p {max-width:95ch;color:#b8cbd0}
-.handover-study img {width:100%;height:auto;display:block;border-radius:.6rem}
-.py-slots {grid-template-columns:repeat(auto-fit,minmax(142px,1fr))}
+.py-context {justify-content:flex-end}
 @media(max-width:850px) {
   #dashboardPage .mission-hero,.eh-workspace {grid-template-columns:minmax(0,1fr)}
   .control-sidebar,.eh-sidebar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
@@ -85,5 +81,15 @@ body,#earthScene,#enhancementEarth {
   #dashboardPage .camera-controls span {display:none}
   .primary-nav {gap:.5rem}
   .fleet-totals {gap:.7rem}
-  .py-slots {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.eh-rf,.eh-pass-controls,.eh-user-readout {border-top:1px solid var(--outline);padding-top:.65rem;margin-top:.65rem;font-size:.85rem}
+.eh-rf>div {display:flex;justify-content:space-between;gap:.5rem;padding:.15rem 0}
+.eh-rf small,.eh-pass-controls small {color:#afc4cd}
+.eh-pass-controls {display:flex;gap:.35rem;flex-wrap:wrap}
+.eh-pass-controls span,.eh-pass-controls small {flex-basis:100%}
+.eh-pass-controls button {padding:.3rem .45rem;border:1px solid var(--outline);border-radius:.4rem;color:var(--mint)}
+.eh-user-readout div {margin-top:.24rem}
+#dashboardPage .region-visuals {min-height:140px;flex:0 0 140px;display:grid;grid-template-columns:minmax(0, .65fr) minmax(0, 1.35fr);width:100%}
+#dashboardPage .user-map-wrap {position:relative;min-width:0}
+#earthScene>canvas,#enhancementEarth>canvas,#satScopeScene>canvas,#enhancementScope>canvas {position:absolute;inset:0;width:100%;height:100%;display:block}

@@ -1,11 +1,12 @@
+import {directionalRadio,snrLabel} from './directional-radio.js';
 import {orbitColor} from './craft-renderer.js';
 import {simulation} from './probability-simulation.js?v=original-control-1';
 import {createScene} from './scene.js?v=regional-handover-1';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=regional-handover-1';
 import {createScope} from './scope.js';
 import {UsersViz} from './users-viz.js';
-import {Scenarios} from './scenarios.js?v=original-control-1';
-import {ORIGINAL_CONTROL_SLOT} from './python-workspace.js?v=original-control-1';
+import {Scenarios} from './scenarios.js?v=ui-cleanup-1';
+import {ORIGINAL_CONTROL_SLOT} from './python-workspace.js?v=ui-cleanup-1';
 import {advancePlayback} from './playback.js?v=constant-speed-20261206';
 
 const $=id=>document.getElementById(id);
@@ -31,9 +32,6 @@ function playback(){
  if(meta&&$('simClock'))$('simClock').textContent=new Date(Date.parse(meta.epoch)+state.time*1000).toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour12:false});
 }
 function stop(){state.play=false;last=performance.now();playback()}
-function fillUsers(){
- $('userSelect').innerHTML=meta.users.filter(u=>u.region_index===state.region).map(u=>`<option value="${u.id}">User ${String(u.id).padStart(2,'0')}</option>`).join('');$('userSelect').value=String(state.user);
-}
 function selectedUser(){return regionalSnap.users.find(u=>u.id===state.user)||regionalSnap.users[0]}
 function info(){
  const s=snap.satellites[state.sat],accent=orbitColor(meta,s);$('satName').textContent=s.name;$('satName').style.color=accent;$('satSelect').value=String(state.sat);$('satSelect').style.color=accent;
@@ -42,7 +40,11 @@ function info(){
  $('satLatLon').textContent=`${format(Math.abs(s.lat),2)}° ${s.lat>=0?'N':'S'} / ${format(Math.abs(s.lon),2)}° ${s.lon>=0?'E':'W'}`;
  $('satCovered').textContent=s.access_users+'/'+meta.regions[state.region].user_count;$('satConnected').textContent=s.service_users+'/'+meta.regions[state.region].user_count;
  $('radioUL').textContent=(meta.radio.ul_hz/1e9).toFixed(3)+' GHz';$('radioDL').textContent=(meta.radio.dl_hz/1e9).toFixed(3)+' GHz';
- $('regionSelect').value=String(state.region);$('userSelect').value=String(state.user);
+ const cells=simulation.frameAt(simulation.idx(state.time)).cells[state.region][state.sat];
+ const best=cells.reduce((a,b)=>b.access&&(!a||b.elevation>a.elevation)?b:a,null);
+ const radio=directionalRadio(best,simulation.radio,simulation.config.threshold);
+ $('satUlSnr').textContent=snrLabel(radio?.ul);$('satDlSnr').textContent=snrLabel(radio?.dl);
+ $('regionSelect').value=String(state.region);
  const visibleCount=snap.satellites.filter(s=>s.access_users>0).length;
  $('regionSummary').textContent=`${meta.regions[state.region].name} · ${visibleCount} ${visibleCount===1?'satellite':'satellites'} in view`;
  $('sceneLegend').innerHTML=meta.satellites.map(s=>`<button type="button" data-legend-sat="${s.index}" aria-pressed="${s.index===state.sat}" class="${s.index===state.sat?'active':''}" style="--satellite-color:${orbitColor(meta,s)}"><i style="background:${orbitColor(meta,s)}"></i>${escape(s.name)}</button>`).join('');
@@ -50,10 +52,13 @@ function info(){
 }
 function showUser(){
  if(!snap)return;const u=selectedUser();$('selectedPanel').hidden=false;
+ const assigned=u.serving_index??u.candidate_index,group=simulation.groups[state.region];
+ const j=group.findIndex(i=>meta.users[i].id===u.id);
+ const link=assigned!=null&&j>=0?directionalRadio(simulation.cell(simulation.idx(state.time),state.region,assigned,j),simulation.radio,simulation.config.threshold):null;
  const row=(k,v)=>`<div class="detail-row"><span>${escape(k)}</span><strong>${escape(v)}</strong></div>`;
  $('selectedContent').innerHTML=`<h2>User ${String(u.id).padStart(2,'0')}</h2><p style="color:${colors[u.status]}">${labels[u.status]}</p>`+
  row('Region',u.region)+row('Connection mode','Automatic network')+row('Serving satellite',u.serving_satellite||'—')+row('Assigned satellite',u.candidate||'—')+row('SNR',u.snr_db==null?'—':format(u.snr_db,2)+' dB')+
- row('BER',u.ber==null?'—':u.ber.toExponential(2))+row('RF design margin',u.margin_db==null?'—':format(u.margin_db,2)+' dB')+
+ row('Uplink SNR',snrLabel(link?.ul))+row('Downlink SNR',snrLabel(link?.dl))+row('BER',u.ber==null?'—':u.ber.toExponential(2))+row('RF design margin',u.margin_db==null?'—':format(u.margin_db,2)+' dB')+
  row('UL / DL delivery',format(u.ul_delivery_fraction*100,0)+'% / '+format(u.dl_delivery_fraction*100,0)+'%')+row('Classification','Expected packet delivery')+row('UL / DL goodput',format(u.ul_bps)+' / '+format(u.dl_bps)+' bit/s')+row('Elevation',format(u.elevation_deg)+'°')+row('Slant range',format(u.range_km)+' km')+
  row('Position',format(u.lat,5)+'°, '+format(u.lon,5)+'°')+(u.reason?`<p class="user-reason">${escape(u.reason)}</p>`:'');
 }
@@ -70,9 +75,9 @@ function refresh(){
  }finally{drawing=false}
 }
 function setTime(t,fromPlayback=false){state.time=Math.max(meta.times[0],Math.min(orbitPlayback.duration,simulation.meta.times[simulation.idx(t)]));if(!fromPlayback)playhead=state.time;refresh()}
-function chooseRegion(index,focus=true){if(!ready)return;stop();state.region=Number(index);state.user=meta.users.find(u=>u.region_index===state.region).id;fillUsers();refresh();if(focus&&state.page==='dashboard')scene.region(state.region)}
+function chooseRegion(index,focus=true){if(!ready)return;stop();state.region=Number(index);state.user=meta.users.find(u=>u.region_index===state.region).id;refresh();if(focus&&state.page==='dashboard')scene.region(state.region)}
 function chooseSat(index){if(!ready)return;stop();state.sat=(Number(index)+meta.satellites.length)%meta.satellites.length;probability?.setPrimary(state.sat);refresh()}
-function chooseUser(id,open=true){if(!ready)return;stop();const u=meta.users.find(x=>x.id===+id);if(!u)return;state.region=u.region_index;state.user=u.id;fillUsers();refresh();if(open)openDetail('users')}
+function chooseUser(id,open=true){if(!ready)return;stop();const u=meta.users.find(x=>x.id===+id);if(!u)return;state.region=u.region_index;state.user=u.id;refresh();if(open){if($('userMapDialog').open)$('userMapDialog').close();showUser()}}
 function page(name,fragment=name){
  if(!ready)return;stop();enhancement?.hide();state.page=name;
  $('dashboardPage').hidden=name!=='dashboard';$('enhancementPage').hidden=name!=='enhancement';$('scenariosPage').hidden=name!=='scenarios';$('baselineTimeline').hidden=name==='enhancement';$('selectedPanel').hidden=true;
@@ -86,7 +91,7 @@ async function openEnhancement(){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=regional-handover-1');const view=new EnhancementDashboard(host,{onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=saudi-pass-1');const view=new EnhancementDashboard(host,{onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement')enhancement.show();else enhancement.hide()}
  catch(e){enhancement?.dispose?.();enhancement=undefined;host.replaceChildren();const message=document.createElement('p');message.className='enh-loading';message.textContent='Enhancement data could not load: '+e.message;const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>run(openEnhancement);host.append(message,retry);host.setAttribute('aria-busy','false');error(e)}
@@ -123,7 +128,7 @@ function bind(){
  $('navDashboard').onclick=()=>{page('dashboard');activeNav('navDashboard');window.scrollTo({top:0,behavior:'smooth'})};$('navScenarios').onclick=()=>{page('scenarios');activeNav('navScenarios');window.scrollTo({top:0})};document.querySelector('.wordmark').onclick=e=>{e.preventDefault();page('dashboard');scene.home()};
  $('navEnhancement').onclick=()=>run(openEnhancement);
  $('satSelect').onchange=e=>run(()=>chooseSat(+e.target.value));$('prevSat').onclick=()=>run(()=>chooseSat(state.sat-1));$('nextSat').onclick=()=>run(()=>chooseSat(state.sat+1));
- $('regionSelect').onchange=e=>run(()=>chooseRegion(+e.target.value));$('userSelect').onchange=e=>run(()=>chooseUser(+e.target.value,false));$('userDetails').onclick=()=>openDetail('users');$('closeUser').onclick=()=>$('selectedPanel').hidden=true;
+ $('regionSelect').onchange=e=>run(()=>chooseRegion(+e.target.value));$('closeUser').onclick=()=>$('selectedPanel').hidden=true;
  $('focusSaudi').onclick=()=>scene.home();$('focusRegion').onclick=()=>scene.region(state.region);$('focusSat').onclick=()=>{stop();scene.satellite(state.sat)};
  $('play').onclick=()=>{if(state.time>=orbitPlayback.duration)setTime(0);state.play=!state.play;last=performance.now();playback()};
  $('reset').onclick=()=>run(()=>{stop();setTime(0)});$('stepBack').onclick=()=>run(()=>{stop();setTime(state.time-meta.step_s)});$('stepForward').onclick=()=>run(()=>{stop();setTime(state.time+meta.step_s)});
@@ -144,7 +149,7 @@ async function init(){
  const opening=simulation.snapshot(state.time,state.region,state.sat);const available=opening.satellites.filter(s=>s.access_users>0).sort((a,b)=>(b.mean_margin_db??-Infinity)-(a.mean_margin_db??-Infinity));if(available.length)state.sat=available[0].index;
  $('loadingText').textContent='Preparing Earth and spacecraft…';$('timeline').step=meta.step_s;$('timeline').max=orbitPlayback.duration;$('timeEnd').textContent=clock(orbitPlayback.duration);
  $('regionSelect').innerHTML=meta.regions.map((r,i)=>`<option value="${i}">${escape(r.name)}</option>`).join('');
- $('satSelect').innerHTML=meta.satellites.map(s=>`<option value="${s.index}">${escape(s.name)}</option>`).join('');fillUsers();
+ $('satSelect').innerHTML=meta.satellites.map(s=>`<option value="${s.index}">${escape(s.name)}</option>`).join('');
  const handlers={sat:i=>run(()=>{chooseSat(i);openDetail('satellite')}),region:i=>run(()=>chooseRegion(i)),user:id=>run(()=>chooseUser(id))};
  [scene,scope]=await Promise.all([createScene('earthScene',meta,handlers,simulation),createScope('satScopeScene',meta,simulation)]);
  usersViz=await new UsersViz({userMap:'userMap',saudiMap:'saudiMap',stateCounts:'stateCounts'},meta,{user:id=>run(()=>chooseUser(id)),region:i=>run(()=>chooseRegion(i))}).init();
