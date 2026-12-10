@@ -155,6 +155,7 @@ export class UsersViz {
     this.svg.append(svgNode('path', {d, fill: '#213B56', 'fill-rule': 'evenodd', stroke: '#90AEC9', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke'}));
     this.projectSaudi=fit.project;
     this.trailLayer=svgNode('g',{'pointer-events':'none','class':'saudi-pass-trails'});
+    this.trailNodes = new Map();
     this.svg.append(this.trailLayer);
     this.drawGroundTrails();
     // Labels move for legibility; their city anchors always use the exact coordinates.
@@ -202,14 +203,22 @@ export class UsersViz {
   }
 
   drawGroundTrails(){
-    this.trailLayer.replaceChildren();
+    const active = new Set();
     for(const track of this.groundTracks??[]){
-      const points=track.coordinates.map(this.projectSaudi);
-      const [x,y]=points.at(-1);
-      const trail=svgNode('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:track.color,'stroke-width':2,'stroke-dasharray':'4 3'});
-      const tip=svgNode('circle',{cx:x,cy:y,r:3,fill:track.color,stroke:'#081320','data-overhead':track.name});
-      const title=svgNode('title');title.textContent=track.name;tip.append(title);
-      this.trailLayer.append(trail,tip);
+      active.add(track.name);
+      let nodes=this.trailNodes.get(track.name);
+      if(!nodes){
+        const trail=svgNode('polyline',{fill:'none',stroke:track.color,'stroke-width':2,'stroke-dasharray':'4 3'});
+        const tip=svgNode('circle',{r:3,fill:track.color,stroke:'#081320','data-overhead':track.name});
+        const title=svgNode('title');title.textContent=track.name;tip.append(title);
+        this.trailLayer.append(trail,tip);nodes={trail,tip};this.trailNodes.set(track.name,nodes);
+      }
+      const points=track.coordinates.map(this.projectSaudi),[x,y]=points.at(-1);
+      nodes.trail.setAttribute('points',points.map(p=>p.join(',')).join(' '));
+      nodes.tip.setAttribute('cx',x);nodes.tip.setAttribute('cy',y);
+    }
+    for(const [name,{trail,tip}] of this.trailNodes){
+      if(!active.has(name)){trail.remove();tip.remove();this.trailNodes.delete(name)}
     }
   }
 
@@ -279,7 +288,7 @@ export class UsersViz {
     const twoLineCaption = Boolean(this.satelliteName) && ctx.measureText(fullCaption).width > w - 44;
     this.figureScale = Math.max(.85, Math.min(1.55, h / 175));
     const inset = Math.max(16, this.figureScale * 10);
-    const box = {left: inset, right: w - inset, top: twoLineCaption ? lineHeight * 2 + 12 : lineHeight + 16, bottom: h - 35};
+    const box = {left: inset, right: w - inset, top: lineHeight * 2 + 12, bottom: h - 35};
     const east = this.local.map(p => p.enu[0]), north = this.local.map(p => p.enu[1]);
     const minE = Math.min(...east), maxE = Math.max(...east), minN = Math.min(...north), maxN = Math.max(...north);
     const cx = (minE + maxE) / 2, cy = (minN + maxN) / 2;

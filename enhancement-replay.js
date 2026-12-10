@@ -1,7 +1,7 @@
 import {directionalRadio} from './directional-radio.js';
 import {json2satrec, sgp4, gstime, eciToEcf} from './vendor/satellite/satellite.es.js';
 import {ecef, geodetic, geometry} from './simulation.js?v=saudi-shell-2';
-import {enhancementMetadata, normalCDF, normalPDF} from './enhancement-model.js?v=saudi-shell-2';
+import {enhancementMetadata, normalCDF, normalPDF} from './enhancement-model.js?v=compare-100m';
 
 const DAY = 86400;
 const vector = ({x,y,z}) => [x,y,z];
@@ -26,13 +26,13 @@ export function saudiClock(manifest, seconds) {
 
 export class BeamReplay {
   static async load() {
-    const [manifest,catalog,meta,audit,boundary] = await Promise.all([
+    const [manifest,catalog,meta,audit] = await Promise.all([
       readJSON('./data/enhancement/beam-schedule.json'), readJSON('./data/falak-15-satellites.omm.json'),
-      readJSON('./data/meta.json'),readJSON('./data/enhancement/saudi-pass-audit.json'),readJSON('./assets/saudi.geojson')
+      readJSON('./data/meta.json'),readJSON('./data/enhancement/saudi-pass-audit.json')
     ]);
     const replay=new BeamReplay(manifest,catalog,meta.radio,audit);
     if(manifest.id!==audit.design_id)throw Error("Orbit and coverage records do not match.");
-    replay.boundary=boundary;return replay;
+    return replay;
   }
   constructor(manifest,catalog,radio=null,audit=null) {
     this.radio=radio;this.audit=audit;
@@ -48,8 +48,9 @@ export class BeamReplay {
         RA_OF_ASC_NODE:sat.raan_deg,MEAN_ANOMALY:sat.initial_phase_deg});
     });
     this.ground=new Map(manifest.users.map(u=>[u.id,ecef(u.lat,u.lon)]));
+    this.groups=new Map(manifest.regions.map(r=>[r.name,manifest.users.filter(u=>u.region===r.name)]));
     this.centers=new Map(manifest.regions.map(region=>{
-      const users=manifest.users.filter(u=>u.region===region.name);
+      const users=this.groups.get(region.name);
       return [region.name,[0,1,2].map(j=>users.reduce((n,u)=>n+this.ground.get(u.id)[j],0)/users.length)];
     }));
     this.usersById=new Map(manifest.users.map(u=>[u.id,u]));
@@ -65,41 +66,72 @@ export class BeamReplay {
     });
   }
   async loadDay() {
-    if(this.day)return this.day;
-    const m=this.manifest, ns=this.records.length;
-    const positions=new Float32Array((m.frames_per_day+1)*ns*3);
-    for(let k=0;k<=m.frames_per_day;k++){
+    if(!this.day)this.day=await this.loadTrajectory(DAY);
+    return this.day;
+  }
+  async loadTrajectory(duration) {
+    if(!Number.isFinite(duration)||duration<=0||duration>DAY)throw Error('Invalid replay duration');
+    const m=this.manifest, ns=this.records.length, last=Math.ceil(duration/m.sample_seconds);
+    const positions=new Float32Array((last+1)*ns*3);
+    for(let k=0;k<=last;k++){
       const states=this.statesAt(k*m.sample_seconds);
       for(let i=0;i<ns;i++)positions.set(states[i].position,(k*ns+i)*3);
       if(k%1024===0)await new Promise(resolve=>setTimeout(resolve,0));
     }
-    this.day={day:1,positions,endpoint:true};return this.day;
+    return {day:1,positions,endpoint:true,duration_s:duration};
   }
-  snapshot(time,region,selected) {
+  frameAt(time) {
     const m=this.manifest, t=Math.floor(time/m.decision_step_s)*m.decision_step_s;
-    const states=this.statesAt(t),center=this.centers.get(region),entry=serviceAt(m,region,t);
+    if(this.frame?.time!==t)this.frame={time:t,states:this.statesAt(t),regions:new Map()};
+    return this.frame;
+  }
+  regionalAssignments(frame,region) {
+    if(frame.regions.has(region))return frame.regions.get(region);
+    const center=this.centers.get(region),entry=serviceAt(this.manifest,region,frame.time);
     const serving=entry?.satellite??-1;
-    const users=m.users.filter(u=>u.region===region).map(u=>{
+    const counts=this.records.map(()=>({eligible:0,assigned:0,connected:0}));
+    const users=this.groups.get(region).map(u=>{
       const ground=this.ground.get(u.id);
-      const links=states.map(state=>geometry(state.position,ground,center));
+      const links=frame.states.map(state=>geometry(state.position,ground,center));
       const eligible=links.flatMap((link,i)=>link.access?[i]:[]);
+      for(const i of eligible)counts[i].eligible++;
       const best=eligible.reduce((a,b)=>a<0||links[b].elevation>links[a].elevation?b:a,-1);
       const assigned=serving>=0 && links[serving].access?serving:best;
       const covered=assigned>=0;
       const assignedRadio=directionalRadio(links[assigned],this.radio);
-      const inspectedRadio=selected===assigned?assignedRadio:directionalRadio(links[selected],this.radio);
-      return {...u,visible:covered,assigned,assignedRadio,inspectedRadio,status:assignedRadio?.connected?'Good':covered?'Weak':'Outage',visible_satellites:eligible,
-        best_satellite_index:best,selected_satellite_visible:links[selected].access,
-        selected_satellite_elevation_deg:links[selected].elevation,elevations_deg:links.map(l=>l.elevation)};
+      if(covered){
+        counts[assigned].assigned++;
+        if(assignedRadio?.connected)counts[assigned].connected++;
+      }
+      return {...u,links,visible:covered,assigned,assignedRadio,status:assignedRadio?.connected?'Good':covered?'Weak':'Outage',
+        visible_satellites:eligible,best_satellite_index:best};
     });
+    const assignments={entry,serving,users,counts};
+    frame.regions.set(region,assignments);
+    return assignments;
+  }
+  satelliteUsersByRegion(time,selected) {
+    const frame=this.frameAt(time);
+    return this.manifest.regions.map(({name})=>{
+      const {users,counts}=this.regionalAssignments(frame,name);
+      return {region:name,total:users.length,assigned:counts[selected].assigned,connected:counts[selected].connected};
+    });
+  }
+  snapshot(time,region,selected) {
+    const frame=this.frameAt(time),{states}=frame;
+    const {entry,serving,users:assignments,counts}=this.regionalAssignments(frame,region);
+    const users=assignments.map(({links,...u})=>({...u,
+      inspectedRadio:selected===u.assigned?u.assignedRadio:directionalRadio(links[selected],this.radio),
+      selected_satellite_visible:links[selected].access,selected_satellite_elevation_deg:links[selected].elevation,
+      elevations_deg:links.map(l=>l.elevation)}));
     const satellites=this.satellites.map((sat,i)=>{
       const p=states[i].position,[lat,lon]=geodetic(p);
       return {...sat,index:i,xyz_km:p,velocity_km_s:states[i].speed,lat,lon,
-        access_users:users.filter(u=>u.visible_satellites.includes(i)).length};
+        access_users:counts[i].eligible};
     });
     const covered=users.filter(u=>u.visible).length;
     const connected=users.filter(u=>u.assignedRadio?.connected).length;
-    return {time_s:t,satellites,users,serving,entry,counts:{covered,connected,beamOnly:covered-connected,uncovered:users.length-covered,total:users.length},footprint:[]};
+    return {time_s:frame.time,satellites,users,serving,entry,counts:{covered,connected,beamOnly:covered-connected,uncovered:users.length-covered,total:users.length},footprint:[]};
   }
   links(snapshot,user) {
     if (!user?.visible)return [];
@@ -117,7 +149,7 @@ export class BeamReplay {
   }
   // The short dashed trail is the recent sub-satellite track inside the country.
   // A slight visual lift keeps the line above the surface mesh.
-  groundTrails(snapshot,overhead) {
+  groundTrails(snapshot,overhead,trajectory=this.day) {
     const m=this.manifest,step=m.sample_seconds,n=this.satellites.length;
     const onSurface=(p)=>{
       const [lat,lon]=geodetic(p);
@@ -128,7 +160,7 @@ export class BeamReplay {
       const first=Math.max(start,snapshot.time_s-100);
       for(let t=Math.ceil(first/step)*step;t<snapshot.time_s;t+=step){
         const offset=(t/step*n+index)*3;
-        points.push(onSurface(this.day.positions.subarray(offset,offset+3)));
+        points.push(onSurface(trajectory.positions.subarray(offset,offset+3)));
       }
       points.push(onSurface(snapshot.satellites[index].xyz_km));
       return {satellite_index:index,points,color:snapshot.satellites[index].orbit_color};

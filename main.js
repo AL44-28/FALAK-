@@ -5,7 +5,7 @@ import {simulation} from './probability-simulation.js?v=original-control-1';
 import {createScene} from './scene.js?v=saudi-800-1';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=saudi-shell-2';
 import {createScope} from './scope.js';
-import {UsersViz,geoRings} from './users-viz.js?v=saudi-shell-2';
+import {UsersViz,geoRings} from './users-viz.js?v=compare-100m';
 import {Scenarios} from './scenarios.js?v=ui-cleanup-1';
 import {ORIGINAL_CONTROL_SLOT} from './python-workspace.js?v=ui-cleanup-1';
 import {advancePlayback} from './playback.js?v=constant-speed-20261206';
@@ -25,8 +25,12 @@ function toast(message){$('toast').textContent=message;$('toast').hidden=false;c
 function error(e){console.error(e);toast(e.message||String(e))}
 function run(action){try{const r=action();r?.catch?.(error)}catch(e){error(e)}}
 function playback(){
- $('play').querySelector('span').textContent=state.play?'Pause':'Play';$('play').setAttribute('aria-label',state.play?'Pause simulation':'Play simulation');
- $('play').classList.toggle('playing',state.play);$('play').querySelector('svg').innerHTML=state.play?'<path d="M8 5v14M16 5v14"/>':'<use href="#i-play"/>';
+ const play=$('play');
+ if(play.classList.contains('playing')!==state.play){
+  play.classList.toggle('playing',state.play);play.querySelector('span').textContent=state.play?'Pause':'Play';
+  play.setAttribute('aria-label',state.play?'Pause simulation':'Play simulation');
+  play.querySelector('svg').innerHTML=state.play?'<path d="M8 5v14M16 5v14"/>':'<use href="#i-play"/>';
+ }
  $('timeline').value=state.time;$('timeReadout').textContent=clock(playhead);$('speed').value=String(state.speed);
  $('passSpeed').textContent=`${format(state.speed)}×`;
  $('passSpeed').title='Constant playback speed throughout the recorded trajectory.';
@@ -48,8 +52,18 @@ function info(){
  $('regionSelect').value=String(state.region);
  const visibleCount=snap.satellites.filter(s=>s.access_users>0).length;
  $('regionSummary').textContent=`${meta.regions[state.region].name} · ${visibleCount} ${visibleCount===1?'satellite':'satellites'} in view`+(snap.geometric_links?.length?' · Tracking '+snap.satellites[snap.geometric_links[0].satellite_index].name:'')+(snap.ground_tracks?.length?' · Over Saudi Arabia: '+snap.ground_tracks.map(t=>t.name).join(', '):'');
- $('sceneLegend').innerHTML=meta.satellites.map(s=>`<button type="button" data-legend-sat="${s.index}" aria-pressed="${s.index===state.sat}" class="${s.index===state.sat?'active':''}" style="--satellite-color:${orbitColor(meta,s)}"><i style="background:${orbitColor(meta,s)}"></i>${escape(s.name)}</button>`).join('');
- $('sceneLegend').querySelectorAll('[data-legend-sat]').forEach(b=>b.onclick=()=>{chooseSat(+b.dataset.legendSat);openDetail('satellite',b)});
+ const legend=$('sceneLegend');
+ if(!legend.childElementCount){
+  legend.innerHTML=meta.satellites.map(s=>`<button type="button" data-legend-sat="${s.index}" style="--satellite-color:${orbitColor(meta,s)}"><i style="background:${orbitColor(meta,s)}"></i>${escape(s.name)}</button>`).join('');
+  legend.onclick=e=>{const button=e.target.closest('[data-legend-sat]');if(button){chooseSat(+button.dataset.legendSat);openDetail('satellite',button)}};
+ }
+ if(legend.dataset.selected!==String(state.sat)){
+  for(const button of legend.children){
+   const active=+button.dataset.legendSat===state.sat;
+   button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
+  }
+  legend.dataset.selected=String(state.sat);
+ }
 }
 function showUser(){
  if(!snap)return;const u=selectedUser();$('selectedPanel').hidden=false;
@@ -94,7 +108,7 @@ async function openEnhancement(){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=time-passes-1');const view=new EnhancementDashboard(host,{onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=compare-100m');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement')enhancement.show();else enhancement.hide()}
  catch(e){enhancement?.dispose?.();enhancement=undefined;host.replaceChildren();const message=document.createElement('p');message.className='enh-loading';message.textContent='Enhancement data could not load: '+e.message;const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>run(openEnhancement);host.append(message,retry);host.setAttribute('aria-busy','false');error(e)}

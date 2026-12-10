@@ -8,21 +8,24 @@ import {OrbitPlayback} from '../orbit-playback.js';
 
 const read=path=>fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const manifest=JSON.parse(read('data/enhancement/beam-schedule.json'));
-const replay=new BeamReplay(manifest,JSON.parse(read('data/falak-15-satellites.omm.json')));
-const day=await replay.loadDay();
+const original=JSON.parse(read('data/meta.json'));
+const duration=original.times.at(-1);
+const replay=new BeamReplay(manifest,JSON.parse(read('data/falak-15-satellites.omm.json')),original.radio,JSON.parse(read('data/enhancement/saudi-pass-audit.json')));
+const day=await replay.loadTrajectory(duration);
 const sim=makeSceneSimulation(manifest,day,null);
 
 function panel(){
  const nodes=new Map();
  const get=name=>{
-  if(!nodes.has(name)) nodes.set(name,{textContent:'',innerHTML:'',style:{},attributes:{},
+  if(!nodes.has(name)) nodes.set(name,{textContent:'',innerHTML:'',style:{setProperty(key,value){this[key]=value}},attributes:{},
    setAttribute(key,value){this.attributes[key]=value}, querySelectorAll(){return []}});
   return nodes.get(name);
  };
  const frames=[];
  const view=Object.create(EnhancementDashboard.prototype);
  Object.assign(view,{
-  manifest,data:replay,dayData:day,sim,$:get,host:{hidden:false},
+  manifest,data:replay,dayData:day,sim,duration,$:get,host:{hidden:false},
+  candidateButtons:[],regionGauges:manifest.regions.map(r=>({button:get('gauge-'+r.name),assigned:get('assigned-'+r.name),connected:get('connected-'+r.name)})),
   state:{day:1,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false},
   scene:{update:(snapshot,network,state)=>frames.push({kind:'scene',snapshot,state})},
   scope:{update:(snapshot,state)=>frames.push({kind:'scope',snapshot,state})},drawUsers(){}
@@ -40,6 +43,10 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.doesNotMatch(enhanced,/Regional handovers · 10|regional-handovers\.png|Normal &amp; Uniform|ehAnalysisTitle|data-eh="user"/);
  assert.doesNotMatch(original,/id="userSelect"/);
  assert.match(enhanced,/data-eh="map"/);
+ assert.doesNotMatch(enhanced,/timing\.html|Saudi ground tracks|next national beam|three-hour interval/i);
+ assert.ok(enhanced.indexOf('Scheduled regional beam')<enhanced.indexOf('data-eh="service-regions"'));
+ assert.doesNotMatch(enhanced,/<table\b/i);
+ assert.equal((enhanced.match(/class="eh-city-gauge"/g)||[]).length,5);
 });
 
 test('Playback preserves the pause control and updates the elapsed clock',()=>{
@@ -53,24 +60,45 @@ test('Playback preserves the pause control and updates the elapsed clock',()=>{
  assert.equal(writes,2);assert.equal(button.attributes['aria-label'],'Play enhancement');
 });
 
-test('All 15 propagated spacecraft, velocities, and the scene clock agree late in the day',()=>{
- const {view,frames}=panel();Object.assign(view.state,{time:75930,sat:14});view.update();
- assert.equal(view.$('time').textContent,'21:05:30');assert.equal(view.$('period').value,'7');
- assert.equal(frames.length,2);assert.equal(view.$('uncovered-now').textContent,15);
+test('Original and Enhancement share an epoch and both endpoints of the replay',()=>{
+ const {view,frames}=panel();assert.equal(manifest.epoch,original.epoch);
+ assert.equal(sim.replayDuration,duration);assert.equal(sim.meta.times.at(-1),duration);
+ Object.assign(view.state,{time:duration,sat:14});view.update();
+ assert.equal(view.$('time').textContent,'01:40:00');
  for(const {snapshot} of frames){
-  assert.equal(snapshot.time_s,75930);assert.equal(snapshot.satellites.length,15);
-  for(const [i,satellite] of snapshot.satellites.entries()){
-   assert.ok(satellite.velocity_km_s>6 && satellite.velocity_km_s<8);
-   const recorded=sim.vec('pos_ecef',7593,i);
-   assert.ok(satellite.xyz_km.every((v,j)=>Math.abs(v-recorded[j])<.001));
+  assert.equal(snapshot.time_s,duration);assert.equal(snapshot.satellites.length,15);
+  for(const [i,sat] of snapshot.satellites.entries()){
+   const recorded=sim.vec('pos_ecef',sim.idx(duration),i);
+   assert.ok(sat.xyz_km.every((v,j)=>Math.abs(v-recorded[j])<.001));
   }
  }
- assert.match(view.$('velocity').textContent,/km\/s$/);
- const end=new OrbitPlayback(sim).at(sim.replayDuration);
- assert.equal(end.time_s,86398);
- assert.ok(end.positions[0].every((v,j)=>Math.abs(v-replay.statesAt(86398)[0].position[j])<.1));
+ const end=new OrbitPlayback(sim).at(duration+86400);assert.equal(end.time_s,duration);
+ assert.ok(end.positions[14].every((v,j)=>Math.abs(v-replay.statesAt(duration)[14].position[j])<.001));
+ for(const kind of ['entry','overflight','gap'])for(const region of manifest.regions)for(const sat of manifest.satellites){
+  for(const t of view.eventTimes(kind,sat.index,region.name))assert.ok(t>=0&&t<=duration);
+ }
 });
 
+test('Every city counts the selected satellite’s own assignments and successful two-way links',()=>{
+ const {view}=panel(),badr=manifest.satellites.find(s=>s.name==='Badr').index;
+ const times=[0,duration,...manifest.service.Dammam.filter(e=>e.satellite===badr&&e.start>=0&&e.start<duration).map(e=>e.start)];
+ let served=false,weak=false;
+ for(const t of times){
+  view.state.time=t;view.state.sat=badr;view.update();
+  assert.equal(view.$('service-satellite').textContent,'Badr');
+  for(const {name} of manifest.regions){
+   const assigned=replay.snapshot(t,name,badr).users.filter(u=>u.assigned===badr);
+   const connected=assigned.filter(u=>u.assignedRadio?.ul.pass&&u.assignedRadio?.dl.pass);
+   assert.equal(+view.$('assigned-'+name).textContent,assigned.length);
+   assert.equal(+view.$('connected-'+name).textContent,connected.length);
+   assert.equal(view.$('gauge-'+name).style['--connected'],`${100*connected.length/replay.groups.get(name).length}%`);
+   served||=connected.length>0;weak||=connected.length<assigned.length;
+  }
+ }
+ assert.ok(served&&weak);
+ view.pause=()=>{};view.selectSatellite(badr);view.selectRegion('Dammam');
+ assert.equal(view.state.sat,badr);assert.equal(view.$('service-satellite').textContent,'Badr');
+});
 test('Region view aggregates eligible satellites and keeps individual inspection on the map',()=>{
  const {view,frames}=panel();
  view.pause=()=>{};view.selectRegion('Madinah');
@@ -97,7 +125,7 @@ test('Leaving the enhancement pauses it and suppresses stale renders while loadi
 test('Only the assigned link serves a user even when a higher satellite is eligible',()=>{
  const {view}=panel();
  let chosen;
- for(let t=0;t<86400;t+=20){
+ for(let t=0;t<=duration;t+=20){
   const snap=replay.snapshot(t,'Madinah',0),u=snap.users[0];
   if(u.visible && u.assigned!==u.best_satellite_index){chosen={t,u};break}
  }

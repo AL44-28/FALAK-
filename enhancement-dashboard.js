@@ -1,12 +1,11 @@
 import {ecef} from './simulation.js?v=saudi-shell-2';
-import {comparisonPasses,renderPassComparison} from './saudi-pass-view.js?v=saudi-800-1';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js';
-import {BeamReplay, saudiClock} from './enhancement-replay.js?v=time-passes-1';
+import {BeamReplay, saudiClock} from './enhancement-replay.js?v=compare-100m';
 import {createScene} from './scene.js?v=saudi-800-1';
 import {createScope} from './scope.js';
 import {saveText} from './probability-plots.js';
-import {makeSceneSimulation} from './enhancement-model.js?v=saudi-shell-2';
+import {makeSceneSimulation} from './enhancement-model.js?v=compare-100m';
 
 const AMBER='#F1C66E',GREEN='#75E4AE',BLUE='#74ACFF',RED='#FF7288';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -18,8 +17,8 @@ const csv=rows=>{if(!rows.length)return '';const keys=[...new Set(rows.flatMap(r
 
 /** Separate geometric experiment. It never changes Mission Control. */
 export class EnhancementDashboard{
- constructor(host,{onError=()=>{}}={}){
-  this.host=host;this.onError=onError;this.visible=false;this.sequence=0;this.selectBestOnNextUpdate=true;
+ constructor(host,{duration,onError=()=>{}}={}){
+  this.host=host;this.duration=duration;this.onError=onError;this.visible=false;this.sequence=0;this.selectBestOnNextUpdate=true;this.manualSatellite=false;
   this.state={day:1,region:'Madinah',user:null,sat:0,time:0,speed:100,play:false};
   this.host.classList.add('enhancement-page');this.last=performance.now();
  }
@@ -36,23 +35,27 @@ export class EnhancementDashboard{
    <header class="mission-heading"><div><h1><span class="enhancement-star" aria-hidden="true">★</span> Enhancement FALAK<span class="heading-dot">.</span></h1>
      <dl class="fleet-totals" aria-label="Enhanced constellation"><div><dd>${this.manifest.satellites.length}</dd><dt>satellites</dt></div><div><dd>${this.manifest.beams_per_satellite}</dd><dt>beams / satellite</dt></div><div><dd>5</dd><dt>regions</dt></div><div><dd>100</dd><dt>users</dt></div></dl></div>
    </header>
-   <a class="mission-action" href="./timing.html?v=tv1" style="display:inline-block;margin:0 0 1rem">Time-varying coverage · 5 regions</a>
    <div class="eh-filterbar" aria-label="Enhancement selection">
     <label>Region<select data-eh="region" aria-label="Enhancement region"></select></label>
-    <label>Elapsed interval<select data-eh="period" aria-label="Jump to three-hour interval">${Array.from({length:8},(_,i)=>`<option value="${i}">${String(i*3).padStart(2,'0')}:00–${String(i*3+3).padStart(2,'0')}:00</option>`).join('')}</select></label>
-
    </div>
    <div class="eh-workspace">
-    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="shell-facts">${number(this.manifest.satellites[0].altitude_km,0)} km shell · 2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div><div class="handover-status" aria-live="off"><span>Scheduled regional beam</span><strong data-eh="serving">—</strong><small data-eh="takeover"></small></div><div class="eh-visible-now"><span data-eh="visible-label">Visible now</span><div data-eh="candidates" aria-label="Satellites with beam access"></div></div><div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div><div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div></section>
+    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="shell-facts">${number(this.manifest.satellites[0].altitude_km,0)} km shell · 2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div><div class="handover-status" aria-live="off"><span>Scheduled regional beam</span><strong data-eh="serving">—</strong><small data-eh="takeover"></small></div><section class="eh-service-counts" aria-labelledby="eh-service-title">
+      <div class="eh-service-heading"><h3 id="eh-service-title">Users connected to <span data-eh="service-satellite"></span></h3>
+       <div class="eh-ring-key"><span>Two-way link</span><span>Beam only</span><span>Not assigned</span></div></div>
+      <div class="eh-city-gauges" data-eh="service-regions">${this.manifest.regions.map(({name})=>`
+       <button type="button" class="eh-city-gauge" data-service-region="${esc(name)}" aria-pressed="false">
+        <span class="eh-count-ring" aria-hidden="true"><span class="eh-ring-center"><b data-connected>0</b><small> / <span data-total>${this.data.groups.get(name).length}</span></small></span></span>
+        <strong>${esc(name)}</strong><small><span data-assigned>0</span> on beam</small>
+       </button>`).join('')}</div>
+     </section><div class="eh-visible-now"><span data-eh="visible-label">Visible now</span><div data-eh="candidates" aria-label="Satellites with beam access">${this.data.satellites.map(s=>`<button data-visible-satellite="${s.index}" aria-pressed="false" style="--eh-orbit:${s.orbit_color||s.color}" hidden><i></i><strong>${esc(s.name)}</strong><span></span></button>`).join('')}<small data-eh="no-candidate" hidden>No eligible satellite</small></div></div><div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div><div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div></section>
     <aside class="eh-sidebar">
-     <section class="eh-user-card"><div class="eh-card-heading"><h2>Users</h2><span data-eh="regional-count">—</span></div><div data-eh="map" class="eh-user-map" aria-label="Regional user connection status"></div><div class="eh-map-key"><span><i style="background:${GREEN}"></i><b data-eh="connected-now">—</b> Two-way RF</span><span><i style="background:${AMBER}"></i><b data-eh="covered-now">—</b> Beam only</span><span><i style="background:${RED}"></i><b data-eh="uncovered-now">—</b> No beam</span></div><div class="eh-user-readout" data-eh="user-readout" hidden></div></section>
+     <section class="eh-user-card"><div class="eh-card-heading"><h2>Users</h2><span data-eh="regional-count">—</span></div><div data-eh="map" class="eh-user-map" aria-label="Regional user connection status"></div><div class="eh-map-key"><span><i style="background:${GREEN}"></i><b data-eh="connected-now">—</b> Two-way RF</span><span><i style="background:${AMBER}"></i><b data-eh="covered-now">—</b> Beam only</span><span><i style="background:${RED}"></i><b data-eh="uncovered-now">—</b> No beam</span></div><div class="eh-user-readout" data-eh="user-readout" hidden><strong data-eh="user-heading"></strong><div>Assigned beam · <span data-eh="user-beam"></span></div><div>Uplink · <span data-eh="user-ul"></span></div><div>Downlink · <span data-eh="user-dl"></span></div><div data-eh="user-range"></div></div></section>
      <section class="eh-craft-card"><div class="eh-craft-access"><span data-eh="selected-status">—</span><button data-eh="best" title="Inspect the best eligible satellite for the current selection">Best eligible</button></div><div class="eh-craft-picker"><button data-eh="previous" aria-label="Previous enhanced satellite">‹</button><select data-eh="satellite" aria-label="Enhanced satellite"></select><button data-eh="next" aria-label="Next enhanced satellite">›</button></div><div id="enhancementScope" class="eh-craft-scope" aria-label="Selected enhanced satellite model"></div><div class="eh-facts"><div><span>Orbital speed</span><strong data-eh="velocity">—</strong></div><div><span>Inclination</span><strong data-eh="inclination">—</strong></div><div><span data-eh="elevation-label">Peak elevation</span><strong data-eh="elevation">—</strong></div></div><div class="eh-position" data-eh="position">—</div>
        <div class="eh-rf"><small data-eh="rf-reference"></small><div><span>Uplink <small data-eh="ul-freq"></small></span><strong data-eh="ul-snr">—</strong></div><div><span>Downlink <small data-eh="dl-freq"></small></span><strong data-eh="dl-snr">—</strong></div></div>
        <div class="eh-pass-controls"><span data-eh="pass-count"></span><button data-eh="entry">Show scheduled entry</button><button data-eh="gap">Show gap filled</button><small data-eh="event-clock"></small></div></section>
     </aside>
    </div>
-   <section class="saudi-pass-map" data-eh="pass-map"><svg viewBox="0 0 430 270" role="img" aria-label="Two recorded ground tracks across Saudi Arabia"></svg><div><h2>Saudi ground tracks</h2><p>Entry over Saudi land · simulation time</p><div class="pass-examples"></div><p data-eh="grid-summary"></p><p data-eh="region-day"></p><button data-eh="sweep">Show next national beam</button><small data-eh="sweep-status"></small></div></section>
-   <div class="eh-playback" aria-label="Enhancement playback"><button data-eh="reset" title="Reset day">${icon('reset')}</button><button data-eh="play" class="eh-play" aria-label="Play enhancement">${icon('play')}<span>Play</span></button><output data-eh="time">00:00:00</output><input data-eh="timeline" aria-label="Enhancement time" type="range" min="0" max="86398" step="2" value="0"><small data-eh="end">23:59:58</small><select data-eh="speed" aria-label="Enhancement speed">${[25,50,100,200,400].map(v=>`<option value="${v}" ${v===100?'selected':''}>${v}×</option>`).join('')}</select></div>
+   <div class="eh-playback" aria-label="Enhancement playback"><button data-eh="reset" title="Reset replay">${icon('reset')}</button><button data-eh="play" class="eh-play" aria-label="Play enhancement">${icon('play')}<span>Play</span></button><output data-eh="time">00:00:00</output><input data-eh="timeline" aria-label="Enhancement time" type="range" min="0" max="${this.duration}" step="${this.manifest.decision_step_s}" value="0"><small data-eh="end">${clock(this.duration)}</small><select data-eh="speed" aria-label="Enhancement speed">${[25,50,100,200,400].map(v=>`<option value="${v}" ${v===100?'selected':''}>${v}×</option>`).join('')}</select></div>
    <footer class="eh-source"><span data-eh="source-day"></span><span>Playback time since mission start</span><button class="mission-action" data-eh="schedule-download">Download handover schedule</button></footer>
 `;
   const regions=this.regionNames();
@@ -65,6 +68,10 @@ export class EnhancementDashboard{
    return `<div class="orbit-members" style="--eh-orbit:${members[0].orbit_color}"><strong><i></i>Orbit ${plane+1} · ${members.length} satellites</strong><div>${buttons}</div></div>`;
   }).join('');
   this.$('satellite').innerHTML=this.manifest.satellites.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
+  this.candidateButtons=Array.from(this.$('candidates').querySelectorAll('[data-visible-satellite]'));
+  this.regionGauges=Array.from(this.$('service-regions').querySelectorAll('[data-service-region]'),button=>({
+   button,assigned:button.querySelector('[data-assigned]'),connected:button.querySelector('[data-connected]')
+  }));
   this.bind();
  }
  regionNames(){return this.manifest.regions.map(r=>typeof r==='string'?r:r.name)}
@@ -72,18 +79,25 @@ export class EnhancementDashboard{
   for(const kind of ['overflight','entry','gap'])this.$(kind).onclick=()=>this.jumpEvent(kind);
   this.$('legend').onclick=e=>{const button=e.target.closest('button[data-satellite]');if(button)this.selectSatellite(+button.dataset.satellite)};
   this.$('region').onchange=e=>this.selectRegion(e.target.value);
-  this.$('period').onchange=e=>{const start=+e.target.value*10800;this.pause();this.state.time=start;this.selectBestOnNextUpdate=true;this.update()};
+  this.$('service-regions').onclick=e=>{
+   const city=e.target.closest('[data-service-region]');if(!city)return;
+   this.manualSatellite=true;this.selectRegion(city.dataset.serviceRegion);
+  };
+  this.$('candidates').onclick=e=>{const button=e.target.closest('[data-visible-satellite]');if(button)this.selectSatellite(+button.dataset.visibleSatellite)};
+  const selectMapUser=e=>{const node=e.target.closest('[data-user]');if(node)this.selectUser(node.dataset.user)};
+  this.$('map').onclick=selectMapUser;
+  this.$('map').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-user]')){e.preventDefault();selectMapUser(e)}};
   this.$('satellite').onchange=e=>this.selectSatellite(+e.target.value);
   this.$('previous').onclick=()=>this.selectSatellite(this.state.sat-1);this.$('next').onclick=()=>this.selectSatellite(this.state.sat+1);
-  this.$('best').onclick=()=>{this.pause();this.selectBestOnNextUpdate=true;this.update()};
+  this.$('best').onclick=()=>{this.pause();this.manualSatellite=false;this.selectBestOnNextUpdate=true;this.update()};
   this.$('home').onclick=()=>this.scene?.home();this.$('reset').onclick=()=>{this.pause();this.state.time=0;this.update()};
   this.$('play').onclick=()=>{if(!this.sim)return;if(this.state.time>=this.sim.replayDuration)this.state.time=0;this.frame=null;this.state.play=!this.state.play;this.last=performance.now();this.playback();if(this.state.play)this.startAnimation()};
   this.$('timeline').oninput=e=>{const time=+e.target.value;this.pause();this.state.time=time;this.update()};this.$('speed').onchange=e=>{this.state.speed=+e.target.value;this.last=performance.now()};
   this.$('schedule-download').onclick=()=>{
-   const rows=Object.entries(this.manifest.service).flatMap(([region,entries])=>entries.map(e=>({
+   const rows=Object.entries(this.manifest.service).flatMap(([region,entries])=>entries.filter(e=>e.end>0&&e.start<this.duration).map(e=>({
     region,pass_basis:e.basis,satellite:this.manifest.satellites[e.satellite]?.name??'Gap',added:this.manifest.satellites[e.satellite]?.added??false,
-    rise_ksa:saudiClock(this.manifest,e.rise),entry_ksa:saudiClock(this.manifest,e.start),end_ksa:saudiClock(this.manifest,e.end),
-    start_s:e.start,end_s:e.end,previous_mu_plus_sigma_ksa:saudiClock(this.manifest,e.previous_trigger)
+    rise_ksa:saudiClock(this.manifest,e.rise),entry_ksa:saudiClock(this.manifest,e.start),window_start_ksa:saudiClock(this.manifest,Math.max(0,e.start)),end_ksa:saudiClock(this.manifest,Math.min(this.duration,e.end)),
+    start_s:Math.max(0,e.start),end_s:Math.min(this.duration,e.end),previous_mu_plus_sigma_ksa:saudiClock(this.manifest,e.previous_trigger)
    })));
    saveText('FALAK_regional_handovers.csv',csv(rows),'text/csv;charset=utf-8');
   };
@@ -91,25 +105,8 @@ export class EnhancementDashboard{
  async loadWindow(){
   this.pause();const sequence=++this.sequence;this.loading=true;this.$('loading').hidden=false;this.$('loading').textContent='Loading recorded trajectories…';this.controlsDisabled(true);
   try{
-   const data=await this.data.loadDay(this.state.day);if(sequence!==this.sequence)return;
+   const data=await this.data.loadTrajectory(this.duration);if(sequence!==this.sequence)return;
    this.dayData=data;this.sim=makeSceneSimulation(this.manifest,data,null);
-   const passes=comparisonPasses(this.data);
-   const mid=pass=>pass.start+2*Math.floor((pass.end-pass.start)/4);
-   const jump=pass=>{
-    this.pause();this.state.time=mid(pass);this.state.sat=pass.index;this.state.user=null;
-    this.selectBestOnNextUpdate=false;this.update();this.scene?.home();
-   };
-   const opening=passes.find(p=>p.plane===1)??passes[0];
-   if(opening){this.state.time=mid(opening);this.state.sat=opening.index;this.selectBestOnNextUpdate=false}
-   this.markSweep=renderPassComparison(this.$('pass-map'),this.data,passes,jump);
-   const grid=this.data.audit.grid;
-   this.$('grid-summary').textContent=`${grid.ever_in_all_scheduled_beams.toLocaleString('en')} of ${grid.points.toLocaleString('en')} sampled land points reached by a scheduled beam at least once in 24 h.`;
-   this.$('sweep').onclick=()=>{
-    const sweeps=this.manifest.national_sweeps;
-    const current=sweeps.findIndex(s=>s.start===this.state.time&&s.satellite===this.state.sat);
-    const next=current>=0?sweeps[(current+1)%sweeps.length]:sweeps.find(s=>s.start>this.state.time)||sweeps[0];
-    if(next){this.pause();this.state.time=next.start;this.state.sat=next.satellite;this.state.user=null;this.selectBestOnNextUpdate=false;this.update();this.scene?.home()}
-   };
    this.scene?.dispose();this.scope?.dispose();this.scene=null;this.scope=null;
    const handlers={sat:i=>this.selectSatellite(i),region:i=>this.selectRegion(this.sim.meta.regions[i].name),user:id=>this.selectUser(id)};
    const [scene,scope]=await Promise.all([createScene('enhancementEarth',this.sim.meta,handlers,this.sim),createScope('enhancementScope',this.sim.meta,this.sim)]);
@@ -120,25 +117,28 @@ export class EnhancementDashboard{
   }catch(error){if(sequence===this.sequence){this.loading=true;this.controlsDisabled(true)}throw error}
  }
  controlsDisabled(disabled){for(const element of this.host.querySelectorAll('select,button,input'))element.disabled=disabled}
- selectSatellite(index){if(!this.sim)return;this.pause();this.selectBestOnNextUpdate=false;this.state.sat=(index+this.manifest.satellites.length)%this.manifest.satellites.length;this.$('satellite').value=this.state.sat;this.update()}
- selectRegion(name){this.pause();this.state.region=name;this.$('region').value=name;this.state.user=null;this.selectBestOnNextUpdate=true;this.update()}
- selectUser(id){this.pause();this.state.user=id;this.selectBestOnNextUpdate=true;this.update()}
+ selectSatellite(index){if(!this.sim)return;this.pause();this.manualSatellite=true;this.selectBestOnNextUpdate=false;this.state.sat=(index+this.manifest.satellites.length)%this.manifest.satellites.length;this.$('satellite').value=this.state.sat;this.update()}
+ selectRegion(name){this.pause();this.state.region=name;this.$('region').value=name;this.state.user=null;this.selectBestOnNextUpdate=!this.manualSatellite;this.update()}
+ selectUser(id){this.pause();this.state.user=id;this.manualSatellite=false;this.selectBestOnNextUpdate=true;this.update()}
+ eventTimes(kind,satellite=this.state.sat,region=this.state.region){
+  const end=this.sim.replayDuration,step=this.manifest.decision_step_s;
+  if(kind==='entry')return this.manifest.service[region]
+   .filter(e=>e.satellite===satellite&&e.end>0&&e.start<=end)
+   .map(e=>Math.max(0,e.start));
+  const audit=this.data.audit?.satellites[satellite];
+  const windows=kind==='overflight'?audit?.overflights:audit?.region_gaps[region]?.windows;
+  return (windows??[]).filter(([a,b])=>a<=end&&b>0).map(([a,b])=>{
+   const first=Math.max(0,a),last=Math.min(end,b-step);
+   return first+step*Math.floor((last-first)/(2*step));
+  });
+ }
  jumpEvent(kind){
-  const s=this.state.sat,region=this.state.region,audit=this.data.audit.satellites[s];
-  const t=this.state.time,entries=this.manifest.service[region];
-  let time,selected=null;
-  if(kind==='entry'){
-   const choices=entries.filter(e=>e.satellite===s&&e.start>=0&&e.start<86400);
-   time=(choices.find(e=>e.start>t)||choices[0])?.start;
-  }else if(kind==='overflight'){
-   const midpoints=audit.overflights.map(([a,b])=>a+2*Math.floor((b-a)/4));
-   time=midpoints.find(point=>point>t)??midpoints[0];
-  }else{
-   time=audit.region_gaps[region]?.sample;
-   if(time!=null){
-    const sample=this.data.snapshot(time,region,s);
-    selected=sample.users.find(u=>u.assigned===s&&(s<this.manifest.original_count?u.visible_satellites.length===1:u.visible_satellites.every(i=>i>=this.manifest.original_count)))?.id;
-   }
+  const s=this.state.sat,region=this.state.region,choices=this.eventTimes(kind);
+  const time=choices.find(t=>t>this.state.time)??choices[0];
+  let selected=null;
+  if(kind==='gap'&&time!=null){
+   const sample=this.data.snapshot(time,region,s);
+   selected=sample.users.find(u=>u.assigned===s&&(s<this.manifest.original_count?u.visible_satellites.length===1:u.visible_satellites.every(i=>i>=this.manifest.original_count)))?.id;
   }
   if(time==null)return;
   this.pause();this.state.time=time;this.state.user=selected;this.selectBestOnNextUpdate=false;this.update();if(kind==='overflight')this.scene?.home();
@@ -155,14 +155,11 @@ export class EnhancementDashboard{
   const regionIndex=this.sim.meta.regions.findIndex(r=>r.name===this.state.region), region=this.sim.meta.regions[regionIndex];
   const overhead=this.data.overflightsAt(snapshot.time_s);
   const inBeam=u?.visible_satellites??snapshot.satellites.filter(s=>s.access_users>0).map(s=>s.index);
-  snapshot.ground_tracks=this.data.groundTrails(snapshot,overhead);
+  snapshot.ground_tracks=this.data.groundTrails(snapshot,overhead,this.dayData);
   snapshot.geometric_links=u?this.data.links(snapshot,u):regionTrackingLink(snapshot,region,this.data.centers.get(region.name),
    {minElevation:this.manifest.elevation_threshold_deg,beamwidth:this.manifest.beamwidth_deg},[this.state.sat,snapshot.serving]);
   const sweeps=(this.manifest.national_sweeps??[]).filter(s=>s.start<=snapshot.time_s&&snapshot.time_s<s.end);
-  const sweep=sweeps.find(s=>s.satellite===this.state.sat)??sweeps[0];
   snapshot.national_links=sweeps.map(s=>({satellite_index:s.satellite,target_xyz_km:ecef(s.lat,s.lon),color:'#FFCE72'}));
-  this.markSweep?.(sweep);
-  this.$('sweep-status').textContent=sweep?`National beam · ${this.manifest.satellites[sweep.satellite].name} · ${sweep.lat.toFixed(2)}° N, ${sweep.lon.toFixed(2)}° E · ${sweep.city_beams} city beams + 1 national beam`:'';
   this.snapshot=snapshot;
   const state={sat:this.state.sat,region:regionIndex,user:this.state.user,page:'enhancement',showOrbits:true,showLinks:false,
    highlightSatellites:[...new Set([...inBeam,...overhead.map(pass=>pass.index)])]};
@@ -175,11 +172,6 @@ export class EnhancementDashboard{
   const inView=u?u.selected_satellite_visible:s.access_users>0;
   this.$('selected-status').textContent=u?(inView?'Beam eligible · ':'Outside beam · ')+u.id:`${s.access_users} of ${snapshot.users.length} users in beam`;
   this.$('selected-status').style.color=inView?BLUE:RED;this.$('best').disabled=!inBeam.length;
-  const daily=this.data.audit?.regions[this.state.region];
-  if(daily){
-   const total=daily.users*86400;
-   this.$('region-day').textContent=`${this.state.region} · daily average per user: ${(100*(1-daily.uncovered_user_seconds/total)).toFixed(1)}% beam access · ${(100*daily.rf_passing_user_seconds/total).toFixed(1)}% two-way RF. Longest time without a beam: ${clock(daily.longest_new_gap_s)}.`;
-  }
   this.$('position').textContent=`${number(Math.abs(s.lat),2)}° ${s.lat>=0?'N':'S'} / ${number(Math.abs(s.lon),2)}° ${s.lon>=0?'E':'W'}`;
   this.$('satellite').value=String(this.state.sat);
   this.$('overhead').textContent='Over Saudi Arabia · '+(overhead.map(pass=>snapshot.satellites[pass.index].name).join(', ')||'None');
@@ -192,7 +184,10 @@ export class EnhancementDashboard{
    const link=u.assignedRadio,assigned=snapshot.satellites[u.assigned];
    const reason=!assigned?'No eligible beam':link?.connected?'Two-way link available':'Below the two-way SNR threshold';
    const metric=direction=>direction?`${snrLabel(direction)} · BER ${direction.ber.toExponential(2)} · ${direction.goodput.toFixed(1)} bit/s`:'—';
-   this.$('user-readout').innerHTML=`<strong>${esc(u.id)} · ${esc(reason)}</strong><div>Assigned beam · ${esc(assigned?.name??'None')}</div><div>Uplink · ${metric(link?.ul)}</div><div>Downlink · ${metric(link?.dl)}</div>${link?`<div>${number(link.range,1)} km · ${number(link.elevation,1)}° elevation</div>`:''}`;
+   this.$('user-heading').textContent=u.id+' · '+reason;
+   this.$('user-beam').textContent=assigned?.name??'None';
+   this.$('user-ul').textContent=metric(link?.ul);this.$('user-dl').textContent=metric(link?.dl);
+   this.$('user-range').textContent=link?number(link.range,1)+' km · '+number(link.elevation,1)+'° elevation':'';
   }
   const reference=u??snapshot.users.reduce((best,v)=>v.inspectedRadio&&(!best||v.inspectedRadio.elevation>best.inspectedRadio.elevation)?v:best,null);
   const radio=this.data.radio,link=reference?.inspectedRadio;
@@ -202,41 +197,78 @@ export class EnhancementDashboard{
   this.$('ul-snr').textContent=snrLabel(link?.ul);this.$('dl-snr').textContent=snrLabel(link?.dl);
   const audit=this.data.audit?.satellites[this.state.sat];
   if(audit){
-   const visits=audit.overflights;
-   const overhead=visits.some(([a,b])=>a<=within&&within<b);
-   this.$('pass-count').textContent=`${overhead?'Over Saudi Arabia now · ':''}${visits.length} Saudi overflights today`;
+   const visits=this.eventTimes('overflight');
+   const over=overhead.some(pass=>pass.index===s.index);
+   this.$('pass-count').textContent=`${over?'Over Saudi Arabia now · ':''}${visits.length} Saudi overflights in this replay`;
    this.$('overflight').disabled=!visits.length;
-   this.$('entry').disabled=!this.manifest.service[this.state.region].some(e=>e.satellite===this.state.sat&&e.start>=0&&e.start<86400);
-   this.$('gap').disabled=!audit.region_gaps[this.state.region];
+   this.$('entry').disabled=!this.eventTimes('entry').length;
+   this.$('gap').disabled=!this.eventTimes('gap').length;
    this.$('event-clock').textContent=saudiClock(this.manifest,snapshot.time_s)+' KSA · '+this.state.region;
   }
   const serving=snapshot.satellites[snapshot.serving];
   this.$('serving').textContent=serving?serving.name+(serving.added?' · added':''):'No regional beam';
   this.$('takeover').textContent=serving?(snapshot.entry.basis==='two_way'?'RF window opens ':'Beam visible ')+saudiClock(this.manifest,snapshot.entry.rise)+' · Took over '+saudiClock(this.manifest,snapshot.entry.start)+' KSA':'';
+  this.renderServiceCounts(snapshot.time_s,s);
   this.renderCandidates(u,snapshot);
   this.$('satellite').style.color=s.orbit_color||s.color||BLUE;
   for(const button of this.$('legend').querySelectorAll('button'))button.setAttribute('aria-pressed',String(+button.dataset.satellite===this.state.sat));
   this.drawUsers(snapshot.users);this.playback();
  }
+ renderServiceCounts(time,satellite){
+  const name=this.$('service-satellite');if(name.textContent!==satellite.name)name.textContent=satellite.name;
+  const regions=this.data.satelliteUsersByRegion(time,satellite.index);
+  regions.forEach(({region,total,assigned,connected},i)=>{
+   const gauge=this.regionGauges[i],button=gauge.button;
+   if(gauge.assigned.textContent!==String(assigned)){
+    gauge.assigned.textContent=assigned;button.style.setProperty('--assigned',`${total?100*assigned/total:0}%`);
+   }
+   if(gauge.connected.textContent!==String(connected)){
+    gauge.connected.textContent=connected;button.style.setProperty('--connected',`${total?100*connected/total:0}%`);
+   }
+   const label=`View ${region} users. ${connected} of ${total} connected to ${satellite.name} in both directions. ${assigned} assigned a beam.`;
+   if(button.title!==label){button.title=label;button.setAttribute('aria-label',label)}
+   button.setAttribute('aria-pressed',String(region===this.state.region));
+  });
+ }
  renderCandidates(user,snapshot){
   this.$('visible-label').textContent=`Beam eligible · ${user?user.id:this.state.region}`;
-  const visible=user
-   ?user.visible_satellites.map(index=>({sat:snapshot.satellites[index],value:user.elevations_deg[index]})).sort((a,b)=>b.value-a.value)
-   :snapshot.satellites.filter(sat=>sat.access_users>0).map(sat=>({sat,value:sat.access_users})).sort((a,b)=>b.value-a.value);
-  const label=value=>user?number(value,1)+'°':value+(value===1?' user':' users');
-  this.$('candidates').innerHTML=visible.length?visible.map(({sat,value})=>`<button data-visible-satellite="${sat.index}" aria-pressed="${sat.index===this.state.sat}" title="Inspect ${esc(sat.name)} · ${label(value)}" style="--eh-orbit:${sat.orbit_color||sat.color||BLUE}"><i></i><strong>${esc(sat.name)}</strong><span>${label(value)}</span></button>`).join(''):'<small>No eligible satellite</small>';
-  for(const button of this.$('candidates').querySelectorAll('button'))button.onclick=()=>this.selectSatellite(+button.dataset.visibleSatellite);
+  let any=false;
+  for(const button of this.candidateButtons){
+   const index=+button.dataset.visibleSatellite,sat=snapshot.satellites[index];
+   const eligible=user?user.visible_satellites.includes(index):sat.access_users>0;
+   button.hidden=!eligible;
+   if(!eligible)continue;
+   any=true;
+   const value=user?number(user.elevations_deg[index],1)+'°':sat.access_users+(sat.access_users===1?' user':' users');
+   if(button.lastElementChild.textContent!==value)button.lastElementChild.textContent=value;
+   button.setAttribute('aria-pressed',String(index===this.state.sat));
+   button.title='Inspect '+sat.name+' · '+value;
+  }
+  this.$('no-candidate').hidden=any;
  }
  drawUsers(users){
-  const lat=mean(users.map(u=>u.lat)),lon=mean(users.map(u=>u.lon)),points=users.map(u=>({...u,x:(u.lon-lon)*111.195*Math.cos(lat*Math.PI/180),y:(u.lat-lat)*111.195}));
-  const maxX=Math.max(...points.map(u=>Math.abs(u.x)),.1),maxY=Math.max(...points.map(u=>Math.abs(u.y)),.1),scale=Math.min(134/maxX,57/maxY),cx=180,cy=95;
-  let svg='<svg viewBox="0 0 360 190" role="group" aria-label="'+esc(this.state.region)+' users; green means two-way RF, amber means beam only, red means no beam">';
-  for(let i=0;i<5;i++)svg+=`<path d="M${44+i*68} 28V159 M44 ${28+i*32.75}H316" stroke="#8298aa15" fill="none"/>`;
-  svg+='<text x="330" y="25" fill="#8394AF" font-size="10">N ↑</text>';
-  for(const u of points){const x=cx+u.x*scale,y=cy-u.y*scale,color=u.assignedRadio?.connected?GREEN:u.visible?AMBER:RED,status=u.assignedRadio?.connected?'two-way RF connected':u.visible?'beam only, no two-way RF':'no beam',selected=u.id===this.state.user;svg+=`<g data-user="${esc(u.id)}" role="button" tabindex="0" aria-label="${esc(u.id)}, ${status}" transform="translate(${x},${y})" class="eh-person">${selected?`<circle r="13" fill="${BLUE}20" stroke="${BLUE}" stroke-width="1.3"/>`:''}<circle cy="-7" r="2.3" fill="${color}"/><path d="M0-3V5M-4 1L0-3 4 1M-3 10L0 5 3 10" stroke="${color}" stroke-width="1.7" stroke-linecap="round" fill="none"/><title>${esc(u.id)} · ${status}</title></g>`}
-  const km=scale>50?1:2;svg+=`<path d="M23 165V169H${23+km*scale}V165" stroke="#8394AF" fill="none"/><text x="23" y="183" fill="#8394AF" font-size="9">${km} km</text></svg>`;
-  this.$('map').innerHTML=svg;
-  for(const node of this.$('map').querySelectorAll('[data-user]')){const select=()=>this.selectUser(node.dataset.user);node.onclick=select;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}}}
+  if(this.mapRegion!==this.state.region){
+   const lat=mean(users.map(u=>u.lat)),lon=mean(users.map(u=>u.lon));
+   const points=users.map(u=>({id:u.id,x:(u.lon-lon)*111.195*Math.cos(lat*Math.PI/180),y:(u.lat-lat)*111.195}));
+   const maxX=Math.max(.1,...points.map(p=>Math.abs(p.x))),maxY=Math.max(.1,...points.map(p=>Math.abs(p.y)));
+   const scale=Math.min(134/maxX,57/maxY),km=scale>50?1:2;
+   const grid=Array.from({length:5},(_,i)=>`<path d="M${44+i*68} 28V159 M44 ${28+i*32.75}H316" stroke="#8298aa15" fill="none"/>`).join('');
+   const people=points.map(p=>`<g data-user="${esc(p.id)}" role="button" tabindex="0" transform="translate(${180+p.x*scale},${95-p.y*scale})" class="eh-person"><circle class="eh-selection" r="13" fill="${BLUE}20" stroke="${BLUE}" stroke-width="1.3"/><circle cy="-7" r="2.3" fill="currentColor"/><path d="M0-3V5M-4 1L0-3 4 1M-3 10L0 5 3 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><title></title></g>`).join('');
+   const map=this.$('map');
+   map.innerHTML=`<svg viewBox="0 0 360 190" role="group" aria-label="${esc(this.state.region)} users">${grid}<text x="330" y="25" fill="#8394AF" font-size="10">N ↑</text>${people}<path d="M23 165V169H${23+km*scale}V165" stroke="#8394AF" fill="none"/><text x="23" y="183" fill="#8394AF" font-size="9">${km} km</text></svg>`;
+   this.userMarkers=new Map(Array.from(map.querySelectorAll('[data-user]'),node=>[node.dataset.user,node]));
+   this.mapRegion=this.state.region;
+  }
+  for(const user of users){
+   const node=this.userMarkers.get(user.id),selected=String(user.id===this.state.user);
+   if(node.getAttribute('aria-pressed')!==selected)node.setAttribute('aria-pressed',selected);
+   if(node.dataset.status===user.status)continue;
+   node.dataset.status=user.status;
+   node.style.color=user.assignedRadio?.connected?GREEN:user.visible?AMBER:RED;
+   const status=user.assignedRadio?.connected?'two-way RF connected':user.visible?'beam only, no two-way RF':'no beam';
+   node.setAttribute('aria-label',user.id+', '+status);
+   node.lastElementChild.textContent=user.id+' · '+status;
+  }
  }
  playback(){
   const button=this.$('play');if(!button)return;
@@ -247,7 +279,6 @@ export class EnhancementDashboard{
    this.playButtonNode=button;this.renderedPlayState=this.state.play;
   }
   this.$('timeline').value=this.state.time;this.$('time').textContent=clock(this.state.time);
-  const period=String(Math.floor(this.state.time/10800));if(this.$('period').value!==period)this.$('period').value=period;
  }
  pause(){this.state.play=false;cancelAnimationFrame(this.raf);this.raf=null;this.playback()}
  startAnimation(){

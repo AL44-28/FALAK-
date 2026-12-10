@@ -145,8 +145,10 @@ export function makeSceneSimulation(manifest, dayData, periodIndex = 0) {
   const fullDay = periodIndex === null;
   if (!fullDay && (!Number.isInteger(periodIndex) || periodIndex < 0 || periodIndex > 7)) throw Error('Invalid three-hour period');
   const step = Number(manifest.sample_seconds), ns = manifest.satellites.length;
-  const N = (fullDay ? DAY : 10800) / step + Number(fullDay && !!dayData.endpoint), offset = fullDay ? 0 : periodIndex*N;
-  if (!Number.isInteger(N) || dayData.positions.length !== (manifest.frames_per_day+Number(!!dayData.endpoint))*ns*3) throw Error('Invalid enhancement position shape');
+  const duration = dayData.duration_s ?? DAY;
+  const frames = Math.ceil(duration/step) + Number(!!dayData.endpoint);
+  const N = fullDay ? frames : 10800 / step, offset = fullDay ? 0 : periodIndex*N;
+  if (!Number.isInteger(N) || offset+N>frames || dayData.positions.length !== frames*ns*3) throw Error('Invalid enhancement position shape');
   const meta = {...enhancementMetadata(manifest),step_s:step,times:Array.from({length:N},(_,i)=>i*step),duration_s:(N-1)*step};
   const sharedPlanes=manifest.service?meta.planes.map(plane=>({
     ...plane,
@@ -154,7 +156,7 @@ export function makeSceneSimulation(manifest, dayData, periodIndex = 0) {
       .sort((a,b)=>a.initial_phase_deg-b.initial_phase_deg).map(s=>s.index)
   })):null;
   return {
-    meta,N,sharedPlanes,periodIndex,periodStartSeconds:offset*step,replayDuration:fullDay&&dayData.endpoint?DAY-manifest.decision_step_s:(N-1)*step,
+    meta,N,sharedPlanes,periodIndex,periodStartSeconds:offset*step,replayDuration:fullDay&&dayData.endpoint?Math.min(duration,DAY-manifest.decision_step_s):(N-1)*step,
     trackSamples:10800/step,
     idx: t=>clamp(Math.floor((Number(t)||0)/step),0,N-1),
     vec(name,k,s) {

@@ -204,7 +204,7 @@ for region in manifest["regions"]:
         if spans:
             longest=max(spans,key=lambda w:w[1]-w[0])
             frame=int(np.argmax(rescued[longest[0]//step:longest[1]//step,s]))+longest[0]//step
-            rows[s]["region_gaps"][name]=dict(start=longest[0],end=longest[1],sample=int(times[frame]),users=int(rescued[frame,s]),user_seconds=int(rescued[:,s].sum())*step)
+            rows[s]["region_gaps"][name]=dict(start=longest[0],end=longest[1],sample=int(times[frame]),users=int(rescued[frame,s]),user_seconds=int(rescued[:,s].sum())*step,windows=spans)
     plane_seconds = [int(np.any(counts[day][:,lo:hi]>0,axis=1).sum())*step for lo,hi in [(0,8),(8,15)]]
     regions[name]=dict(min_rf_user_seconds=min(user_rates),longest_rf_outage_s=longest_rf,plane_beam_access_seconds=plane_seconds,peak_assigned_ul_snr_db=round(peak_ul,3),peak_assigned_dl_snr_db=round(peak_dl,3),users=len(users),baseline_gap_user_seconds=history*step,recovered_user_seconds=recovered*step,uncovered_user_seconds=missed*step,first_uncovered=first_missing,longest_baseline_gap_s=max_base,longest_new_gap_s=max_new,rf_passing_user_seconds=design_success*step)
 # Each extra pointing occupies one spare beam for one scheduler slot. City
