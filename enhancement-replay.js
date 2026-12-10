@@ -15,6 +15,14 @@ async function readJSON(path) {
   return response.json();
 }
 
+export function loadServiceComparison() {
+  return readJSON('./data/enhancement/timing-comparison.json');
+}
+
+export function enhancementRadio(manifest, sharedRadio) {
+  return {...sharedRadio, ...manifest.radio_overrides};
+}
+
 export function serviceAt(manifest, region, time) {
   const entries = manifest.service[region];
   return entries?.find(row => row.start <= time && time < row.end) ?? null;
@@ -31,7 +39,7 @@ export class BeamReplay {
       readJSON('./data/enhancement/beam-schedule.json'), readJSON('./data/falak-15-satellites.omm.json'),
       readJSON('./data/meta.json'),readJSON('./data/enhancement/saudi-pass-audit.json')
     ]);
-    const replay=new BeamReplay(manifest,catalog,meta.radio,audit);
+    const replay=new BeamReplay(manifest,catalog,enhancementRadio(manifest,meta.radio),audit);
     if(manifest.id!==audit.design_id)throw Error("Orbit and coverage records do not match.");
     return replay;
   }

@@ -9,7 +9,7 @@ from regional_handover import effective_schedule, handovers
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/enhancement"
 manifest = json.loads((DATA / "beam-schedule.json").read_text())
-radio = json.loads((ROOT / "data/meta.json").read_text())["radio"]
+radio = {**json.loads((ROOT / "data/meta.json").read_text())["radio"], **manifest.get("radio_overrides", {})}
 step = manifest["decision_step_s"]
 times = np.arange(0, 86400, step)
 fleet = manifest["satellites"]
@@ -95,7 +95,7 @@ stride = 60//step
 grid_sat = xyz[::stride]
 seen = np.zeros((2,len(grid)),bool)
 illuminated = np.zeros(len(grid),bool)
-reserved = np.zeros(grid_sat.shape[:2],dtype=np.uint8)
+reserved = np.zeros(xyz.shape[:2],dtype=np.uint8)
 sin_min = np.sin(np.deg2rad(manifest["elevation_threshold_deg"]))
 cos_max = np.cos(np.deg2rad(manifest["beamwidth_deg"]/2))
 for s,sat in enumerate(fleet):
@@ -139,10 +139,9 @@ for region in manifest["regions"]:
     assigned = np.full(len(times),-1,int)
     for e in manifest["service"][name]:
         assigned[(times>=e["start"])&(times<e["end"])] = -1 if e["satellite"] is None else e["satellite"]
-    region_use = np.zeros(grid_sat.shape[:2],bool)
-    choices = assigned[::stride]
-    active = np.flatnonzero(choices>=0)
-    region_use[active,choices[active]] = True
+    region_use = np.zeros(xyz.shape[:2],bool)
+    active = np.flatnonzero(assigned >= 0)
+    region_use[active,assigned[active]] = True
     for user in users:
         g = ground(user)
         up = g/np.array([a*a,a*a,b*b]); up /= norm(up)
@@ -157,8 +156,8 @@ for region in manifest["regions"]:
         planned = (assigned>=0)&valid[np.arange(len(times)),np.maximum(0,assigned)]
         best = np.argmax(np.where(valid,sine,-2),axis=1)
         serving = np.where(planned,assigned,best)
-        active = np.flatnonzero(any_sat[::stride])
-        region_use[active,serving[::stride][active]] = True
+        active = np.flatnonzero(any_sat)
+        region_use[active,serving[active]] = True
         gaps = ~ten
         history += int(gaps.sum())
         recovered += int((gaps&any_sat).sum())
@@ -189,7 +188,7 @@ for region in manifest["regions"]:
     curves[name]=dict(passes=passes,served=[[int(times[i]),int(connected_now[i])] for i in changes])
 
     reserved += region_use
-    ti,si = np.nonzero(region_use)
+    ti,si = np.nonzero(region_use[::stride])
     craft = grid_sat[ti,si]
     pointing = center-craft
     pointing /= norm(pointing)[:,None]
@@ -211,11 +210,34 @@ for region in manifest["regions"]:
 # assignments, including user-specific backups, already occupy their beams.
 city_points = int(illuminated.sum())
 sweeps = []
+# Retain the validated pointings, including those between one-minute land-grid samples.
+pinned = sorted((s for s in manifest["national_sweeps"] if s.get("pinned")), key=lambda s: s["start"])
+for sweep in pinned:
+    start, sat = sweep["start"], sweep["satellite"]
+    k = start // step
+    city_beams = int(reserved[k, sat])
+    if start % step or sweep["end"] != start + step or city_beams >= manifest["beams_per_satellite"]:
+        raise ValueError(f"Invalid beam reservation at {start} for spacecraft {sat}")
+    position = xyz[k, sat]
+    target = ground(sweep)
+    aim = position - target
+    aim /= norm(aim)
+    up = target / np.array([a*a, a*a, b*b])
+    if np.dot(aim, up / norm(up)) < np.sin(np.deg2rad(30)):
+        raise ValueError(f"National pointing below 30 degrees at {start}")
+    direction = position - grid_ground
+    direction /= norm(direction)[:, None]
+    covered = ((direction * grid_up).sum(axis=1) >= sin_min) & (direction @ aim >= cos_max)
+    sweeps.append(dict(sweep, city_beams=city_beams, new_grid_points=int((covered & ~illuminated).sum())))
+    illuminated |= covered
+    reserved[k, sat] += 1
 for k,positions in enumerate(grid_sat):
     if illuminated.all():
         break
+    if k*60 < manifest.get("validated_duration_s", 0):
+        continue
     for si,pos in enumerate(positions):
-        if reserved[k,si] >= manifest["beams_per_satellite"] or illuminated.all():
+        if reserved[k*stride,si] >= manifest["beams_per_satellite"] or illuminated.all():
             continue
         missing = np.flatnonzero(~illuminated)
         direction = pos-grid_ground[missing]
@@ -228,7 +250,7 @@ for k,positions in enumerate(grid_sat):
         illuminated[missing[covered]] = True
         lon,lat = grid[missing[best]]
         sweeps.append(dict(start=int(k*60),end=int(k*60+step),satellite=si,
-                           lon=float(lon),lat=float(lat),city_beams=int(reserved[k,si]),
+                           lon=float(lon),lat=float(lat),city_beams=int(reserved[k*stride,si]),
                            new_grid_points=int(covered.sum())))
 manifest["national_sweeps"] = sweeps
 (DATA/"beam-schedule.json").write_text(json.dumps(manifest,separators=(',',':'),ensure_ascii=False)+'\n')

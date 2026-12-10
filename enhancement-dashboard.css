@@ -13,3 +13,33 @@ body:has(#enhancementPage:not([hidden])){overflow:auto}body:has(#enhancementPage
 @media(max-width:1000px){.eh-sidebar{grid-template-rows:250px minmax(330px,1fr)}.eh-visible-now{margin-left:13px;margin-right:13px;flex-direction:column;align-items:flex-start;gap:7px}}
 @media(max-width:760px){.eh-sidebar{grid-template-rows:auto}.eh-visible-now{flex-direction:row;align-items:center;flex-wrap:wrap}.eh-craft-card{min-height:310px}}
 .eh-kpis-country{grid-template-columns:repeat(4,minmax(0,1fr))}.eh-kpis article:nth-child(4):before{background:#a7bfff}.eh-source a+a{margin-left:0}@media(max-width:1000px){.eh-kpis-country{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.eh-kpis{grid-template-columns:1fr}.eh-kpis span{min-height:0}.eh-kpis article{padding:14px 16px}.eh-kpis strong{font-size:28px}.eh-kpis small{font-size:10px}}
+
+.eh-comparison {
+  border: 1px solid #314851;
+  border-radius: 12px;
+  background: #0c1821;
+  margin: 0 0 1rem;
+}
+.eh-comparison summary {
+  padding: .85rem 1rem;
+  cursor: pointer;
+  color: #e4eaf5;
+  font-weight: 650;
+}
+.eh-comparison summary::marker { color: #89e3b5; }
+.eh-comparison summary small { margin-inline-start: 1rem; color: #b7c7d4; font-weight: 400; }
+.eh-comparison summary strong { color: #92e5bc; }
+.eh-comparison-body { padding: 0 1rem 1rem; }
+.eh-comparison-body h2 { font-size: 1rem; margin: 0 0 .7rem; }
+.eh-comparison-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; }
+.eh-comparison-pair article { padding: .7rem 1rem; border-inline-start: 3px solid #79b8f2; background: #101f2a; border-radius: 4px; }
+.eh-comparison-pair article:last-child { border-color: #89e3b5; }
+.eh-comparison-pair h3 { margin: 0 0 .5rem; font-size: .92rem; }
+.eh-comparison-pair dl { margin: 0; display: flex; flex-wrap: wrap; gap: .55rem 2rem; }
+.eh-comparison-pair dt,.eh-comparison-body p { font-size: .8rem; color: #bac9d4; }
+.eh-comparison-pair dd { margin: .25rem 0 0; font-size: 1.16rem; font-variant-numeric: tabular-nums; }
+.eh-comparison-body p { margin: .8rem 0 0; }
+@media (max-width: 640px) {
+  .eh-comparison summary small { display: block; margin: .35rem 0 0; }
+  .eh-comparison-pair { grid-template-columns: 1fr; }
+}

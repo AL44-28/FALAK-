@@ -1,7 +1,7 @@
 import {ecef} from './simulation.js?v=saudi-shell-2';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js?v=user-packets-1';
-import {BeamReplay, saudiClock} from './enhancement-replay.js?v=user-packets-1';
+import {BeamReplay, loadServiceComparison, saudiClock} from './enhancement-replay.js?v=outage-28-1';
 import {packetWindowSeconds} from './packet-service.js?v=user-packets-1';
 import {createScene} from './scene.js?v=saudi-800-1';
 import {createScope} from './scope.js';
@@ -12,6 +12,7 @@ const AMBER='#F1C66E',GREEN='#75E4AE',BLUE='#74ACFF',RED='#FF7288';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=(value,d=1)=>value!=null&&Number.isFinite(Number(value))?Number(value).toLocaleString('en',{maximumFractionDigits:d}):'—';
 const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(v=>String(v).padStart(2,'0')).join(':');
+const gapLabel=seconds=>seconds<60 ? seconds+' s' : Math.floor(seconds/60)+' min'+(seconds%60?' '+seconds%60+' s':'');
 const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:NaN;
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const csv=rows=>{if(!rows.length)return '';const keys=[...new Set(rows.flatMap(row=>Object.keys(row)))],cell=v=>'"'+String(v??'').replaceAll('"','""')+'"';return [keys.map(cell).join(','),...rows.map(row=>keys.map(key=>cell(row[key])).join(','))].join('\n')+'\n'};
@@ -27,7 +28,10 @@ export class EnhancementDashboard{
  async init(){
   this.host.innerHTML='<div class="eh-loading" role="status"><span class="eh-loading-dot"></span>Loading Enhancement FALAK…</div>';
   try{
-   this.data=await BeamReplay.load();this.manifest=this.data.manifest;this.build();await this.loadWindow();
+   [this.data,this.comparison]=await Promise.all([BeamReplay.load(),loadServiceComparison()]);
+   this.manifest=this.data.manifest;
+   if(this.comparison.design!==this.manifest.id||this.comparison.epoch!==this.manifest.epoch||this.comparison.duration_s!==this.duration)throw Error('Service comparison uses a different replay.');
+   this.build();await this.loadWindow();
   }catch(error){this.dispose();throw error}
   return this;
  }
@@ -39,8 +43,18 @@ export class EnhancementDashboard{
    <div class="eh-filterbar" aria-label="Enhancement selection">
     <label>Region<select data-eh="region" aria-label="Enhancement region"></select></label>
    </div>
+   <details class="eh-comparison" data-eh="comparison">
+    <summary><span>100-minute comparison</span><small>Longest enhanced outage across all users <strong>${gapLabel(this.comparison.enhancement.longest_outage_s)}</strong> · target ≤ ${this.comparison.target_outage_s} s</small></summary>
+    <div class="eh-comparison-body"><h2 data-eh="comparison-region"></h2>
+     <div class="eh-comparison-pair">${['original','enhancement'].map((design,i)=>`
+      <article><h3>${i?'Enhancement':'Original'}</h3><dl>
+       <div><dt>Connected time · least-served user</dt><dd data-eh="${design}-connectivity"></dd></div>
+       <div><dt>Longest outage · any user</dt><dd data-eh="${design}-outage"></dd></div></dl></article>`).join('')}</div>
+     <p>${this.comparison.enhancement.users_passing} of ${this.comparison.users} enhanced users met both targets across the five cities · ≥ ${this.comparison.target_connectivity_pct}% connected time · ≤ ${this.comparison.target_outage_s} s per outage.</p>
+    </div>
+   </details>
    <div class="eh-workspace">
-    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="shell-facts">${number(this.manifest.satellites[0].altitude_km,0)} km shell · 2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div><div class="handover-status" aria-live="off"><span>Scheduled regional beam</span><strong data-eh="serving">—</strong><small data-eh="takeover"></small></div><section class="eh-service-counts" aria-labelledby="eh-service-title">
+    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="shell-facts">${number(this.manifest.satellites[0].altitude_km,0)} km shell · 2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination · ${number(this.data.radio.phy_rate_bps/1000)} kb/s</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div><div class="handover-status" aria-live="off"><span>Scheduled regional beam</span><strong data-eh="serving">—</strong><small data-eh="takeover"></small></div><section class="eh-service-counts" aria-labelledby="eh-service-title">
       <div class="eh-service-heading"><div><h3 id="eh-service-title">Users connected to <span data-eh="service-satellite"></span></h3>
        <small class="eh-service-window">Two-way packets · last ${packetWindowSeconds} s · Strong = ${packetWindowSeconds}/${packetWindowSeconds}</small></div>
        <div class="eh-ring-key"><span class="ring-strong">Strong</span><span class="ring-partial">Partial</span><span class="ring-beam">Beam only</span><span class="ring-other">Via other satellites</span><span>No other link</span></div></div>
@@ -63,6 +77,7 @@ export class EnhancementDashboard{
   const regions=this.regionNames();
   if(!regions.includes(this.state.region))this.state.region=regions[0];
   this.$('region').innerHTML=regions.map(name=>`<option>${esc(name)}</option>`).join('');this.$('region').value=this.state.region;
+  this.renderComparison();
   const planes=[...new Set(this.data.satellites.map(s=>s.plane))];
   this.$('legend').innerHTML=planes.map(plane=>{
    const members=this.data.satellites.filter(s=>s.plane===plane);
@@ -75,6 +90,15 @@ export class EnhancementDashboard{
    button,assigned:button.querySelector('[data-assigned]'),connected:button.querySelector('[data-connected]'),others:button.querySelector('[data-others]')
   }));
   this.bind();
+ }
+ renderComparison(){
+  const region=this.state.region, record=this.comparison.regions[region];
+  this.$('comparison-region').textContent=region+' · '+record.users+' users';
+  for(const design of ['original','enhancement']){
+   const metrics=record[design];
+   this.$(design+'-connectivity').textContent=number(100*metrics.least_connected_s/this.comparison.duration_s,2)+'%';
+   this.$(design+'-outage').textContent=gapLabel(metrics.longest_outage_s);
+  }
  }
  regionNames(){return this.manifest.regions.map(r=>typeof r==='string'?r:r.name)}
  bind(){
@@ -120,7 +144,7 @@ export class EnhancementDashboard{
  }
  controlsDisabled(disabled){for(const element of this.host.querySelectorAll('select,button,input'))element.disabled=disabled}
  selectSatellite(index){if(!this.sim)return;this.pause();this.manualSatellite=true;this.selectBestOnNextUpdate=false;this.state.sat=(index+this.manifest.satellites.length)%this.manifest.satellites.length;this.$('satellite').value=this.state.sat;this.update()}
- selectRegion(name){this.pause();this.state.region=name;this.$('region').value=name;this.state.user=null;this.selectBestOnNextUpdate=!this.manualSatellite;this.update()}
+ selectRegion(name){this.pause();this.state.region=name;this.$('region').value=name;this.renderComparison();this.state.user=null;this.selectBestOnNextUpdate=!this.manualSatellite;this.update()}
  selectUser(id){this.pause();this.state.user=id;this.selectBestOnNextUpdate=!this.manualSatellite;this.update()}
  eventTimes(kind,satellite=this.state.sat,region=this.state.region){
   const end=this.sim.replayDuration,step=this.manifest.decision_step_s;

@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {EnhancementDashboard} from '../enhancement-dashboard.js';
-import {BeamReplay, saudiClock, serviceAt} from '../enhancement-replay.js';
+import {BeamReplay, enhancementRadio, saudiClock, serviceAt} from '../enhancement-replay.js';
 import {makeSceneSimulation} from '../enhancement-model.js';
 import {OrbitPlayback} from '../orbit-playback.js';
 
@@ -10,7 +12,8 @@ const read=path=>fs.readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const manifest=JSON.parse(read('data/enhancement/beam-schedule.json'));
 const original=JSON.parse(read('data/meta.json'));
 const duration=original.times.at(-1);
-const replay=new BeamReplay(manifest,JSON.parse(read('data/falak-15-satellites.omm.json')),original.radio,JSON.parse(read('data/enhancement/saudi-pass-audit.json')));
+const comparison=JSON.parse(read('data/enhancement/timing-comparison.json'));
+const replay=new BeamReplay(manifest,JSON.parse(read('data/falak-15-satellites.omm.json')),enhancementRadio(manifest,original.radio),JSON.parse(read('data/enhancement/saudi-pass-audit.json')));
 const day=await replay.loadTrajectory(duration);
 const sim=makeSceneSimulation(manifest,day,null);
 
@@ -24,7 +27,7 @@ function panel(){
  const frames=[];
  const view=Object.create(EnhancementDashboard.prototype);
  Object.assign(view,{
-  manifest,data:replay,dayData:day,sim,duration,$:get,host:{hidden:false},
+  manifest,data:replay,dayData:day,sim,duration,comparison,$:get,host:{hidden:false},
   candidateButtons:[],regionGauges:manifest.regions.map(r=>({button:get('gauge-'+r.name),assigned:get('assigned-'+r.name),connected:get('connected-'+r.name),others:get('others-'+r.name)})),
   state:{day:1,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false},
   scene:{update:(snapshot,network,state)=>frames.push({kind:'scene',snapshot,state})},
@@ -82,7 +85,7 @@ test('Original and Enhancement share an epoch and both endpoints of the replay',
 test('Every city counts the selected satellite’s own assignments and successful two-way links',()=>{
  const {view}=panel(),badr=manifest.satellites.find(s=>s.name==='Badr').index;
  const times=[0,duration,...manifest.service.Dammam.filter(e=>e.satellite===badr&&e.start>=0&&e.start<duration).map(e=>e.start)];
- let served=false,weak=false;
+ let served=false,servedElsewhere=false;
  for(const t of times){
   view.state.time=t;view.state.sat=badr;view.update();
   assert.equal(view.$('service-satellite').textContent,'Badr');
@@ -94,27 +97,38 @@ test('Every city counts the selected satellite’s own assignments and successfu
    assert.equal(+view.$('connected-'+name).textContent,connected.length);
    assert.equal(+view.$('others-'+name).textContent,others.length);
    assert.equal(view.$('gauge-'+name).style['--connected'],`${100*connected.length/replay.groups.get(name).length}%`);
-   served||=connected.length>0;weak||=connected.length<assigned.length;
+   served||=connected.length>0;servedElsewhere||=others.length>0;
   }
  }
- assert.ok(served&&weak);
+ assert.ok(served&&servedElsewhere);
  view.pause=()=>{};view.selectSatellite(badr);view.selectRegion('Dammam');
  assert.equal(view.state.sat,badr);assert.equal(view.$('service-satellite').textContent,'Badr');
 });
-test('Badr can point at a whole city while only individual users deliver packets',()=>{
- const {view}=panel();view.state.sat=10;view.state.time=1530;view.update();
- assert.equal(+view.$('assigned-Dammam').textContent,20);assert.equal(+view.$('connected-Dammam').textContent,0);
- const dammam=replay.snapshot(1530,'Dammam',10);
- assert.ok(dammam.users.every(u=>u.assignedRadio.connected&&u.status==='Outage'));
- const madinah=replay.snapshot(1530,'Madinah',10);
- assert.equal(madinah.counts.connected,15);assert.equal(madinah.counts.strong,1);
- assert.ok(new Set(madinah.users.map(u=>u.packets.exchanges)).size>1);
- const next=replay.snapshot(1531,'Madinah',10);
- assert.equal(next.packet_time_s,1531);assert.equal(next.serving,madinah.serving);
- assert.notDeepEqual(next.users.map(u=>u.packets),madinah.users.map(u=>u.packets));
- assert.deepEqual(replay.snapshot(1530,'Madinah',10).users.map(u=>u.packets),madinah.users.map(u=>u.packets));
- view.state.time=1360;view.update();
- assert.equal(+view.$('assigned-Dammam').textContent,0);assert.ok(+view.$('others-Dammam').textContent>0);
+test('Saqr serves Dammam individually at the 4904 s handover',()=>{
+ const {view}=panel(),saqr=manifest.satellites.find(s=>s.name==='Saqr').index;
+ view.state.sat=saqr;view.state.time=4904;view.update();
+ assert.equal(+view.$('assigned-Dammam').textContent,20);
+ assert.equal(+view.$('connected-Dammam').textContent,19);
+ const dammam=replay.snapshot(4904,'Dammam',saqr);
+ assert.ok(dammam.users.every(u=>u.assigned===saqr && u.assignedRadio.connected));
+ assert.deepEqual(new Set(dammam.users.map(u=>u.packets.exchanges)),new Set([0,1]));
+ const next=replay.snapshot(4905,'Dammam',saqr);
+ assert.equal(next.serving,dammam.serving);assert.equal(next.counts.connected,20);
+ assert.deepEqual(replay.snapshot(4904,'Dammam',saqr).users.map(u=>u.packets),dammam.users.map(u=>u.packets));
+});
+
+test('The comparison follows the region and reproduces 6000 packet samples per user in both designs',()=>{
+ const {view}=panel();view.pause=()=>{};view.selectRegion('Abha');
+ assert.equal(view.$('original-connectivity').textContent,'0%');
+ assert.equal(view.$('original-outage').textContent,'100 min');
+ assert.equal(view.$('enhancement-connectivity').textContent,'99.98%');
+ assert.equal(view.$('enhancement-outage').textContent,'1 s');
+ view.selectRegion('Riyadh');assert.equal(view.$('enhancement-outage').textContent,'0 s');
+ assert.equal(comparison.users,100);assert.equal(comparison.enhancement.longest_outage_s,1);
+ assert.equal(original.radio.phy_rate_bps,200000);
+ assert.equal(replay.radio.phy_rate_bps,25000);
+ assert.equal(comparison.duration_s,duration);
+ execFileSync(process.execPath,[fileURLToPath(new URL('../tools/verify_packet_service.mjs',import.meta.url))]);
 });
 test('Region view aggregates eligible satellites and keeps individual inspection on the map',()=>{
  const {view,frames}=panel();

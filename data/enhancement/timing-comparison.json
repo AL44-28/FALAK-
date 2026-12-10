@@ -1,1 +1,87 @@
-{"design":"falak-800-time-varying-rf","baseline_commit":"c17cbf6ec18e18bbe6c39485b0ffaa13441459af","regions":{"Riyadh":{"outage_pct":[84.786651,80.606404,84.996219,80.734799],"longest_rf_outage_s":[50062,49634,50808,50238],"on_time_transfers":2,"day1_rf_rule_previous_phases_outage_pct":83.521373},"Jeddah":{"outage_pct":[86.807037,83.502222,87.070278,83.574074],"longest_rf_outage_s":[48026,47784,47200,47614],"on_time_transfers":3,"day1_rf_rule_previous_phases_outage_pct":85.526389},"Madinah":{"outage_pct":[84.478858,80.894599,84.454784,80.956481],"longest_rf_outage_s":[49834,50386,50578,49518],"on_time_transfers":1,"day1_rf_rule_previous_phases_outage_pct":83.308179},"Dammam":{"outage_pct":[81.876273,77.075231,81.990972,77.192361],"longest_rf_outage_s":[51890,51160,51058,51770],"on_time_transfers":3,"day1_rf_rule_previous_phases_outage_pct":80.374306},"Abha":{"outage_pct":[87.944676,85.213426,88.758796,85.948148],"longest_rf_outage_s":[44744,45278,45460,45276],"on_time_transfers":1,"day1_rf_rule_previous_phases_outage_pct":87.016204}}}
+{
+  "design": "falak-800-28deg-25k",
+  "epoch": "2000-01-01T00:45:45Z",
+  "duration_s": 6000,
+  "step_s": 1,
+  "packet_seed": 27,
+  "target_outage_s": 10,
+  "target_connectivity_pct": 90,
+  "users": 100,
+  "original": {
+    "least_connected_s": 0,
+    "longest_outage_s": 6000,
+    "users_passing": 0
+  },
+  "enhancement": {
+    "least_connected_s": 5999,
+    "longest_outage_s": 1,
+    "users_passing": 100
+  },
+  "regions": {
+    "Riyadh": {
+      "users": 30,
+      "original": {
+        "least_connected_s": 1605,
+        "longest_outage_s": 1412,
+        "users_passing": 0
+      },
+      "enhancement": {
+        "least_connected_s": 6000,
+        "longest_outage_s": 0,
+        "users_passing": 30
+      }
+    },
+    "Jeddah": {
+      "users": 25,
+      "original": {
+        "least_connected_s": 1242,
+        "longest_outage_s": 1580,
+        "users_passing": 0
+      },
+      "enhancement": {
+        "least_connected_s": 6000,
+        "longest_outage_s": 0,
+        "users_passing": 25
+      }
+    },
+    "Madinah": {
+      "users": 15,
+      "original": {
+        "least_connected_s": 242,
+        "longest_outage_s": 3003,
+        "users_passing": 0
+      },
+      "enhancement": {
+        "least_connected_s": 5999,
+        "longest_outage_s": 1,
+        "users_passing": 15
+      }
+    },
+    "Dammam": {
+      "users": 20,
+      "original": {
+        "least_connected_s": 812,
+        "longest_outage_s": 1485,
+        "users_passing": 0
+      },
+      "enhancement": {
+        "least_connected_s": 5999,
+        "longest_outage_s": 1,
+        "users_passing": 20
+      }
+    },
+    "Abha": {
+      "users": 10,
+      "original": {
+        "least_connected_s": 0,
+        "longest_outage_s": 6000,
+        "users_passing": 0
+      },
+      "enhancement": {
+        "least_connected_s": 5999,
+        "longest_outage_s": 1,
+        "users_passing": 10
+      }
+    }
+  }
+}
