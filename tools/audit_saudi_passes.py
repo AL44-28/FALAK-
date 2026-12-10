@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from regional_handover import handovers
+from regional_handover import effective_schedule, handovers
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/enhancement"
@@ -77,6 +77,14 @@ for s, sat in enumerate(fleet):
     rows.append(dict(name=sat["name"],overflights=windows(over),region_gaps={}))
 # Evaluate each user at every scheduled decision, including beam edge and elevation.
 regions = {}
+curves = {}
+# On-axis range at which the weaker direction reaches the model SNR threshold.
+bw=radio['phy_rate_bps']/2
+noise=10*np.log10(1.380649e-23*bw)
+ul=radio['ue_power_dbm']-30+radio['ue_gain_dbi']+radio['sat_gt_dbk']-noise
+dl=radio['eirp_density_dbw_mhz']+10*np.log10(bw/1e6)+radio['ue_gain_dbi']-noise-10*np.log10(290)-radio['ue_nf_db']
+snr_range=min(299792.458/(4*np.pi*radio[key])*10**((base-3)/20) for key,base in [('ul_hz',ul),('dl_hz',dl)])
+
 # National grid visibility allows independent pointing. Scheduled footprints use only the
 # assigned city beams. Sample the same national land grid every minute for both checks.
 grid = np.load(DATA/"saudi-grid.npz")["points"]
@@ -107,15 +115,27 @@ for region in manifest["regions"]:
     peak_ul,peak_dl=float("-inf"),float("-inf")
     first_missing = None
     counts = np.zeros(padded.shape[:2],dtype=np.uint8)
+    rf_counts = np.zeros_like(counts)
     padded_bore = center-padded
     padded_bore /= norm(padded_bore)[:,:,None]
     for user in users:
         g = ground(user)
         up = g/np.array([a*a,a*a,b*b]); up /= norm(up)
         direction = padded-g
-        direction /= norm(direction)[:,:,None]
-        counts += ((direction@up >= sin_min) & (-(direction*padded_bore).sum(axis=2)>=cos_max))
-    manifest["service"][name] = handovers(counts,padded_times,step)
+        distance = norm(direction)
+        direction /= distance[:,:,None]
+        cos_off = -(direction*padded_bore).sum(axis=2)
+        valid = (direction@up>=sin_min) & (cos_off>=cos_max)
+        loss = 12*(np.rad2deg(np.arccos(np.clip(cos_off,-1,1)))/radio["beamwidth_deg"])**2
+        counts += valid
+        rf_counts += valid & (distance<=snr_range*10**(-loss/20))
+    passes = []
+    geometric = handovers(counts,padded_times,step)
+    rf = handovers(rf_counts,padded_times,step,passes)
+    manifest["service"][name] = effective_schedule(geometric,rf)
+    connected_now=np.zeros(len(times),dtype=np.int16)
+    user_rates=[]
+    longest_rf=0
     assigned = np.full(len(times),-1,int)
     for e in manifest["service"][name]:
         assigned[(times>=e["start"])&(times<e["end"])] = -1 if e["satellite"] is None else e["satellite"]
@@ -160,7 +180,14 @@ for region in manifest["regions"]:
         dl=radio['eirp_density_dbw_mhz']+10*np.log10(bw/1e6)-loss-fspl(radio['dl_hz'])+radio['ue_gain_dbi']-k-10*np.log10(290)-radio['ue_nf_db']-10*np.log10(bw)
         if any_sat.any():
             peak_ul=max(peak_ul,float(ul[any_sat].max()));peak_dl=max(peak_dl,float(dl[any_sat].max()))
-        design_success += int((any_sat & (ul>=3) & (dl>=3)).sum())
+        success=any_sat & (ul>=3) & (dl>=3)
+        design_success += int(success.sum())
+        connected_now+=success
+        user_rates.append(int(success.sum())*step)
+        longest_rf=max(longest_rf,max_gap(~success))
+    changes=np.r_[0,np.flatnonzero(np.diff(connected_now))+1]
+    curves[name]=dict(passes=passes,served=[[int(times[i]),int(connected_now[i])] for i in changes])
+
     reserved += region_use
     ti,si = np.nonzero(region_use)
     craft = grid_sat[ti,si]
@@ -179,7 +206,7 @@ for region in manifest["regions"]:
             frame=int(np.argmax(rescued[longest[0]//step:longest[1]//step,s]))+longest[0]//step
             rows[s]["region_gaps"][name]=dict(start=longest[0],end=longest[1],sample=int(times[frame]),users=int(rescued[frame,s]),user_seconds=int(rescued[:,s].sum())*step)
     plane_seconds = [int(np.any(counts[day][:,lo:hi]>0,axis=1).sum())*step for lo,hi in [(0,8),(8,15)]]
-    regions[name]=dict(plane_beam_access_seconds=plane_seconds,peak_assigned_ul_snr_db=round(peak_ul,3),peak_assigned_dl_snr_db=round(peak_dl,3),users=len(users),baseline_gap_user_seconds=history*step,recovered_user_seconds=recovered*step,uncovered_user_seconds=missed*step,first_uncovered=first_missing,longest_baseline_gap_s=max_base,longest_new_gap_s=max_new,rf_passing_user_seconds=design_success*step)
+    regions[name]=dict(min_rf_user_seconds=min(user_rates),longest_rf_outage_s=longest_rf,plane_beam_access_seconds=plane_seconds,peak_assigned_ul_snr_db=round(peak_ul,3),peak_assigned_dl_snr_db=round(peak_dl,3),users=len(users),baseline_gap_user_seconds=history*step,recovered_user_seconds=recovered*step,uncovered_user_seconds=missed*step,first_uncovered=first_missing,longest_baseline_gap_s=max_base,longest_new_gap_s=max_new,rf_passing_user_seconds=design_success*step)
 # Each extra pointing occupies one spare beam for one scheduler slot. City
 # assignments, including user-specific backups, already occupy their beams.
 city_points = int(illuminated.sum())
@@ -208,4 +235,5 @@ manifest["national_sweeps"] = sweeps
 grid_check=dict(points=len(grid),step_s=60,ever_visible_by_plane=seen.sum(axis=1).tolist(),ever_in_scheduled_city_beams=city_points,ever_in_all_scheduled_beams=int(illuminated.sum()))
 output=dict(grid=grid_check,design_id=manifest["id"],epoch=manifest["epoch"],step_s=step,original_count=baseline,regions=regions,satellites=rows)
 (DATA/"saudi-pass-audit.json").write_text(json.dumps(output,separators=(',',':'))+'\n')
+(DATA/"timing-passes.json").write_text(json.dumps(dict(design=manifest["id"],regions=curves),separators=(',',':'))+'\n')
 print([(r["name"],len(r["overflights"]),len(r["region_gaps"])) for r in rows]);print(regions)

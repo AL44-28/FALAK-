@@ -2,7 +2,7 @@ import {ecef} from './simulation.js?v=saudi-shell-2';
 import {comparisonPasses,renderPassComparison} from './saudi-pass-view.js?v=saudi-800-1';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js';
-import {BeamReplay, saudiClock} from './enhancement-replay.js?v=saudi-800-1';
+import {BeamReplay, saudiClock} from './enhancement-replay.js?v=time-passes-1';
 import {createScene} from './scene.js?v=saudi-800-1';
 import {createScope} from './scope.js';
 import {saveText} from './probability-plots.js';
@@ -36,6 +36,7 @@ export class EnhancementDashboard{
    <header class="mission-heading"><div><h1><span class="enhancement-star" aria-hidden="true">★</span> Enhancement FALAK<span class="heading-dot">.</span></h1>
      <dl class="fleet-totals" aria-label="Enhanced constellation"><div><dd>${this.manifest.satellites.length}</dd><dt>satellites</dt></div><div><dd>${this.manifest.beams_per_satellite}</dd><dt>beams / satellite</dt></div><div><dd>5</dd><dt>regions</dt></div><div><dd>100</dd><dt>users</dt></div></dl></div>
    </header>
+   <a class="mission-action" href="./timing.html?v=tv1" style="display:inline-block;margin:0 0 1rem">Time-varying coverage · 5 regions</a>
    <div class="eh-filterbar" aria-label="Enhancement selection">
     <label>Region<select data-eh="region" aria-label="Enhancement region"></select></label>
     <label>Elapsed interval<select data-eh="period" aria-label="Jump to three-hour interval">${Array.from({length:8},(_,i)=>`<option value="${i}">${String(i*3).padStart(2,'0')}:00–${String(i*3+3).padStart(2,'0')}:00</option>`).join('')}</select></label>
@@ -80,7 +81,7 @@ export class EnhancementDashboard{
   this.$('timeline').oninput=e=>{const time=+e.target.value;this.pause();this.state.time=time;this.update()};this.$('speed').onchange=e=>{this.state.speed=+e.target.value;this.last=performance.now()};
   this.$('schedule-download').onclick=()=>{
    const rows=Object.entries(this.manifest.service).flatMap(([region,entries])=>entries.map(e=>({
-    region,satellite:this.manifest.satellites[e.satellite]?.name??'Gap',added:this.manifest.satellites[e.satellite]?.added??false,
+    region,pass_basis:e.basis,satellite:this.manifest.satellites[e.satellite]?.name??'Gap',added:this.manifest.satellites[e.satellite]?.added??false,
     rise_ksa:saudiClock(this.manifest,e.rise),entry_ksa:saudiClock(this.manifest,e.start),end_ksa:saudiClock(this.manifest,e.end),
     start_s:e.start,end_s:e.end,previous_mu_plus_sigma_ksa:saudiClock(this.manifest,e.previous_trigger)
    })));
@@ -211,7 +212,7 @@ export class EnhancementDashboard{
   }
   const serving=snapshot.satellites[snapshot.serving];
   this.$('serving').textContent=serving?serving.name+(serving.added?' · added':''):'No regional beam';
-  this.$('takeover').textContent=serving?'Visible '+saudiClock(this.manifest,snapshot.entry.rise)+' · Took over '+saudiClock(this.manifest,snapshot.entry.start)+' KSA':'';
+  this.$('takeover').textContent=serving?(snapshot.entry.basis==='two_way'?'RF window opens ':'Beam visible ')+saudiClock(this.manifest,snapshot.entry.rise)+' · Took over '+saudiClock(this.manifest,snapshot.entry.start)+' KSA':'';
   this.renderCandidates(u,snapshot);
   this.$('satellite').style.color=s.orbit_color||s.color||BLUE;
   for(const button of this.$('legend').querySelectorAll('button'))button.setAttribute('aria-pressed',String(+button.dataset.satellite===this.state.sat));

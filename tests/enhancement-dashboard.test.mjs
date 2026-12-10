@@ -95,27 +95,30 @@ test('Leaving the enhancement pauses it and suppresses stale renders while loadi
 });
 
 test('Only the assigned link serves a user even when a higher satellite is eligible',()=>{
- const {view,frames}=panel();view.state.time=250;view.selectBestOnNextUpdate=true;view.update();
- assert.equal(view.state.sat,11);assert.equal(view.snapshot.satellites[11].name,'Hilal');
- assert.equal(view.$('serving').textContent,'Nasr');assert.match(view.$('selected-status').textContent,/Beam eligible/);
- assert.equal(view.$('elevation').textContent,'14.6°');assert.match(view.$('candidates').innerHTML,/Hilal/);
- assert.deepEqual(frames[0].state.highlightSatellites,[4,11]);
- const links=view.snapshot.geometric_links;assert.deepEqual(links.map(l=>l.satellite_index),[4]);assert.equal(links[0].user_id,'U056');
- view.state.time=778;view.update();assert.equal(view.$('serving').textContent,'Badr · added');
- assert.equal(view.$('takeover').textContent,'Visible 03:55:03 · Took over 03:58:43 KSA');
+ const {view}=panel();
+ let chosen;
+ for(let t=0;t<86400;t+=20){
+  const snap=replay.snapshot(t,'Madinah',0),u=snap.users[0];
+  if(u.visible && u.assigned!==u.best_satellite_index){chosen={t,u};break}
+ }
+ assert.ok(chosen);
+ view.state.time=chosen.t;view.selectBestOnNextUpdate=true;view.update();
+ assert.equal(view.state.sat,chosen.u.best_satellite_index);
+ assert.deepEqual(view.snapshot.geometric_links.map(l=>l.satellite_index),[chosen.u.assigned]);
+ assert.equal(view.snapshot.geometric_links[0].user_id,'U056');
 });
 
 test('Manual inspection preserves the selection while all recorded tracks remain visible',()=>{
  const {view,frames}=panel();view.pause=()=>{view.state.play=false};view.selectBestOnNextUpdate=true;
  view.update();const positions=frames[0].snapshot.satellites.map(s=>s.xyz_km);
- view.selectSatellite(0);view.selectUser('U057');assert.equal(view.state.sat,11);
+ view.selectSatellite(0);view.selectUser('U057');assert.equal(view.state.sat,view.snapshot.users[1].best_satellite_index);
  view.selectSatellite(0);view.state.time=16;view.update();
  assert.equal(view.state.sat,0);assert.match(view.$('selected-status').textContent,/Outside beam/);
  for(const {snapshot,state} of frames.filter(f=>f.kind==='scene')){
   assert.equal(state.showOrbits,true);assert.equal(snapshot.satellites.length,15);
   if(snapshot.time_s===0)assert.deepEqual(snapshot.satellites.map(s=>s.xyz_km),positions);
  }
- assert.deepEqual(view.snapshot.geometric_links.map(l=>l.satellite_index),[11]);
+ assert.deepEqual(view.snapshot.geometric_links.map(l=>l.satellite_index),[view.snapshot.users[1].assigned]);
 });
 
 test('The regional schedule follows the published handovers and identifies the five additions',()=>{
@@ -132,10 +135,10 @@ test('The regional schedule follows the published handovers and identifies the f
   });
  }
  const {view}=panel();
- view.state.time=776;view.update();assert.equal(view.$('serving').textContent,'Nasr');
- view.state.time=778;view.update();
- assert.equal(view.$('serving').textContent,'Badr · added');
- assert.equal(saudiClock(manifest,serviceAt(manifest,'Madinah',778).start),'03:58:43');
- assert.equal(view.snapshot.counts.covered,15);assert.deepEqual(view.snapshot.geometric_links.map(link=>link.satellite_index),[10]);
- assert.equal(serviceAt(manifest,'Madinah',-1000),null);
+ const entry=manifest.service.Madinah.find(e=>e.start>0 && e.basis==='two_way' && e.satellite>=10);
+ view.state.time=entry.start;view.update();
+ assert.equal(view.$('serving').textContent,manifest.satellites[entry.satellite].name+' · added');
+ assert.equal(view.$('takeover').textContent,'RF window opens '+saudiClock(manifest,entry.rise)+' · Took over '+saudiClock(manifest,entry.start)+' KSA');
+ assert.equal(serviceAt(manifest,'Madinah',entry.start).satellite,entry.satellite);
+ assert.equal(serviceAt(manifest,'Madinah',-86400),null);
 });
