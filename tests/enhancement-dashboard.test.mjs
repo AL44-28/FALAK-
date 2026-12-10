@@ -56,7 +56,7 @@ test('Playback preserves the pause control and updates the elapsed clock',()=>{
 test('All 15 propagated spacecraft, velocities, and the scene clock agree late in the day',()=>{
  const {view,frames}=panel();Object.assign(view.state,{time:75930,sat:14});view.update();
  assert.equal(view.$('time').textContent,'21:05:30');assert.equal(view.$('period').value,'7');
- assert.equal(frames.length,2);assert.equal(view.$('covered-now').textContent,15);
+ assert.equal(frames.length,2);assert.equal(view.$('uncovered-now').textContent,15);
  for(const {snapshot} of frames){
   assert.equal(snapshot.time_s,75930);assert.equal(snapshot.satellites.length,15);
   for(const [i,satellite] of snapshot.satellites.entries()){
@@ -95,27 +95,27 @@ test('Leaving the enhancement pauses it and suppresses stale renders while loadi
 });
 
 test('Only the assigned link serves a user even when a higher satellite is eligible',()=>{
- const {view,frames}=panel();view.selectBestOnNextUpdate=true;view.update();
- assert.equal(view.state.sat,5);assert.equal(view.snapshot.satellites[view.state.sat].name,'Barq');
+ const {view,frames}=panel();view.state.time=250;view.selectBestOnNextUpdate=true;view.update();
+ assert.equal(view.state.sat,11);assert.equal(view.snapshot.satellites[11].name,'Hilal');
  assert.equal(view.$('serving').textContent,'Nasr');assert.match(view.$('selected-status').textContent,/Beam eligible/);
- assert.equal(view.$('elevation').textContent,'28.2°');assert.match(view.$('candidates').innerHTML,/Barq/);
- assert.deepEqual(frames[0].state.highlightSatellites,[4,5]);
+ assert.equal(view.$('elevation').textContent,'14.6°');assert.match(view.$('candidates').innerHTML,/Hilal/);
+ assert.deepEqual(frames[0].state.highlightSatellites,[4,11]);
  const links=view.snapshot.geometric_links;assert.deepEqual(links.map(l=>l.satellite_index),[4]);assert.equal(links[0].user_id,'U056');
- view.state.time=988;view.update();assert.equal(view.$('serving').textContent,'Jawza');
- assert.equal(view.$('takeover').textContent,'Visible 04:00:45 · Took over 04:02:13 KSA');
+ view.state.time=778;view.update();assert.equal(view.$('serving').textContent,'Badr · added');
+ assert.equal(view.$('takeover').textContent,'Visible 03:55:03 · Took over 03:58:43 KSA');
 });
 
 test('Manual inspection preserves the selection while all recorded tracks remain visible',()=>{
  const {view,frames}=panel();view.pause=()=>{view.state.play=false};view.selectBestOnNextUpdate=true;
  view.update();const positions=frames[0].snapshot.satellites.map(s=>s.xyz_km);
- view.selectSatellite(0);view.selectUser('U057');assert.equal(view.state.sat,5);
+ view.selectSatellite(0);view.selectUser('U057');assert.equal(view.state.sat,11);
  view.selectSatellite(0);view.state.time=16;view.update();
  assert.equal(view.state.sat,0);assert.match(view.$('selected-status').textContent,/Outside beam/);
  for(const {snapshot,state} of frames.filter(f=>f.kind==='scene')){
   assert.equal(state.showOrbits,true);assert.equal(snapshot.satellites.length,15);
   if(snapshot.time_s===0)assert.deepEqual(snapshot.satellites.map(s=>s.xyz_km),positions);
  }
- assert.deepEqual(view.snapshot.geometric_links.map(l=>l.satellite_index),[4]);
+ assert.deepEqual(view.snapshot.geometric_links.map(l=>l.satellite_index),[11]);
 });
 
 test('The regional schedule follows the published handovers and identifies the five additions',()=>{
@@ -132,10 +132,10 @@ test('The regional schedule follows the published handovers and identifies the f
   });
  }
  const {view}=panel();
- view.state.time=38408;view.update();assert.equal(view.$('serving').textContent,'Hilal · added');
- view.state.time=38410;view.update();
+ view.state.time=776;view.update();assert.equal(view.$('serving').textContent,'Nasr');
+ view.state.time=778;view.update();
  assert.equal(view.$('serving').textContent,'Badr · added');
- assert.equal(saudiClock(manifest,serviceAt(manifest,'Madinah',38410).start),'14:25:55');
- assert.equal(view.snapshot.counts.covered,15);assert.deepEqual(view.snapshot.geometric_links.map(link=>link.satellite_index),[11]);
+ assert.equal(saudiClock(manifest,serviceAt(manifest,'Madinah',778).start),'03:58:43');
+ assert.equal(view.snapshot.counts.covered,15);assert.deepEqual(view.snapshot.geometric_links.map(link=>link.satellite_index),[10]);
  assert.equal(serviceAt(manifest,'Madinah',-1000),null);
 });

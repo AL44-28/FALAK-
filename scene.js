@@ -2,7 +2,7 @@ import * as THREE from './vendor/three/build/three.module.js';
 import {OrbitControls} from './vendor/three/examples/jsm/controls/OrbitControls.js';
 import {loadCraft,makeRenderer,orbitColor,orbitRepresentatives,addCraftAccent} from './craft-renderer.js';
 import {RoomEnvironment} from './vendor/three/examples/jsm/environments/RoomEnvironment.js';
-import {SoftwareScene} from './software-scene.js?v=saudi-shell-2';
+import {SoftwareScene} from './software-scene.js?v=saudi-800-1';
 import {cameraClipping,OrbitPlayback} from './orbit-playback.js?v=saudi-shell-2';
 import {modelAxes} from './scope.js';
 
@@ -75,7 +75,8 @@ export class GlobeScene{
   // It remains visible during an RF outage when line of sight still exists.
   const accessLinks=snap.geometric_links||[];
   this.renderer.domElement.dataset.geometricLinks=accessLinks.map(l=>l.satellite_index).join(',');
-  for(const access of accessLinks){
+  this.renderer.domElement.dataset.nationalBeams=String(snap.national_links?.length??0);
+  for(const access of accessLinks.concat(snap.national_links??[])){
     const i=access.satellite_index,target=access.target_xyz_km;
     if(!frame.positions[i]||!Array.isArray(target)||target.length!==3||!target.every(Number.isFinite))continue;
     const ray=new THREE.Line(new THREE.BufferGeometry().setFromPoints([toWorld(frame.positions[i]),toWorld(target)]),new THREE.LineDashedMaterial({color:access.color||orbitColor(this.meta,i),transparent:true,opacity:.92,dashSize:.012,gapSize:.006,depthWrite:false}));
@@ -110,7 +111,7 @@ export class GlobeScene{
    const aspect=(this.el.clientWidth||1)/(this.el.clientHeight||1);
    const angle=Math.atan(Math.tan(this.camera.fov*RAD/2)*Math.min(1,aspect));
    const radius=1+this.meta.satellites[0].altitude_km/EARTH_A;
-   this.camera.position.copy(surface(17,16).normalize().multiplyScalar(1.08*radius/Math.sin(angle)));
+   this.camera.position.copy(surface(44,24).normalize().multiplyScalar(1.08*radius/Math.sin(angle)));
   }else this.camera.position.copy(surface(44,24).normalize().multiplyScalar(3.12));
   this.camera.lookAt(0,0,0);this.controls.update();this.render();
  }

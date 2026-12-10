@@ -9,7 +9,7 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 const norm=a=>{const n=Math.hypot(...a);return a.map(x=>x/n)};
 const pos=(lon,lat,r=R)=>{const a=lat*rad,o=lon*rad,n=R/Math.sqrt(1-E2*Math.sin(a)**2),h=r-R;return[(n+h)*Math.cos(a)*Math.cos(o),(n+h)*Math.cos(a)*Math.sin(o),(n*B2+h)*Math.sin(a)]};
 export class SoftwareScene{
- constructor(id,meta,handlers,small=false,simulation=null){this.sim=simulation;this.el=document.getElementById(id);this.el.innerHTML='';this.canvas=document.createElement('canvas');this.el.append(this.canvas);this.canvas.style.cssText='width:100%;height:100%;touch-action:none;cursor:grab';this.ctx=this.canvas.getContext('2d');this.meta=meta;this.handlers=handlers;this.small=small;this.lon=this.sim?.sharedPlanes?17:44;this.lat=this.sim?.sharedPlanes?16:24;this.zoom=small?.78:1;this.pan=[0,0];this.hits=[];this.mode='earth';this.cache=document.createElement('canvas');this.skyCache=document.createElement('canvas');this.dirty=true;
+ constructor(id,meta,handlers,small=false,simulation=null){this.sim=simulation;this.el=document.getElementById(id);this.el.innerHTML='';this.canvas=document.createElement('canvas');this.el.append(this.canvas);this.canvas.style.cssText='width:100%;height:100%;touch-action:none;cursor:grab';this.ctx=this.canvas.getContext('2d');this.meta=meta;this.handlers=handlers;this.small=small;this.lon=44;this.lat=24;this.zoom=small?.78:1;this.pan=[0,0];this.hits=[];this.mode='earth';this.cache=document.createElement('canvas');this.skyCache=document.createElement('canvas');this.dirty=true;
  let down;this.canvas.onpointerdown=e=>{down={x:e.offsetX,y:e.offsetY,lon:this.lon,lat:this.lat,pan:[...this.pan],shift:e.shiftKey};this.canvas.setPointerCapture(e.pointerId)};
  this.canvas.onpointermove=e=>{if(!down){const hit=[...this.hits].reverse().find(h=>Math.hypot(h.x-e.offsetX,h.y-e.offsetY)<h.r),key=hit?hit.kind+':'+hit.id:null;if(key!==this.hover){this.hover=key;this.canvas.style.cursor=hit?'pointer':'grab';this.draw()}return;}const dx=e.offsetX-down.x,dy=e.offsetY-down.y;if(down.shift)this.pan=[down.pan[0]+dx,down.pan[1]+dy];else {this.lon=down.lon-dx/this.zoom*.12;this.lat=Math.max(-85,Math.min(85,down.lat+dy/this.zoom*.12));}this.dirty=true;this.draw()};
  this.canvas.onpointerup=e=>{if(down&&Math.hypot(e.offsetX-down.x,e.offsetY-down.y)<5){const hit=[...this.hits].reverse().find(h=>Math.hypot(h.x-e.offsetX,h.y-e.offsetY)<h.r);if(hit)this.handlers[hit.kind]?.(hit.id);else if(this.small)this.handlers.all?.()}down=null};
@@ -21,7 +21,7 @@ export class SoftwareScene{
  recordedFrame(time){if(!this.sim)throw Error('Recorded orbital simulation is required');this.recordedReplay??=new OrbitPlayback(this.sim);return this.recordedReplay.at(time)}
  update(snap,network,state){this.snap=snap;this.displayFrame=this.recordedFrame(snap.render_frame?.time_s??snap.time_s);this.network=network;this.state={...state};this.canvas.dataset.time=String(snap.time_s);this.canvas.dataset.renderer='cpu';this.canvas.dataset.orbitSource='recorded-ecef';this.canvas.dataset.orbitMode=this.displayFrame.mode;this.canvas.dataset.orbitFrame='earth-fixed-ecef';this.canvas.dataset.orbitPathGeneration='1';this.canvas.dataset.geometricLinks=(snap.geometric_links||[]).map(l=>l.satellite_index).join(',');this.draw()}
  animate(frame){this.displayFrame=this.recordedFrame(frame.time_s);this.canvas.dataset.renderTime=String(frame.time_s);this.draw()}
- home(){this.mode='earth';this.lon=this.sim?.sharedPlanes?17:44;this.lat=this.sim?.sharedPlanes?16:24;this.zoom=this.small?.78:1;this.pan=[0,0];this.dirty=true;this.draw()}
+ home(){this.mode='earth';this.lon=44;this.lat=24;this.zoom=this.small?.78:1;this.pan=[0,0];this.dirty=true;this.draw()}
  region(index=this.state?.region??0){const r=this.meta.regions[index];this.mode='earth';this.lon=r.lon;this.lat=r.lat;this.zoom=1.35;this.pan=[0,0];this.dirty=true;this.draw()}
  satellite(index=this.state?.sat??0){this.mode='satellite-focus';this.focusIndex=index;this.zoom=1;this.pan=[0,0];this.draw()}
  dispose(){this.resizer.disconnect();this.el.replaceChildren()}
@@ -65,7 +65,8 @@ export class SoftwareScene{
  ship(x,y,scale,angle=0){if(!this.sprite)return;const c=this.ctx,side=scale*10.6;c.save();c.translate(x,y);c.rotate(angle);c.drawImage(this.sprite,-side/2,-side/2,side,side);c.restore()}
  drawGeometricLinks(){
   if(this.small)return;const c=this.ctx;
-  for(const access of this.snap.geometric_links||[]){
+  this.canvas.dataset.nationalBeams=String(this.snap.national_links?.length??0);
+  for(const access of (this.snap.geometric_links??[]).concat(this.snap.national_links??[])){
    const from=this.displayFrame.positions[access.satellite_index],to=access.target_xyz_km;
    if(!from||!Array.isArray(to)||to.length!==3||!to.every(Number.isFinite))continue;
    // Sample this straight segment only to clip it against the visible Earth.

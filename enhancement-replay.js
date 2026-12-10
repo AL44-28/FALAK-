@@ -6,7 +6,10 @@ import {enhancementMetadata, normalCDF, normalPDF} from './enhancement-model.js?
 const DAY = 86400;
 const vector = ({x,y,z}) => [x,y,z];
 async function readJSON(path) {
-  const response = await fetch(new URL(path, import.meta.url));
+  const url=new URL(path,import.meta.url);
+  const version=new URL(import.meta.url).searchParams.get('v');
+  if(version)url.searchParams.set('v',version);
+  const response = await fetch(url);
   if (!response.ok) throw Error('Could not load the constellation replay.');
   return response.json();
 }
@@ -23,11 +26,13 @@ export function saudiClock(manifest, seconds) {
 
 export class BeamReplay {
   static async load() {
-    const [manifest,catalog,meta,audit] = await Promise.all([
+    const [manifest,catalog,meta,audit,boundary] = await Promise.all([
       readJSON('./data/enhancement/beam-schedule.json'), readJSON('./data/falak-15-satellites.omm.json'),
-      readJSON('./data/meta.json'),readJSON('./data/enhancement/saudi-pass-audit.json')
+      readJSON('./data/meta.json'),readJSON('./data/enhancement/saudi-pass-audit.json'),readJSON('./assets/saudi.geojson')
     ]);
-    return new BeamReplay(manifest,catalog,meta.radio,audit);
+    const replay=new BeamReplay(manifest,catalog,meta.radio,audit);
+    if(manifest.id!==audit.design_id)throw Error("Orbit and coverage records do not match.");
+    replay.boundary=boundary;return replay;
   }
   constructor(manifest,catalog,radio=null,audit=null) {
     this.radio=radio;this.audit=audit;
@@ -35,9 +40,6 @@ export class BeamReplay {
     this.satellites=enhancementMetadata(manifest).satellites;
     this.start=Date.parse(manifest.epoch);
     this.offset=(this.start-Date.parse(catalog[0].EPOCH+'Z'))/1000;
-    const original=sgp4(json2satrec(catalog[0]),this.offset/60).position;
-    const [x,y]=manifest.alignment_anchor_km;
-    this.rotation=Math.atan2(original.y,original.x)-Math.atan2(y,x)-gstime(new Date(this.start));
     this.records=manifest.satellites.map((sat,i)=>{
       if (catalog[i].OBJECT_NAME!=='SYNTHETIC '+sat.name) throw Error('Satellite catalog order mismatch');
       const radius=manifest.earth_radius_km+sat.altitude_km;
@@ -54,7 +56,7 @@ export class BeamReplay {
     this.distributions=new Map();
   }
   statesAt(time) {
-    const g=gstime(new Date(this.start+time*1000))+this.rotation;
+    const g=gstime(new Date(this.start+time*1000));
     const minutes=(this.offset+time)/60;
     return this.records.map(record=>{
       const pv=sgp4(record,minutes);

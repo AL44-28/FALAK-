@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
+from regional_handover import handovers
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/enhancement"
@@ -20,13 +21,16 @@ import {BeamReplay} from './enhancement-replay.js';
 const read=p=>JSON.parse(fs.readFileSync(p));
 const m=read('data/enhancement/beam-schedule.json');
 const replay=new BeamReplay(m,read('data/falak-15-satellites.omm.json'));
-const xyz=new Float64Array(86400/m.decision_step_s*m.satellites.length*3);
+const xyz=new Float64Array((86400+3600)/m.decision_step_s*m.satellites.length*3);
 let i=0;
-for(let s=0;s<86400;s+=m.decision_step_s)
+for(let s=-1800;s<88200;s+=m.decision_step_s)
   for(const state of replay.statesAt(s)){xyz.set(state.position,i);i+=3;}
 process.stdout.write(Buffer.from(xyz.buffer));
 """
-xyz = np.frombuffer(subprocess.check_output(["node", "--input-type=module", "-e", js], cwd=ROOT), dtype=np.float64).reshape(len(times), len(fleet), 3)
+padded_times = np.arange(-1800, 88200, step)
+padded = np.frombuffer(subprocess.check_output(["node", "--input-type=module", "-e", js], cwd=ROOT), dtype=np.float64).reshape(len(padded_times), len(fleet), 3)
+day = (padded_times >= 0) & (padded_times < 86400)
+xyz = padded[day]
 a, b = 6378.137, 6356.752314245
 ecc2 = 1 - (b/a)**2
 
@@ -73,6 +77,25 @@ for s, sat in enumerate(fleet):
     rows.append(dict(name=sat["name"],overflights=windows(over),region_gaps={}))
 # Evaluate each user at every scheduled decision, including beam edge and elevation.
 regions = {}
+# National grid visibility allows independent pointing. Scheduled footprints use only the
+# assigned city beams. Sample the same national land grid every minute for both checks.
+grid = np.load(DATA/"saudi-grid.npz")["points"]
+grid_ground = np.array([ground(dict(lon=x,lat=y)) for x,y in grid])
+grid_up = grid_ground / np.array([a*a,a*a,b*b])
+grid_up /= norm(grid_up)[:,None]
+stride = 60//step
+grid_sat = xyz[::stride]
+seen = np.zeros((2,len(grid)),bool)
+illuminated = np.zeros(len(grid),bool)
+reserved = np.zeros(grid_sat.shape[:2],dtype=np.uint8)
+sin_min = np.sin(np.deg2rad(manifest["elevation_threshold_deg"]))
+cos_max = np.cos(np.deg2rad(manifest["beamwidth_deg"]/2))
+for s,sat in enumerate(fleet):
+    for start in range(0,len(grid),128):
+        sl = slice(start,start+128)
+        delta = grid_sat[:,s,None,:]-grid_ground[sl]
+        seen[sat["plane"],sl] |= ((delta*grid_up[sl]).sum(axis=-1) >= sin_min*norm(delta)).any(axis=0)
+
 for region in manifest["regions"]:
     name = region["name"]
     users = [u for u in manifest["users"] if u["region"]==name]
@@ -83,9 +106,23 @@ for region in manifest["regions"]:
     history, recovered, missed, max_base, max_new, design_success = 0,0,0,0,0,0
     peak_ul,peak_dl=float("-inf"),float("-inf")
     first_missing = None
+    counts = np.zeros(padded.shape[:2],dtype=np.uint8)
+    padded_bore = center-padded
+    padded_bore /= norm(padded_bore)[:,:,None]
+    for user in users:
+        g = ground(user)
+        up = g/np.array([a*a,a*a,b*b]); up /= norm(up)
+        direction = padded-g
+        direction /= norm(direction)[:,:,None]
+        counts += ((direction@up >= sin_min) & (-(direction*padded_bore).sum(axis=2)>=cos_max))
+    manifest["service"][name] = handovers(counts,padded_times,step)
     assigned = np.full(len(times),-1,int)
     for e in manifest["service"][name]:
         assigned[(times>=e["start"])&(times<e["end"])] = -1 if e["satellite"] is None else e["satellite"]
+    region_use = np.zeros(grid_sat.shape[:2],bool)
+    choices = assigned[::stride]
+    active = np.flatnonzero(choices>=0)
+    region_use[active,choices[active]] = True
     for user in users:
         g = ground(user)
         up = g/np.array([a*a,a*a,b*b]); up /= norm(up)
@@ -100,6 +137,8 @@ for region in manifest["regions"]:
         planned = (assigned>=0)&valid[np.arange(len(times)),np.maximum(0,assigned)]
         best = np.argmax(np.where(valid,sine,-2),axis=1)
         serving = np.where(planned,assigned,best)
+        active = np.flatnonzero(any_sat[::stride])
+        region_use[active,serving[::stride][active]] = True
         gaps = ~ten
         history += int(gaps.sum())
         recovered += int((gaps&any_sat).sum())
@@ -122,13 +161,51 @@ for region in manifest["regions"]:
         if any_sat.any():
             peak_ul=max(peak_ul,float(ul[any_sat].max()));peak_dl=max(peak_dl,float(dl[any_sat].max()))
         design_success += int((any_sat & (ul>=3) & (dl>=3)).sum())
+    reserved += region_use
+    ti,si = np.nonzero(region_use)
+    craft = grid_sat[ti,si]
+    pointing = center-craft
+    pointing /= norm(pointing)[:,None]
+    for start in range(0,len(grid),128):
+        sl = slice(start,start+128)
+        direction = craft[:,None,:]-grid_ground[sl]
+        direction /= norm(direction)[:,:,None]
+        illuminated[sl] |= (((direction*grid_up[sl]).sum(axis=-1)>=sin_min) &
+                             (-(direction*pointing[:,None,:]).sum(axis=-1)>=cos_max)).any(axis=0)
     for s in range(len(fleet)):
         spans=windows(rescued[:,s]>0)
         if spans:
             longest=max(spans,key=lambda w:w[1]-w[0])
             frame=int(np.argmax(rescued[longest[0]//step:longest[1]//step,s]))+longest[0]//step
             rows[s]["region_gaps"][name]=dict(start=longest[0],end=longest[1],sample=int(times[frame]),users=int(rescued[frame,s]),user_seconds=int(rescued[:,s].sum())*step)
-    regions[name]=dict(peak_assigned_ul_snr_db=round(peak_ul,3),peak_assigned_dl_snr_db=round(peak_dl,3),users=len(users),baseline_gap_user_seconds=history*step,recovered_user_seconds=recovered*step,uncovered_user_seconds=missed*step,first_uncovered=first_missing,longest_baseline_gap_s=max_base,longest_new_gap_s=max_new,rf_passing_user_seconds=design_success*step)
-output=dict(epoch=manifest["epoch"],step_s=step,original_count=baseline,regions=regions,satellites=rows)
+    plane_seconds = [int(np.any(counts[day][:,lo:hi]>0,axis=1).sum())*step for lo,hi in [(0,8),(8,15)]]
+    regions[name]=dict(plane_beam_access_seconds=plane_seconds,peak_assigned_ul_snr_db=round(peak_ul,3),peak_assigned_dl_snr_db=round(peak_dl,3),users=len(users),baseline_gap_user_seconds=history*step,recovered_user_seconds=recovered*step,uncovered_user_seconds=missed*step,first_uncovered=first_missing,longest_baseline_gap_s=max_base,longest_new_gap_s=max_new,rf_passing_user_seconds=design_success*step)
+# Each extra pointing occupies one spare beam for one scheduler slot. City
+# assignments, including user-specific backups, already occupy their beams.
+city_points = int(illuminated.sum())
+sweeps = []
+for k,positions in enumerate(grid_sat):
+    if illuminated.all():
+        break
+    for si,pos in enumerate(positions):
+        if reserved[k,si] >= manifest["beams_per_satellite"] or illuminated.all():
+            continue
+        missing = np.flatnonzero(~illuminated)
+        direction = pos-grid_ground[missing]
+        direction /= norm(direction)[:,None]
+        elevation = (direction*grid_up[missing]).sum(axis=1)
+        best = np.argmax(elevation)
+        if elevation[best] < np.sin(np.deg2rad(30)):
+            continue
+        covered = (elevation>=sin_min) & (direction@direction[best]>=cos_max)
+        illuminated[missing[covered]] = True
+        lon,lat = grid[missing[best]]
+        sweeps.append(dict(start=int(k*60),end=int(k*60+step),satellite=si,
+                           lon=float(lon),lat=float(lat),city_beams=int(reserved[k,si]),
+                           new_grid_points=int(covered.sum())))
+manifest["national_sweeps"] = sweeps
+(DATA/"beam-schedule.json").write_text(json.dumps(manifest,separators=(',',':'),ensure_ascii=False)+'\n')
+grid_check=dict(points=len(grid),step_s=60,ever_visible_by_plane=seen.sum(axis=1).tolist(),ever_in_scheduled_city_beams=city_points,ever_in_all_scheduled_beams=int(illuminated.sum()))
+output=dict(grid=grid_check,design_id=manifest["id"],epoch=manifest["epoch"],step_s=step,original_count=baseline,regions=regions,satellites=rows)
 (DATA/"saudi-pass-audit.json").write_text(json.dumps(output,separators=(',',':'))+'\n')
 print([(r["name"],len(r["overflights"]),len(r["region_gaps"])) for r in rows]);print(regions)

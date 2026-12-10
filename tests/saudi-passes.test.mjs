@@ -5,7 +5,7 @@ import {BeamReplay,serviceAt,saudiClock} from '../enhancement-replay.js';
 import {makeSceneSimulation} from '../enhancement-model.js';
 import {OrbitPlayback} from '../orbit-playback.js';
 import {recordedGroundTrails,regionTrackingLink} from '../pass-tracking.js';
-import {ecef} from '../simulation.js';
+import {ecef,geometry} from '../simulation.js';
 
 const read=path=>JSON.parse(fs.readFileSync(new URL('../'+path,import.meta.url)));
 const schedule=read('data/enhancement/beam-schedule.json');
@@ -41,8 +41,8 @@ test('All fifteen satellites pass directly over Saudi land and serve a demonstra
  }
 });
 
-test('Named Riyadh handovers reproduce the five times annotated in the final plot',()=>{
- for(const [name,clock] of [['Sama','13:11:39'],['Saqr','13:30:33'],['Najm','13:49:35'],['Hilal','14:08:39'],['Badr','14:27:51']]){
+test('Five added spacecraft enter the recalculated Riyadh schedule at verified 800 km access times',()=>{
+ for(const [name,clock] of [['Hilal','03:47:07'],['Badr','04:00:25'],['Sama','04:42:39'],['Saqr','04:58:01'],['Najm','05:20:35']]){
   const entry=schedule.service.Riyadh.find(e=>saudiClock(schedule,e.start)===clock);
   assert.equal(schedule.satellites[entry.satellite].name,name);
   assert.equal(serviceAt(schedule,'Riyadh',entry.start).satellite,entry.satellite);
@@ -50,11 +50,11 @@ test('Named Riyadh handovers reproduce the five times annotated in the final plo
  }
 });
 
-test('Both orbital curves contain all 8 and 7 spacecraft at the displayed instant on the same 1950 km shell',async()=>{
+test('Both orbital curves contain all 8 and 7 spacecraft at the displayed instant on the same 800 km shell',async()=>{
  const sim=makeSceneSimulation(schedule,await replay.loadDay(),null);
  const playback=new OrbitPlayback(sim);
  assert.equal(schedule.beams_per_satellite,5);
- assert.ok(sim.meta.satellites.every(s=>s.altitude_km===1950));
+ assert.ok(sim.meta.satellites.every(s=>s.altitude_km===800));
  for(const time of [0,668,10799.5,10800,43200,sim.replayDuration]){
   const frame=playback.at(time);
   assert.equal(frame.mode,'instantaneous-orbital-planes');
@@ -66,10 +66,10 @@ test('Both orbital curves contain all 8 and 7 spacecraft at the displayed instan
     assert.equal(sim.meta.satellites[i].plane,plane.index);
     assert.ok(plane.points.includes(frame.positions[i]),sim.meta.satellites[i].name);
    }
-   for(const point of plane.points)assert.ok(Math.abs(Math.hypot(...point)-schedule.earth_radius_km-1950)<30);
+   for(const point of plane.points)assert.ok(Math.abs(Math.hypot(...point)-schedule.earth_radius_km-800)<30);
   }
  }
- assert.deepEqual(replay.overflightsAt(0),[]);
+ assert.deepEqual(replay.overflightsAt(50000),[]);
  const snap=replay.snapshot(668,'Madinah',4), passes=replay.overflightsAt(668);
  assert.deepEqual(passes.map(p=>p.index),[4]);
  const [trail]=replay.groundTrails(snap,passes);
@@ -86,7 +86,7 @@ test('A geometric tracking line requires both visibility from the region and bea
  assert.equal(ray.satellite_index,4);
  assert.deepEqual(ray.target_xyz_km,ecef(region.lat,region.lon));
  assert.ok(ray.elevation_deg>=limits.minElevation);
- assert.ok(ray.range_km>1900);
+ assert.ok(ray.range_km>780 && ray.range_km<1500);
  assert.deepEqual(regionTrackingLink(snap,region,center,{...limits,minElevation:90},[4]),[]);
  const wrongBoresight=center.map(v=>-v);
  assert.deepEqual(regionTrackingLink(snap,region,wrongBoresight,limits,[4]),[]);
@@ -105,15 +105,15 @@ test('The original country map and globe draw the same in-country samples, stopp
 });
 
 test('An assigned user becomes connected only when both radio directions meet the threshold',()=>{
- for(const [ulBoost,dlBoost] of [[0,0],[30,0],[0,30],[30,30]]){
+ for(const [ulBoost,dlBoost] of [[-30,-30],[0,-30],[-30,0],[0,0]]){
   const testRadio={...radio,sat_gt_dbk:radio.sat_gt_dbk+ulBoost,eirp_density_dbw_mhz:radio.eirp_density_dbw_mhz+dlBoost};
   const snap=new BeamReplay(schedule,catalog,testRadio,audit).snapshot(668,'Madinah',4);
-  const connected=ulBoost>0&&dlBoost>0;
+  const connected=ulBoost===0&&dlBoost===0;
   assert.equal(snap.counts.connected,connected?snap.users.length:0);
   assert.equal(snap.counts.beamOnly,snap.users.length-snap.counts.connected);
   for(const u of snap.users){
-   assert.equal(u.assignedRadio.ul.pass,ulBoost>0);
-   assert.equal(u.assignedRadio.dl.pass,dlBoost>0);
+   assert.equal(u.assignedRadio.ul.pass,ulBoost===0);
+   assert.equal(u.assignedRadio.dl.pass,dlBoost===0);
    assert.equal(u.status,connected?'Good':'Weak');
   }
  }
@@ -122,13 +122,37 @@ test('An assigned user becomes connected only when both radio directions meet th
 test('Visibility and the modelled two-way link remain separate at every demonstrated gap',()=>{
  for(const name of Object.keys(audit.regions)){
   const region=audit.regions[name];
-  assert.equal(region.recovered_user_seconds,region.baseline_gap_user_seconds);
-  assert.equal(region.longest_new_gap_s,0);assert.equal(region.rf_passing_user_seconds,0);
+  assert.equal(region.recovered_user_seconds+region.uncovered_user_seconds,region.baseline_gap_user_seconds);
+  assert.ok(region.longest_new_gap_s>0 && region.longest_new_gap_s<=region.longest_baseline_gap_s);
+  assert.ok(region.rf_passing_user_seconds>0 && region.rf_passing_user_seconds<86400*region.users-region.uncovered_user_seconds);
+  assert.ok(region.plane_beam_access_seconds.every(t=>t>0 && t<86400));
  }
- const s=replay.snapshot(38410,'Madinah',10);
- const u=s.users.find(v=>v.id==='U056');
- assert.equal(u.assigned,11);assert.equal(s.serving,10);
+ const s=replay.snapshot(248,'Madinah',10),u=s.users.find(v=>v.id==='U056');
+ assert.equal(u.assigned,11);assert.equal(s.serving,4);
  assert.ok(u.visible);assert.ok(!u.assignedRadio.connected);
- assert.equal(u.assignedRadio.ul.goodput,0);assert.equal(u.assignedRadio.dl.goodput,0);
+ assert.equal(u.assignedRadio.dl.goodput,0);
  assert.equal(radio.ul_hz,1.995e9);assert.equal(radio.dl_hz,2.185e9);
+});
+
+test('Both planes reach the Saudi grid and every national pointing fits alongside all assigned city beams',()=>{
+ assert.deepEqual(schedule.satellites.map(s=>s.inclination_deg),Array(15).fill(35));
+ assert.equal(schedule.satellites[8].raan_deg-schedule.satellites[0].raan_deg,10);
+ const grid=audit.grid;
+ assert.deepEqual(grid.ever_visible_by_plane,[grid.points,grid.points]);
+ assert.equal(grid.ever_in_all_scheduled_beams,grid.points);
+ assert.equal(grid.ever_in_scheduled_city_beams+schedule.national_sweeps.reduce((n,s)=>n+s.new_grid_points,0),grid.points);
+ const seen=new Set();
+ for(const sweep of schedule.national_sweeps){
+  const key=sweep.start+'-'+sweep.satellite;
+  assert.ok(!seen.has(key));seen.add(key);
+  const cityBeams=schedule.regions.filter(r=>{
+   const snap=replay.snapshot(sweep.start,r.name,sweep.satellite);
+   return snap.serving===sweep.satellite||snap.users.some(u=>u.assigned===sweep.satellite);
+  }).length;
+  assert.equal(cityBeams,sweep.city_beams);
+  assert.ok(cityBeams+1<=schedule.beams_per_satellite);
+  assert.equal(sweep.end-sweep.start,schedule.decision_step_s);
+  const target=ecef(sweep.lat,sweep.lon),sat=replay.statesAt(sweep.start)[sweep.satellite].position;
+  assert.ok(geometry(sat,target,target).elevation>=30);
+ }
 });

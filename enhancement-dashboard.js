@@ -1,14 +1,16 @@
+import {ecef} from './simulation.js?v=saudi-shell-2';
+import {comparisonPasses,renderPassComparison} from './saudi-pass-view.js?v=saudi-800-1';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js';
-import {BeamReplay, saudiClock} from './enhancement-replay.js?v=saudi-shell-2';
-import {createScene} from './scene.js?v=saudi-shell-2';
+import {BeamReplay, saudiClock} from './enhancement-replay.js?v=saudi-800-1';
+import {createScene} from './scene.js?v=saudi-800-1';
 import {createScope} from './scope.js';
 import {saveText} from './probability-plots.js';
 import {makeSceneSimulation} from './enhancement-model.js?v=saudi-shell-2';
 
 const AMBER='#F1C66E',GREEN='#75E4AE',BLUE='#74ACFF',RED='#FF7288';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const number=(value,d=1)=>Number.isFinite(Number(value))?Number(value).toLocaleString('en',{maximumFractionDigits:d}):'—';
+const number=(value,d=1)=>value!=null&&Number.isFinite(Number(value))?Number(value).toLocaleString('en',{maximumFractionDigits:d}):'—';
 const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(v=>String(v).padStart(2,'0')).join(':');
 const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:NaN;
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -40,7 +42,7 @@ export class EnhancementDashboard{
 
    </div>
    <div class="eh-workspace">
-    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="shell-facts">${number(this.manifest.satellites[0].altitude_km,0)} km shell · 2 orbits</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div><div class="handover-status" aria-live="off"><span>Scheduled regional beam</span><strong data-eh="serving">—</strong><small data-eh="takeover"></small></div><div class="eh-visible-now"><span data-eh="visible-label">Visible now</span><div data-eh="candidates" aria-label="Satellites with beam access"></div></div><div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div><div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div></section>
+    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="shell-facts">${number(this.manifest.satellites[0].altitude_km,0)} km shell · 2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div><div class="handover-status" aria-live="off"><span>Scheduled regional beam</span><strong data-eh="serving">—</strong><small data-eh="takeover"></small></div><div class="eh-visible-now"><span data-eh="visible-label">Visible now</span><div data-eh="candidates" aria-label="Satellites with beam access"></div></div><div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div><div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div></section>
     <aside class="eh-sidebar">
      <section class="eh-user-card"><div class="eh-card-heading"><h2>Users</h2><span data-eh="regional-count">—</span></div><div data-eh="map" class="eh-user-map" aria-label="Regional user connection status"></div><div class="eh-map-key"><span><i style="background:${GREEN}"></i><b data-eh="connected-now">—</b> Two-way RF</span><span><i style="background:${AMBER}"></i><b data-eh="covered-now">—</b> Beam only</span><span><i style="background:${RED}"></i><b data-eh="uncovered-now">—</b> No beam</span></div><div class="eh-user-readout" data-eh="user-readout" hidden></div></section>
      <section class="eh-craft-card"><div class="eh-craft-access"><span data-eh="selected-status">—</span><button data-eh="best" title="Inspect the best eligible satellite for the current selection">Best eligible</button></div><div class="eh-craft-picker"><button data-eh="previous" aria-label="Previous enhanced satellite">‹</button><select data-eh="satellite" aria-label="Enhanced satellite"></select><button data-eh="next" aria-label="Next enhanced satellite">›</button></div><div id="enhancementScope" class="eh-craft-scope" aria-label="Selected enhanced satellite model"></div><div class="eh-facts"><div><span>Orbital speed</span><strong data-eh="velocity">—</strong></div><div><span>Inclination</span><strong data-eh="inclination">—</strong></div><div><span data-eh="elevation-label">Peak elevation</span><strong data-eh="elevation">—</strong></div></div><div class="eh-position" data-eh="position">—</div>
@@ -48,6 +50,7 @@ export class EnhancementDashboard{
        <div class="eh-pass-controls"><span data-eh="pass-count"></span><button data-eh="entry">Show scheduled entry</button><button data-eh="gap">Show gap filled</button><small data-eh="event-clock"></small></div></section>
     </aside>
    </div>
+   <section class="saudi-pass-map" data-eh="pass-map"><svg viewBox="0 0 430 270" role="img" aria-label="Two recorded ground tracks across Saudi Arabia"></svg><div><h2>Saudi ground tracks</h2><p>Entry over Saudi land · simulation time</p><div class="pass-examples"></div><p data-eh="grid-summary"></p><p data-eh="region-day"></p><button data-eh="sweep">Show next national beam</button><small data-eh="sweep-status"></small></div></section>
    <div class="eh-playback" aria-label="Enhancement playback"><button data-eh="reset" title="Reset day">${icon('reset')}</button><button data-eh="play" class="eh-play" aria-label="Play enhancement">${icon('play')}<span>Play</span></button><output data-eh="time">00:00:00</output><input data-eh="timeline" aria-label="Enhancement time" type="range" min="0" max="86398" step="2" value="0"><small data-eh="end">23:59:58</small><select data-eh="speed" aria-label="Enhancement speed">${[25,50,100,200,400].map(v=>`<option value="${v}" ${v===100?'selected':''}>${v}×</option>`).join('')}</select></div>
    <footer class="eh-source"><span data-eh="source-day"></span><span>Playback time since mission start</span><button class="mission-action" data-eh="schedule-download">Download handover schedule</button></footer>
 `;
@@ -89,12 +92,23 @@ export class EnhancementDashboard{
   try{
    const data=await this.data.loadDay(this.state.day);if(sequence!==this.sequence)return;
    this.dayData=data;this.sim=makeSceneSimulation(this.manifest,data,null);
-   const first=this.data.audit.satellites.flatMap((sat,index)=>sat.overflights.map(([start,end])=>({index,start,end}))).sort((a,b)=>a.start-b.start)[0];
-   if(first){
-    const step=this.manifest.decision_step_s;
-    this.state.time=first.start+step*Math.floor((first.end-first.start)/(2*step));
-    this.state.sat=first.index;this.selectBestOnNextUpdate=false;
-   }else{this.state.time=0;this.selectBestOnNextUpdate=true}
+   const passes=comparisonPasses(this.data);
+   const mid=pass=>pass.start+2*Math.floor((pass.end-pass.start)/4);
+   const jump=pass=>{
+    this.pause();this.state.time=mid(pass);this.state.sat=pass.index;this.state.user=null;
+    this.selectBestOnNextUpdate=false;this.update();this.scene?.home();
+   };
+   const opening=passes.find(p=>p.plane===1)??passes[0];
+   if(opening){this.state.time=mid(opening);this.state.sat=opening.index;this.selectBestOnNextUpdate=false}
+   this.markSweep=renderPassComparison(this.$('pass-map'),this.data,passes,jump);
+   const grid=this.data.audit.grid;
+   this.$('grid-summary').textContent=`${grid.ever_in_all_scheduled_beams.toLocaleString('en')} of ${grid.points.toLocaleString('en')} sampled land points reached by a scheduled beam at least once in 24 h.`;
+   this.$('sweep').onclick=()=>{
+    const sweeps=this.manifest.national_sweeps;
+    const current=sweeps.findIndex(s=>s.start===this.state.time&&s.satellite===this.state.sat);
+    const next=current>=0?sweeps[(current+1)%sweeps.length]:sweeps.find(s=>s.start>this.state.time)||sweeps[0];
+    if(next){this.pause();this.state.time=next.start;this.state.sat=next.satellite;this.state.user=null;this.selectBestOnNextUpdate=false;this.update();this.scene?.home()}
+   };
    this.scene?.dispose();this.scope?.dispose();this.scene=null;this.scope=null;
    const handlers={sat:i=>this.selectSatellite(i),region:i=>this.selectRegion(this.sim.meta.regions[i].name),user:id=>this.selectUser(id)};
    const [scene,scope]=await Promise.all([createScene('enhancementEarth',this.sim.meta,handlers,this.sim),createScope('enhancementScope',this.sim.meta,this.sim)]);
@@ -143,6 +157,11 @@ export class EnhancementDashboard{
   snapshot.ground_tracks=this.data.groundTrails(snapshot,overhead);
   snapshot.geometric_links=u?this.data.links(snapshot,u):regionTrackingLink(snapshot,region,this.data.centers.get(region.name),
    {minElevation:this.manifest.elevation_threshold_deg,beamwidth:this.manifest.beamwidth_deg},[this.state.sat,snapshot.serving]);
+  const sweeps=(this.manifest.national_sweeps??[]).filter(s=>s.start<=snapshot.time_s&&snapshot.time_s<s.end);
+  const sweep=sweeps.find(s=>s.satellite===this.state.sat)??sweeps[0];
+  snapshot.national_links=sweeps.map(s=>({satellite_index:s.satellite,target_xyz_km:ecef(s.lat,s.lon),color:'#FFCE72'}));
+  this.markSweep?.(sweep);
+  this.$('sweep-status').textContent=sweep?`National beam · ${this.manifest.satellites[sweep.satellite].name} · ${sweep.lat.toFixed(2)}° N, ${sweep.lon.toFixed(2)}° E · ${sweep.city_beams} city beams + 1 national beam`:'';
   this.snapshot=snapshot;
   const state={sat:this.state.sat,region:regionIndex,user:this.state.user,page:'enhancement',showOrbits:true,showLinks:false,
    highlightSatellites:[...new Set([...inBeam,...overhead.map(pass=>pass.index)])]};
@@ -155,6 +174,11 @@ export class EnhancementDashboard{
   const inView=u?u.selected_satellite_visible:s.access_users>0;
   this.$('selected-status').textContent=u?(inView?'Beam eligible · ':'Outside beam · ')+u.id:`${s.access_users} of ${snapshot.users.length} users in beam`;
   this.$('selected-status').style.color=inView?BLUE:RED;this.$('best').disabled=!inBeam.length;
+  const daily=this.data.audit?.regions[this.state.region];
+  if(daily){
+   const total=daily.users*86400;
+   this.$('region-day').textContent=`${this.state.region} · daily average per user: ${(100*(1-daily.uncovered_user_seconds/total)).toFixed(1)}% beam access · ${(100*daily.rf_passing_user_seconds/total).toFixed(1)}% two-way RF. Longest time without a beam: ${clock(daily.longest_new_gap_s)}.`;
+  }
   this.$('position').textContent=`${number(Math.abs(s.lat),2)}° ${s.lat>=0?'N':'S'} / ${number(Math.abs(s.lon),2)}° ${s.lon>=0?'E':'W'}`;
   this.$('satellite').value=String(this.state.sat);
   this.$('overhead').textContent='Over Saudi Arabia · '+(overhead.map(pass=>snapshot.satellites[pass.index].name).join(', ')||'None');
