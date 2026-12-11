@@ -16,7 +16,7 @@ export const steps = [
     alt:'3D chart of the lowest probability of seeing either orbit at each step from 1 + 1 through 8 + 7.'},
   {id:'handovers', name:'Handovers', concept:'Time-varying Normal model', question:'When should service switch?',
     formula:'Trigger = μ + σ',
-    intro:'Fit a Normal curve to each pass. One standard deviation after the outgoing peak, check every 2 seconds for an eligible successor.',
+    intro:'Fit a Normal curve to each pass. One standard deviation after the outgoing peak, check every second for an eligible successor.',
     note:'The dashed line is a uniform reference of 0.01 per minute. The curves show when two-way radio opportunities occur.',
     alt:'Weighted Normal passes, handover markers and a uniform reference in all five cities over 100 minutes.'},
   {id:'beams', name:'Beam count', concept:'Conditional probability', question:'How many beams meet both targets?',
@@ -28,7 +28,7 @@ export const steps = [
 export const fields = {
   fleet:['Fleet model','Each row uses the same assumed visibility probability p.'],
   continuity:['User sessions','A and B use one orbit each. A+B is the tested two-orbit layout. Counts are per trial.'],
-  visibility:['Visibility by user','Each row has 3,000 checks. 00 = neither orbit, 01 = B only, 10 = A only, 11 = both.'],
+  visibility:['Visibility by user','Each row covers 6,000 one-second checks. 00 = neither orbit, 01 = B only, 10 = A only, 11 = both.'],
   layouts:['All assignments','Each zero-based row ID is an assignment. A set bit places the satellite in A. Both-orbit counts are recorded only for layouts meeting both targets in the reference run.'],
   members:['Satellite assignments','Bit values identify each satellite in the assignment ID. The selected layout uses ID 255.'],
   handovers:['Handover events','Times are seconds from the start. The trigger is μ + σ. Takeover is the next eligible decision time.'],
@@ -71,7 +71,7 @@ export function result(id,files) {
       const [time,gap,...both]=line.split(',');
       if(+time<5400||+gap>10)return;
       passing++;
-      const joint=both.map((n,j)=>+n/(3000*sizes[j]));
+      const joint=both.map((n,j)=>+n/(6000*sizes[j]));
       const minimum=Math.min(...joint);
       if(minimum>score){score=minimum;mask=i;weakest=cities[joint.indexOf(minimum)]}
     });

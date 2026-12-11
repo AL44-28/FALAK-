@@ -26,8 +26,8 @@
         "users_passing": 0
       },
       "enhancement": {
-        "least_connected_s": 6000,
-        "longest_outage_s": 0,
+        "least_connected_s": 5999,
+        "longest_outage_s": 1,
         "users_passing": 30
       }
     },
@@ -65,8 +65,8 @@
         "users_passing": 0
       },
       "enhancement": {
-        "least_connected_s": 5999,
-        "longest_outage_s": 1,
+        "least_connected_s": 6000,
+        "longest_outage_s": 0,
         "users_passing": 20
       }
     },
@@ -78,8 +78,8 @@
         "users_passing": 0
       },
       "enhancement": {
-        "least_connected_s": 5999,
-        "longest_outage_s": 1,
+        "least_connected_s": 6000,
+        "longest_outage_s": 0,
         "users_passing": 10
       }
     }

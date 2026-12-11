@@ -3,7 +3,11 @@ export const inputs = {
   fleet: ['fleet'], continuity: ['continuity'], orbits: ['visibility','layouts','members'],
   handovers: ['handovers','passes'], beams: ['beams']
 };
-export const resource = name => new URL('./'+name, import.meta.url).href;
+export const resource = name => {
+  const url = new URL('./'+name, import.meta.url);
+  if (url.protocol !== 'file:') url.searchParams.set('v','one-second-1');
+  return url.href;
+};
 
 async function get(name) {
   const response = await fetch(resource(name));

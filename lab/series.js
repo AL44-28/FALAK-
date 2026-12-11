@@ -1,6 +1,6 @@
-// This module runs in the Enhancement Python worker only. Use the same two-second
+// This module runs in the Enhancement Python worker only. Use the same one-second
 // assignments and per-second packet windows as the live simulation.
-import {BeamReplay} from '../enhancement-replay.js?v=outage-28-1';
+import {BeamReplay} from '../enhancement-replay.js?v=one-second-1';
 
 export function buildSeries(replay, seconds, progress=()=>{}){
   const users=replay.manifest.users, count=users.length, size=count*seconds;

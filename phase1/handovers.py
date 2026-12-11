@@ -18,7 +18,7 @@ for city in CITIES:
         # Check the next decision instant and verify that the new pass is eligible.
         mu, sd = float(event["mu_s"]), float(event["sigma_s"])
         trigger = mu + sd
-        second = 2 * math.ceil(trigger / 2)
+        second = math.ceil(trigger)  # First whole second at or after the trigger.
         assert second == int(event["takeover_s"])
         old = next(i for i, r in enumerate(group)
                    if r["satellite"] == event["outgoing"] and float(r["mu_s"]) == mu)

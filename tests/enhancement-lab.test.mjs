@@ -11,7 +11,7 @@ const manifest=read('enhancement/beam-schedule.json');
 const comparison=read('enhancement/timing-comparison.json');
 const replay=new BeamReplay(manifest,read('falak-15-satellites.omm.json'),enhancementRadio(manifest,read('meta.json').radio));
 const seconds=comparison.duration_s;
-const selection={region:'Riyadh',user:'U003',time:554,sat:11};
+const selection={region:'Riyadh',user:'U003',time:553,sat:11};
 
 test('Enhancement Python gets this replay, every region and the scheduled handovers',()=>{
   const c=labContext(replay,seconds,selection);
@@ -22,10 +22,11 @@ test('Enhancement Python gets this replay, every region and the scheduled handov
   assert.equal(c.data.users.length,100);
   assert.equal(c.data.satellites.length,15);
   assert.equal(c.data.handovers.length,69);
+  assert.equal(c.meta.decision_step_s,1);
   assert.equal(c.region_users.length,30);
   assert.equal(c.user.serving_satellite,'Hilal');
   assert.equal(c.satellite.name,'Hilal');
-  assert.equal(c.data.handovers.find(h=>h.time_s===554&&h.region===selection.region).outgoing,'Barq');
+  assert.equal(c.data.handovers.find(h=>h.time_s===553&&h.region===selection.region).outgoing,'Barq');
   assert.doesNotMatch(JSON.stringify(c),/altitude/i);
 });
 test('Enhancement draft uses separate storage, preserves selection and rejects foreign files',()=>{
@@ -55,7 +56,7 @@ test('All replay rows match the enhanced service summary and spot checks at both
     if(online>=seconds*.9&&worst<=10)m.users_passing++;
   }
   for(const [region,m] of Object.entries(metrics))assert.deepEqual(m,comparison.regions[region].enhancement);
-  for(const t of [0,553,554,555,seconds-1]){
+  for(const t of [0,552,553,554,seconds-1]){
     const c=labContext(replay,seconds,{...selection,time:t});
     for(const [i,u] of c.data.users.entries()){
       const k=i*seconds+t;

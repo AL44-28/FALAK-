@@ -1,5 +1,5 @@
-import {steps, fields, result} from './study.js';
-import {resource, inputs, readFiles, pythonSource} from './source.js';
+import {steps, fields, result} from './study.js?v=one-second-1';
+import {resource, inputs, readFiles, pythonSource} from './source.js?v=one-second-1';
 import {PythonRunner} from '../python-workspace.js?v=mission-2';
 
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

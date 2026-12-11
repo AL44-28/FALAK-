@@ -1,16 +1,17 @@
 # Each layout is identified by its zero-based row number (a 15-bit mask).
 # A set bit assigns that satellite to orbit A. A clear bit assigns it to B.
 TARGET = 0.90
+CHECKS = 6000  # One observation per user per second.
 city_users = dict(Riyadh=30, Jeddah=25, Madinah=15, Dammam=20, Abha=10)
 members = rows("members")
 layouts = rows("layouts")
 assert len(layouts) == 2 ** len(members)
 scores = {}
 for mask, row in enumerate(layouts):
-    if int(row["min_connected_s"]) < 6000 * TARGET or int(row["max_gap_s"]) > 10:
+    if int(row["min_connected_s"]) < CHECKS * TARGET or int(row["max_gap_s"]) > 10:
         continue
     # In each city, count checks at which BOTH orbits were visible.
-    scores[mask] = min(int(row["both_" + city]) / (3000 * users)
+    scores[mask] = min(int(row["both_" + city]) / (CHECKS * users)
                        for city, users in city_users.items())
 
 best = max(scores, key=scores.get)
@@ -27,7 +28,7 @@ by_split = {}
 for r in rows("visibility"):
     split = int(r["orbit_A"]), int(r["orbit_B"])
     states = [int(r["n" + k]) for k in ("00", "01", "10", "11")]
-    assert sum(states) == 3000
+    assert sum(states) == CHECKS
     by_split.setdefault(split, []).append(states)
 JOINT = []
 for (a, b), users in by_split.items():

@@ -1,9 +1,9 @@
-import {EnhancementLab} from './lab/workspace.js';
-import {PhaseOne} from './phase1/view.js';
+import {EnhancementLab} from './lab/workspace.js?v=one-second-1';
+import {PhaseOne} from './phase1/view.js?v=one-second-1';
 import {ecef} from './simulation.js?v=saudi-shell-2';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js?v=user-packets-1';
-import {BeamReplay, loadServiceComparison, saudiClock} from './enhancement-replay.js?v=outage-28-1';
+import {BeamReplay, loadServiceComparison, saudiClock} from './enhancement-replay.js?v=one-second-1';
 import {packetWindowSeconds} from './packet-service.js?v=user-packets-1';
 import {createScene} from './scene.js?v=mission-2';
 import {createScope} from './scope.js';

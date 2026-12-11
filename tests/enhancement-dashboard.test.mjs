@@ -104,26 +104,28 @@ test('Every city counts the selected satellite’s own assignments and successfu
  view.pause=()=>{};view.selectSatellite(badr);view.selectRegion('Dammam');
  assert.equal(view.state.sat,badr);assert.equal(view.$('service-satellite').textContent,'Badr');
 });
-test('Saqr serves Dammam individually at the 4904 s handover',()=>{
- const {view}=panel(),saqr=manifest.satellites.find(s=>s.name==='Saqr').index;
- view.state.sat=saqr;view.state.time=4904;view.update();
- assert.equal(+view.$('assigned-Dammam').textContent,20);
- assert.equal(+view.$('connected-Dammam').textContent,19);
- const dammam=replay.snapshot(4904,'Dammam',saqr);
- assert.ok(dammam.users.every(u=>u.assigned===saqr && u.assignedRadio.connected));
- assert.deepEqual(new Set(dammam.users.map(u=>u.packets.exchanges)),new Set([0,1]));
- const next=replay.snapshot(4905,'Dammam',saqr);
- assert.equal(next.serving,dammam.serving);assert.equal(next.counts.connected,20);
- assert.deepEqual(replay.snapshot(4904,'Dammam',saqr).users.map(u=>u.packets),dammam.users.map(u=>u.packets));
+test('Hilal serves Riyadh individually at the 553 s handover',()=>{
+ const {view}=panel(),hilal=manifest.satellites.find(s=>s.name==='Hilal').index;
+ view.state.sat=hilal;view.state.time=553;view.update();
+ assert.equal(+view.$('assigned-Riyadh').textContent,30);
+ assert.equal(+view.$('connected-Riyadh').textContent,29);
+ const riyadh=replay.snapshot(553,'Riyadh',hilal);
+ assert.ok(riyadh.users.every(u=>u.assigned===hilal && u.assignedRadio.connected));
+ assert.deepEqual(new Set(riyadh.users.map(u=>u.packets.exchanges)),new Set([0,1]));
+ const next=replay.snapshot(554,'Riyadh',hilal);
+ assert.equal(next.serving,riyadh.serving);assert.equal(next.counts.connected,30);
+ assert.deepEqual(replay.snapshot(553,'Riyadh',hilal).users.map(u=>u.packets),riyadh.users.map(u=>u.packets));
 });
 
 test('The comparison follows the region and reproduces 6000 packet samples per user in both designs',()=>{
  const {view}=panel();view.pause=()=>{};view.selectRegion('Abha');
  assert.equal(view.$('original-connectivity').textContent,'0%');
  assert.equal(view.$('original-outage').textContent,'100 min');
+ assert.equal(view.$('enhancement-connectivity').textContent,'100%');
+ assert.equal(view.$('enhancement-outage').textContent,'0 s');
+ view.selectRegion('Riyadh');
  assert.equal(view.$('enhancement-connectivity').textContent,'99.98%');
  assert.equal(view.$('enhancement-outage').textContent,'1 s');
- view.selectRegion('Riyadh');assert.equal(view.$('enhancement-outage').textContent,'0 s');
  assert.equal(comparison.users,100);assert.equal(comparison.enhancement.longest_outage_s,1);
  assert.equal(original.radio.phy_rate_bps,200000);
  assert.equal(replay.radio.phy_rate_bps,25000);

@@ -48,7 +48,7 @@ const guide=`
       </section>
       <section><h3>Serving link over time</h3>
         <p><code>history</code> follows the selected user through handovers. Use <code>history_for("U062")</code> for any other user. The satellite selector affects only the snapshot.</p>
-        <p><code>time_s</code> runs from 0 to 5,999. Packets update every second and beam decisions every two seconds.</p>
+        <p><code>time_s</code> runs from 0 to 5,999. Packet outcomes and beam assignments update every second.</p>
         <p><code>series["dl_snr_db"]</code> has 100 rows in <code>user_ids</code> order and 6,000 columns in seconds. Use <code>np.nanmean(series["dl_snr_db"], axis=1)</code> for per-user means.</p>
       </section>
       <section><h3>History and series fields</h3>

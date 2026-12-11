@@ -36,14 +36,14 @@ test('Continuity and passing both targets are distinct outcomes over equal trial
       assert.equal(selected.reduce((n,r)=>n+Number(r.users),0),10000);
     }
   }
-  assert.deepEqual(result('continuity',study).lines.map(r=>r[1]),['12.38%','12.81%','97.98%']);
+  assert.deepEqual(result('continuity',study).lines.map(r=>r[1]),['12.32%','12.24%','97.93%']);
   assert.deepEqual(result('beams',study).lines.map(r=>r[1]),['0%','0%','30%','75%','100%']);
   assert.equal(result('beams',study).value,schedule.beams_per_satellite+' beams');
 });
 test('Orbit assignments and plotted visibility use their respective joint events',()=>{
   const r=result('orbits',study);
   assert.equal(r.value,'8 + 7 satellites');
-  assert.deepEqual(r.lines.map(a=>a[1]),['32,768','4,374','48.80%']);
+  assert.deepEqual(r.lines.map(a=>a[1]),['32,768','4,374','48.84%']);
   for(const [i,row] of records(study.members).entries()){
     assert.equal(schedule.satellites[i].name,row.satellite);
     assert.equal(row.orbit,['A','B'][schedule.satellites[i].plane]);
@@ -52,7 +52,7 @@ test('Orbit assignments and plotted visibility use their respective joint events
   const v=records(study.visibility);
   assert.equal(v.length,1400);
   for(const r of v){
-    assert.equal(+r.n00 + +r.n01 + +r.n10 + +r.n11,3000);
+    assert.equal(+r.n00 + +r.n01 + +r.n10 + +r.n11,6000);
     if(r.orbit_A==='8'&&r.orbit_B==='7')assert.equal(+r.n00,0);
   }
 });
@@ -61,6 +61,7 @@ test('Every recorded handover agrees with the simulator and the Normal trigger',
   assert.equal(events.length,69);
   assert.equal(new Set(events.map(e=>e.city)).size,5);
   const step=schedule.decision_step_s;
+  assert.equal(step,1);
   for(const e of events){
     const t=+e.takeover_s,region=schedule.service[e.city];
     const i=region.findIndex(pass=>pass.start===t);
@@ -70,5 +71,5 @@ test('Every recorded handover agrees with the simulator and the Normal trigger',
     assert.equal(schedule.satellites[region[i-1].satellite].name,e.outgoing);
     assert.ok(t>=Number(e.incoming_RF_start_s));
   }
-  assert.equal(result('handovers',study).event.takeover_s,'554');
+  assert.equal(result('handovers',study).event.takeover_s,'553');
 });

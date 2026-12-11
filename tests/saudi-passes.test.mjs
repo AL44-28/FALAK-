@@ -176,7 +176,7 @@ test('All 75 RF pass series match two-way service and each city records a succes
   const total=served.reduce((sum,[start,count],i)=>sum+count*((served[i+1]?.[0]??86400)-start),0);
   assert.equal(total,audit.regions[name].rf_passing_user_seconds);
   const index=entries.findIndex((e,i)=>i>0 && e.start>0 && e.basis==='two_way' && entries[i-1].basis==='two_way' &&
-    e.satellite!==entries[i-1].satellite && e.start-entries[i-1].trigger>=0 && e.start-entries[i-1].trigger<2);
+    e.satellite!==entries[i-1].satellite && e.start-entries[i-1].trigger>=0 && e.start-entries[i-1].trigger<schedule.decision_step_s);
   assert.ok(index>0,name);
   const old=entries[index-1],next=entries[index],beforeRF=replay.snapshot(next.start,name,old.satellite);
   assert.ok(beforeRF.users.some(u=>u.inspectedRadio?.connected && u.assigned===next.satellite && u.assignedRadio?.connected));
