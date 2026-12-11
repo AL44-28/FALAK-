@@ -47,7 +47,7 @@ export function deriveOrbitalDesign(meta,manifest,sourceBuffer,sourceOmm,design)
   for(const [key,max,inclusive]of [['MEAN_ANOMALY',360,false],['RA_OF_ASC_NODE',360,false],['INCLINATION',90,true]]){
    const value=Number(o[key]);if(!Number.isFinite(value)||value<0||(inclusive?value>max:value>=max))throw Error('Invalid additional satellite orbital angle');o[key]=value;
   }
-  for(const key of ['MEAN_MOTION','ECCENTRICITY','ARG_OF_PERICENTER','BSTAR','MEAN_MOTION_DOT','MEAN_MOTION_DDOT'])if(Number(o[key])!==Number(reference[key]))throw Error('Additional satellites must retain the reference orbital altitude and fixed elements');
+  for(const key of ['MEAN_MOTION','ECCENTRICITY','ARG_OF_PERICENTER','BSTAR','MEAN_MOTION_DOT','MEAN_MOTION_DDOT'])if(Number(o[key])!==Number(reference[key]))throw Error('Additional satellites must retain the reference orbit’s fixed elements');
   if(o.EPOCH!==reference.EPOCH)throw Error('Additional satellite epoch mismatch');
   if(existingPlanesOnly)for(const key of ['RA_OF_ASC_NODE','INCLINATION'])if(Number(o[key])!==Number(reference[key]))throw Error('Additional satellite must remain on its existing parent orbital plane');
   if(s.omm.NORAD_CAT_ID!==undefined&&Number(s.omm.NORAD_CAT_ID)!==s.id)throw Error('Additional satellite catalog identity mismatch');

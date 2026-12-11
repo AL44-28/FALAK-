@@ -1,4 +1,10 @@
 :root {
+  --eh-green:#75e4ae;
+  --eh-blue:#74acff;
+  --eh-muted:#96a9ba;
+  --eh-border:#8daebe2a;
+  --field:#101c22;
+  --on-field:#deeded;
   --space: #050b12;
   --surface: #0b1720ed;
   --outline: #29404a;
@@ -94,7 +100,7 @@ body,#earthScene,#enhancementEarth {
 #dashboardPage .region-visuals {display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.7fr);grid-template-rows:minmax(0,1fr);width:100%;height:clamp(240px,24vw,330px);flex:none}
 #dashboardPage .region-visuals .saudi-outline,#dashboardPage .region-visuals .user-map-wrap {width:100%;max-width:none}
 #dashboardPage .region-visuals .saudi-outline {display:block}
-.shell-facts {color:#bbcecf;font-size:.9rem}
+.orbit-facts-summary {color:#bbcecf;font-size:.9rem}
 .globe-actions {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .eh-scene-caption {display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:baseline}
 .eh-scene-caption [data-eh=overhead] {color:#e8f5ee}
@@ -152,4 +158,84 @@ body,#earthScene,#enhancementEarth {
 @media(max-width:480px){
  .eh-service-counts {margin-inline:.8rem}
  .eh-count-ring {width:3.8rem}
+}
+
+/* Mission Control uses the same controls, surface and status colors as Enhancement. */
+.app-header {background:#050b12f5;border-color:var(--outline)}
+.primary-nav button {color:#aec2ca}
+.primary-nav button:hover,.primary-nav button.active {color:#b7f2d4}
+.primary-nav button.active::after {background:var(--mint)}
+.brand-logo,.loading-brand {filter:url(#falak-ink);mix-blend-mode:normal}
+#dashboardPage .camera-controls button {
+  color:var(--on-field);background:#0d1c24d9;border-color:#7d9fa43d
+}
+#dashboardPage .scene-legend button {background:#122127b5;border-color:#7c9ba629;color:#b9cbd0}
+#dashboardPage .scene-legend button.active {background:#23323c;border-color:var(--satellite-color);color:#f2f8f6}
+#dashboardPage .satellite-panel .overline {color:#a4c9bb}
+#dashboardPage .satellite-state {background:#ff728816;color:#ff9bac}
+#dashboardPage .satellite-state.in-view {background:#75e4ae1a;color:var(--eh-green)}
+#dashboardPage .satellite-viewport {background:transparent;border-color:var(--eh-border)}
+#dashboardPage .satellite-picker .circle-button {background:#8daebe13;color:#a8c0d3}
+#dashboardPage .satellite-panel :is(.orbit-facts,.coordinate-line,.radio-row,.satellite-users) {border-color:var(--eh-border)}
+#dashboardPage .satellite-panel :is(.orbit-facts,.coordinate-line,.radio-row,.satellite-users) span {color:var(--eh-muted)}
+#dashboardPage .satellite-panel :is(.orbit-facts,.coordinate-line,.radio-row,.satellite-users) strong {color:#e9f1f1}
+#dashboardPage .satellite-panel .distribution-link,.region-tools button.context-trigger,#expandUserMap {
+  color:#bcebd9;background:#112722;border-color:#396150
+}
+#dashboardPage .satellite-panel .distribution-link:hover,#dashboardPage .camera-controls button:hover,
+#dashboardPage .scene-legend button:hover,.region-tools button:hover {background:#17362f;border-color:var(--mint)}
+.region-tools select,#baselineTimeline .speed-control select {
+  color:var(--on-field);background:var(--field);border-color:var(--eh-border)
+}
+.region-tools select option,#baselineTimeline select option {background:var(--field)}
+#dashboardPage .saudi-outline {border-color:var(--outline)}
+#selectedPanel,#userMapDialog {background:#0b1720;border-color:var(--outline);color:#e9f1f1}
+#selectedPanel .overline {color:var(--mint)}
+#selectedPanel .detail-row {border-color:var(--eh-border);color:#afc4cd}
+#selectedPanel .detail-row strong {color:#e9f1f1}
+#baselineTimeline {background:#0e1b22fa;border-color:var(--eh-border);color:#e4efec}
+#baselineTimeline .play-button {color:#052115;background:#9aebbf;border-color:#9aebbf}
+#baselineTimeline .play-button:hover {background:#b5f7d5}
+#baselineTimeline .icon-button,#timeEnd,#baselineTimeline .speed-control {color:#abc1ca}
+#baselineTimeline #timeline {appearance:auto;height:1.2rem;accent-color:var(--eh-green);background:transparent}
+#baselineTimeline #timeline::-webkit-slider-thumb {appearance:auto;border:0;box-shadow:none}
+#baselineTimeline #timeline::-moz-range-thumb {background:var(--eh-green);border-color:#a2f3c7}
+:is(.app-header,#dashboardPage,#baselineTimeline) :is(button,select,input,a):focus-visible {outline:2px solid var(--eh-green);outline-offset:2px}
+@media (max-width:560px) {
+  .app-header:has(#navEnhancement) {flex-wrap:wrap;justify-content:center;gap:0;padding:0 .75rem}
+  .app-header:has(#navEnhancement) .primary-nav {flex:0 0 100%;height:auto;gap:.3rem;justify-content:space-between}
+  .app-header:has(#navEnhancement) .primary-nav button {font-size:clamp(.65rem,3.05vw,.8rem);padding:.7rem 0}
+}
+
+/* Keep the night lights visible to the right of the wordmark on wide displays. */
+#loading {
+  align-items:flex-start;justify-content:center;padding:4vh 8vw;
+  background:radial-gradient(ellipse 30% 38% at 23% 50%,#02090fa8,transparent),
+    linear-gradient(90deg,#02090f70,transparent 64%),
+    #02070d url('./assets/saudi-night.webp') 67% 46% / cover no-repeat;
+  transition:opacity .32s ease-out;
+}
+#loading.is-ready {opacity:0;pointer-events:none}
+.loading-content {width:clamp(260px,32vw,490px);max-width:100%;text-align:center}
+.loading-brand {width:100%;height:auto;display:block}
+.loading-track {position:relative;height:2px;width:70%;margin:1.6rem auto 1rem;overflow:hidden;background:#90cab33d;border-radius:2px}
+.loading-track::before {
+  content:'';position:absolute;inset:0;width:55%;border-radius:inherit;
+  background:linear-gradient(90deg,transparent,var(--mint) 70%,#dfffee);
+  animation:prepare-flight 1.8s ease-in-out infinite
+}
+@keyframes prepare-flight {from{transform:translateX(-102%)}to{transform:translateX(184%)}}
+#loadingText {font:500 clamp(.85rem,1vw,1rem)/1.55 Inter,'Segoe UI',sans-serif;color:#d6e7eb;letter-spacing:.015em;overflow-wrap:anywhere;margin:0}
+#loading button {margin-top:1rem;border:1px solid var(--mint);border-radius:.55rem;color:#dcffef;background:#102923;padding:.55rem 1.25rem}
+@media (max-aspect-ratio:6/5) {
+  #loading {
+    align-items:center;justify-content:flex-end;padding:5vw 5vw max(9vh,env(safe-area-inset-bottom));
+    background-image:linear-gradient(0deg,#02070df7 0%,#02070dc9 22%,transparent 56%),url('./assets/saudi-night.webp');
+    background-position:center,72% 44%;
+  }
+  .loading-content {width:min(19rem,77vw)}
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading {transition:none}
+  .loading-track::before {animation:none;width:100%;background:var(--mint)}
 }

@@ -42,7 +42,7 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.match(original,/mission-theme.css/);assert.match(original,/class="mission-heading"/);
  assert.match(enhanced,/class="mission-heading"/);assert.match(enhanced,/enhancement-star[^>]*>★/);
  assert.match(theme,/background-image:var\(--stars\)/);
- assert.doesNotMatch(original+enhanced,/Probability engine|Model decisions|Worst-user geometric coverage|Longest sampled gap|Uniformity error reduction|Saudi territory · sampled|Satellite altitude/i);
+ assert.doesNotMatch(original+enhanced,/Probability engine|Model decisions|Worst-user geometric coverage|Longest sampled gap|Uniformity error reduction|Saudi territory · sampled|altitude|km shell/i);
  assert.doesNotMatch(enhanced,/Regional handovers · 10|regional-handovers\.png|Normal &amp; Uniform|ehAnalysisTitle|data-eh="user"/);
  assert.doesNotMatch(original,/id="userSelect"/);
  assert.match(enhanced,/data-eh="map"/);

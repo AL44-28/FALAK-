@@ -1,4 +1,4 @@
-import {PythonWorkspace} from './python-workspace.js?v=ui-cleanup-1';
+import {PythonWorkspace} from './python-workspace.js?v=mission-2';
 const resolve=value=>typeof value==='string'?document.getElementById(value.replace(/^#/,'')):value;
 
 /** Browser Python workspace for the original mission. */

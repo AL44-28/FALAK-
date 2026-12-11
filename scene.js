@@ -1,3 +1,4 @@
+import {serviceColors} from './mission-palette.js';
 import * as THREE from './vendor/three/build/three.module.js';
 import {OrbitControls} from './vendor/three/examples/jsm/controls/OrbitControls.js';
 import {loadCraft,makeRenderer,orbitColor,orbitRepresentatives,addCraftAccent} from './craft-renderer.js';
@@ -92,7 +93,7 @@ export class GlobeScene{
    marker.position.copy(tip);this.beamGroup.add(marker);
   }
   if(network&&(state.showLinks||state.page==='scenarios'))for(const e of network.edges){if(!e.earth_clear)continue;const inPath=network.path.some((s,i)=>i<network.path.length-1&&((s===e.a&&network.path[i+1]===e.b)||(s===e.b&&network.path[i+1]===e.a)));if(!inPath&&e.a!==state.source&&e.b!==state.source)continue;this.beamGroup.add(line([toWorld(snap.satellites[e.a].xyz_km),toWorld(snap.satellites[e.b].xyz_km)],e.failed?'#ff728c':inPath?'#ffd99c':'#98c7ff',inPath?.8:.25))}
-  this.clearGroup(this.userGroup);if(this.mode==='region')for(const u of snap.users){const p=surface(u.lon,u.lat,.06),dot=new THREE.Mesh(new THREE.SphereGeometry(.000025,8,6),new THREE.MeshBasicMaterial({color:{Good:'#4BDA8D',Weak:'#F59E0B',Outage:'#FF5B68'}[u.status]}));dot.position.copy(p);dot.userData.userId=u.id;this.userGroup.add(dot)}
+  this.clearGroup(this.userGroup);if(this.mode==='region')for(const u of snap.users){const p=surface(u.lon,u.lat,.06),dot=new THREE.Mesh(new THREE.SphereGeometry(.000025,8,6),new THREE.MeshBasicMaterial({color:serviceColors[u.status]}));dot.position.copy(p);dot.userData.userId=u.id;this.userGroup.add(dot)}
   this.render();
  }
  animate(input){

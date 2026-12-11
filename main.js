@@ -2,12 +2,13 @@ import {recordedGroundTrails,regionTrackingLink} from './pass-tracking.js?v=saud
 import {directionalRadio,snrLabel} from './directional-radio.js?v=user-packets-1';
 import {orbitColor} from './craft-renderer.js';
 import {simulation} from './probability-simulation.js?v=original-control-1';
-import {createScene} from './scene.js?v=saudi-800-1';
+import {createScene} from './scene.js?v=mission-2';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=saudi-shell-2';
 import {createScope} from './scope.js';
-import {UsersViz,geoRings} from './users-viz.js?v=compare-100m';
-import {Scenarios} from './scenarios.js?v=ui-cleanup-1';
-import {ORIGINAL_CONTROL_SLOT} from './python-workspace.js?v=ui-cleanup-1';
+import {UsersViz,geoRings} from './users-viz.js?v=mission-2';
+import {missionColors,serviceColors as colors} from './mission-palette.js';
+import {Scenarios} from './scenarios.js?v=mission-2';
+import {ORIGINAL_CONTROL_SLOT} from './python-workspace.js?v=mission-2';
 import {advancePlayback} from './playback.js?v=constant-speed-20261206';
 
 const $=id=>document.getElementById(id);
@@ -16,7 +17,6 @@ let meta,snap,regionalSnap,network,scene,scope,usersViz,scenarios,probability,re
 let insights;
 let enhancement,enhancementLoading;
 let last=performance.now(),playhead=0,orbitPlayback,saudiRings;
-const colors={Good:'#4BDA8D',Weak:'#F59E0B',Outage:'#FF5B68'};
 const labels={Good:'Strong',Weak:'Weak',Outage:'No connection'};
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const format=(v,n=1)=>v==null||!Number.isFinite(+v)?'—':Number(v).toLocaleString('en',{maximumFractionDigits:n});
@@ -81,6 +81,8 @@ function refresh(){
  if(!ready||drawing)return;drawing=true;
  try{
   snap=simulation.snapshot(state.time,state.region,state.sat);regionalSnap=simulation.regionSnapshot(state.time,state.region);network=simulation.network(state.time,state.source,state.destination,state.failed);
+  // Color the displayed frame only. The recorded state and notebook data stay unchanged.
+  for(const s of snap.satellites)s.orbit_color=meta.satellites[s.index].orbit_color;
   const beams=regionalSnap.allocated_satellites;
   snap.dual_footprints=beams.map(i=>({satellite_index:i,color:meta.satellites[i].color,points:simulation.footprint(snap.time_index,state.region,i)}));
   snap.geometric_links=regionTrackingLink(snap,meta.regions[state.region],simulation.centers[state.region],simulation.config,[state.sat,...beams]);
@@ -108,7 +110,7 @@ async function openEnhancement(){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=outage-28-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=mission-2');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement')enhancement.show();else enhancement.hide()}
  catch(e){enhancement?.dispose?.();enhancement=undefined;host.replaceChildren();const message=document.createElement('p');message.className='enh-loading';message.textContent='Enhancement data could not load: '+e.message;const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>run(openEnhancement);host.append(message,retry);host.setAttribute('aria-busy','false');error(e)}
@@ -160,7 +162,7 @@ function bind(){
  addEventListener('keydown',e=>{if(e.key==='Escape')$('selectedPanel').hidden=true});document.addEventListener('visibilitychange',()=>{last=performance.now()});
 }
 async function init(){
- await simulation.init('./data/orbit-design-10-satellites.json');orbitPlayback=new OrbitPlayback(simulation);meta=simulation.meta;state.time=Math.min(state.time,meta.times.at(-1));
+ await simulation.init('./data/orbit-design-10-satellites.json');orbitPlayback=new OrbitPlayback(simulation);meta=missionColors(simulation.meta);state.time=Math.min(state.time,meta.times.at(-1));
  playhead=state.time;
  $('totalSatellites').textContent=meta.satellites.length;$('totalRegions').textContent=meta.regions.length;$('totalUsers').textContent=meta.users.length;
  const opening=simulation.snapshot(state.time,state.region,state.sat);const available=opening.satellites.filter(s=>s.access_users>0).sort((a,b)=>(b.mean_margin_db??-Infinity)-(a.mean_margin_db??-Infinity));if(available.length)state.sat=available[0].index;
@@ -172,10 +174,13 @@ async function init(){
  usersViz=await new UsersViz({userMap:'userMap',saudiMap:'saudiMap',stateCounts:'stateCounts'},meta,{user:id=>run(()=>chooseUser(id)),region:i=>run(()=>chooseRegion(i))}).init();
  saudiRings=geoRings(usersViz.geo);
  scenarios=await new Scenarios({tabs:'scenarioTabs',content:'scenariosContent'},simulation,{getState:()=>state,onTime:t=>run(()=>{stop();setTime(t)}),onSatellite:i=>run(()=>chooseSat(i)),onRegion:i=>run(()=>chooseRegion(i,false)),onUser:id=>run(()=>chooseUser(id,false)),onError:error,onNetworkChange:changes=>{Object.assign(state,changes);run(refresh)}}).init();
- bind();ready=true;refresh();$('loading').remove();document.body.dataset.ready='true';document.body.dataset.renderer=scene.kind||'webgl';scene.resize?.();scope.resize?.();
+ bind();ready=true;refresh();document.body.dataset.ready='true';document.body.dataset.renderer=scene.kind||'webgl';scene.resize?.();scope.resize?.();
  if(location.hash==='#enhancement')await openEnhancement();
  else if(location.hash==='#original-control')openOriginalNotebook();
  else if(location.hash==='#scenarios')page('scenarios');
+ const splash=$('loading');
+ splash.classList.add('is-ready');
+ Promise.allSettled(splash.getAnimations?.().map(a=>a.finished) ?? []).then(()=>splash.remove());
 }
 function animate(now){
  const dt=frameDelta(now,last);last=now;requestAnimationFrame(animate);
@@ -189,4 +194,4 @@ function animate(now){
  });
 }
 requestAnimationFrame(animate);
-init().catch(e=>{console.error(e);$('loadingText').textContent=e.message||String(e);const button=document.createElement('button');button.textContent='Reload';button.onclick=()=>location.reload();$('loading').append(button)});
+init().catch(e=>{console.error(e);$('loadingText').textContent=e.message||String(e);const button=document.createElement('button');button.textContent='Reload';button.onclick=()=>location.reload();$('loadingText').after(button)});

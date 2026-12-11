@@ -1,11 +1,12 @@
 /** Saudi overview and exact-position local user map. No simulation state is changed. */
+import {serviceColors} from './mission-palette.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DEG = Math.PI / 180;
 const A = 6378.137, E2 = 6.69437999014e-3;
 export const USER_STATES = Object.freeze({
-  Good: {label: 'Strong', color: '#4BDA8D'},
-  Weak: {label: 'Weak', color: '#F59E0B'},
-  Outage: {label: 'No connection', color: '#FF5B68'}
+  Good: {label: 'Strong', color: serviceColors.Good},
+  Weak: {label: 'Weak', color: serviceColors.Weak},
+  Outage: {label: 'No connection', color: serviceColors.Outage}
 });
 
 export function regionalUserCount(meta, index) {
@@ -152,7 +153,7 @@ export class UsersViz {
     const fontSize = width < 210 ? 12 : height >= 230 ? 16 : 14;
     const title = svgNode('title'); title.textContent = 'Saudi Arabia'; this.svg.append(title);
     const d = fit.rings.map(ring => ring.map((p, i) => (i ? 'L' : 'M') + fit.project(p).map(n => n.toFixed(3)).join(',')).join(' ') + 'Z').join(' ');
-    this.svg.append(svgNode('path', {d, fill: '#213B56', 'fill-rule': 'evenodd', stroke: '#90AEC9', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke'}));
+    this.svg.append(svgNode('path', {d, fill: '#142F3B', 'fill-rule': 'evenodd', stroke: '#83B6BC', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke'}));
     this.projectSaudi=fit.project;
     this.trailLayer=svgNode('g',{'pointer-events':'none','class':'saudi-pass-trails'});
     this.trailNodes = new Map();
@@ -326,7 +327,7 @@ export class UsersViz {
     ctx.save(); ctx.translate(point.x, point.y);
     if (selected || hovered) {
       ctx.beginPath(); ctx.arc(0, 0, this.figureScale * 10, 0, Math.PI * 2); ctx.fillStyle = selected ? 'rgba(105,170,255,.13)' : 'rgba(255,255,255,.05)'; ctx.fill();
-      ctx.strokeStyle = selected ? '#8ABEFF' : '#D3DEEA'; ctx.lineWidth = .8; ctx.stroke();
+      ctx.strokeStyle = selected ? '#83E5B7' : '#D3DEEA'; ctx.lineWidth = .8; ctx.stroke();
     }
     const figureScale = this.figureScale || 1;
     ctx.scale(figureScale, figureScale); ctx.shadowColor = '#0A1628'; ctx.shadowBlur = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -372,7 +373,7 @@ export class UsersViz {
     x = Math.max(5, Math.min(x, this.width - width - 5));
     if (y < 23) y = point.y + 12;
     y = Math.max(4, Math.min(y, this.height - height - 3));
-    ctx.save(); ctx.fillStyle = '#102035'; ctx.strokeStyle = '#344A63'; ctx.lineWidth = .8;
+    ctx.save(); ctx.fillStyle = '#0E1B22'; ctx.strokeStyle = '#31525C'; ctx.lineWidth = .8;
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x,y,width,height,5); else ctx.rect(x,y,width,height); ctx.fill(); ctx.stroke();
     ctx.textAlign = 'left'; lines.forEach((line,i) => {ctx.fillStyle = i === 1 ? info.color : i === 0 ? '#EEF4FF' : '#A6BCD2'; ctx.fillText(line,x + 9,y + fontSize + 7 + i * lineHeight,width - 15);});
     ctx.restore();

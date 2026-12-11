@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#040908">
+  <meta name="theme-color" content="#050b12">
   <title>FALAK · Mission Control</title>
   <meta name="description" content="A connected perspective on a satellite constellation over Saudi Arabia.">
+  <link rel="preload" as="image" href="./assets/saudi-night.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./assets/falak-logo.png">
   <link rel="icon" type="image/png" href="./assets/falak-logo.png">
   <link rel="stylesheet" href="./style.css?v=probability-20261205">
   <link rel="stylesheet" href="./scenarios.css?v=probability-20261205">
@@ -16,10 +18,17 @@
   <link rel="stylesheet" href="./receiver-panel.css?v=receiver-20261206b">
   <link rel="stylesheet" href="./markov-panel.css?v=markov-orbit-20261206c">
   <link rel="stylesheet" href="./enhancement-dashboard.css?v=outage-28-1">
-  <link rel="stylesheet" href="./mission-theme.css?v=user-packets-1">
+  <link rel="stylesheet" href="./mission-theme.css?v=mission-2">
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <!-- Use the original silver lettering and linework as an opacity mask. -->
+    <filter id="falak-ink" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 0.94
+                                         0 0 0 0 0.98
+                                         0 0 0 0 1
+                                         0.6 0.6 0 0 -0.024"/>
+    </filter>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
@@ -84,8 +93,14 @@
   <dialog id="analysisDialog" class="analysis-dialog" aria-labelledby="analysisTitle" aria-describedby="analysisContext"><header class="analysis-dialog-header"><div><span id="analysisConcept" class="overline">PROBABILITY MODEL</span><h2 id="analysisTitle">Model results</h2><p id="analysisContext"></p></div><button id="closeAnalysis" aria-label="Close analysis">×</button></header><section id="probabilityDashboard" class="probability-dashboard" aria-label="Probability analysis"></section></dialog>
   <dialog id="userMapDialog" aria-label="Regional users"></dialog>
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
-  <div id="loading" class="loading-screen"><img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411"><div class="loading-orbit" aria-hidden="true"><i></i></div><p id="loadingText">Preparing the constellation…</p></div>
+  <div id="loading" class="loading-screen">
+    <div class="loading-content">
+      <img class="loading-brand" src="./assets/falak-logo.png" alt="فلك · FALAK" width="953" height="411" fetchpriority="high">
+      <div class="loading-track" aria-hidden="true"></div>
+      <p id="loadingText" role="status">Preparing the constellation…</p>
+    </div>
+  </div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=outage-28-1"></script>
+  <script type="module" src="./main.js?v=mission-2"></script>
 </body>
 </html>

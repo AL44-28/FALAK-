@@ -184,7 +184,9 @@ function download(name, content, type='text/plain;charset=utf-8') {
   const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');
   a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-const clone = value => JSON.parse(JSON.stringify(value));
+// The public notebook and its exports share this copy, separate from simulation internals.
+const notebookData = value => JSON.parse(JSON.stringify(value, (key, v) =>
+  key === 'altitude_km' ? undefined : v));
 const csvCell = value => '"'+String(value==null?'':typeof value==='object'?JSON.stringify(value):value).replaceAll('"','""')+'"';
 export function tableRows(value) {
   if(Array.isArray(value)) return value.map(row=>row&&typeof row==='object'&&!Array.isArray(row)?row:Array.isArray(row)?Object.fromEntries(row.map((v,i)=>[`column_${i+1}`,v])):{value:row});
@@ -322,7 +324,7 @@ export class PythonWorkspace {
     const current=this.current(),selection={time:current.time,region:current.region,sat:current.sat,user:current.user};
     const data=this.sim.snapshot(selection.time,selection.region,selection.sat);
     const network=this.sim.regionSnapshot?.(selection.time,selection.region)||{users:data.users,counts:data.counts};
-    return clone({data,network,region_users:network.users,history:this.sim.history(selection.region,selection.sat,selection.user),selection,
+    return notebookData({data,network,region_users:network.users,history:this.sim.history(selection.region,selection.sat,selection.user),selection,
       user:data.users.find(user=>user.id===selection.user),region:this.sim.meta.regions[selection.region],satellite:this.sim.meta.satellites[selection.sat],radio:this.sim.radio||this.sim.meta.radio,
       analysis_window:{start_s:Math.min(7,Math.floor(selection.time/10800))*10800,end_s:(Math.min(7,Math.floor(selection.time/10800))+1)*10800},model_settings:this.sim.config,
       meta:{epoch:this.sim.meta.epoch,region_counts:this.sim.meta.region_counts,source_hash:this.sim.meta.source_hash,user_hash:this.sim.meta.user_hash,service_policy:this.sim.meta.service_policy,allocation_policy:this.sim.meta.allocation_policy,provenance:this.sim.meta.provenance}});

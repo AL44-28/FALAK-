@@ -3,12 +3,12 @@ import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js?v=user-packets-1';
 import {BeamReplay, loadServiceComparison, saudiClock} from './enhancement-replay.js?v=outage-28-1';
 import {packetWindowSeconds} from './packet-service.js?v=user-packets-1';
-import {createScene} from './scene.js?v=saudi-800-1';
+import {createScene} from './scene.js?v=mission-2';
 import {createScope} from './scope.js';
 import {saveText} from './probability-plots.js';
 import {makeSceneSimulation} from './enhancement-model.js?v=compare-100m';
 
-const AMBER='#F1C66E',GREEN='#75E4AE',BLUE='#74ACFF',RED='#FF7288';
+import {AMBER, GREEN, BLUE, RED} from './mission-palette.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=(value,d=1)=>value!=null&&Number.isFinite(Number(value))?Number(value).toLocaleString('en',{maximumFractionDigits:d}):'—';
 const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -54,7 +54,7 @@ export class EnhancementDashboard{
     </div>
    </details>
    <div class="eh-workspace">
-    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="shell-facts">${number(this.manifest.satellites[0].altitude_km,0)} km shell · 2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination · ${number(this.data.radio.phy_rate_bps/1000)} kb/s</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div><div class="handover-status" aria-live="off"><span>Scheduled regional beam</span><strong data-eh="serving">—</strong><small data-eh="takeover"></small></div><section class="eh-service-counts" aria-labelledby="eh-service-title">
+    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="orbit-facts-summary">2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination · ${number(this.data.radio.phy_rate_bps/1000)} kb/s</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div><div class="handover-status" aria-live="off"><span>Scheduled regional beam</span><strong data-eh="serving">—</strong><small data-eh="takeover"></small></div><section class="eh-service-counts" aria-labelledby="eh-service-title">
       <div class="eh-service-heading"><div><h3 id="eh-service-title">Users connected to <span data-eh="service-satellite"></span></h3>
        <small class="eh-service-window">Two-way packets · last ${packetWindowSeconds} s · Strong = ${packetWindowSeconds}/${packetWindowSeconds}</small></div>
        <div class="eh-ring-key"><span class="ring-strong">Strong</span><span class="ring-partial">Partial</span><span class="ring-beam">Beam only</span><span class="ring-other">Via other satellites</span><span>No other link</span></div></div>
@@ -216,7 +216,7 @@ export class EnhancementDashboard{
    this.$('user-exchanges').textContent=u.packets.samples?`${u.packets.exchanges} / ${u.packets.samples} on this beam`:'—';
    this.$('user-probability').textContent=link?number(100*link.exchangeProbability,2)+'%':'—';
    this.$('user-ul').textContent=metric(link?.ul,u.packets.uplink);this.$('user-dl').textContent=metric(link?.dl,u.packets.downlink);
-   this.$('user-range').textContent=link?number(link.range,1)+' km · '+number(link.elevation,1)+'° elevation':'';
+   this.$('user-range').textContent=link?number(link.range,1)+' km slant range · '+number(link.elevation,1)+'° elevation':'';
   }
   const reference=u??snapshot.users.reduce((best,v)=>v.inspectedRadio&&(!best||v.inspectedRadio.elevation>best.inspectedRadio.elevation)?v:best,null);
   const radio=this.data.radio,link=reference?.inspectedRadio;
