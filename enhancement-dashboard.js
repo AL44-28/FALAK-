@@ -1,3 +1,4 @@
+import {PhaseOne} from './phase1/view.js';
 import {ecef} from './simulation.js?v=saudi-shell-2';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js?v=user-packets-1';
@@ -39,7 +40,13 @@ export class EnhancementDashboard{
   this.host.innerHTML=`
    <header class="mission-heading"><div><h1><span class="enhancement-star" aria-hidden="true">★</span> Enhancement FALAK<span class="heading-dot">.</span></h1>
      <dl class="fleet-totals" aria-label="Enhanced constellation"><div><dd>${this.manifest.satellites.length}</dd><dt>satellites</dt></div><div><dd>${this.manifest.beams_per_satellite}</dd><dt>beams / satellite</dt></div><div><dd>5</dd><dt>regions</dt></div><div><dd>100</dd><dt>users</dt></div></dl></div>
+    <nav class="p1-tabs" aria-label="Enhancement views">
+      <button data-eh="simulation-tab" aria-controls="eh-simulation" aria-pressed="true">Simulation</button>
+      <button data-eh="phase-tab" aria-controls="eh-phase1" aria-pressed="false">Phase I · System Design</button>
+    </nav>
    </header>
+   <section id="eh-phase1" data-eh="phase-pane" class="p1-root" aria-label="Phase I · System Design" hidden></section>
+   <div id="eh-simulation" data-eh="sim-pane">
    <div class="eh-filterbar" aria-label="Enhancement selection">
     <label>Region<select data-eh="region" aria-label="Enhancement region"></select></label>
    </div>
@@ -73,6 +80,7 @@ export class EnhancementDashboard{
    </div>
    <div class="eh-playback" aria-label="Enhancement playback"><button data-eh="reset" title="Reset replay">${icon('reset')}</button><button data-eh="play" class="eh-play" aria-label="Play enhancement">${icon('play')}<span>Play</span></button><output data-eh="time">00:00:00</output><input data-eh="timeline" aria-label="Enhancement time" type="range" min="0" max="${this.duration}" step="1" value="0"><small data-eh="end">${clock(this.duration)}</small><select data-eh="speed" aria-label="Enhancement speed">${[1,5,10,25,50,100,200,400].map(v=>`<option value="${v}" ${v===100?'selected':''}>${v}×</option>`).join('')}</select></div>
    <footer class="eh-source"><span data-eh="source-day"></span><span>Playback time since mission start</span><button class="mission-action" data-eh="schedule-download">Download handover schedule</button></footer>
+   </div>
 `;
   const regions=this.regionNames();
   if(!regions.includes(this.state.region))this.state.region=regions[0];
@@ -101,7 +109,34 @@ export class EnhancementDashboard{
   }
  }
  regionNames(){return this.manifest.regions.map(r=>typeof r==='string'?r:r.name)}
+ switchView(phase,step,event){
+  this.pause();
+  this.$('sim-pane').hidden=phase;
+  this.$('phase-pane').hidden=!phase;
+  this.$('simulation-tab').setAttribute('aria-pressed',String(!phase));
+  this.$('phase-tab').setAttribute('aria-pressed',String(phase));
+  window.scrollTo({top:0,behavior:'instant'});
+  if(phase){
+   this.phaseOne??=new PhaseOne(this.$('phase-pane'),evt=>this.switchView(false,null,evt));
+   return this.phaseOne.open(step||this.phaseOne.step?.id);
+  }
+  this.phaseOne?.stop();
+  history.replaceState(null,'','#enhancement');
+  if(event){
+   this.state.time=Number(event.takeover_s);
+   this.state.region=event.city;this.$('region').value=event.city;this.state.user=null;
+   this.renderComparison();
+   this.selectSatellite(this.manifest.satellites.findIndex(s=>s.name===event.incoming));
+  }
+  requestAnimationFrame(()=>{
+   if(!this.visible||this.$('sim-pane').hidden)return;
+   this.resize();
+   if(event)this.$('serving').scrollIntoView({block:'center'});
+  });
+ }
  bind(){
+  this.$('simulation-tab').onclick=()=>this.switchView(false);
+  this.$('phase-tab').onclick=()=>this.switchView(true);
   for(const kind of ['overflight','entry','gap'])this.$(kind).onclick=()=>this.jumpEvent(kind);
   this.$('legend').onclick=e=>{const button=e.target.closest('button[data-satellite]');if(button)this.selectSatellite(+button.dataset.satellite)};
   this.$('region').onchange=e=>this.selectRegion(e.target.value);
@@ -320,7 +355,7 @@ export class EnhancementDashboard{
  }
  fail(error,initial=false){this.onError(error);if(initial){this.scene?.dispose();this.scope?.dispose();this.host.innerHTML=`<div class="eh-loading" role="alert"><p>${esc(error.message||error)}</p><button class="eh-primary" data-eh="retry">Retry loading</button></div>`;this.$('retry').onclick=()=>this.init()}else{this.pause();this.loading=true;this.controlsDisabled(true);this.$('loading').hidden=false;this.$('loading').innerHTML=`<p>${esc(error.message||error)}</p><button data-eh="retry">Retry</button>`;this.$('retry').onclick=()=>this.loadWindow().catch(e=>this.fail(e))}}
  show(){this.visible=true;this.host.hidden=false;requestAnimationFrame(()=>this.resize())}
- hide(){this.visible=false;this.pause();this.host.hidden=true}
- resize(){this.scene?.resize();this.scope?.resize()}
- dispose(){this.sequence++;this.pause();this.scene?.dispose();this.scope?.dispose();this.host.replaceChildren()}
+ hide(){this.visible=false;this.phaseOne?.stop();this.pause();this.host.hidden=true}
+ resize(){if(this.phaseOne&&!this.$('phase-pane').hidden)return;this.scene?.resize();this.scope?.resize()}
+ dispose(){this.sequence++;this.phaseOne?.dispose();this.pause();this.scene?.dispose();this.scope?.dispose();this.host.replaceChildren()}
 }

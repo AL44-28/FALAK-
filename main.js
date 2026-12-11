@@ -105,15 +105,17 @@ function page(name,fragment=name){
  if(name!=='enhancement')refresh();
  requestAnimationFrame(()=>{if(state.page!==name)return;if(name==='dashboard'){scene.resize?.();scope.resize?.();usersViz.update(regionalSnap,state)}else if(name==='scenarios')scenarios.resize();else enhancement?.resize()});
 }
-async function openEnhancement(){
- if(!ready)return;page('enhancement');activeNav('navEnhancement');window.scrollTo({top:0});
+async function openEnhancement(phaseStep=null){
+ if(!ready)return;page('enhancement',phaseStep?'phase1/'+phaseStep:'enhancement');activeNav('navEnhancement');window.scrollTo({top:0});
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=mission-2');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=phase1-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
- try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement')enhancement.show();else enhancement.hide()}
- catch(e){enhancement?.dispose?.();enhancement=undefined;host.replaceChildren();const message=document.createElement('p');message.className='enh-loading';message.textContent='Enhancement data could not load: '+e.message;const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>run(openEnhancement);host.append(message,retry);host.setAttribute('aria-busy','false');error(e)}
+ try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
+   enhancement.show();await enhancement.switchView(Boolean(phaseStep),phaseStep);
+  }else enhancement.hide()}
+ catch(e){enhancement?.dispose?.();enhancement=undefined;host.replaceChildren();const message=document.createElement('p');message.className='enh-loading';message.textContent='Enhancement data could not load: '+e.message;const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>run(()=>openEnhancement(phaseStep));host.append(message,retry);host.setAttribute('aria-busy','false');error(e)}
  finally{enhancementLoading=undefined}
 }
 function activeNav(id){document.querySelectorAll('.primary-nav button').forEach(b=>{const active=b.id===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
@@ -175,7 +177,12 @@ async function init(){
  saudiRings=geoRings(usersViz.geo);
  scenarios=await new Scenarios({tabs:'scenarioTabs',content:'scenariosContent'},simulation,{getState:()=>state,onTime:t=>run(()=>{stop();setTime(t)}),onSatellite:i=>run(()=>chooseSat(i)),onRegion:i=>run(()=>chooseRegion(i,false)),onUser:id=>run(()=>chooseUser(id,false)),onError:error,onNetworkChange:changes=>{Object.assign(state,changes);run(refresh)}}).init();
  bind();ready=true;refresh();document.body.dataset.ready='true';document.body.dataset.renderer=scene.kind||'webgl';scene.resize?.();scope.resize?.();
- if(location.hash==='#enhancement')await openEnhancement();
+ window.addEventListener('hashchange',()=>{
+  if(/^#phase1(?:\/|$)/.test(location.hash))run(()=>openEnhancement(location.hash.split('/')[1]||'fleet'));
+  else if(location.hash==='#enhancement')run(openEnhancement);
+ });
+ if(/^#phase1(?:\/|$)/.test(location.hash))await openEnhancement(location.hash.split('/')[1]||'fleet');
+ else if(location.hash==='#enhancement')await openEnhancement();
  else if(location.hash==='#original-control')openOriginalNotebook();
  else if(location.hash==='#scenarios')page('scenarios');
  const splash=$('loading');
