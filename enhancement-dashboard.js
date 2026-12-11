@@ -1,3 +1,4 @@
+import {EnhancementLab} from './lab/workspace.js';
 import {PhaseOne} from './phase1/view.js';
 import {ecef} from './simulation.js?v=saudi-shell-2';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
@@ -43,9 +44,11 @@ export class EnhancementDashboard{
     <nav class="p1-tabs" aria-label="Enhancement views">
       <button data-eh="simulation-tab" aria-controls="eh-simulation" aria-pressed="true">Simulation</button>
       <button data-eh="phase-tab" aria-controls="eh-phase1" aria-pressed="false">Phase I · System Design</button>
+      <button data-eh="lab-tab" aria-controls="eh-lab" aria-pressed="false">Python Lab</button>
     </nav>
    </header>
    <section id="eh-phase1" data-eh="phase-pane" class="p1-root" aria-label="Phase I · System Design" hidden></section>
+   <section id="eh-lab" data-eh="lab-pane" aria-label="Enhancement Python Lab" hidden></section>
    <div id="eh-simulation" data-eh="sim-pane">
    <div class="eh-filterbar" aria-label="Enhancement selection">
     <label>Region<select data-eh="region" aria-label="Enhancement region"></select></label>
@@ -109,18 +112,24 @@ export class EnhancementDashboard{
   }
  }
  regionNames(){return this.manifest.regions.map(r=>typeof r==='string'?r:r.name)}
- switchView(phase,step,event){
+ switchView(view,step,event){
   this.pause();
-  this.$('sim-pane').hidden=phase;
-  this.$('phase-pane').hidden=!phase;
-  this.$('simulation-tab').setAttribute('aria-pressed',String(!phase));
-  this.$('phase-tab').setAttribute('aria-pressed',String(phase));
+  for(const [name,pane] of [['simulation','sim'],['phase','phase'],['lab','lab']]){
+   this.$(pane+'-pane').hidden=name!==view;
+   this.$(name+'-tab').setAttribute('aria-pressed',String(name===view));
+  }
   window.scrollTo({top:0,behavior:'instant'});
-  if(phase){
-   this.phaseOne??=new PhaseOne(this.$('phase-pane'),evt=>this.switchView(false,null,evt));
+  if(view!=='phase')this.phaseOne?.stop();
+  if(view!=='lab')this.lab?.leave();
+  if(view==='lab'){
+   history.replaceState(null,'','#enhancement-python');
+   this.lab??=new EnhancementLab(this.$('lab-pane'),this.data,this.duration,()=>this.state);
+   return;
+  }
+  if(view==='phase'){
+   this.phaseOne??=new PhaseOne(this.$('phase-pane'),evt=>this.switchView('simulation',null,evt));
    return this.phaseOne.open(step||this.phaseOne.step?.id);
   }
-  this.phaseOne?.stop();
   history.replaceState(null,'','#enhancement');
   if(event){
    this.state.time=Number(event.takeover_s);
@@ -135,8 +144,7 @@ export class EnhancementDashboard{
   });
  }
  bind(){
-  this.$('simulation-tab').onclick=()=>this.switchView(false);
-  this.$('phase-tab').onclick=()=>this.switchView(true);
+  for(const name of ['simulation','phase','lab'])this.$(name+'-tab').onclick=()=>this.switchView(name);
   for(const kind of ['overflight','entry','gap'])this.$(kind).onclick=()=>this.jumpEvent(kind);
   this.$('legend').onclick=e=>{const button=e.target.closest('button[data-satellite]');if(button)this.selectSatellite(+button.dataset.satellite)};
   this.$('region').onchange=e=>this.selectRegion(e.target.value);
@@ -355,7 +363,7 @@ export class EnhancementDashboard{
  }
  fail(error,initial=false){this.onError(error);if(initial){this.scene?.dispose();this.scope?.dispose();this.host.innerHTML=`<div class="eh-loading" role="alert"><p>${esc(error.message||error)}</p><button class="eh-primary" data-eh="retry">Retry loading</button></div>`;this.$('retry').onclick=()=>this.init()}else{this.pause();this.loading=true;this.controlsDisabled(true);this.$('loading').hidden=false;this.$('loading').innerHTML=`<p>${esc(error.message||error)}</p><button data-eh="retry">Retry</button>`;this.$('retry').onclick=()=>this.loadWindow().catch(e=>this.fail(e))}}
  show(){this.visible=true;this.host.hidden=false;requestAnimationFrame(()=>this.resize())}
- hide(){this.visible=false;this.phaseOne?.stop();this.pause();this.host.hidden=true}
- resize(){if(this.phaseOne&&!this.$('phase-pane').hidden)return;this.scene?.resize();this.scope?.resize()}
- dispose(){this.sequence++;this.phaseOne?.dispose();this.pause();this.scene?.dispose();this.scope?.dispose();this.host.replaceChildren()}
+ hide(){this.visible=false;this.lab?.leave();this.phaseOne?.stop();this.pause();this.host.hidden=true}
+ resize(){if(this.$('sim-pane')?.hidden)return;this.scene?.resize();this.scope?.resize()}
+ dispose(){this.sequence++;this.lab?.dispose();this.phaseOne?.dispose();this.pause();this.scene?.dispose();this.scope?.dispose();this.host.replaceChildren()}
 }

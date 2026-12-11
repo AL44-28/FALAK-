@@ -83,6 +83,8 @@ import numpy as _falak_result_np
 def _falak_normalize_result(value, depth=0):
     if depth > 30:
         raise ValueError('results contains too many nested levels')
+    if type(value).__module__.startswith('pandas.') and type(value).__name__ == 'DataFrame':
+        return _falak_result_json.loads(value.to_json(orient='records'))
     if isinstance(value, _falak_result_np.ndarray):
         return _falak_normalize_result(value.tolist(), depth + 1)
     if isinstance(value, _falak_result_np.generic):
@@ -130,10 +132,31 @@ self.onmessage = async ({data: message}) => {
   outputTruncated = false;
   let globals;
   try {
-    const py = await runtime();
+    const enhancement = new URL(self.location.href).searchParams.has('enhancement');
+    const prepare = enhancement ? import('./lab/series.js').then(async lab => {
+      const columns = await lab.prepareSeries(message.context, second => {
+        send('progress', {text: 'Preparing Enhancement data · ' + Math.floor(second / 60) + ' min'});
+      });
+      return {columns, setup:lab.preparePython};
+    }) : null;
+    const [py, lab] = await Promise.all([runtime(), prepare]);
+    if (lab) {
+      // Resolve optional packages from this Python distribution only when imported.
+      await py.loadPackagesFromImports(message.code, {
+        messageCallback: text => send('progress', {text}),
+        errorCallback: text => stream('stderr', text),
+      });
+    }
     send('running', {text: 'Running Python…'});
     globals = py.toPy({_context_json: JSON.stringify(message.context), __name__: '__main__'});
     await py.runPythonAsync(PREPARE, {globals});
+    if (lab) {
+      const columns = py.toPy(lab.columns);
+      try {
+        globals.set('_falak_columns', columns);
+        await py.runPythonAsync(lab.setup, {globals});
+      } finally { columns.destroy(); }
+    }
     let executionError = null;
     const started = performance.now();
     try {
