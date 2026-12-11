@@ -97,7 +97,7 @@ def handovers(city_name=None):
             outgoing, incoming = rows[i],rows[j]
             trigger = outgoing[1]+outgoing[2]
             taken = second/60.
-            assert 0 <= (taken-trigger)*60 < 2.000001
+            assert 0 <= (taken-trigger)*60 < 1  # Delay in seconds.
             assert taken < incoming[1]
             ax.vlines(trigger,0,.01233,colors=guide,lw=.85,alpha=.63,
                       linestyles=(0,(1.75,2.55)), zorder=1.7)
