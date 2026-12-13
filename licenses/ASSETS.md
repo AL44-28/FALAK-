@@ -1,5 +1,7 @@
 # Asset notices
 
+- `assets/saudi-night-*.webp`: NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC. [Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) (500 m tile C1 and 3 km global map), projected and color graded for the loading screen. City lights are illustrative, not live telemetry.
+
 - `frontend/assets/satellite.glb` and `person.svg`: newly generated project assets. Reusable without attribution under CC0-1.0. Generator source is included in tools/build_model.py (development-only dependencies: trimesh, numpy).
 - Earth texture: supplied in the original project as earth_nasa.jpg and attributed there to NASA / GSFC Scientific Visualization Studio. Preserved unchanged. Original provenance retained. No spacecraft texture or logo is represented as live telemetry.
 - CesiumJS 1.130.0: Apache 2.0; license included. Distribution retains its bundled assets and notices.
