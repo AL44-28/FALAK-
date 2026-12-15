@@ -3,12 +3,12 @@
 D2D LEO mission simulation and probability experiments. The published application runs entirely in the browser: **https://al44-28.github.io/FALAK-/**.
 
 - **Mission Control** uses the saved ten-spacecraft constellation and its allocation schedule for 100 users in five Saudi regions.
-- Select a spacecraft to see its orbital speed, or open **Original Control** to inspect speeds for the full fleet at the selected time.
+- Select a spacecraft in **Mission Control** to see its orbital speed and link quality.
 - Original Mission Control displays the recorded Earth-relative tracks. A dashed line follows a satellite with beam access to the selected region.
 - The original user map spans the dashboard below the globe. The Saudi map marks each active crossing with a dashed ground track. Click a person for individual link data or expand the map.
 - Paired SNR PDF/CDF, conditional three-satellite backup, Weibull threshold-crossing estimates, SNR/ACF and binomial packet delivery.
 - Part 2A receiver experiment: random input, ideal LTI low-pass filter, PSD, correlation and power.
-- The **Original Control** Python notebook supports browser-local Save, workspace import/export and .ipynb download.
+- **Enhancement FALAK** has three views. Use Simulation to replay the mission, Phase I to explore design choices and Phase II to compare results.
 - **★ Enhancement FALAK** replays the same first 100 minutes as Original with 15 spacecraft across two planes (8 + 7) and five simultaneous beams per spacecraft. Regional handovers use the outgoing pass’s μ + σ and successor visibility. The user map opens at the region level. A user outside the planned regional beam takes an eligible backup in the same time step. Select a spacecraft to jump to its Saudi overflight, next scheduled regional entry, or a verified gap it fills. Click a person for the assigned satellite, geometric range, directional SNR, BER and modelled goodput.
 - The enhanced globe draws both orbits on one nominal 800 km shell. Both curves follow the positions of their members at the playback time. Both dashboards start at the same mission epoch. A marker and a short dashed ground track show where the spacecraft passes over Saudi land. A separate dashed line shows beam access to the selected region or user. Select a user for the assigned beam, recent packet counts in each direction and the expected probability of a two-way exchange.
 - The two planes share a 28° inclination. Their ascending nodes are 110.953° and 120.953°. The 15 initial phase angles are stored in `data/enhancement/beam-schedule.json`. The enhanced link uses 25 kbit/s, 12.5 kHz and 37.03 dBW/MHz downlink EIRP density. Total downlink EIRP per regional beam is 18 dBW and UE transmit power is 23 dBm.

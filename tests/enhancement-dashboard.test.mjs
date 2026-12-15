@@ -55,6 +55,15 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.equal((enhanced.match(/class="eh-city-gauge"/g)||[]).length,5);
 });
 
+test('Both dashboards expose the three remaining views without loading either notebook',()=>{
+ const {view}=panel();view.bind=()=>{};view.build();
+ const original=read('index.html'),enhanced=view.host.innerHTML;
+ assert.deepEqual([...original.matchAll(/<button id="(nav\w+)"/g)].map(m=>m[1]),['navDashboard','navEnhancement','navWhatIf']);
+ assert.deepEqual([...enhanced.matchAll(/data-eh="(\w+)-tab"/g)].map(m=>m[1]),['simulation','phase','validation']);
+ assert.doesNotMatch(original+enhanced,/originalNotebook|scenariosPage|eh-lab|Python Lab|lab\/workspace\.css|scenarios\.css/);
+ assert.doesNotMatch(read('main.js')+read('enhancement-dashboard.js'),/python-workspace\.js|scenarios\.js|lab\/workspace\.js|new EnhancementLab|new Scenarios/);
+});
+
 test('Playback preserves the pause control and updates the elapsed clock',()=>{
  const {view}=panel(),button=view.$('play');let writes=0,html='';
  Object.defineProperty(button,'innerHTML',{get:()=>html,set:v=>{writes++;html=v}});

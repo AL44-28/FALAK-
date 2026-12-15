@@ -12,7 +12,6 @@
   <link rel="preload" as="image" href="./assets/falak-logo.png">
   <link rel="icon" type="image/png" href="./assets/falak-logo.png">
   <link rel="stylesheet" href="./style.css?v=probability-20261205">
-  <link rel="stylesheet" href="./scenarios.css?v=probability-20261205">
   <link rel="stylesheet" href="./dashboard-update.css?v=probability-20261205">
   <link rel="stylesheet" href="./probability.css?v=20261205">
   <link rel="stylesheet" href="./context-panels.css?v=fifteen-20261207">
@@ -20,10 +19,9 @@
   <link rel="stylesheet" href="./receiver-panel.css?v=receiver-20261206b">
   <link rel="stylesheet" href="./markov-panel.css?v=markov-orbit-20261206c">
   <link rel="stylesheet" href="./enhancement-dashboard.css?v=sim-4">
-  <link rel="stylesheet" href="./mission-theme.css?v=mission-4">
+  <link rel="stylesheet" href="./mission-theme.css?v=mission-5">
   <link rel="stylesheet" href="./phase1/study.css?v=orbit-count-2">
-  <link rel="stylesheet" href="./lab/workspace.css?v=1">
-  <link rel="stylesheet" href="./phase2/validation.css?v=inputs-1">
+  <link rel="stylesheet" href="./phase2/validation.css?v=inputs-2">
   <link rel="stylesheet" href="./whatif/whatif.css?v=globe-2">
 </head>
 <body>
@@ -51,14 +49,16 @@
 
   <header class="app-header">
     <a class="wordmark" href="#dashboard" aria-label="FALAK Mission Control"><img class="brand-logo" src="./assets/falak-logo.png" width="953" height="411" alt="فلك · FALAK" decoding="async"></a>
-    <nav class="primary-nav" aria-label="Main navigation"><button id="navDashboard" class="active" aria-current="page">Mission Control</button><button id="navEnhancement"><span class="nav-star" aria-hidden="true">★</span><span>Enhancement FALAK</span></button><button id="navWhatIf"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8c3 0 4 2 5 6l1 5c.4 2-2 3-3.5 1.6L15 15H9l-3.5 3.6C4 20 1.5 19 2 17l1-5c1-4 2-6 5-6ZM6 11h4m-2-2v4m7-2h.1m2.8-2h.1"/></svg>What If</button><button id="navScenarios">Python</button></nav>
-
+    <nav class="primary-nav" aria-label="Main navigation">
+      <button id="navDashboard" class="active" aria-current="page">Mission Control</button>
+      <button id="navEnhancement"><span class="nav-star" aria-hidden="true">★</span><span>Enhancement FALAK</span></button>
+      <button id="navWhatIf"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8c3 0 4 2 5 6l1 5c.4 2-2 3-3.5 1.6L15 15H9l-3.5 3.6C4 20 1.5 19 2 17l1-5c1-4 2-6 5-6ZM6 11h4m-2-2v4m7-2h.1m2.8-2h.1"/></svg>What If</button>
+    </nav>
   </header>
 
   <main id="dashboardPage" class="dashboard-page">
     <header class="mission-heading"><div><h1>Mission Control<span class="heading-dot">.</span></h1>
       <dl class="fleet-totals" aria-label="Original constellation"><div><dd id="totalSatellites">—</dd><dt>satellites</dt></div><div><dd id="totalRegions">5</dd><dt>regions</dt></div><div><dd id="totalUsers">100</dd><dt>users</dt></div></dl></div>
-      <button type="button" class="mission-action" id="originalNotebook">Original Control <span class="notebook-type">Python</span></button>
     </header>
     <section class="mission-hero" aria-label="Mission overview">
       <section class="control-globe" aria-label="Original orbit replay">
@@ -90,7 +90,6 @@
 
   <main id="enhancementPage" class="enhancement-page" aria-label="Enhancement FALAK" hidden></main>
   <main id="whatIfPage" aria-label="What If constellation builder" hidden></main>
-  <main id="scenariosPage" class="scenarios-page" hidden><div class="scenarios-heading"><div><h1>Python<span class="heading-dot">.</span></h1></div></div><div id="scenarioTabs" class="scenario-tabs" role="tablist" aria-label="Python workspace"></div><div id="scenariosContent" class="scenarios-content"></div></main>
 
   <footer id="baselineTimeline" class="timeline-bar" aria-label="Simulation playback">
     <div class="playback-controls"><button id="reset" class="icon-button" title="Reset time" aria-label="Reset time"><svg class="icon"><use href="#i-reset"/></svg></button><button id="stepBack" class="icon-button step-button" title="Step backward" aria-label="Step backward"><svg class="icon"><use href="#i-back"/></svg></button><button id="play" class="play-button"><svg class="icon"><use href="#i-play"/></svg><span>Play</span></button><button id="stepForward" class="icon-button step-button" title="Step forward" aria-label="Step forward"><svg class="icon"><use href="#i-next"/></svg></button></div>
@@ -113,6 +112,6 @@
     </div>
   </div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=sim-4"></script>
+  <script type="module" src="./main.js?v=sim-5"></script>
 </body>
 </html>

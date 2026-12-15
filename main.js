@@ -7,13 +7,11 @@ import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=saudi-shell-2';
 import {createScope} from './scope.js';
 import {UsersViz,geoRings} from './users-viz.js?v=mission-2';
 import {missionColors,serviceColors as colors} from './mission-palette.js';
-import {Scenarios} from './scenarios.js?v=mission-2';
-import {ORIGINAL_CONTROL_SLOT} from './python-workspace.js?v=mission-2';
 import {advancePlayback} from './playback.js?v=constant-speed-20261206';
 
 const $=id=>document.getElementById(id);
 const state={time:0,region:0,sat:3,user:1,play:false,speed:100,page:'dashboard',source:0,destination:1,failed:false,showLinks:false};
-let meta,snap,regionalSnap,network,scene,scope,usersViz,scenarios,probability,ready=false,drawing=false;
+let meta,snap,regionalSnap,network,scene,scope,usersViz,probability,ready=false,drawing=false;
 let insights;
 let enhancement,enhancementLoading,whatIf,whatIfLoading;
 let last=performance.now(),playhead=0,orbitPlayback,saudiRings;
@@ -81,7 +79,7 @@ function refresh(){
  if(!ready||drawing)return;drawing=true;
  try{
   snap=simulation.snapshot(state.time,state.region,state.sat);regionalSnap=simulation.regionSnapshot(state.time,state.region);network=simulation.network(state.time,state.source,state.destination,state.failed);
-  // Color the displayed frame only. The recorded state and notebook data stay unchanged.
+  // Color the displayed frame without changing the recorded state.
   for(const s of snap.satellites)s.orbit_color=meta.satellites[s.index].orbit_color;
   const beams=regionalSnap.allocated_satellites;
   snap.dual_footprints=beams.map(i=>({satellite_index:i,color:meta.satellites[i].color,points:simulation.footprint(snap.time_index,state.region,i)}));
@@ -89,7 +87,6 @@ function refresh(){
   snap.ground_tracks=recordedGroundTrails(simulation,snap,saudiRings);
   playback();info();
   if(state.page==='dashboard'){scene.update({...snap,render_frame:orbitPlayback.at(playhead),footprint:[],users:regionalSnap.users,counts:regionalSnap.counts},network,state);scope.update(snap,state);usersViz.update(regionalSnap,state,snap.ground_tracks)}
-  else if(state.page==='scenarios')scenarios.update(snap,network,state);
   if(!$('selectedPanel').hidden)showUser();if($('analysisDialog').open){probability?.sync();insights?.update()}
  }finally{drawing=false}
 }
@@ -100,12 +97,13 @@ function chooseUser(id,open=true){if(!ready)return;stop();const u=meta.users.fin
 function page(name,fragment=name){
  if(!ready)return;stop();enhancement?.hide();whatIf?.hide();state.page=name;
  $('whatIfPage').hidden=name!=='what-if';
- $('dashboardPage').hidden=name!=='dashboard';$('enhancementPage').hidden=name!=='enhancement';$('scenariosPage').hidden=name!=='scenarios';$('baselineTimeline').hidden=name==='enhancement'||name==='what-if';$('selectedPanel').hidden=true;
- for(const [id,p]of [['navDashboard','dashboard'],['navEnhancement','enhancement'],['navWhatIf','what-if'],['navScenarios','scenarios']]){const active=name===p;$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+ $('dashboardPage').hidden=name!=='dashboard';$('enhancementPage').hidden=name!=='enhancement';
+ $('baselineTimeline').hidden=name!=='dashboard';$('selectedPanel').hidden=true;
+ for(const [id,p]of [['navDashboard','dashboard'],['navEnhancement','enhancement'],['navWhatIf','what-if']]){const active=name===p;$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
  history.replaceState(null,'','#'+fragment);
  if(name==='what-if')return;
  if(name!=='enhancement')refresh();
- requestAnimationFrame(()=>{if(state.page!==name)return;if(name==='dashboard'){scene.resize?.();scope.resize?.();usersViz.update(regionalSnap,state)}else if(name==='scenarios')scenarios.resize();else enhancement?.resize()});
+ requestAnimationFrame(()=>{if(state.page!==name)return;if(name==='dashboard'){scene.resize?.();scope.resize?.();usersViz.update(regionalSnap,state)}else enhancement?.resize()});
 }
 async function openWhatIf(){
  if(!ready)return;
@@ -127,12 +125,12 @@ async function openWhatIf(){
 }
 async function openEnhancement(view='simulation',step){
  if(!ready)return;
- const fragment=view==='lab'?'enhancement-python':view==='phase'?'phase1/'+step:view==='validation'?'phase2/'+step:'enhancement';
- page('enhancement',fragment);activeNav('navEnhancement');window.scrollTo({top:0});
+ const fragment=view==='phase'?'phase1/'+step:view==='validation'?'phase2/'+step:'enhancement';
+ page('enhancement',fragment);window.scrollTo({top:0});
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=sim-4');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=sim-5');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);
@@ -140,7 +138,6 @@ async function openEnhancement(view='simulation',step){
  catch(e){enhancement?.dispose?.();enhancement=undefined;host.replaceChildren();const message=document.createElement('p');message.className='enh-loading';message.textContent='Enhancement data could not load: '+e.message;const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>run(()=>openEnhancement(view,step));host.append(message,retry);host.setAttribute('aria-busy','false');error(e)}
  finally{enhancementLoading=undefined}
 }
-function activeNav(id){document.querySelectorAll('.primary-nav button').forEach(b=>{const active=b.id===id;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 // Load only the selected object's analysis when the visitor asks for it.
 let detailModules, detailRequest=0;
 function openDetail(kind, origin=document.activeElement){
@@ -163,12 +160,10 @@ function openDetail(kind, origin=document.activeElement){
   probability.setPrimary(state.sat);insights.open(kind,origin);
  });
 }
-function openOriginalNotebook(){
- page('scenarios','original-control');scenarios.python.selectSlot(ORIGINAL_CONTROL_SLOT);window.scrollTo({top:0});
-}
 function bind(){
  document.querySelectorAll('[data-insight]').forEach(button=>{button.onclick=()=>openDetail(button.dataset.insight,button)});
- $('navDashboard').onclick=()=>{page('dashboard');activeNav('navDashboard');window.scrollTo({top:0,behavior:'smooth'})};$('navScenarios').onclick=()=>{page('scenarios');activeNav('navScenarios');window.scrollTo({top:0})};document.querySelector('.wordmark').onclick=e=>{e.preventDefault();page('dashboard');scene.home()};
+ $('navDashboard').onclick=()=>{page('dashboard');window.scrollTo({top:0,behavior:'smooth'})};
+ document.querySelector('.wordmark').onclick=e=>{e.preventDefault();page('dashboard');scene.home()};
  $('navEnhancement').onclick=()=>run(openEnhancement);
  $('navWhatIf').onclick=()=>run(openWhatIf);
  $('satSelect').onchange=e=>run(()=>chooseSat(+e.target.value));$('prevSat').onclick=()=>run(()=>chooseSat(state.sat-1));$('nextSat').onclick=()=>run(()=>chooseSat(state.sat+1));
@@ -178,7 +173,6 @@ function bind(){
  $('reset').onclick=()=>run(()=>{stop();setTime(0)});$('stepBack').onclick=()=>run(()=>{stop();setTime(state.time-meta.step_s)});$('stepForward').onclick=()=>run(()=>{stop();setTime(state.time+meta.step_s)});
  $('timeline').oninput=e=>{const value=Number(e.target.value);run(()=>{stop();setTime(value)})};$('speed').onchange=e=>{state.speed=Number(e.target.value);last=performance.now();playback()};
  $('openDistribution').onclick=()=>openDetail('satellite');
- $('originalNotebook').onclick=openOriginalNotebook;
  const mapDialog=$('userMapDialog'),userCard=$('regionalUsers'),mapHost=userCard.parentElement,expand=$('expandUserMap');
  expand.onclick=()=>{if(mapDialog.open){mapDialog.close();return}mapDialog.append(userCard);expand.textContent='×';expand.setAttribute('aria-label','Close user map');expand.setAttribute('aria-expanded','true');mapDialog.showModal();usersViz.resize()};
  mapDialog.onclose=()=>{mapHost.append(userCard);expand.innerHTML='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg>';expand.setAttribute('aria-label','Expand user map');expand.setAttribute('aria-expanded','false');usersViz.resize()};
@@ -198,19 +192,17 @@ async function init(){
  [scene,scope]=await Promise.all([createScene('earthScene',meta,handlers,simulation),createScope('satScopeScene',meta,simulation)]);
  usersViz=await new UsersViz({userMap:'userMap',saudiMap:'saudiMap',stateCounts:'stateCounts'},meta,{user:id=>run(()=>chooseUser(id)),region:i=>run(()=>chooseRegion(i))}).init();
  saudiRings=geoRings(usersViz.geo);
- scenarios=await new Scenarios({tabs:'scenarioTabs',content:'scenariosContent'},simulation,{getState:()=>state,onTime:t=>run(()=>{stop();setTime(t)}),onSatellite:i=>run(()=>chooseSat(i)),onRegion:i=>run(()=>chooseRegion(i,false)),onUser:id=>run(()=>chooseUser(id,false)),onError:error,onNetworkChange:changes=>{Object.assign(state,changes);run(refresh)}}).init();
  bind();ready=true;refresh();document.body.dataset.ready='true';document.body.dataset.renderer=scene.kind||'webgl';scene.resize?.();scope.resize?.();
- const routeEnhancement=()=>{
+ const route=()=>{
+  // Old editor bookmarks now lead to their corresponding simulation.
+  if(['#dashboard','#original-control','#scenarios'].includes(location.hash))return page('dashboard');
+  if(['#enhancement','#enhancement-python'].includes(location.hash))return openEnhancement();
   if(location.hash==='#what-if')return openWhatIf();
-  if(location.hash==='#enhancement-python')return openEnhancement('lab');
   if(/^#phase1(?:\/|$)/.test(location.hash))return openEnhancement('phase',location.hash.split('/')[1]||'fleet');
   if(/^#phase2(?:\/|$)/.test(location.hash))return openEnhancement('validation',location.hash.split('/')[1]||'comparison');
-  if(location.hash==='#enhancement')return openEnhancement();
  };
- window.addEventListener('hashchange',()=>run(routeEnhancement));
- if(location.hash==='#original-control')openOriginalNotebook();
- else if(location.hash==='#scenarios')page('scenarios');
- else await routeEnhancement();
+ window.addEventListener('hashchange',()=>run(route));
+ await route();
  const splash=$('loading');
  splash.classList.add('is-ready');
  Promise.allSettled(splash.getAnimations?.().map(a=>a.finished) ?? []).then(()=>splash.remove());

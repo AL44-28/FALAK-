@@ -39,7 +39,6 @@ body,#earthScene,#enhancementEarth {
 .mission-action {color:#c5f1dd;font-weight:550}
 .mission-action {background:#102923;border:1px solid #31594a;border-radius:.64rem;padding:.6rem .95rem;min-height:2.65rem}
 .mission-action:hover {background:#16382d}
-.notebook-type {font-size:.8rem;color:#9ec6ba;margin-inline-start:.5rem}
 #dashboardPage .mission-hero,.eh-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,21rem);gap:1rem;height:auto;min-height:0;padding:0}
 .control-globe,.eh-globe-card,.eh-user-card,.eh-craft-card,#dashboardPage .satellite-panel,#dashboardPage .region-panel {
   background-color:var(--surface);border:1px solid var(--outline);border-radius:1rem;color:#e6f2f4;box-shadow:none;
@@ -70,7 +69,6 @@ body,#earthScene,#enhancementEarth {
 .eh-craft-card {flex:1 1 auto;display:flex;flex-direction:column}
 .eh-craft-card .eh-craft-scope {flex:1 0 auto}
 .added-sat {color:var(--mint)}
-.py-context {justify-content:flex-end}
 @media(max-width:850px) {
   #dashboardPage .mission-hero,.eh-workspace {grid-template-columns:minmax(0,1fr)}
   .eh-sidebar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
