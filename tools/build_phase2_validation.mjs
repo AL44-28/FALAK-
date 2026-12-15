@@ -41,7 +41,32 @@ function collect(row,t,name,network,packets,snr){
     }
   }
 }
+// Slide 3 uses the original replay, including the same allocation and packet
+// window as the validation plots. Count every user-second once at each stage.
+const regions=new Map();
+function originalSample(t,g){
+  const name=g.name;
+  if(!regions.has(name))regions.set(name,{
+    name,users:g.original.length,visible:0,assigned:0,connected:0,
+    entries:g.original.map((user,i)=>({user,id:original.meta.users[original.groups[g.r][i]].source_id,periods:[]}))
+  });
+  const city=regions.get(name);
+  if(t%original.meta.step_s===0){
+    const cells=original.frameAt(original.idx(t)).cells[g.r];
+    city.inView=g.original.filter((_,i)=>cells.some(s=>s[i].elevation>=original.config.minElevation)).length;
+    city.linked=g.links.filter(link=>link.assigned>=0).length;
+  }
+  city.visible+=city.inView;
+  city.assigned+=city.linked;
+  for(const {user,periods} of city.entries){
+    if(user.gap)continue;
+    city.connected++;
+    if(periods.at(-1)?.[1]===t)periods.at(-1)[1]++;
+    else periods.push([t,t+1]);
+  }
+}
 const comparison=measurePacketService(original,enhanced,(t,g,assignment)=>{
+  originalSample(t,g);
   // One sample per assigned link at each design's native geometry step.
   collect(a,t,g.name,g.original,g.history[0].outcomes,i=>{
     const sat=g.links[i].assigned;
@@ -99,3 +124,21 @@ const result={design,epoch,duration_s,users,step_s,packet_seed,window_s:packetWi
 if(process.argv.includes('--write'))await fs.writeFile(artifact,JSON.stringify(result)+'\n');
 else assert.deepEqual(result,JSON.parse(await fs.readFile(artifact)));
 console.log('Reproduced both 100-minute traces and all service targets.',result.original.delivered,result.enhancement.delivered);
+
+// Show one trace per city. Ties are resolved in replay user order. The
+// intervals [start,end) are the actual connected periods of the chosen user.
+const evidence={satellites:original.meta.satellites.length,geometryStep:original.meta.step_s,
+  minElevation:original.config.minElevation,seed:packet_seed,epoch,duration:duration_s,
+  cities:[...regions.values()].map(({name,users,visible,assigned,connected,entries})=>{
+    const trace=entries.reduce((a,b)=>a.user.longest>=b.user.longest?a:b);
+    assert.equal(trace.user.longest,expected.regions[name].original.longest_outage_s);
+    assert.equal(sum(trace.periods.map(([start,end])=>end-start)),trace.user.connected);
+    assert.equal(connected,sum(entries.map(e=>e.user.connected)));
+    return {name,users,visible,assigned,connected,traceId:trace.id,periods:trace.periods};
+  })};
+assert.equal(sum(evidence.cities.map(c=>c.connected)),sum(result.original.minuteTotals));
+const target=new URL('../presentation/original-data.js',import.meta.url);
+const source='// Generated from the original FALAK replay by tools/build_phase2_validation.mjs.\n'+
+  'export const originalData = '+JSON.stringify(evidence,null,1).replace(/\[\s+(\d+),\s+(\d+)\s+\]/g,'[$1, $2]')+';\n';
+if(process.argv.includes('--write-original')||process.argv.includes('--write'))await fs.writeFile(target,source);
+else assert.equal(await fs.readFile(target,'utf8'),source);

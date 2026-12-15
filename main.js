@@ -181,7 +181,7 @@ function openSlides(at=slideIndex){
  if(!showFrame){
   showFrame=document.createElement('iframe');
   showFrame.title='TE311 · FALAK Presentation';
-  showFrame.src='./presentation/index.html?host=falak&v=split-study-2#'+slideIndex;
+  showFrame.src='./presentation/index.html?host=falak&v=baseline-1#'+slideIndex;
   showHost.append(showFrame);
  }else relay('goto',slideIndex);
  showFrame.focus();
