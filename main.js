@@ -4,7 +4,7 @@ import {orbitColor} from './craft-renderer.js';
 import {bindSatellitePicker,setSatelliteTrigger} from './satellite-picker.js?v=fleet-1';
 import {serviceRail,bindGauges,paintGauges,originalCoverage,linkPair,directions} from './mission-instruments.js?v=rail-1';
 import {simulation} from './probability-simulation.js?v=original-control-1';
-import {createScene} from './scene.js?v=globe-3';
+import {createScene} from './scene.js?v=globe-4';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=saudi-shell-2';
 import {createScope} from './scope.js?v=rail-1';
 import {UsersViz,geoRings} from './users-viz.js?v=rail-1';
@@ -235,7 +235,7 @@ async function openEnhancement(view='simulation',step){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=globe-3');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=globe-4');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);

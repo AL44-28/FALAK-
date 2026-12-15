@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {GlobeScene} from '../scene.js';
 import {EnhancementDashboard} from '../enhancement-dashboard.js';
 import {BeamReplay, enhancementRadio, serviceAt} from '../enhancement-replay.js';
 import {makeSceneSimulation} from '../enhancement-model.js';
@@ -61,6 +62,26 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.deepEqual([...enhanced.matchAll(/data-member="([^"]+)"/g)].map(m=>m[1]),
    manifest.regions.flatMap(r=>replay.groups.get(r.name).map(u=>u.id)));
  assert.equal((enhanced.match(/class="eh-link-reading"/g)||[]).length,2);
+});
+
+test('An overhead pass keeps both the satellite and city labels readable',()=>{
+ for(const [width,height] of [[1175,503],[390,390],[448,190],[208,200]]){
+  const scene=Object.create(GlobeScene.prototype);
+  scene.el={clientWidth:width,clientHeight:height};scene.visible=()=>true;
+  for(const x of [-.94,0,.94])for(const dx of [-20,0,20])for(const distance of [0,17,22,23,33]){
+   const placed=[];
+   for(const [offset,dy,size] of [[distance,-30,94],[0,-7,62]]){
+    const label={style:{},classList:{contains:()=>dy===-30},offsetWidth:size,offsetHeight:24};
+    const world={clone:()=>({project:()=>({x:x+(dy===-30&&x===0?2*dx/width:0),y:-2*offset/height,z:0})})};
+    scene.projectLabel(label,world,dy,placed);
+    assert.equal(label.hidden,false);
+   }
+   const [craft,sat,city]=placed;
+   assert.ok(sat.bottom<city.top||city.bottom<sat.top||sat.right<city.left||city.right<sat.left);
+   assert.ok(craft.bottom<city.top||city.bottom<craft.top||craft.right<city.left||city.right<craft.left);
+   assert.ok([sat,city].every(b=>b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height));
+  }
+ }
 });
 
 test('Both replays offer one full-screen toggle and keep the overview control',()=>{

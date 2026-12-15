@@ -153,8 +153,34 @@ export class GlobeScene{
   this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.render();
  }
  visible(p){const a=this.camera.position.clone();a.y*=EARTH_A/EARTH_B;const b=p.clone();b.y*=EARTH_A/EARTH_B;const d=b.clone().sub(a),t=THREE.MathUtils.clamp(-a.dot(d)/d.lengthSq(),0,1);return a.addScaledVector(d,t).lengthSq()>.9995}
- projectLabel(label,p,dy=0){const v=p.clone().project(this.camera),w=this.el.clientWidth,h=this.el.clientHeight;const show=this.visible(p)&&v.z<1&&v.x>-1.1&&v.x<1.1&&v.y>-1.1&&v.y<1.1;label.hidden=!show;if(show){label.style.left=((v.x+1)*.5*w)+'px';label.style.top=((1-v.y)*.5*h+dy)+'px'}}
- render(){if(!this.renderer||!this.el.clientWidth)return;this.renderer.domElement.dataset.cameraMode=this.mode;const clip=cameraClipping(this.camera.position.distanceTo(this.controls.target));if(this.camera.near!==clip.near||this.camera.far!==clip.far){this.camera.near=clip.near;this.camera.far=clip.far;this.camera.updateProjectionMatrix()}const h=this.el.clientHeight||1,highlighted=new Set(this.state?.highlightSatellites||[]);for(let i=0;i<this.models.length;i++){const m=this.models[i],d=this.camera.position.distanceTo(m.position);m.scale.setScalar(this.mode==='satellite-focus'&&i===this.state?.sat ? .014 : d*Math.tan(this.camera.fov*RAD/2)/h*(i===this.state?.sat?46:highlighted.has(i)?42:Array.isArray(this.state?.highlightSatellites)?26:32));if(i===this.state?.sat||highlighted.has(i)||i===this.hoverSat)this.projectLabel(this.labels[i],m.position,-30);else this.labels[i].hidden=true;this.projectLabel(this.accents[i],m.position,i===this.state?.sat||highlighted.has(i)?28:21)}for(const l of this.orbits)l.material.uniforms.resolution.value.set(this.el.clientWidth,h);for(const r of this.regionLabels){if(r.index===this.state?.region||r.index===this.hoverRegion)this.projectLabel(r.label,r.marker.position,-7);else r.label.hidden=true;}this.renderer.render(this.scene,this.camera)}
+ projectLabel(label,p,dy=0,placed){
+  const v=p.clone().project(this.camera),w=this.el.clientWidth,h=this.el.clientHeight;
+  label.hidden=!(this.visible(p)&&v.z<1&&v.x>-1.1&&v.x<1.1&&v.y>-1.1&&v.y<1.1);
+  if(label.hidden)return;
+  let x=(v.x+1)*.5*w,y=(1-v.y)*.5*h;
+  if(placed){
+   // Buttons are anchored at their bottom center. Keep their markers fixed.
+   const half=label.offsetWidth/2,height=label.offsetHeight;
+   const side=half+13,below=height+Math.abs(dy);
+   const offsets=[[0,dy],[0,below],[side,height/2],[-side,height/2],[-side,below],[side,below],[-side,dy],[side,dy]];
+   for(const b of placed)offsets.push([0,b.bottom+height+6-y],[0,b.top-6-y]);
+   let slot;
+   for(const [dx,offset] of offsets){
+    const cx=THREE.MathUtils.clamp(x+dx,half+4,w-half-4),bottom=y+offset;
+    if(bottom<height+4||bottom>h-4)continue;
+    const box={left:cx-half,right:cx+half,top:bottom-height,bottom};
+    if(placed.some(b=>box.left<b.right+4&&box.right>b.left-4&&box.top<b.bottom+4&&box.bottom>b.top-4))continue;
+    slot=box;break;
+   }
+   if(!slot){label.hidden=true;return}
+   if(label.classList.contains('satellite-label')){
+    placed.push({left:x-18,right:x+18,top:y-15,bottom:y+15});
+   }
+   placed.push(slot);x=slot.left+half;y=slot.bottom;
+  }else y+=dy;
+  label.style.left=x+'px';label.style.top=y+'px';
+ }
+ render(){if(!this.renderer||!this.el.clientWidth)return;const placed=this.missionView?[]:null;this.renderer.domElement.dataset.cameraMode=this.mode;const clip=cameraClipping(this.camera.position.distanceTo(this.controls.target));if(this.camera.near!==clip.near||this.camera.far!==clip.far){this.camera.near=clip.near;this.camera.far=clip.far;this.camera.updateProjectionMatrix()}const h=this.el.clientHeight||1,highlighted=new Set(this.state?.highlightSatellites||[]);for(let i=0;i<this.models.length;i++){const m=this.models[i],d=this.camera.position.distanceTo(m.position);m.scale.setScalar(this.mode==='satellite-focus'&&i===this.state?.sat ? .014 : d*Math.tan(this.camera.fov*RAD/2)/h*(i===this.state?.sat?46:highlighted.has(i)?42:Array.isArray(this.state?.highlightSatellites)?26:32));if(i===this.state?.sat||highlighted.has(i)||i===this.hoverSat)this.projectLabel(this.labels[i],m.position,-30,placed);else this.labels[i].hidden=true;this.projectLabel(this.accents[i],m.position,i===this.state?.sat||highlighted.has(i)?28:21)}for(const l of this.orbits)l.material.uniforms.resolution.value.set(this.el.clientWidth,h);for(const r of this.regionLabels){if(r.index===this.state?.region||r.index===this.hoverRegion)this.projectLabel(r.label,r.marker.position,-7,placed);else r.label.hidden=true;}this.renderer.render(this.scene,this.camera)}
  dispose(){this.running=false;cancelAnimationFrame(this.raf);this.resizer.disconnect();this.controls.dispose();this.environment?.dispose();this.renderer.dispose();this.el.replaceChildren()}
 }
 export async function createScene(id,meta,handlers,simulation){
