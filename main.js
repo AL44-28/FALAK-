@@ -134,7 +134,7 @@ function openSlides(at=slideIndex){
  if(!showFrame){
   showFrame=document.createElement('iframe');
   showFrame.title='TE311 · FALAK Presentation';
-  showFrame.src='./presentation/index.html?host=falak&v=show-1#'+slideIndex;
+  showFrame.src='./presentation/index.html?host=falak&v=show-2#'+slideIndex;
   showHost.append(showFrame);
  }else relay('goto',slideIndex);
  showFrame.focus();

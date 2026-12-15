@@ -303,7 +303,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 .fleet .sub{font-size:23px;margin-top:6px;max-width:480px}
 .fleet .big{font-size:110px;margin-top:16px}
 .fleet .units{margin-top:18px}
-.hero .overline{font-size:16px}
+.hero .overline{font-size:16px;letter-spacing:1.7px;pointer-events:auto}
 .beam .wrap{width:460px}.beam .numbers{gap:19px}.beam .stat{padding-right:17px}.beam .stat b{font-size:33px}.beam .stat small{font-size:16px}
 .portrait .wrap{width:390px;left:25px;top:5%;text-align:left}
 .portrait .overline{font-size:12.7px;letter-spacing:1.65px;margin-bottom:15px;gap:12px}
@@ -312,6 +312,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 .portrait .sub{margin-top:14px;font-size:18px;line-height:1.36}
 .portrait .subtle{font-size:16px}
 .portrait .hero .wrap{top:6%;text-align:center}.portrait .hero .overline,.portrait .thanks .overline{justify-content:center}
+.portrait .hero .overline{letter-spacing:.8px}
 .portrait .hero .overline:before{display:none}
 .portrait h1{font-size:77px;letter-spacing:.083em;margin:0 0 0 5px}
 .portrait .hero .sub{font-size:26px;margin-top:9px;line-height:1.15}
@@ -757,21 +758,13 @@ function renderGL(canvas){
  out vec4 frag;
  void main(){
    vec2 p=(vec2(gl_FragCoord.x,screen.y-gl_FragCoord.y)-globe.xy)/globe.z;
-   float d=length(p),fade=1.-smoothstep(1.0,1.19,d);
-   if(d>=1.19)discard;
+   float d=length(p);
+   if(d>=1.)discard;
+   // Smooth just the final pixel inside the disc. Space stays transparent.
+   float coverage=smoothstep(0.,1.,(1.-d)*globe.z);
    vec3 N=vec3(p.x,-p.y,sqrt(max(.0,1.-d*d)));
    vec3 SUN=normalize(vec3(-.76,.74,.33));
-   float light=dot(N,SUN),edge=max(0.,dot(vec2(p.x,-p.y),normalize(SUN.xy)));
-   float flare=pow(edge,8.);
-   vec3 blue=vec3(.19,.53,1.);
-   float r=abs(d-1.);
-   vec3 halo=blue*(.42*exp(-r*23.)+.6*exp(-r*90.))*(.23+edge);
-   halo+=vec3(.71,.85,1.)*exp(-r*220.)*(.17+.75*edge);
-   if(d>=1.){
-    float opacity=clamp((.39+edge*.68)*exp(-r*19.)+.75*exp(-r*145.),0.,1.)*fade;
-    frag=vec4(mix(vec3(.086,.28,.62),vec3(.63,.9,1.),exp(-r*93.))*(.53+.63*edge),opacity);
-    return;
-   }
+   float light=dot(N,SUN);
    float Y=N.y*cos(view.y)+N.z*sin(view.y), Z=N.z*cos(view.y)-N.y*sin(view.y);
    vec2 uv=vec2(.5+(atan(N.x,Z)+view.x)/6.2831853,.5-asin(clamp(Y,-1.,1.))/3.14159265);
    vec3 base=texture(land,uv).rgb;
@@ -782,13 +775,11 @@ function renderGL(canvas){
    vec3 ground=mix(base*vec3(.94,.96,1.04),ocean,water);
    vec3 color=mix(ground,vec3(.91,.97,1.),fog*.80);
    color*=mix(vec3(.07,.153,.25),vec3(.90,.98,1.02),day);
-   color+=vec3(.03,.176,.38)*pow(1.-N.z,2.)*max(.0,light+.6);
    color+=vec3(.70,.88,1.)*water*pow(max(0.,dot(N,normalize(SUN+vec3(0.,0.,1.)))),35.)*.48;
-   color+=halo*.85+vec3(.54,.7,.93)*pow(1.-N.z,4.)*flare;
    color=mix(color,vec3(.02,.056,.109)+color*vec3(.24,.40,.56),view.z);
    float mask=mix(1.,smoothstep(.28,.58,gl_FragCoord.x/screen.x),max(0.,view.w));
    if(view.w<0.)mask=smoothstep(.06,.58,1.-gl_FragCoord.y/screen.y);
-   frag=vec4(color,mask);
+   frag=vec4(color,mask*coverage);
  }`);
  g.linkProgram(prog);if(!g.getProgramParameter(prog,g.LINK_STATUS))throw Error(g.getProgramInfoLog(prog));
  g.useProgram(prog);
@@ -826,14 +817,14 @@ function renderCPU(canvas){
    const z=sqrt(s),lon=Math.atan2(x,z*a-y*b)+v.lon*deg,lat=Math.asin(y*a+z*b);
    const ix=(Math.floor(3072*(.5+lon/tau))+3072)%3072,iy=Math.floor(1536*(.5-lat/PI)),n=(iy*3072+ix)*4;
    const L=.16+.78*ease((-.68*x+.66*y+.31*z+.24)/.83),f=cloud[n]/315,q=(j*w+i)*4;
-   const glow=(1-z)**4*max(.1,.6-x+y),alpha=mobile?ease((j/h-.06)/.52):ease((i/w-.28)/.3);
-   out[q]=((land[n]*(1-f)+f*235)*L+glow*73)*(1-.76*Z);
-   out[q+1]=((land[n+1]*(1-f)+f*250)*(L+.06)+glow*145)*(1-.6*Z)+4;
-   out[q+2]=((land[n+2]*(1-f)+f*254)*(L+.11)+glow*202)*(1-.46*Z)+13;
-   out[q+3]=255*mix(1,alpha,v.mask)
+   const alpha=mobile?ease((j/h-.06)/.52):ease((i/w-.28)/.3);
+   out[q]=(land[n]*(1-f)+f*235)*L*(1-.76*Z);
+   out[q+1]=(land[n+1]*(1-f)+f*250)*(L+.06)*(1-.6*Z)+4;
+   out[q+2]=(land[n+2]*(1-f)+f*254)*(L+.11)*(1-.46*Z)+13;
+   out[q+3]=255*mix(1,alpha,v.mask)*ease((1-sqrt(1-s))*R)
   }
   t.putImageData(im,0,0);c.clearRect(0,0,canvas.width,canvas.height);
-  c.shadowColor='#498bff';c.shadowBlur=18;c.drawImage(tmp,0,0,canvas.width,canvas.height);
+  c.drawImage(tmp,0,0,canvas.width,canvas.height);
  }
 }
 function setGeom(){
@@ -902,7 +893,6 @@ function opening(v,t,e){
  g.addColorStop(0,'#91bdf900');g.addColorStop(.46,'#a8d8ffa1');g.addColorStop(1,'#88c8ff00');line(stream,g,1.15);
  ctx.shadowBlur=15;ctx.shadowColor='#000b';
  sat(...craft,v.r*(mobile?.88:1.05),.11*cos(q*.7)-.17,0);ctx.restore();
- light(ctx,v.x-v.r*.698,v.y-v.r*.718,v.r*.29,'#b9e2ff',.65)
 }
 function mapView(v,t,n,e,sub){
  const border=data.geo.map(p=>project(p,v));ctx.save();
@@ -952,8 +942,6 @@ function constellation(v,t,e,n,part) {
 }
 function ending(v,t){
  const pt=[v.x+v.r*.09*sin(t*.19),v.y-v.r*(1.055+.004*sin(t))];
- light(ctx,v.x,v.y-v.r,mobile?64:170,'#9cceff',.82);
- light(ctx,v.x,v.y-v.r,24,'#ffffff',1);
  sat(...pt,mobile?118:214,.12*sin(t*.18),1)
 }
 function delivery(t){
@@ -1096,8 +1084,8 @@ function graph(n,i){
 function slide(n,i){
  const display=(kind,body)=>[kind,wrap(body)];
  switch(n){
-  case 1:return display('hero',badge('TE311 &nbsp; / &nbsp; Satellite communications')+'<h1>FALAK</h1><p class="sub">From uncertainty<br>to <span class="mint">connectivity.</span></p>'+btn('advance','Start presentation'));
-  case 2:return display('original',badge('Original &nbsp; / &nbsp; System architecture')+'<h2>Direct to<br><span class="mint">mobile.</span></h2><p class="sub">FALAK tracks 10 LEO satellites and tests two-way packet delivery to phones across Saudi Arabia.</p>'+stat(['100','Users'],['5','Cities'],['100 min','Replay']));
+  case 1:return display('hero','<div class="overline" title="العمليات العشوائية في أنظمة الاتصالات">TE311 &nbsp; / &nbsp; Random Process in Telecommunication</div><h1>FALAK</h1><p class="sub">From uncertainty<br>to <span class="mint">connectivity.</span></p>'+btn('advance','Start presentation'));
+  case 2:return display('original',badge('Original &nbsp; / &nbsp; System architecture')+'<h2>Direct to <br><span class="mint">Device.</span></h2><p class="sub">FALAK tracks 10 LEO satellites and tests two-way packet delivery to phones across Saudi Arabia.</p>'+stat(['100','Users'],['5','Cities'],['100 min','Replay']));
   case 3:return display('limits',badge('Original &nbsp; / &nbsp; Coverage')+'<h3>Time connected</h3><div class="big rose"><span class="measure">17.06</span>%</div><div class="subtle">Average across all 100 users</div><p class="sub">Users had a satellite in view 63.45% of the time. Even so, every user experienced an outage.</p>'+stat(['0%','Minimum uptime'],['100 min','Longest outage']));
   case 4:return display('fleet',badge('Phase I &nbsp; / &nbsp; Enhancement')+'<h2>A new<br>constellation<span class="mint">.</span></h2><div class="big"><span class="mint measure">15</span><small>satellites</small></div><div class="units"><span class="blue"><i></i>Orbit A · 8</span><span class="mint"><i></i>Orbit B · 7</span></div><div class="subtle">Target for every user</div><p class="sub">At least 90% uptime, with no outage longer than 10 seconds.</p>');
   case 5:{
