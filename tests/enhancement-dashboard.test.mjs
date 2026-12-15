@@ -117,15 +117,17 @@ test('Hilal serves Riyadh individually at the 553 s handover',()=>{
  assert.deepEqual(replay.snapshot(553,'Riyadh',hilal).users.map(u=>u.packets),riyadh.users.map(u=>u.packets));
 });
 
-test('The comparison follows the region and reproduces 6000 packet samples per user in both designs',()=>{
- const {view}=panel();view.pause=()=>{};view.selectRegion('Abha');
- assert.equal(view.$('original-connectivity').textContent,'0%');
- assert.equal(view.$('original-outage').textContent,'100 min');
- assert.equal(view.$('enhancement-connectivity').textContent,'100%');
- assert.equal(view.$('enhancement-outage').textContent,'0 s');
- view.selectRegion('Riyadh');
- assert.equal(view.$('enhancement-connectivity').textContent,'99.98%');
- assert.equal(view.$('enhancement-outage').textContent,'1 s');
+test('Simulation omits the comparison panel while Phase II retains the 6000-sample results',()=>{
+ const {view}=panel();view.bind=()=>{};view.build();
+ assert.doesNotMatch(view.host.innerHTML,/eh-comparison|100-minute comparison/);
+ assert.match(view.host.innerHTML,/data-eh="validation-tab"/);
+ const {Abha,Riyadh}=comparison.regions;
+ assert.equal(Abha.original.least_connected_s,0);
+ assert.equal(Abha.original.longest_outage_s,duration);
+ assert.equal(Abha.enhancement.least_connected_s,duration);
+ assert.equal(Abha.enhancement.longest_outage_s,0);
+ assert.equal(Riyadh.enhancement.least_connected_s,duration-1);
+ assert.equal(Riyadh.enhancement.longest_outage_s,1);
  assert.equal(comparison.users,100);assert.equal(comparison.enhancement.longest_outage_s,1);
  assert.equal(original.radio.phy_rate_bps,200000);
  assert.equal(replay.radio.phy_rate_bps,25000);
