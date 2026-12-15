@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {experiment} from '../phase1/experiments.js';
+import {experiment,splitVisibility} from '../phase1/experiments.js';
 import {trialStats} from '../phase2/validation.js';
 import {steps, records, result} from '../phase1/study.js';
 import {inputs, resource} from '../phase1/source.js';
@@ -50,7 +50,7 @@ test('Continuity and passing both targets are distinct outcomes over equal trial
       assert.equal(selected.reduce((n,r)=>n+Number(r.users),0),10000);
     }
   }
-  assert.deepEqual(result('continuity',study).lines.map(r=>r[1]),['12.32%','12.24%','97.93%']);
+  assert.deepEqual(result('continuity',study).lines.map(r=>r[1]),['12.32%','12.24%','97.93%','35.10%','43.21%','27.07%']);
   assert.deepEqual(result('beams',study).lines.map(r=>r[1]),['0%','0%','30%','75%','100%']);
   assert.equal(result('beams',study).value,schedule.beams_per_satellite+' beams');
 });
@@ -92,6 +92,7 @@ test('Try it uses the same trials for every option and respects edited constrain
   const beams=experiment('beams',study);
   const one=orbit.calculate({layout:'A',trials:1});
   assert.equal(one.total,100);
+  assert.equal(orbit.calculate({layout:'A+B+C+D+E',trials:100}).success,2707);
   assert.equal(one.success,+records(study.continuity).find(row=>row.layout==='A').uninterrupted);
   assert.equal(beams.calculate({beams:3,trials:100}).value,'30.00%');
   assert.equal(beams.calculate({beams:4,trials:10}).total,1000);
@@ -125,4 +126,25 @@ test('Phase II statistics reproduce the matching 100 enhanced packet trials',()=
   assert.equal(stats.upper.toFixed(2),'98.21');
   assert.equal(stats.uptime.toFixed(5),'99.99965');
   assert.throws(()=>trialStats(data,{...report,design:'other'}));
+});
+
+test('Multi-orbit splits reproduce the recorded two-plane study and use joint events',()=>{
+  const score=splitVisibility(study);
+  const original=records(study.visibility).filter(r=>r.orbit_A==='8'&&r.orbit_B==='7');
+  const baseline=score([8,7],2);
+  assert.equal(baseline.successes,original.reduce((a,r)=>a+Number(r.n11),0));
+  for(const group of [[5,5,5],[4,4,4,3],[3,3,3,3,3],[1,2,3,4,5]]){
+    let previous=600000;
+    for(let k=1;k<=group.length;k++){
+      const row=score(group,k);
+      assert.equal(row.samples,600000);
+      assert.ok(row.successes<=previous&&row.successes>=0);
+      assert.deepEqual(row.lists.map(ids=>ids.length),group);
+      assert.deepEqual(row.lists.flat(),records(study.members).map(v=>v.satellite));
+      assert.equal(row.chart.stats.length,5);
+      previous=row.successes;
+    }
+  }
+  assert.throws(()=>score([7,7,7],1));
+  assert.throws(()=>score([5,5,5],4));
 });

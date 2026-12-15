@@ -1,4 +1,4 @@
-import {Engine} from './engine.js?v=build-1';
+import {Engine} from './engine.js?v=globe-2';
 
 let engine;
 self.onmessage=({data:{source,design,version}})=>{

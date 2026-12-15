@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {orbitPMF,moments,threshold,joint,bayes,autocorrelation} from '../whatif/probability.js';
+import {Sky} from '../whatif/propagation.js';
 import {Engine} from '../whatif/engine.js';
 import {initial,validDesign,limits,duration,total,addPlane,removePlane,satCount,
-  setSatellites,userCount,setUsers,setCity,fleet} from '../whatif/model.js';
+  setPlanes,activePlanes,setSatellites,userCount,setUsers,setCity,fleet} from '../whatif/model.js';
 import {starter,evaluate} from '../whatif/challenges.js';
 import {BeamReplay} from '../enhancement-replay.js';
 import {geometry,ecef} from '../simulation.js';
@@ -19,11 +21,11 @@ test('Inventory totals agree with allocations at the limits and after removal',(
   setSatellites(s,32);
   addPlane(s,m);addPlane(s,m);addPlane(s,m);
   assert.equal(satCount(s),limits.satellites);
-  assert.equal(s.planes.length,4);
+  assert.equal(s.planes.length,5);
   removePlane(s,1);
   assert.equal(satCount(s),32);
   setSatellites(s,1);
-  assert.equal(satCount(s),3);
+  assert.equal(satCount(s),4);
   removePlane(s,2);removePlane(s,3);removePlane(s,0);
   assert.equal(s.planes.length,1);
   setCity(s,2,0);setUsers(s,500);
@@ -113,4 +115,74 @@ test('Each mission is solvable and checks demand, city selection and satellite b
     setSatellites(s,12);setUsers(s,5);
     assert.equal(evaluate(s,success).passed,false);
   }
+});
+
+test('One to five planes and any active subset use only their assigned satellites',()=>{
+  const s=initial(m);
+  setSatellites(s,15);
+  for(const count of [1,2,3,4,5]){
+    setPlanes(s,m,count);
+    assert.ok(validDesign(s));
+    assert.equal(s.planes.length,count);
+    assert.equal(satCount(s),15);
+    const sky=new Sky(m,catalog[0],s);
+    assert.equal(sky.at(812).planePaths.length,count);
+    for(const p of sky.at(812).planePaths){
+      assert.deepEqual(p.points[0],p.points.at(-1));
+      assert.ok(p.members.every(i=>p.points.includes(sky.at(812).positions[i])));
+    }
+  }
+  for(let mask=0;mask<32;mask++){
+    s.planes.forEach(p=>p.enabled=!!(mask&(1<<p.id)));
+    assert.equal(validDesign(s),mask!==0);
+    if(!mask)continue;
+    const enabled=activePlanes(s).map(p=>p.id);
+    assert.deepEqual([...new Set(fleet(m,s).map(p=>p.id))],enabled);
+    assert.equal(fleet(m,s).length,3*enabled.length);
+  }
+  s.planes[0].enabled=s.planes[1].enabled=s.planes[3].enabled=false;
+  const r=engine.run(s);
+  assert.equal(r.pmf.length,7);
+  const pmf=orbitPMF(r.masks,s);
+  close(total(pmf),1);
+  close(pmf[2],joint(r.masks,s,2,4).both);
+  close(pmf[0],r.pmf[0]);
+  assert.ok(r.masks.every(mask=>(mask&11)===0));
+  const sky=new Sky(m,catalog[0],s);
+  for(const t of [0,591,1826,5999]){
+    const positions=sky.at(t).positions;
+    m.regions.forEach(({lat,lon},i)=>{
+      const g=ecef(lat,lon),v=positions.map(p=>geometry(p,g,g).access);
+      assert.equal(r.samples[t*5+i],v.filter(Boolean).length);
+      assert.equal(r.masks[t*5+i],v.reduce((a,b,j)=>b?a|(1<<sky.meta.satellites[j].plane):a,0));
+    });
+  }
+  s.planes[2].enabled=false;removePlane(s,4);
+  assert.ok(validDesign(s));
+  assert.equal(activePlanes(s).length,1);
+  setSatellites(s,4);setPlanes(s,m,5);
+  assert.equal(satCount(s),5);
+});
+
+test('PMF, joint visibility, Bayes, covariance and lagged pairs agree with sample identities',()=>{
+  const s=initial(m);
+  setPlanes(s,m,5);s.users=[5,0,120,2,3];
+  const r=engine.run(s),{pmf}=r;
+  const {mean,variance,sigma}=moments(pmf);
+  close(sigma**2,variance);
+  for(let k=1;k<pmf.length;k++)close(threshold(pmf,k)+threshold(pmf,k-1,true),1);
+  close(autocorrelation(r.samples,s,0),mean**2+variance);
+  close(autocorrelation([1,3,2,4,5,2],{users:[1,2]},1),(2+24+10+16)/6);
+  const res=joint(r.masks,s,2,4);
+  close(res.either,res.pa+res.pb-res.both);
+  close(total(res.pmf),1);
+  close(res.given*res.pa,res.both);
+  close(res.cov,res.both-res.pa*res.pb);
+  close(res.rho,joint(r.masks,s,4,2).rho);
+  assert.ok(Math.abs(res.rho)<=1);
+  close(total(s.users.map((_,i)=>bayes(r,s,i).posterior)),1);
+  assert.equal(bayes({city:[0],probability:0},s,0).posterior,null);
+  const dark=joint(new Uint8Array(5),s,0,1);
+  assert.equal(dark.given,null);
+  assert.equal(dark.rho,null);
 });

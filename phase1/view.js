@@ -1,7 +1,7 @@
-import {steps, fields, result} from './study.js?v=inputs-1';
-import {resource, inputs, readFiles, pythonSource} from './source.js?v=inputs-1';
-import {experiment, clock} from './experiments.js?v=inputs-1';
-import {controls} from './controls.js?v=inputs-1';
+import {steps, fields, result} from './study.js?v=orbit-count-2';
+import {resource, inputs, readFiles, pythonSource} from './source.js?v=orbit-count-2';
+import {experiment, clock, splitVisibility} from './experiments.js?v=orbit-count-2';
+import {controls,splitControls} from './controls.js?v=orbit-count-2';
 
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n=>String(n+1).padStart(2,'0');
@@ -107,19 +107,27 @@ export class PhaseOne {
     const {id,alt,name}=this.step, view=this.$('.p1-view'),actions=this.$('.p1-actions');
     for(const b of this.study.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
     actions.replaceChildren();
-    const {model,state,reference}=this.trials.get(id);
+    const trial=this.trials.get(id);
+    const {model,state,reference}=trial;
+    this.$('.p1-math').textContent=this.step.formula;
     const settings=this.$('.p1-settings'),details=this.$('.p1-details');
     const jump=reference.event?'<button class="p1-jump">'+icon('play')+'<span>See takeover at '+clock(+reference.event.takeover_s)+'</span></button>':'';
     this.study.classList.toggle('p1-live',mode==='live');
     if(mode==='live'){
       settings.innerHTML='<form class="p1-controls" aria-label="'+esc(name)+' inputs" novalidate></form>';
-      const context={fleet:'Best fixed subset · 100 min · Elevation ≥ 10°',continuity:'100 users per trial · 100 min',
-        orbits:'15 satellites · 100 min',handovers:'100 min · 1 s decisions',beams:this.step.intro};
+      const context={fleet:'Best fixed subset · 100 min · Elevation ≥ 10°',continuity:'15 satellites · 100 users · 100 min',
+        orbits:'Two-orbit study · 15 satellites · 100 min',handovers:'100 min · 1 s decisions',beams:this.step.intro};
       details.innerHTML='<p class="p1-footnote">'+esc(context[id])+'</p>'+jump;
+      if(['orbits','continuity'].includes(id))details.insertAdjacentHTML('beforeend',
+        '<a class="p1-custom" href="#what-if">Build 1–5 orbits ↗</a>');
       actions.innerHTML='<button class="p1-reset">'+icon('reset')+'Reset</button>';
       view.innerHTML='<div class="p1-output"></div>';
-      controls({form:settings.querySelector('form'),output:view.querySelector('.p1-output'),reset:actions.querySelector('button'),
-        model,state,jump:details.querySelector('button'),openEvent:this.backToSimulation});
+      const args={form:settings.querySelector('form'),output:view.querySelector('.p1-output'),reset:actions.querySelector('button'),
+        model,state,jump:details.querySelector('button'),openEvent:this.backToSimulation};
+      if(id==='orbits'){
+        trial.score??=splitVisibility(this.files);
+        splitControls({...args,score:trial.score,trial,math:this.$('.p1-math'),note:details.querySelector('.p1-footnote')});
+      }else controls(args);
       return;
     }
     settings.innerHTML='<strong class="p1-answer">'+esc(reference.value)+'</strong><p>'+esc(this.step.intro)+'</p>';

@@ -1,9 +1,9 @@
-import {icon,piece,star} from './art.js?v=build-1';
-import {Board} from './board.js?v=build-1';
+import {icon,piece,star} from './art.js?v=globe-2';
+import {Board} from './board.js?v=globe-2';
 import {limits,colors,duration,letters,clamp,satCount,userCount,citiesOn,clock,pct,initial,plane,
-  setSatellites,setUsers,setCity,addPlane,removePlane,validDesign} from './model.js?v=build-1';
-import {missions,starter,evaluate} from './challenges.js?v=build-1';
-import {chartShell,updateCharts,plot} from './charts.js?v=build-1';
+  setSatellites,setUsers,setCity,addPlane,removePlane,setPlanes,activePlanes,validDesign} from './model.js?v=globe-2';
+import {missions,starter,evaluate} from './challenges.js?v=globe-2';
+import {chartShell,updateCharts,ProbabilityPanel} from './charts.js?v=globe-2';
 
 const clone=s=>JSON.parse(JSON.stringify(s));
 const get=async path=>{
@@ -41,7 +41,9 @@ function shell(m){
     <aside class="wi-build" aria-label="Build a constellation">
       <div class="wi-inventory">${inventory('sat','Satellites')}${inventory('users','Users')}</div>
       <section class="wi-panel wi-orbits">
-       <header><h2>Orbits</h2><button class="wi-add" data-do="add" aria-label="Add orbit" title="Add orbit">${icon('plus',18)}</button></header>
+       <header><h2>Orbits</h2><div class="wi-choose" role="group" aria-label="Number of orbits">
+         ${Array.from({length:limits.planes},(_,i)=>`<button data-planes="${i+1}" aria-label="Use ${i+1} orbit${i?'s':''}">${i+1}</button>`).join('')}
+       </div><button class="wi-add" data-do="add" aria-label="Add orbit" title="Add an orbit with one satellite">${icon('plus',18)}</button></header>
        <div class="wi-planes"></div>
        <div class="wi-row wi-beams"><span>${icon('beam',16)} Beams / sat</span>${stepper('beams','beams per satellite')}</div>
       </section>
@@ -57,10 +59,11 @@ function shell(m){
     <section class="wi-game" aria-label="Interactive Saudi constellation">
       <div class="wi-stage">
         <div class="wi-board-header"><div class="wi-linked"><i></i><span>Calculating…</span></div>
-         ${action('expand','Expand map','expand')}</div>
-        <button class="wi-mobile-stat" data-do="stats"><b>—</b> delivered ${icon('down',14)}</button>
-        <svg class="wi-board" viewBox="0 0 760 600" aria-label="Saudi Arabia · schematic orbit view" role="group"></svg>
-        <div class="wi-board-footer"><div class="wi-legend"></div><span>Orbit schematic</span></div>
+         <div class="wi-camera"><button data-do="home" title="Earth view" aria-label="Earth view">${icon('globe',17)}</button>
+         <button data-do="ksa" title="Focus on Saudi Arabia">KSA</button>${action('expand','Expand globe','expand')}</div></div>
+        <button class="wi-mobile-stat" data-do="stats" aria-label="See packet delivery"><b>—</b> <span>delivered</span> ${icon('down',14)}</button>
+        <div class="wi-board" id="wi-earth" aria-label="Earth and active orbits" role="group"></div>
+        <div class="wi-board-footer"><div class="wi-legend" role="group" aria-label="Active orbits"></div><span class="wi-flying"></span></div>
         <div class="wi-pop" role="status" hidden></div>
       </div>
       <div class="wi-playback">
@@ -78,16 +81,17 @@ function shell(m){
 }
 export class WhatIf{
   static async load(host,radio){
-    const [manifest,catalog,geo]=await Promise.all([get('data/enhancement/beam-schedule.json'),
-      get('data/falak-15-satellites.omm.json'),get('assets/saudi.geojson')]);
-    return new WhatIf(host,{manifest,template:catalog[0],radio},geo);
+    const [manifest,catalog]=await Promise.all([get('data/enhancement/beam-schedule.json'),
+      get('data/falak-15-satellites.omm.json')]);
+    const app=new WhatIf(host,{manifest,template:catalog[0],radio});
+    await app.board.init();
+    return app;
   }
-  constructor(host,source,geo){
+  constructor(host,source){
     this.host=host;
     this.source=source;
     this.m=source.manifest;
     this.s=initial(this.m);
-    this.dist='pmf';
     this.time=0;this.speed=10;
     this.playing=false;this.visible=false;
     this.history=[];this.version=0;
@@ -97,14 +101,17 @@ export class WhatIf{
       this.wins=new Set(won.filter(i=>[1,2,3].includes(i)));
     }catch{}
     host.innerHTML=shell(this.m);
-    this.board=new Board(this.$('.wi-board'),this.m,geo,source.template);
+    this.board=new Board(this.$('.wi-board'),this.m,source.template,{
+      orbit:id=>this.editPlane(id),city:i=>this.toggleCity(i)
+    });
+    this.panel=new ProbabilityPanel(this.$('.wi-visible'),this.m);
     this.dialog=this.$('dialog');
     this.bind();
     this.refresh();
   }
   $(selector){return this.host.querySelector(selector)}
   all(selector){return this.host.querySelectorAll(selector)}
-  show(){this.visible=true;this.draw()}
+  show(){this.visible=true;this.board.globe.resize();this.draw()}
   hide(){
     this.visible=false;this.pause();this.expand(false);
     this.dialog.close();
@@ -154,6 +161,11 @@ export class WhatIf{
     this.setControl('beams',s.beams,1,limits.beams);
     this.$('[data-do="undo"]').disabled=!this.history.length;
     this.$('[data-do="add"]').disabled=s.planes.length>=limits.planes;
+    for(const b of this.all('[data-planes]')){
+      const n=+b.dataset.planes;
+      b.setAttribute('aria-pressed',String(n===s.planes.length));
+      b.title='Distribute '+Math.max(sats,n)+' satellites across '+n+' orbit'+(n===1?'':'s');
+    }
     const header=this.$('.wi-all');
     header.disabled=active===s.users.length;
     header.textContent=header.disabled?'All selected':'Select all';
@@ -169,7 +181,7 @@ export class WhatIf{
     }
     for(const p of s.planes){
       this.setControl('orbit-'+p.id,p.count,1,limits.satellites-sats+p.count);
-      this.$('[data-orbit="'+p.id+'"] small').textContent=p.alt+' km';
+      this.$('[data-orbit="'+p.id+'"] small').textContent=p.enabled===false?'Inactive':p.alt+' km';
     }
     s.users.forEach((v,i)=>{
       const row=this.$('[data-place="'+i+'"]');
@@ -178,7 +190,8 @@ export class WhatIf{
       row.classList.toggle('wi-off',!v);
       this.setControl('city-'+i,v,v?1:0,limits.users-users+v);
     });
-    this.$('.wi-legend').innerHTML=s.planes.map(p=>`<button data-ring="${p.id}" style="--orbit:${colors[p.id]}"><i></i>Orbit ${letters[p.id]}</button>`).join('');
+    this.$('.wi-legend').innerHTML='<span>Active</span>'+s.planes.map(p=>`<button data-active="${p.id}" data-ring="${p.id}" style="--orbit:${colors[p.id]}" title="Toggle orbit ${letters[p.id]}" aria-label="Active orbit ${letters[p.id]}" aria-pressed="${p.enabled!==false}"><i></i>${letters[p.id]}</button>`).join('');
+    this.$('.wi-flying').textContent=activePlanes(s).reduce((n,p)=>n+p.count,0)+' / '+sats+' satellites';
     this.$('.wi-missions b').textContent=this.wins.size+'/3';
     const goal=this.$('.wi-goal');
     goal.hidden=!s.mission;
@@ -208,7 +221,7 @@ export class WhatIf{
       try{
         let source;
         if(!this.worker){
-          this.worker=new Worker(new URL('./worker.js?v=build-1',import.meta.url),{type:'module'});
+          this.worker=new Worker(new URL('./worker.js?v=globe-2',import.meta.url),{type:'module'});
           source=this.source;
           this.worker.onmessage=({data})=>this.receive(data);
           this.worker.onerror=event=>{
@@ -220,7 +233,7 @@ export class WhatIf{
       }catch{this.fallback=true}
     }
     try{
-      const {Engine}=await import('./engine.js?v=build-1');
+      const {Engine}=await import('./engine.js?v=globe-2');
       this.engine??=new Engine(this.source);
       this.receive({version,result:this.engine.run(design)});
     }catch(error){this.receive({version,error:error.message})}
@@ -236,7 +249,8 @@ export class WhatIf{
       return;
     }
     this.result=result;
-    updateCharts(this.host,result,this.s,this.m,this.dist);
+    updateCharts(this.host,result,this.s,this.m);
+    this.panel.update(result,this.s);
     this.host.classList.remove('wi-busy');
     this.$('.wi-mobile-stat b').textContent=pct(result.probability);
     this.$('.wi-charts').setAttribute('aria-busy','false');
@@ -300,7 +314,7 @@ export class WhatIf{
   expand(on){
     this.host.classList.toggle('wi-wide',on);
     const b=this.$('[data-do="expand"]');
-    b.title=on?'Collapse map':'Expand map';b.setAttribute('aria-label',b.title);
+    b.title=on?'Collapse globe':'Expand globe';b.setAttribute('aria-label',b.title);
     b.innerHTML=icon(on?'shrink':'expand');
     for(const el of this.all('.wi-build,.wi-charts,.wi-heading,.wi-goal'))el.inert=on;
   }
@@ -356,8 +370,8 @@ export class WhatIf{
   shuffle(){
     this.change(s=>{
       const pick=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
-      s.beams=pick(1,5);s.planes=Array.from({length:pick(1,3)},(_,i)=>({
-        ...plane(this.m,i,pick(3,8)),alt:pick(11,21)*50,inc:pick(23,36),shift:pick(-90,90)}));
+      s.beams=pick(1,5);s.planes=Array.from({length:pick(1,limits.planes)},(_,i)=>({
+        ...plane(this.m,i,pick(2,6)),alt:pick(11,21)*50,inc:pick(23,36),shift:pick(-90,90)}));
       if(!s.mission){
         s.users=s.users.map(()=>Math.random()<.17?0:pick(1,11)*5);
         if(!userCount(s))s.users[0]=30;
@@ -366,9 +380,10 @@ export class WhatIf{
   }
   help(){
     this.modal('How it works',`<dl class="wi-help">
-      <div><dt>Build</dt><dd>Drag a satellite to an orbit or a user to a city. Tap an orbit to tune it.</dd></div>
+      <div><dt>Build</dt><dd>Drag a satellite to an orbit or a user to a city. Tap an orbit to tune it. Toggle the letters to change which orbits fly.</dd></div>
       <div><dt>Packet delivery</dt><dd>Expected two-way success for a random user and second. Includes beam limits and the FALAK radio model.</dd></div>
-      <div><dt>Satellites in view</dt><dd>X counts satellites at elevation ≥ 10°. PMF gives P(X = x). CDF gives P(X ≤ x).</dd></div>
+      <div><dt>Satellites in view</dt><dd>X counts satellites at elevation ≥ 10°. PMF gives P(X = x). CDF gives P(X ≤ x). Orbit events mean at least one satellite in view.</dd></div>
+      <div><dt>Probability</dt><dd>Each user and second has equal weight. D means packet delivery. A dash means a result is undefined.</dd></div>
       <div><dt>Sandbox model</dt><dd>100 min · 1 s samples · SGP4 · city centers. One beam per city, up to ${this.result?.capacity??48} users per beam. Longest wait first.</dd></div>
     </dl>`);
   }
@@ -411,7 +426,7 @@ export class WhatIf{
     if(id==null||id<0)return;
     if(type==='sat'){
       if(satCount(this.s)>=limits.satellites)return this.message('Maximum 32 satellites.');
-      this.change(s=>s.planes.find(p=>p.id===id).count++);
+      this.change(s=>{const p=s.planes.find(p=>p.id===id);p.count++;p.enabled=true});
     }else{
       if(userCount(this.s)>=limits.users)return this.message('Maximum 500 users.');
       this.change(s=>s.users[id]++);
@@ -435,6 +450,7 @@ export class WhatIf{
           setCity(s,i,this.m.regions[i].user_count);
         }
       }),
+      home:()=>this.board.home(),ksa:()=>this.board.home(true),
       stats:()=>this.$('.wi-charts').scrollIntoView({block:'start'}),
       add:()=>this.change(s=>addPlane(s,this.m)),random:()=>this.shuffle(),
       missions:()=>this.missionList(),free:()=>this.start(0),
@@ -448,6 +464,13 @@ export class WhatIf{
       const d=el.dataset;
       if(d.do)return commands[d.do]?.();
       if(d.town!=null)return this.toggleCity(+d.town);
+      if(d.planes!=null)return this.change(s=>setPlanes(s,this.m,+d.planes));
+      if(d.active!=null){
+        if(activePlanes(this.s).length===1&&el.getAttribute('aria-pressed')==='true')return this.message('Keep one orbit active.');
+        this.change(s=>{const p=s.planes.find(p=>p.id===+d.active);p.enabled=p.enabled===false});
+        this.$('[data-active="'+d.active+'"]').focus({preventScroll:true});
+        return;
+      }
       if(d.ring!=null)return this.editPlane(+d.ring);
       if(d.change){
         const input=this.$('[data-count="'+d.change+'"]');
@@ -455,13 +478,6 @@ export class WhatIf{
       }
       if(d.mission!=null)return this.start(+d.mission);
       if(d.token)return this.message(el.title);
-      if(d.dist){
-        this.dist=d.dist;
-        for(const b of this.all('[data-dist]'))b.setAttribute('aria-pressed',String(b===el));
-        if(this.result)plot(this.$('.wi-plot'),this.result.pmf,this.dist);
-        this.$('.wi-law span').textContent='P(X ≥ 1)';
-        this.$('[data-v="seen"]').textContent=this.result?pct(1-this.result.pmf[0]):'—';
-      }
     });
     h.addEventListener('input',({target})=>{
       if(target.dataset.count&&target.value!==''&&target.validity.valid)this.edit(target.dataset.count,target.valueAsNumber);
@@ -471,9 +487,6 @@ export class WhatIf{
     });
     h.addEventListener('keydown',e=>{
       if(e.target.dataset.count&&e.key==='Enter')e.target.blur();
-      if(e.target.matches('.wi-town')&&['Enter',' '].includes(e.key)){
-        e.preventDefault();this.toggleCity(+e.target.dataset.town);
-      }
     });
     h.addEventListener('pointerdown',e=>{
       const token=e.target.closest('[data-token]');
@@ -486,15 +499,6 @@ export class WhatIf{
     h.addEventListener('pointerup',e=>this.drop(e));
     h.addEventListener('pointercancel',()=>this.cancelDrag());
     h.addEventListener('lostpointercapture',()=>this.cancelDrag());
-    const chart=this.$('.wi-plot');
-    const inspect=e=>{
-      const bar=e?.target.closest('[data-bin]');
-      if(!this.result)return;
-      this.$('.wi-law span').textContent=bar?.dataset.caption??'P(X ≥ 1)';
-      this.$('[data-v="seen"]').textContent=bar?.dataset.value??pct(1-this.result.pmf[0]);
-    };
-    chart.onpointerover=inspect;chart.addEventListener('focusin',inspect);
-    chart.onpointerleave=()=>inspect();chart.addEventListener('focusout',()=>inspect());
     this.$('.wi-track input').oninput=e=>{this.pause();this.time=+e.target.value;this.draw()};
     this.$('.wi-speed').onchange=e=>this.speed=+e.target.value;
     this.dialog.onclick=e=>{

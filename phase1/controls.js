@@ -1,4 +1,4 @@
-import {percent} from './experiments.js?v=inputs-1';
+import {percent} from './experiments.js?v=orbit-count-2';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const optionsHtml=rows=>rows.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
@@ -63,7 +63,7 @@ function draw(output,run){
   const visual=!chart?'':chart.type==='fleet'?fleetChart(chart):
     chart.type==='bars'?bars(chart):passChart(chart);
   const members=run.lists?`<details class="p1-members"><summary>Satellites by orbit</summary>
-    ${run.lists.map((names,i)=>'<div><b>'+(i?'B':'A')+'</b> '+esc(names.join(' · '))+'</div>').join('')}</details>`:'';
+    ${run.lists.map((names,i)=>'<div><b>'+'ABCDE'[i]+'</b> '+esc(names.join(' · '))+'</div>').join('')}</details>`:'';
   output.innerHTML=`<div class="p1-results" role="status" aria-atomic="true">
     <div><span>${esc(run.title)}</span><strong>${esc(run.value)}</strong></div>
     <dl>${run.lines.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')}</dl>
@@ -125,4 +125,63 @@ export function controls({form,output,reset,model,state,jump,openEvent}){
   };
   reset.onclick=()=>{set(model.defaults);refresh()};
   set(state);refresh();
+}
+
+// Two orbits retain the recorded, target-constrained assignment search.
+// More planes use the visibility counts for the chosen ordered allocation.
+export function splitControls({form,output,reset,model,state,score,trial,math,note}){
+  const group=document.createElement('div');
+  group.className='p1-plane-count';
+  group.innerHTML='<span>Orbits</span>'+[2,3,4,5].map(n=>`<button type="button" data-split-count="${n}" aria-label="Split across ${n} orbits">${n}</button>`).join('');
+  form.before(group);
+  const initial=math.textContent;
+  const size=15;
+  function show(n){
+    trial.n=n;
+    for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.splitCount===n));
+    if(n===2){
+      math.textContent=initial;note.textContent='Two-orbit study · 15 satellites · 100 min';
+      controls({form,output,reset,model,state});
+      return;
+    }
+    const balanced=()=>Array.from({length:n},(_,i)=>Math.floor(size/n)+(i<size%n?1:0));
+    if(trial.counts?.length!==n){trial.counts=balanced();trial.k=2}
+    math.textContent='Y = number of orbits in view';
+    note.textContent='15 satellites in catalog order · 100 min · Elevation ≥ 10°';
+    form.oninput=null;
+    form.innerHTML=`<div class="p1-field">
+      <label for="p1-threshold">In view</label><select id="p1-threshold">
+      ${optionsHtml(Array.from({length:n},(_,i)=>[i+1,'At least '+(i+1)]))}</select></div>
+      <div class="p1-alloc">${trial.counts.map((_,i)=>{
+        const name='Orbit '+'ABCDE'[i];
+        return `<div><span>${name}</span>
+          <button type="button" data-delta="-1" data-id="${i}" aria-label="Decrease ${name}">−</button>
+          <output></output><button type="button" data-delta="1" data-id="${i}" aria-label="Increase ${name}">+</button></div>`;
+      }).join('')}</div>`;
+    const selector=form.querySelector('select');
+    const refresh=()=>{
+      selector.value=trial.k;
+      form.querySelectorAll('.p1-alloc>div').forEach((row,i)=>{
+        row.querySelector('output').value=trial.counts[i];
+        const [minus,plus]=row.querySelectorAll('button');
+        minus.disabled=trial.counts[i]===1;plus.disabled=trial.counts[i]===size-n+1;
+      });
+      draw(output,score(trial.counts,trial.k));
+    };
+    selector.onchange=()=>{trial.k=+selector.value;refresh()};
+    form.querySelectorAll('[data-delta]').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.id,dir=+b.dataset.delta,list=trial.counts;
+      // Minus moves a satellite to the next orbit. Plus takes one back,
+      // skipping any donor with its last satellite.
+      let other=(i+1)%n;
+      if(dir>0)while(other!==i&&list[other]===1)other=(other+1)%n;
+      if(other===i)return;
+      list[i]+=dir;list[other]-=dir;
+      refresh();
+    });
+    reset.onclick=()=>{trial.counts=balanced();trial.k=2;refresh()};
+    refresh();
+  }
+  group.querySelectorAll('button').forEach(b=>b.onclick=()=>show(+b.dataset.splitCount));
+  show(trial.n??2);
 }

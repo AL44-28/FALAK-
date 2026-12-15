@@ -198,3 +198,15 @@
 @container(max-width:380px){
  .p1-graph text {font-size:18px}
 }
+
+.p1-custom{display:inline-block;color:#90dbc4;font-weight:600;font-size:13px;text-underline-offset:4px;margin-top:9px}
+.p1-plane-count,.p1-alloc>div{display:flex;gap:6px;align-items:center;font-size:14px;color:#d8e9f5}
+.p1-plane-count{margin-top:20px}
+.p1-plane-count span,.p1-alloc span{margin-right:auto}
+.p1-plane-count button,.p1-alloc button{border:1px solid #31495c;border-radius:7px;color:#c5def4;background:#102130;height:32px;width:36px;font-size:14px}
+.p1-alloc button{height:28px;font-size:18px}
+.p1-plane-count button[aria-pressed=true]{color:var(--mint);border-color:#376657;background:#153b32}
+.p1-alloc button:disabled{opacity:.35}
+.p1-alloc{display:grid;gap:6px}
+.p1-alloc output{min-width:32px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.p1-plane-count+.p1-controls{margin-top:14px}

@@ -1,8 +1,8 @@
 // Counts are stored once, at their destinations. Totals always follow edits.
-export const limits={satellites:32, users:500, beams:5, planes:4};
-export const colors=['#82baff','#bc98ff','#ffb968','#60ead8'];
+export const limits={satellites:32, users:500, beams:5, planes:5};
+export const colors=['#74acff','#75e4ae','#f1c66e','#be9aed','#57cde6'];
 export const duration=6000;
-export const letters='ABCD';
+export const letters='ABCDE';
 export const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
 export const total=a=>a.reduce((n,c)=>n+c,0);
 export const satCount=s=>total(s.planes.map(p=>p.count));
@@ -16,8 +16,8 @@ export function pct(p){
 export const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t)%60).padStart(2,'0');
 export function plane(manifest,id,count=1){
   const original=manifest.satellites.find(s=>s.plane===id)??manifest.satellites[0];
-  return {id,count,alt:original.altitude_km,inc:original.inclination_deg,
-    node:original.raan_deg+[0,0,-10,20][id],shift:0};
+  return {id,count,alt:original.altitude_km,inc:original.inclination_deg+[0,0,9,17,3][id],
+    node:original.raan_deg+[0,0,-14,24,39][id],shift:0};
 }
 export function initial(manifest){
   return {planes:[plane(manifest,0,6),plane(manifest,1,5)],beams:5,
@@ -48,7 +48,7 @@ export function setCity(s,i,n){
 }
 export function addPlane(s,m){
   if(s.planes.length===limits.planes)return;
-  const id=[0,1,2,3].find(id=>!s.planes.some(p=>p.id===id));
+  const id=[0,1,2,3,4].find(id=>!s.planes.some(p=>p.id===id));
   if(satCount(s)===limits.satellites)setSatellites(s,limits.satellites-1);
   s.planes.push(plane(m,id));
   s.planes.sort((a,b)=>a.id-b.id);
@@ -57,13 +57,24 @@ export function removePlane(s,id){
   if(s.planes.length<=1)return;
   const old=satCount(s);
   s.planes=s.planes.filter(p=>p.id!==id);
+  if(!activePlanes(s).length)s.planes[0].enabled=true;
   setSatellites(s,old);
+}
+export const activePlanes=s=>s.planes.filter(p=>p.enabled!==false);
+export function setPlanes(s,m,n){
+  const count=clamp(n,1,limits.planes),old=Math.max(count,satCount(s));
+  while(s.planes.length<count)addPlane(s,m);
+  while(s.planes.length>count)removePlane(s,s.planes.at(-1).id);
+  s.planes.forEach((p,i)=>{
+    p.count=Math.floor(old/count)+(i<old%count?1:0);
+    p.enabled=true;
+  });
 }
 // The two original planes use the published epoch and phases. Thin the
 // closest pair first, or place an added craft in the largest angular gap.
 function phases(m,p){
   const base=m.satellites.filter(a=>a.plane===p.id).map(a=>a.initial_phase_deg);
-  if(!base.length)return Array.from({length:p.count},(_,i)=>((p.id===2?22:69)+i*360/p.count)%360);
+  if(!base.length)return Array.from({length:p.count},(_,i)=>([0,0,22,69,47][p.id]+i*360/p.count)%360);
   base.sort((a,b)=>a-b);
   const gaps=()=>base.map((a,i)=>(base[(i+1)%base.length]-a+360)%360||360);
   while(base.length>p.count){
@@ -79,7 +90,7 @@ function phases(m,p){
   return base;
 }
 export function fleet(m,s){
-  return s.planes.flatMap(p=>{
+  return activePlanes(s).flatMap(p=>{
     const radius=m.earth_radius_km+p.alt;
     const rate=Math.sqrt(m.physical.mu_km3_s2/radius**3);
     return phases(m,p).map(angle=>({id:p.id,alt:p.alt,inc:p.inc,node:p.node,
@@ -91,7 +102,7 @@ export function validDesign(s,count=5){
   return Boolean(s&&int(s.beams,1,limits.beams)&&int(s.mission,0,3)&&
     Array.isArray(s.users)&&s.users.length===count&&s.users.every(n=>int(n,0,limits.users))&&
     int(userCount(s),1,limits.users)&&Array.isArray(s.planes)&&int(s.planes.length,1,limits.planes)&&
-    s.planes.every(p=>p&&int(p.id,0,3)&&int(p.count,1,limits.satellites)&&int(p.alt,400,1600)&&
+    s.planes.every(p=>p&&int(p.id,0,limits.planes-1)&&(p.enabled===undefined||typeof p.enabled==='boolean')&&int(p.count,1,limits.satellites)&&int(p.alt,400,1600)&&
       int(p.inc,0,90)&&Number.isFinite(p.node)&&p.node>=0&&p.node<360&&int(p.shift,-180,180))&&
-    new Set(s.planes.map(p=>p.id)).size===s.planes.length&&satCount(s)<=limits.satellites);
+    activePlanes(s).length&&new Set(s.planes.map(p=>p.id)).size===s.planes.length&&satCount(s)<=limits.satellites);
 }

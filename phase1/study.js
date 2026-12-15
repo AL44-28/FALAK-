@@ -1,5 +1,5 @@
-import {experiment,percent} from './experiments.js?v=inputs-1';
-export {records} from './experiments.js?v=inputs-1';
+import {experiment,percent} from './experiments.js?v=orbit-count-2';
+export {records} from './experiments.js?v=orbit-count-2';
 
 export const steps = [
   {id:'fleet', name:'Fleet size', concept:'Discrete RV · PMF & CDF', question:'How many satellites do we need?',
@@ -10,8 +10,8 @@ export const steps = [
   {id:'continuity', name:'Orbit count', concept:'Bernoulli PMF', question:'Which layout avoids interruptions?',
     formula:'P̂(X = 1) = uninterrupted / total',
     intro:'X = 1 when a session has no outages.',
-    note:'100 min · 100 users per trial',
-    alt:'Bernoulli outcomes for orbit A only, orbit B only and the tested two-orbit layout.'},
+    note:'15 satellites · 100 users · 100 min',
+    alt:'No outages over 100 minutes by layout, from one to five orbits. Two orbits had the highest observed rate.'},
   {id:'orbits', name:'Orbit split', concept:'Joint PMF', question:'Which satellites go in each orbit?',
     formula:'Score = min P̂(A = 1, B = 1) across cities',
     intro:'Maximize visibility of both orbits in the weakest city.',
@@ -30,8 +30,9 @@ export const steps = [
 ];
 export const fields = {
   fleet:['Fleet visibility','For the least-covered user, n0, n1 and n2 count seconds with 0, 1 or 2 visible satellites.'],
-  continuity:['User sessions','A and B use one orbit each. A+B is the tested two-orbit layout. Counts are per trial.'],
+  continuity:['User sessions','15 satellites · Fixed phases. For 3–5 orbits, nodes are evenly spaced across the original span. Splits are 5+5+5, 4+4+4+3 and 3+3+3+3+3.'],
   visibility:['Visibility by user','Each row covers 6,000 one-second checks. 00 = neither orbit, 01 = B only, 10 = A only, 11 = both.'],
+  nodes:['Orbit visibility','Each bit identifies a visible satellite at one node angle. Angles span the original two orbits. The last column counts user-seconds.'],
   layouts:['All assignments','The row ID selects orbit A. Joint counts are available for qualifying layouts only.'],
   members:['Satellite assignments','Bit values identify each satellite in the assignment ID. The selected layout uses ID 255.'],
   handovers:['Handover events','Times are seconds from the start. The trigger is μ + σ. Takeover is the next eligible decision time.'],
@@ -44,7 +45,7 @@ export function result(id,files,model=experiment(id,files)){
   if(id==='fleet')return {value:run.chart.n+' satellites',lines:run.lines};
   if(id==='continuity'||id==='beams'){
     const orbit=id==='continuity';
-    return {value:orbit?'Two orbits':run.first+' beams',
+    return {value:orbit?run.chart.stats.reduce((a,b)=>a.p>=b.p?a:b).label:run.first+' beams',
       lines:run.chart.stats.map(r=>[r.label,percent(r.p,orbit?2:0)])};
   }
   if(id==='orbits')return {value:run.value+' satellites',lines:[

@@ -1,4 +1,4 @@
-import {initial,plane,satCount,userCount} from './model.js?v=build-1';
+import {initial,plane,satCount,userCount} from './model.js?v=globe-2';
 export const missions=[
  {name:'Free play',goal:'Build your own constellation.'},
  {name:'Riyadh relay',goal:'85% in Riyadh · 25+ users · ≤ 12 satellites',

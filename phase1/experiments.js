@@ -46,7 +46,8 @@ function fleet(files){
 function trials(files,orbit){
   const rows=records(orbit?files.continuity:files.beams);
   const key=orbit?'layout':'beams', metric=orbit?'uninterrupted':'passed';
-  const labels=orbit?{'A':'Orbit A','B':'Orbit B','A+B':'Two orbits'}:
+  const labels=orbit?{'A':'Orbit A','B':'Orbit B','A+B':'Two orbits',
+    'A+B+C':'3 orbits','A+B+C+D':'4 orbits','A+B+C+D+E':'5 orbits'}:
     {'1':'1 beam','2':'2 beams','3':'3 beams','4':'4 beams','5':'5 beams'};
   const options=Object.entries(labels);
   const groups=options.map(([id,label])=>({
@@ -173,4 +174,46 @@ export function experiment(id,files){
   }
   model.defaults=Object.fromEntries(model.fields.map(f=>[f.name,f.value]));
   return model;
+}
+
+// Fixed catalogue order, original phases, equally spaced ascending nodes.
+// Each bit answers whether a given satellite would be visible at that node.
+// Pool joint events, without assuming independence between orbits.
+export function splitVisibility(files){
+  const satellites=records(files.members).map(r=>r.satellite);
+  const grouped=new Map();
+  for(const {city,user_seconds,...masks} of records(files.nodes)){
+    if(!grouped.has(city))grouped.set(city,[]);
+    grouped.get(city).push({weight:+user_seconds,masks:Object.values(masks).map(Number)});
+  }
+  const nodes={2:[0,6],3:[0,3,6],4:[0,2,4,6],5:[0,1,3,5,6]};
+  return function score(counts,k){
+    const slots=nodes[counts.length];
+    if(!slots||!Number.isInteger(k)||k<1||k>counts.length||
+      counts.some(n=>!Number.isInteger(n)||n<1)||counts.reduce((a,b)=>a+b,0)!==satellites.length)
+      throw Error('Invalid orbit allocation');
+    let first=0;
+    const lists=[];
+    const assigned=counts.map(n=>{
+      const mask=((1<<n)-1)<<first;
+      lists.push(satellites.slice(first,first+n));first+=n;
+      return mask;
+    });
+    let successes=0,samples=0;
+    const stats=Array.from(grouped,([city,rows])=>{
+      let met=0,total=0;
+      for(const {masks,weight} of rows){
+        let visible=0;
+        for(let j=0;j<slots.length;j++)if(assigned[j]&masks[slots[j]])visible++;
+        if(visible>=k)met+=weight;
+        total+=weight;
+      }
+      successes+=met;samples+=total;
+      return {id:city,label:city,p:met/total};
+    });
+    const weakest=stats.reduce((a,b)=>a.p<=b.p?a:b);
+    return {value:percent(weakest.p),title:'Lowest city visibility · P(Y ≥ '+k+')',
+      lines:[['Satellites',counts.join(' + ')],['All users',percent(successes/samples)]],
+      chart:{type:'bars',stats,active:weakest.id},lists,samples,successes};
+  };
 }

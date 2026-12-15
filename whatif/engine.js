@@ -1,10 +1,11 @@
 // Custom designs use the same SGP4 epoch, ground geometry and directional
 // link budget as FALAK. This sandbox estimates per-packet probabilities,
 // not the trailing 10-second packet-window metric in Phase II.
-import {json2satrec,sgp4,gstime,eciToEcf} from '../vendor/satellite/satellite.es.js';
+import {record} from './propagation.js?v=globe-2';
+import {sgp4,gstime,eciToEcf} from '../vendor/satellite/satellite.es.js';
 import {ecef,geometry} from '../simulation.js?v=saudi-shell-2';
 import {directionalRadio} from '../directional-radio.js?v=user-packets-1';
-import {duration,fleet,userCount,validDesign} from './model.js?v=build-1';
+import {duration,fleet,userCount,validDesign} from './model.js?v=globe-2';
 
 export class Engine{
   constructor({manifest:m,template,radio}){
@@ -24,8 +25,7 @@ export class Engine{
     const key=[sat.alt,sat.inc,sat.node,sat.phase].join(',');
     const cached=this.cache.get(key);
     if(cached){this.cache.delete(key);this.cache.set(key,cached);return cached}
-    const rec=json2satrec({...this.template,MEAN_MOTION:86400*sat.rate/(2*Math.PI),
-      INCLINATION:sat.inc,RA_OF_ASC_NODE:sat.node,MEAN_ANOMALY:sat.phase});
+    const rec=record(this.template,sat);
     const n=this.sites.length;
     const elevation=new Float32Array(duration*n),chance=new Float32Array(duration*n);
     for(let t=0;t<duration;t++){
@@ -50,11 +50,12 @@ export class Engine{
   }
   run(s){
     if(!validDesign(s,this.sites.length))throw Error('Invalid constellation settings.');
-    const tracks=fleet(this.manifest,s).map(a=>this.track(a)),n=s.users.length;
+    const satellites=fleet(this.manifest,s),tracks=satellites.map(a=>this.track(a)),n=s.users.length;
     const active=s.users.flatMap((v,i)=>v?[i]:[]),users=userCount(s);
     const assigned=new Int8Array(duration*n).fill(-1),linked=new Uint16Array(duration);
     const slots=new Uint8Array(tracks.length),wait=new Uint16Array(n);
     const pmf=new Float64Array(tracks.length+1),city=new Float64Array(n);
+    const samples=new Uint8Array(duration*n),masks=new Uint8Array(duration*n);
     const history=new Float32Array(duration);
     let success=0;
     for(let t=0;t<duration;t++){
@@ -69,12 +70,13 @@ export class Engine{
         for(let j=0;j<tracks.length;j++){
           const tr=tracks[j];
           if(!tr.elevation[k])continue;
-          visible++;
+          visible++;masks[k]|=1<<satellites[j].id;
           if(slots[j]&&tr.chance[k]>0&&(tr.chance[k]>p||
               (tr.chance[k]===p&&tr.elevation[k]>tracks[best].elevation[k]))){
             best=j;p=tr.chance[k];
           }
         }
+        samples[k]=visible;
         pmf[visible]+=s.users[i];
         if(best<0){wait[i]++;continue}
         slots[best]--;wait[i]=0;
@@ -89,6 +91,6 @@ export class Engine{
     }
     for(const i of active)city[i]/=s.users[i]*duration;
     for(let i=0;i<pmf.length;i++)pmf[i]/=duration*users;
-    return {assigned,linked,history,pmf,city,probability:success/(duration*users),capacity:this.capacity};
+    return {assigned,linked,history,samples,masks,pmf,city,probability:success/(duration*users),capacity:this.capacity};
   }
 }

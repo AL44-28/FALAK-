@@ -32,12 +32,27 @@ export class GlobeScene{
   const atmosphere=new THREE.Mesh(earthGeometry(85),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{glow:{value:new THREE.Color('#589efc')}},vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 glow;varying vec3 vN;varying vec3 vV;void main(){float edge=pow(1.-abs(dot(normalize(vN),normalize(vV))),3.0);gl_FragColor=vec4(glow,edge*.32);}'}));this.scene.add(atmosphere);
   this.scene.add(new THREE.AmbientLight(0xd7e8ff,1.75));const sun=new THREE.DirectionalLight(0xfff5df,2.0);sun.position.copy(surface(5,45).multiplyScalar(5));this.scene.add(sun);const fill=new THREE.DirectionalLight(0x9fcaff,.7);fill.position.copy(surface(85,10).multiplyScalar(5));this.scene.add(fill);
   const env=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer);this.environment=pmrem.fromScene(env,.04);this.scene.environment=this.environment.texture;env.dispose();pmrem.dispose();
-  for(const s of this.meta.satellites){const color=orbitColor(this.meta,s),m=new THREE.Group(),craft=template.clone(true);addCraftAccent(craft,color);m.add(craft);m.userData.satelliteIndex=s.index;this.scene.add(m);this.models.push(m);const label=makeLabel(this.overlay,s.name,color,'satellite-label');label.onclick=()=>this.handlers.sat?.(s.index);this.labels.push(label);const accent=document.createElement('div');accent.style.cssText=`position:absolute;pointer-events:none;width:10px;height:3px;border-radius:2px;background:${color};transform:translate(-50%,-50%);box-shadow:0 0 0 1px #071125aa`;this.overlay.append(accent);this.accents.push(accent);}
-  const orbitColors=this.sim.sharedPlanes?.map(plane=>plane.color)??this.meta.satellites.map(s=>orbitColor(this.meta,s));
-  for(const color of orbitColors){const ribbon=orbitRibbon(color);ribbon.visible=false;this.scene.add(ribbon);this.orbits.push(ribbon);}
+  this.craftTemplate=template;
+  this.configureFleet(this.meta);
   for(const [i,r]of this.meta.regions.entries()){const marker=new THREE.Mesh(new THREE.SphereGeometry(.003,10,6),new THREE.MeshBasicMaterial({color:r.color||'#b7dcff'}));marker.position.copy(surface(r.lon,r.lat,1));this.scene.add(marker);const label=makeLabel(this.overlay,r.name,'#dcecff','city-label');label.onclick=()=>this.handlers.region?.(i);this.regionLabels.push({label,marker,index:i});}
   const rings=geo.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.flat());for(const ring of rings)this.scene.add(line(ring.map(p=>surface(p[0],p[1],.7)),0xf9dfb2,.55));
   this.resize();this.running=true;const tick=()=>{if(!this.running)return;this.controls.update();this.raf=requestAnimationFrame(tick)};tick();return this;
+ }
+ // Reuse the loaded globe, controls and shared GLB geometry across fleet edits.
+ configureFleet(meta){
+  const template=this.craftTemplate;
+  this.meta=meta;this.hoverSat=-1;
+  for(const model of this.models){
+   this.scene.remove(model);
+   const strip=model.userData.strip;
+   strip.geometry.dispose();strip.material.dispose();
+  }
+  for(const r of this.orbits){this.scene.remove(r);r.geometry.dispose();r.material.dispose()}
+  for(const el of [...this.labels,...this.accents])el.remove();
+  this.models=[];this.orbits=[];this.labels=[];this.accents=[];
+  for(const s of this.meta.satellites){const color=orbitColor(this.meta,s),m=new THREE.Group(),craft=template.clone(true);m.userData.strip=addCraftAccent(craft,color);m.add(craft);m.userData.satelliteIndex=s.index;this.scene.add(m);this.models.push(m);const label=makeLabel(this.overlay,s.name,color,'satellite-label');label.onclick=()=>this.handlers.sat?.(s.index);this.labels.push(label);const accent=document.createElement('div');accent.style.cssText=`position:absolute;pointer-events:none;width:10px;height:3px;border-radius:2px;background:${color};transform:translate(-50%,-50%);box-shadow:0 0 0 1px #071125aa`;this.overlay.append(accent);this.accents.push(accent);}
+  const orbitColors=this.sim.sharedPlanes?.map(plane=>plane.color)??this.meta.satellites.map(s=>orbitColor(this.meta,s));
+  for(const color of orbitColors){const ribbon=orbitRibbon(color);ribbon.visible=false;this.scene.add(ribbon);this.orbits.push(ribbon);}
  }
  recordedFrame(time){this.recordedReplay??=new OrbitPlayback(this.sim);return this.recordedReplay.at(time)}
  updatePlaneOrbits(frame,state){
