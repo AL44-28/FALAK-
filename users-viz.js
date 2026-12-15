@@ -287,9 +287,10 @@ export class UsersViz {
     const primaryCaption = `${this.region.name} · ${this.users.length} users`;
     const fullCaption = primaryCaption + (this.satelliteName ? ` · ${this.satelliteName}` : '');
     const twoLineCaption = Boolean(this.satelliteName) && ctx.measureText(fullCaption).width > w - 44;
-    this.figureScale = Math.max(.85, Math.min(1.55, h / 175));
+    const compact = h < 270 && w < 480;
+    this.figureScale = compact ? Math.max(.6, Math.min(.92, h / 210)) : Math.max(.85, Math.min(1.55, h / 175));
     const inset = Math.max(16, this.figureScale * 10);
-    const box = {left: inset, right: w - inset, top: lineHeight * 2 + 12, bottom: h - 35};
+    const box = {left: inset, right: w - inset, top: compact ? 10 : lineHeight * 2 + 12, bottom: h - (compact ? 14 : 35)};
     const east = this.local.map(p => p.enu[0]), north = this.local.map(p => p.enu[1]);
     const minE = Math.min(...east), maxE = Math.max(...east), minN = Math.min(...north), maxN = Math.max(...north);
     const cx = (minE + maxE) / 2, cy = (minN + maxN) / 2;
@@ -306,14 +307,16 @@ export class UsersViz {
     ctx.restore();
     ctx.font = `600 ${fontSize}px Inter, Segoe UI, sans-serif`; ctx.fillStyle = '#DFEAF8'; ctx.textAlign = 'left';
     const fitText = (text, width) => {let label=text;while (label.length && ctx.measureText(label).width > width) label=label.slice(0,-1);return label===text ? label : label.slice(0,-1)+'…';};
-    ctx.fillText(fitText(twoLineCaption ? primaryCaption : fullCaption, w - 48), 8, fontSize + 1);
-    if (twoLineCaption) {ctx.fillStyle = '#B6CCE2'; ctx.fillText(fitText(this.satelliteName, w - 48), 8, fontSize + 1 + lineHeight);}
+    if (!compact) {
+      ctx.fillText(fitText(twoLineCaption ? primaryCaption : fullCaption, w - 48), 8, fontSize + 1);
+      if (twoLineCaption) {ctx.fillStyle = '#B6CCE2'; ctx.fillText(fitText(this.satelliteName, w - 48), 8, fontSize + 1 + lineHeight);}
+    }
     ctx.font = '600 11px Inter, Segoe UI, sans-serif'; ctx.fillStyle = '#AEC4D9'; ctx.textAlign = 'center'; ctx.fillText('N', w - 15, 12);
     ctx.strokeStyle = '#AEC4D9'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(w - 15, 30); ctx.lineTo(w - 15, 18); ctx.moveTo(w - 18, 22); ctx.lineTo(w - 15, 18); ctx.lineTo(w - 12, 22); ctx.stroke();
     this.points = this.local.map(({user, enu}) => {const [x,y] = project(enu[0], enu[1]); return {user, x, y};});
     const ordered = [...this.points].sort((a,b) => Number(a.user.id === this.state.user || a.user.id === this.hoverId) - Number(b.user.id === this.state.user || b.user.id === this.hoverId));
     for (const point of ordered) this.drawPerson(ctx, point);
-    const scaleKm = niceStep(Math.min(85, w * .27) / scale), scaleWidth = scaleKm * scale;
+    const scaleKm = niceStep(Math.min(compact ? 42 : 85, w * .27) / scale), scaleWidth = scaleKm * scale;
     const sx = 12, sy = h - 15;
     ctx.strokeStyle = '#A4BDD5'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(sx, sy - 3); ctx.lineTo(sx, sy); ctx.lineTo(sx + scaleWidth, sy); ctx.lineTo(sx + scaleWidth, sy - 3); ctx.stroke();
     ctx.textAlign = 'left'; ctx.fillStyle = '#A4BDD5'; ctx.font = '11px Inter, Segoe UI, sans-serif'; ctx.fillText(`${scaleKm < 1 ? Math.round(scaleKm * 1000) + ' m' : scaleKm + ' km'}`, sx, h - 3);

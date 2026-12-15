@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="./receiver-panel.css?v=receiver-20261206b">
   <link rel="stylesheet" href="./markov-panel.css?v=markov-orbit-20261206c">
   <link rel="stylesheet" href="./enhancement-dashboard.css?v=sim-4">
-  <link rel="stylesheet" href="./mission-theme.css?v=city-1">
+  <link rel="stylesheet" href="./mission-theme.css?v=rail-1">
   <link rel="stylesheet" href="./phase1/study.css?v=orbit-count-2">
   <link rel="stylesheet" href="./phase2/validation.css?v=proof-1">
   <link rel="stylesheet" href="./whatif/whatif.css?v=globe-2">
@@ -61,34 +61,47 @@
     <header class="mission-heading"><div><h1>Mission Control<span class="heading-dot">.</span></h1>
       <dl class="fleet-totals" aria-label="Original constellation"><div><dd id="totalSatellites">—</dd><dt>satellites</dt></div><div><dd id="totalRegions">5</dd><dt>regions</dt></div><div><dd id="totalUsers">100</dd><dt>users</dt></div></dl></div>
     </header>
-    <section class="mission-hero" aria-label="Mission overview">
-      <section class="control-globe" aria-label="Original orbit replay">
-      <h2 class="stage-title">Orbital replay</h2>
-      <div id="earthScene" class="earth-scene" aria-label="Interactive Earth and satellite constellation"></div>
-      <div class="camera-controls" aria-label="Camera controls"><button id="focusSaudi" title="Saudi Arabia overview"><svg class="icon"><use href="#i-globe"/></svg><span>Overview</span></button><button id="focusRegion" title="Focus selected region"><svg class="icon"><use href="#i-pin"/></svg><span>Region</span></button><button id="focusSat" title="Focus selected satellite; camera remains fixed"><svg class="icon"><use href="#i-sat"/></svg><span>Focus</span></button></div>
-      <p id="regionSummary" class="original-region-status"></p>
-      <div id="sceneLegend" class="scene-legend" aria-label="Satellite and orbit colors"></div>
-      <div class="scene-instructions"><span title="Fixed Earth-relative SGP4 trajectories for the selected phase design; paths are not artificially closed. The 3-hour statistical summaries are separate.">SGP4 replay · 100 min</span> <span>·</span> Drag to rotate / Scroll to zoom</div>
-
+    <section class="mission-hero mission-workspace" aria-label="Mission overview">
+      <section class="control-globe mission-orbits" aria-label="Original orbit replay">
+        <div class="orbit-head">
+          <div><h2 class="stage-title">Orbital replay</h2><span class="orbit-facts-summary">SGP4 · 100 min</span></div>
+      <div class="camera-controls globe-actions" aria-label="Camera controls"><button id="focusSaudi" aria-label="Saudi Arabia overview" title="Saudi Arabia overview"><svg class="icon"><use href="#i-globe"/></svg><span>Overview</span></button><button id="focusRegion" aria-label="Focus selected region" title="Focus selected region"><svg class="icon"><use href="#i-pin"/></svg><span>Region</span></button><button id="focusSat" aria-label="Focus selected satellite" title="Focus selected satellite; camera remains fixed"><svg class="icon"><use href="#i-sat"/></svg><span>Focus</span></button></div>
+        </div>
+        <div class="orbit-viewport" id="missionViewport">
+          <div id="earthScene" class="earth-scene" aria-label="Interactive Earth and satellite constellation"></div>
+        </div>
+        <div class="orbit-summary">
+          <strong id="regionSummary" class="original-region-status"></strong>
+          <small class="scene-instructions">Drag to rotate / Scroll to zoom</small>
+        </div>
+        <div id="sceneLegend" class="scene-legend orbit-key" aria-label="Satellite and orbit colors"></div>
       </section>
-      <aside class="satellite-panel panel" aria-label="Selected spacecraft">
-        <div class="panel-heading"><span class="overline">SPACECRAFT</span><span id="satState" class="satellite-state">—</span></div>
-        <div class="satellite-picker">
+      <div class="mission-side">
+        <aside class="satellite-panel panel mission-craft" aria-label="Selected spacecraft">
+          <div class="craft-access">
+            <span id="satState" class="satellite-state">—</span>
+            <span><b id="satCovered">—</b> in beam</span><span><b id="satConnected">—</b> two-way RF</span>
+            <button id="radioInfo" class="icon-button" title="Radio settings" aria-label="Radio settings"><svg class="icon"><use href="#i-info"/></svg></button>
+            <button id="openDistribution" title="View satellite distribution" aria-label="View satellite distribution"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M8 20v-7m5 7V8m5 12V4"/></svg></button>
+          </div>
+        <div class="satellite-picker craft-switch">
           <button id="prevSat" class="circle-button" aria-label="Previous spacecraft">‹</button>
           <button type="button" id="satSelect" class="fleet-trigger" aria-haspopup="dialog" aria-expanded="false">Select satellite</button>
           <button id="nextSat" class="circle-button" aria-label="Next spacecraft">›</button>
         </div>
-        <div class="satellite-viewport"><div id="satScopeScene" aria-label="Selected spacecraft tracking view"></div><span id="satName" class="scope-caption">Suhail</span><svg class="scope-target" aria-hidden="true" viewBox="0 0 100 100"><path d="M10 25V10h15m50 0h15v15m0 50v15H75m-50 0H10V75"/></svg></div>
-        <div class="orbit-facts"><div><span>Orbital speed</span><strong id="satVelocity">—</strong></div><div><span>Inclination</span><strong id="satInclination">—</strong></div></div>
-        <div class="coordinate-line"><span>Position</span><strong id="satLatLon">—</strong></div>
-        <div class="satellite-users"><div><strong id="satCovered">—</strong><span>In beam</span></div><div><strong id="satConnected">—</strong><span>Two-way RF</span></div></div>
-        <div class="radio-row"><div><span>UL</span><strong id="radioUL">1.995 GHz</strong></div><div><span>DL</span><strong id="radioDL">2.185 GHz</strong></div><button id="radioInfo" class="icon-button" title="Radio settings" aria-label="Radio settings"><svg class="icon"><use href="#i-info"/></svg></button></div>
-        <div class="eh-rf"><small>Modelled SNR · highest eligible elevation in region</small><div><span>Uplink</span><strong id="satUlSnr">—</strong></div><div><span>Downlink</span><strong id="satDlSnr">—</strong></div></div>
-        <button id="openDistribution" class="distribution-link">View distribution</button>
-      </aside>
-    <section class="instrument-deck" aria-label="Regional users">
-      <article id="regionalUsers" class="panel region-panel"><div class="instrument-heading"><div><h2>Users</h2></div><div class="region-tools"><button id="userDistribution" class="context-trigger" data-insight="users" aria-label="Open user distributions" title="User distributions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M8 20v-7m5 7V8m5 12V4"/></svg></button><select id="regionSelect" aria-label="Select region"><option>Riyadh</option></select><button id="expandUserMap" aria-label="Expand user map" aria-expanded="false" title="Expand user map"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg></button></div></div><div class="region-visuals"><div class="saudi-outline"><svg id="saudiMap" viewBox="0 0 220 190" role="img" aria-label="Saudi Arabia with five user regions"></svg></div><div class="user-map-wrap"><canvas id="userMap" aria-label="User positions in selected region"></canvas></div></div><div class="region-footer"><div id="stateCounts" class="state-counts" aria-label="Expected regional two-direction packet delivery" title="Expected regional two-direction packet delivery"><span class="good">— Strong</span><span class="weak">— Weak</span><span class="bad">— No connection</span></div></div></article>
+          <div id="satScopeScene" class="craft-model" aria-label="Selected spacecraft tracking view"></div>
+          <section id="missionRf" class="craft-rf" aria-label="Uplink and downlink SNR" title="Modelled SNR at highest accessible elevation in this city"></section>
+          <div class="craft-facts">
+            <div><span>Orbital speed</span><strong id="satVelocity">—</strong></div>
+            <div><span>Inclination</span><strong id="satInclination">—</strong></div>
+            <div><span>Peak elevation</span><strong id="satElevation">—</strong></div>
+          </div>
+          <div class="craft-position" id="satLatLon">—</div>
+        </aside>
+    <section class="instrument-deck mission-users" aria-label="Regional users">
+      <article id="regionalUsers" class="panel region-panel"><div class="instrument-heading"><div><h2>Users</h2></div><div class="region-tools"><button id="userDistribution" class="context-trigger" data-insight="users" aria-label="Open user distributions" title="User distributions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M8 20v-7m5 7V8m5 12V4"/></svg></button><select id="regionSelect" aria-label="Select region"><option>Riyadh</option></select><button id="toggleSaudiMap" type="button" aria-label="Show Saudi map" aria-pressed="false" title="Show Saudi map"><svg class="icon"><use href="#i-pin"/></svg></button><button id="expandUserMap" aria-label="Expand user map" aria-expanded="false" title="Expand user map"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg></button></div></div><div class="region-visuals"><div class="saudi-outline"><svg id="saudiMap" viewBox="0 0 220 190" role="img" aria-label="Saudi Arabia with five user regions"></svg></div><div class="user-map-wrap"><canvas id="userMap" aria-label="User positions in selected region"></canvas></div></div><div class="region-footer"><div id="stateCounts" class="state-counts" aria-label="Expected regional two-direction packet delivery" title="Expected regional two-direction packet delivery"><span class="good">— Strong</span><span class="weak">— Weak</span><span class="bad">— No connection</span></div></div></article>
     </section>
+      </div>
     </section>
 
   </main>
@@ -96,7 +109,7 @@
   <main id="enhancementPage" class="enhancement-page" aria-label="Enhancement FALAK" hidden></main>
   <main id="whatIfPage" aria-label="What If constellation builder" hidden></main>
 
-  <footer id="baselineTimeline" class="timeline-bar" aria-label="Simulation playback">
+  <footer id="baselineTimeline" class="timeline-bar mission-time" aria-label="Simulation playback">
     <div class="playback-controls"><button id="reset" class="icon-button" title="Reset time" aria-label="Reset time"><svg class="icon"><use href="#i-reset"/></svg></button><button id="stepBack" class="icon-button step-button" title="Step backward" aria-label="Step backward"><svg class="icon"><use href="#i-back"/></svg></button><button id="play" class="play-button"><svg class="icon"><use href="#i-play"/></svg><span>Play</span></button><button id="stepForward" class="icon-button step-button" title="Step forward" aria-label="Step forward"><svg class="icon"><use href="#i-next"/></svg></button></div>
     <strong id="timeReadout" class="time-readout">00:00</strong><input id="timeline" type="range" min="0" max="6000" value="0" step="10" aria-label="Mission time"><span id="timeEnd">01:40:00</span><div class="speed-control"><span id="passSpeed" class="pass-speed" aria-label="Effective playback speed"></span><label for="speed">Speed</label><select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option><option value="50">50×</option><option value="100" selected>100×</option></select></div>
   </footer>
@@ -117,6 +130,6 @@
     </div>
   </div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=proof-1"></script>
+  <script type="module" src="./main.js?v=rail-1"></script>
 </body>
 </html>

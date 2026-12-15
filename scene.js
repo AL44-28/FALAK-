@@ -5,7 +5,7 @@ import {loadCraft,makeRenderer,orbitColor,orbitRepresentatives,addCraftAccent} f
 import {RoomEnvironment} from './vendor/three/examples/jsm/environments/RoomEnvironment.js';
 import {SoftwareScene} from './software-scene.js?v=saudi-800-1';
 import {cameraClipping,OrbitPlayback} from './orbit-playback.js?v=saudi-shell-2';
-import {modelAxes} from './scope.js';
+import {modelAxes} from './scope.js?v=rail-1';
 
 export const EARTH_A=6378.137,EARTH_B=6356.752314245;
 const RAD=Math.PI/180,E2=0.00669437999014;
@@ -123,12 +123,13 @@ export class GlobeScene{
  clearGroup(group){for(const o of [...group.children]){group.remove(o);o.geometry?.dispose();o.material?.dispose()}}
  home(){
   this.mode='earth';this.controls.target.set(0,0,0);this.controls.minDistance=1.06;this.controls.maxDistance=12;
-  if(this.sim.sharedPlanes){
-   const aspect=(this.el.clientWidth||1)/(this.el.clientHeight||1);
-   const angle=Math.atan(Math.tan(this.camera.fov*RAD/2)*Math.min(1,aspect));
-   const radius=1+this.meta.satellites[0].altitude_km/EARTH_A;
-   this.camera.position.copy(surface(44,24).normalize().multiplyScalar(1.08*radius/Math.sin(angle)));
-  }else this.camera.position.copy(surface(44,24).normalize().multiplyScalar(3.12));
+  // Fit the outer orbit inside the available canvas, including the original replay.
+  const aspect=(this.el.clientWidth||1)/(this.el.clientHeight||1);
+  const angle=Math.atan(Math.tan(this.camera.fov*RAD/2)*Math.min(1,aspect));
+  const radius=this.sim.sharedPlanes
+   ?1+this.meta.satellites[0].altitude_km/EARTH_A
+   :Math.max(1,...this.meta.satellites.map((_,i)=>toWorld(this.sim.vec('pos_ecef',0,i)).length()));
+  this.camera.position.copy(surface(44,24).normalize().multiplyScalar(1.08*radius/Math.sin(angle)));
   this.camera.lookAt(0,0,0);this.controls.update();this.render();
  }
  region(index=this.state?.region??0){const r=this.meta.regions[index];this.mode='region';const p=surface(r.lon,r.lat,.1);this.controls.target.copy(p);this.camera.position.copy(p.clone().add(p.clone().normalize().multiplyScalar(.024)));this.controls.minDistance=.001;this.controls.maxDistance=12;this.controls.update();if(this.snap)this.update(this.snap,this.network,this.state)}

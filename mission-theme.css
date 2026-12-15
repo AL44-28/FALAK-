@@ -39,171 +39,315 @@ body,#earthScene,#enhancementEarth {
 .mission-action {color:#c5f1dd;font-weight:550}
 .mission-action {background:#102923;border:1px solid #31594a;border-radius:.64rem;padding:.6rem .95rem;min-height:2.65rem}
 .mission-action:hover {background:#16382d}
-#dashboardPage .mission-hero,.eh-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,21rem);gap:1rem;height:auto;min-height:0;padding:0}
-.control-globe,.eh-globe-card,.eh-user-card,.eh-craft-card,#dashboardPage .satellite-panel,#dashboardPage .region-panel {
-  background-color:var(--surface);border:1px solid var(--outline);border-radius:1rem;color:#e6f2f4;box-shadow:none;
+/* One workspace for the original and enhanced replays. */
+#dashboardPage,.enhancement-page:has(#eh-simulation:not([hidden])) {padding-top:1rem}
+#dashboardPage .mission-heading,#enhancementPage:has(#eh-simulation:not([hidden])) .mission-heading {margin-bottom:1rem}
+#dashboardPage .mission-workspace,.eh-workspace.mission-workspace {
+ --rail:clamp(154px,13vw,195px);--stage:clamp(350px,calc(100svh - 462px),535px);
+ --dial-blue:#79baff;--dial-mint:#83e5b7;--dial-amber:#f8c86f;
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(19.25rem,27vw,23.25rem);
+ gap:14px;align-items:start;height:auto;min-height:0;padding:0;margin:0;font-variant-numeric:tabular-nums
 }
-.control-globe {grid-area:globe;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(350px,1fr) auto auto auto;position:relative;overflow:hidden}
-.stage-title,.eh-globe-top h2 {margin:0;font-size:1.18rem;font-weight:600;color:#e5f3ed;letter-spacing:-.02em}
-.stage-title {padding:1rem 1.1rem}
-#dashboardPage .earth-scene {position:relative;inset:auto;grid-row:2;min-height:350px;height:auto;width:100%;margin:0}
-#dashboardPage .camera-controls {position:absolute;inset:.65rem .85rem auto auto;display:flex;flex-direction:row;gap:.3rem;margin:0}
-#dashboardPage .camera-controls button {min-height:30px;padding:.25rem .45rem;white-space:nowrap}
-#dashboardPage .scene-legend {position:static;display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:.35rem 1rem;grid-row:4;pointer-events:auto}
-#dashboardPage .scene-legend button,.eh-satellites button {border-radius:.45rem;min-height:30px}
-#dashboardPage .scene-instructions {position:static;grid-row:5;margin:0;padding:.5rem 1rem 1rem;color:#a5bac5}
-.original-region-status {grid-row:3;margin:0;padding:.7rem 1rem .3rem;color:#bccecf}
-.eh-sidebar {display:flex;flex-direction:column;gap:1rem;min-width:0}
-#dashboardPage .satellite-panel,#dashboardPage .mission-hero .instrument-deck {
-  position:static;inset:auto;width:100%;height:auto;min-height:0;max-height:none;margin:0;overflow:visible
+.mission-workspace .mission-orbits,.mission-workspace .mission-craft,
+.mission-workspace .eh-user-card,#dashboardPage .instrument-deck .region-panel {
+ background:var(--surface);border:1px solid var(--outline);border-radius:16px;
+ color:#e6f2f4;box-shadow:none;min-width:0;position:relative;inset:auto;margin:0
 }
-#dashboardPage .satellite-panel {grid-area:craft;padding:1rem;background:var(--surface);display:flex}
-#dashboardPage .mission-hero .instrument-deck {grid-area:users;display:block;padding:0}
-#dashboardPage .instrument-deck .region-panel {margin:0;width:100%;height:auto;max-width:none;padding:1rem;background:var(--surface)}
-#dashboardPage .satellite-viewport {flex:0 0 115px;min-height:115px}
-#dashboardPage .orbit-facts {grid-template-columns:repeat(2,minmax(0,1fr))}
-.eh-filterbar {margin:0 0 1rem}
-.eh-earth {min-height:350px}
-.eh-user-card,.eh-craft-card {background:var(--surface)}
-.eh-user-card {flex:0 0 auto}
-.eh-craft-card {flex:1 1 auto;display:flex;flex-direction:column}
-.eh-craft-card .eh-craft-scope {flex:1 0 auto}
-.added-sat {color:var(--mint)}
-@media(max-width:850px) {
-  #dashboardPage .mission-hero,.eh-workspace {grid-template-columns:minmax(0,1fr)}
-  .eh-sidebar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  .control-globe {grid-template-rows:auto 400px auto auto auto}
-  .eh-globe-card {min-height:480px}
+.mission-workspace .mission-orbits {display:flex;flex-direction:column;overflow:hidden;min-height:0;align-self:stretch;container-type:inline-size}
+.mission-orbits .orbit-head {
+ position:relative;inset:auto;display:flex;align-items:center;justify-content:space-between;
+ padding:8px 16px;gap:6px 12px;pointer-events:auto;flex-wrap:wrap
 }
-@media(max-width:620px) {
-  #dashboardPage,#enhancementPage {padding-inline:.8rem}
-  .mission-heading {flex-wrap:wrap;gap:.8rem}
-  .eh-sidebar {display:flex;align-items:stretch}
-  .control-globe {grid-template-rows:auto 320px auto auto auto}
-  #dashboardPage .earth-scene,.eh-earth {min-height:320px}
-  #dashboardPage .camera-controls span {display:none}
-  .primary-nav {gap:.5rem}
-  .fleet-totals {flex-wrap:wrap;gap:.25rem .7rem}
+.mission-orbits .orbit-head h2 {font-weight:600;margin:0;font-size:17px;line-height:1.3;letter-spacing:-.02em;color:#e5f3ed}
+.orbit-facts-summary {color:#a3b9c4;font-size:12px}
+#dashboardPage .camera-controls,.mission-orbits .globe-actions {position:static;display:flex;flex-flow:row wrap;align-items:center;gap:6px;margin:0}
+#dashboardPage .camera-controls button,.mission-orbits .globe-actions button {
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ width:auto;min-width:0;min-height:32px;height:auto;font-size:12px;padding:6px 9px;
+ color:#dcebf4;background:#0e1e28;border:1px solid #7d9fa43d;border-radius:7px;white-space:nowrap
 }
-
-#dashboardPage .eh-rf,.eh-user-readout {border-top:1px solid var(--outline);padding-top:.65rem;margin-top:.65rem;font-size:.85rem}
-#dashboardPage .eh-rf>div {display:flex;justify-content:space-between;gap:.5rem;padding:.15rem 0}
-#dashboardPage .eh-rf small {color:#afc4cd}
-.eh-user-readout div {margin-top:.24rem}
-#dashboardPage .mission-hero {grid-template-areas:"globe craft" "users users"}
-#dashboardPage .region-visuals {display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.7fr);grid-template-rows:minmax(0,1fr);width:100%;height:clamp(240px,24vw,330px);flex:none}
-#dashboardPage .region-visuals .saudi-outline,#dashboardPage .region-visuals .user-map-wrap {width:100%;max-width:none}
-#dashboardPage .region-visuals .saudi-outline {display:block}
-.orbit-facts-summary {color:#bbcecf;font-size:.9rem}
-.globe-actions {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.eh-scene-caption {display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:baseline}
-.eh-scene-caption [data-eh=overhead] {color:#e8f5ee}
-.eh-satellites {display:grid;gap:.45rem}
-.orbit-members {display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .8rem}
-.orbit-members>strong {display:inline-flex;align-items:center;gap:.35rem;color:var(--eh-orbit);font-size:.84rem;white-space:nowrap}
-.orbit-members>strong i {display:inline-block;width:1.3rem;height:2px;background:var(--eh-orbit)}
-.orbit-members>div {display:flex;flex-wrap:wrap;gap:.25rem}
-@media(max-width:850px){
- #dashboardPage .mission-hero {grid-template-areas:"globe" "users" "craft"}
+#dashboardPage .camera-controls .icon,.orbit-head .globe-actions .icon {width:16px;height:16px}
+#dashboardPage .camera-controls span {display:inline}
+.orbit-head button:hover:not(:disabled) {background:#1a3441}
+.orbit-viewport {
+ display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:var(--stage) auto;
+ position:relative;isolation:isolate;background-color:var(--space);background-image:var(--stars);
+ background-size:163px 181px,233px 197px,311px 241px,211px 137px,99px 107px
 }
-@media(max-width:600px){
- #dashboardPage .region-visuals {height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:155px 225px;gap:.5rem}
- #dashboardPage .region-visuals .saudi-outline {border-right:0;padding-right:0}
- .eh-globe-top {align-items:start;flex-wrap:wrap;gap:.5rem}
- .globe-actions {gap:.3rem}
+#dashboardPage .earth-scene,.mission-orbits .eh-earth {
+ grid-area:1/2;position:relative;inset:auto;width:100%;height:100%;min-height:0;min-width:0;margin:0;overflow:hidden
 }
-#dashboardPage .user-map-wrap {position:relative;min-width:0}
 #earthScene>canvas,#enhancementEarth>canvas,#satScopeScene>canvas,#enhancementScope>canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
-/* Anchoring the viewports keeps state changes below the globe from resizing its canvas. */
-#dashboardPage .control-globe {grid-template-rows:auto clamp(320px,38vw,500px) auto auto auto;align-content:start}
-.eh-earth {flex:0 0 auto;height:clamp(320px,38vw,500px)}
+.eh-service-counts {
+ grid-area:1/1;position:relative;z-index:1;display:flex;flex-direction:column;
+ min-width:0;padding:10px 0 6px 12px;color:#edf5f9
+}
+.eh-service-heading {display:flex;align-items:center;min-height:44px;padding:0 4px 7px 8px}
+.eh-service-heading h3 {margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 9px;align-items:center;color:var(--dial-mint);font-weight:600;line-height:1.2;font-size:17px;letter-spacing:-.025em}
+.eh-service-heading h3 svg {width:30px;height:30px;grid-row:1/3}
+.eh-service-heading h3 small {font-size:11px;font-weight:450;letter-spacing:0;color:#b5cbd9}
+.eh-city-gauges {display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:5px;min-height:0;flex:1}
+.eh-city-gauge {
+ display:grid;grid-template-columns:min(clamp(44px,4.2vw,60px),calc((var(--stage) - 124px)/5)) minmax(0,1fr);grid-template-rows:1fr 1fr;
+ align-items:center;justify-items:start;gap:1px 9px;padding:3px 7px;min-width:0;min-height:0;
+ background:#0a151ef0;border:1px solid #203541;border-radius:11px;color:inherit;line-height:1.3;text-align:left
+}
+.eh-city-gauge:hover {background:#11232e;border-color:#477286}
+.eh-city-gauge[aria-pressed=true] {background:#0d2524;border-color:#397566}
+.eh-city-gauge[aria-pressed=true]>strong {color:var(--dial-mint)}
+.eh-city-gauge>strong {font-weight:650;font-size:13px;letter-spacing:-.015em;align-self:end}
+.eh-city-gauge>small {font-size:11px;align-self:start;color:var(--link-color,#dbe9f0);line-height:1.2}
+.eh-count-ring {grid-area:1/1/3/2;display:grid;place-items:center;width:100%;max-height:100%;aspect-ratio:1}
+.eh-count-ring svg,.eh-count-ring b {grid-area:1/1}
+.eh-count-ring svg {width:100%;height:auto;display:block}
+.eh-count-ring circle {fill:#09141e;stroke:#1d303e}
+.eh-city-gauge[aria-pressed=true] circle {stroke:#234b42}
+.eh-count-ring path {stroke:var(--link-color,#405561)}
+.eh-count-ring b {font-size:clamp(14px,1.22vw,18px);font-weight:700;letter-spacing:-.035em}
+.eh-ring-key {
+ grid-area:2/1/3/-1;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
+ gap:4px 17px;min-height:29px;padding:5px 12px 8px;font-size:11px;line-height:1.25;color:#c3d6e2
+}
+.eh-ring-key span:not([hidden]) {display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.eh-ring-key span::before {content:"";width:7px;height:7px;border-radius:50%;background:var(--link-color)}
+.orbit-viewport [data-link=strong] {--link-color:var(--dial-mint)}
+.orbit-viewport [data-link=partial] {--link-color:var(--dial-amber)}
+.orbit-viewport [data-link=other] {--link-color:var(--dial-blue)}
+.orbit-viewport [data-link=beam] {--link-color:#e18e96}
+.orbit-viewport [data-link=idle] {--link-color:#8399ad}
+.mission-orbits .orbit-summary {
+ display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-flow:row wrap;
+ font-size:12px;color:#c5dcd7;padding:6px 16px;line-height:1.35
+}
+.mission-orbits .orbit-summary strong {font-weight:600;color:#e6f5f0}
+.mission-orbits .orbit-summary small,#dashboardPage .scene-instructions {position:static;margin:0;font-size:11px;letter-spacing:0;color:#a8bdc8}
+.mission-orbits .orbit-key,#dashboardPage .scene-legend {
+ position:static;pointer-events:auto;display:grid;flex-wrap:wrap;gap:6px;padding:8px 15px;
+ margin:0;border-top:1px solid var(--outline);width:100%;border-radius:0;min-height:0;align-content:center
+}
+#dashboardPage .scene-legend {display:flex;align-items:center;flex:1}
+.orbit-members {display:flex;align-items:center;gap:8px}
+.orbit-members>strong {display:inline-flex;align-items:center;gap:5px;color:var(--eh-orbit);font-size:12px;white-space:nowrap}
+.orbit-members>strong i {display:inline-block;width:17px;height:2px;background:var(--eh-orbit)}
+.orbit-members>div {display:flex;flex-wrap:wrap;gap:4px}
+#dashboardPage .scene-legend button,.mission-orbits .orbit-key button {border-radius:7px;padding:4px 7px;min-height:27px;font-size:11px;line-height:1.2}
+
+/* Identical model, radio readings and orbital facts in the right column. */
+.mission-workspace .mission-side {display:flex;flex-direction:column;min-width:0;gap:11px;align-self:stretch}
+#dashboardPage .mission-craft,.eh-sidebar .mission-craft {
+ flex:none;display:flex;flex-direction:column;gap:0;min-height:0;width:100%;height:auto;
+ max-height:none;padding:10px 14px;overflow:visible
+}
+#dashboardPage .craft-access,.mission-craft .eh-craft-access {display:flex;gap:7px;min-height:26px;align-items:center;justify-content:space-between;margin:0;font-size:11px;color:#b0c4cf}
+.craft-access b {font-weight:600;color:#e5eef8}
+#dashboardPage .craft-access button {display:inline-grid;place-items:center;color:var(--mint);width:24px;height:24px;padding:3px;min-width:0;border-radius:4px;background:#11242b}
+.craft-access svg {width:16px;height:16px}
+#dashboardPage .craft-access .satellite-state {padding:3px 5px;font-size:11px;line-height:1.2}
+.mission-side .mission-craft .craft-switch {display:flex;align-items:center;justify-content:space-between;margin:0;padding:0;gap:10px;min-height:36px}
+.mission-craft .craft-switch>button:not(.fleet-trigger) {flex:none;padding:0;width:27px;height:27px;display:grid;place-items:center;font-size:22px;border:0;line-height:1;background:#8daebe13;color:#a8c0d3;border-radius:50%}
+#dashboardPage #satScopeScene,.mission-craft #enhancementScope {
+ position:relative;inset:auto;flex:none;width:100%;height:clamp(103px,calc(100svh - 755px),158px);min-height:0;overflow:hidden;margin:0
+}
+.mission-craft .craft-rf {border-block:1px solid var(--outline);padding:7px 0}
+.eh-link-pair {display:grid;grid-template-columns:1fr 1fr}
+.eh-link-reading {display:grid;grid-template-columns:18px auto;align-items:center;justify-content:center;gap:3px 5px;position:relative;line-height:1.15;color:#c9d9e1;font-size:12px}
+.eh-link-reading+.eh-link-reading {border-left:1px solid var(--outline)}
+.eh-link-arrow {display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#12332e;color:var(--dial-mint)}
+.eh-link-arrow .icon {height:15px;width:15px;transform:rotate(-90deg);stroke-width:2}
+.eh-link-reading+.eh-link-reading .eh-link-arrow {color:var(--dial-blue);background:#112b40}
+.eh-link-reading+.eh-link-reading .icon {transform:rotate(90deg)}
+.eh-link-reading>div,.eh-link-reading small {grid-column:1/-1;text-align:center}
+.eh-link-reading strong {color:#f0f6fb;font-size:20px;font-weight:650;letter-spacing:-.025em}
+.eh-link-reading small,.eh-link-reading>div span {color:#a7bdc9;font-size:11px}
+.mission-craft .craft-facts {display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:4px;margin:0;padding:7px 0;line-height:1.25}
+.craft-facts div+div {border-left:1px solid var(--outline)}
+.mission-craft .craft-facts span {display:block;color:#a7bdc9;font-size:11px;margin:0 0 4px}
+.mission-craft .craft-facts strong {font-size:13px;font-weight:600;color:#ebf5f8}
+.mission-craft .craft-position {margin:0;border-top:1px solid var(--outline);padding:7px 0 0;font-size:11px;line-height:1.25;color:#b5cbd9;text-align:center}
+.eh-user-readout {border-top:1px solid var(--outline);padding-top:10px;margin-top:10px;font-size:13px}
+.eh-user-readout div {margin-top:4px}
 .eh-person .eh-selection {visibility:hidden}
 .eh-person[aria-pressed="true"] .eh-selection,.eh-person:focus-visible .eh-selection {visibility:visible}
 .eh-user-readout [data-eh=user-range] {min-height:1.3em}
-.eh-filterbar label {flex:0 1 22rem}
-/* City service and link quality share a row just below the replay. */
-@media(min-width:851px) {
- .eh-workspace {grid-template-columns:minmax(0,1fr) clamp(18.5rem,27vw,23.25rem)}
- .eh-sidebar {grid-column:2;grid-row:1}
+
+/* The full Saudi map and the larger user view remain available on demand. */
+#dashboardPage .mission-side .instrument-deck {
+ display:flex;position:static;inset:auto;z-index:auto;min-width:0;min-height:0;
+ margin:0;padding:0;width:100%;height:auto;max-height:none;overflow:visible;flex:1
 }
-.eh-workspace .eh-satellites {margin-top:auto;border-top:1px solid var(--outline);padding-top:.8rem}
-.eh-service-counts,.eh-workspace>.eh-rf {
- --dial-blue:#79baff;--dial-mint:#83e5b7;--dial-amber:#f8c86f;
- display:flex;flex-direction:column;min-width:0;container-type:inline-size;
- padding:0 clamp(.85rem,1.65vw,1.45rem);background:#0a151e;border:1px solid #273b48;
- border-radius:1.2rem;color:#edf5f9;font-variant-numeric:tabular-nums
+#dashboardPage .instrument-deck .region-panel,.mission-side .eh-user-card {
+ display:flex;flex:1 0 auto;flex-direction:column;width:100%;min-width:0;min-height:0;
+ height:auto;max-height:none;padding:9px 14px 10px;overflow:hidden;gap:6px
 }
-.eh-service-heading,.eh-workspace>.eh-rf>header {
- display:flex;align-items:center;justify-content:space-between;gap:.65rem 1rem;
- min-height:4.4rem;padding:.7rem 0;border-bottom:1px solid var(--outline)
+#dashboardPage .instrument-deck .instrument-heading,.mission-users .eh-card-heading {
+ display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:29px;height:auto;margin:0;flex:none
 }
-.eh-service-heading h3,.eh-workspace>.eh-rf h3 {margin:0;line-height:1.2;font-size:1.25rem;font-weight:700;letter-spacing:-.035em}
-.eh-service-heading h3 {display:flex;align-items:center;flex:none;gap:.8rem;color:var(--dial-mint);font-size:1.375rem}
-.eh-service-heading h3 svg {height:2.25rem;width:2.25rem;flex:none}
-.eh-service-heading h3 small {border-left:1px solid var(--outline);padding-left:1rem;margin-left:.4rem;font-size:1.05rem;font-weight:400;letter-spacing:normal;color:#dbe9f0}
-.eh-ring-key {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem clamp(.8rem,4cqi,2.2rem);font-size:clamp(.8rem,1.8cqi,.96rem);line-height:1.25;color:#c6d6df}
-.eh-ring-key span:not([hidden]) {display:inline-flex;align-items:center;gap:.55rem;white-space:nowrap}
-.eh-ring-key span::before {content:"";width:.63em;height:.63em;border-radius:50%;background:var(--link-color)}
-.eh-service-counts [data-link=strong] {--link-color:var(--dial-mint)}
-.eh-service-counts [data-link=partial] {--link-color:var(--dial-amber)}
-.eh-service-counts [data-link=other] {--link-color:var(--dial-blue)}
-.eh-service-counts [data-link=beam] {--link-color:#e18e96}
-.eh-service-counts [data-link=idle] {--link-color:#869cad}
-.eh-city-gauges {
- display:flex;align-items:stretch;flex-wrap:wrap;justify-content:center;gap:clamp(.2rem,1.4cqi,.86rem);
- flex:1;padding:.8rem 0 1rem
+#dashboardPage .instrument-heading h2,.mission-users .eh-card-heading h2 {font-size:16px;font-weight:600;letter-spacing:-.02em;margin:0}
+#dashboardPage .region-tools {display:flex;align-items:center;gap:6px}
+#dashboardPage .region-tools select,.mission-users .eh-card-heading select {
+ border:1px solid var(--outline);border-radius:7px;background:var(--field);color:var(--on-field);
+ font-size:12px;line-height:1.3;min-height:29px;padding:3px 7px;width:auto;min-width:0;max-width:104px
 }
-.eh-city-gauge {
- display:flex;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;
- gap:.28rem;padding:.88rem .1rem;background:transparent;border:1px solid transparent;border-radius:.95rem;
- color:inherit;font-variant-numeric:tabular-nums;line-height:1.35
+:is(#userMapDialog,#dashboardPage) .region-tools button {display:grid;place-items:center;min-width:26px;width:27px;height:28px;padding:4px;border-radius:6px;border:1px solid var(--outline);color:var(--mint);background:#10232a}
+:is(#userMapDialog,#dashboardPage) .region-tools button[aria-pressed=true] {border-color:var(--mint)}
+#dashboardPage .region-tools svg {width:16px;height:16px}
+#userMapDialog .region-panel {background:var(--surface)}
+#userMapDialog .region-panel.show-saudi .saudi-outline {display:block;width:100%;height:100%;padding:0;border:none}
+#userMapDialog .region-panel.show-saudi .user-map-wrap {display:none}
+#userMapDialog .instrument-heading {flex-wrap:wrap;gap:6px;height:auto}
+#userMapDialog .state-counts {flex-wrap:wrap}
+#userMapDialog .region-tools {gap:5px}
+#dashboardPage .region-visuals,.mission-users .eh-user-map {
+ display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);
+ flex:1 0 160px;min-height:160px;width:100%;max-width:none;margin:0;gap:0;height:160px;position:relative
 }
-.eh-city-gauge:hover {background:#11232e;border-color:#335061}
-.eh-city-gauge[aria-pressed=true] {background:#0e2423;border-color:#2b6056}
-.eh-city-gauge[aria-pressed=true]>strong {color:var(--dial-mint)}
-.eh-city-gauge>strong {font-weight:650;font-size:clamp(.84rem,2.25cqi,1.06rem);letter-spacing:-.025em}
-.eh-city-gauge>small {font-size:clamp(.73rem,2cqi,.94rem);color:var(--link-color,#dbe9f0)}
-.eh-count-ring {display:grid;place-items:center;width:min(90%,6.25rem);aspect-ratio:1}
-.eh-count-ring svg,.eh-count-ring b {grid-area:1/1}
-.eh-count-ring svg {width:100%;height:auto;display:block}
-.eh-count-ring circle {fill:#0a151e;stroke:#1b2d39}
-.eh-city-gauge[aria-pressed=true] circle {stroke:#21433f}
-.eh-count-ring path {stroke:var(--link-color,#405561)}
-.eh-count-ring b {font-size:clamp(1.25rem,4cqi,1.67rem);font-weight:700;letter-spacing:-.045em}
-.eh-workspace>.eh-rf>header>span {font-size:.91rem;letter-spacing:.04em}
-.eh-link-pair {display:grid;grid-template-columns:1fr 1fr;flex:1;align-items:center;padding:1.4rem 0}
-.eh-link-reading {position:relative;display:grid;justify-items:center;gap:.72rem;font-size:1.05rem;color:#c6d6df;line-height:1.3}
-.eh-link-reading+.eh-link-reading::before {position:absolute;content:"";inset:.25rem auto .1rem 0;width:1px;background:var(--outline)}
-.eh-link-arrow {display:grid;place-items:center;width:2.38rem;height:2.38rem;border-radius:50%;background:#12332e;color:var(--dial-mint)}
-.eh-link-arrow .icon {height:1.72rem;width:1.72rem;transform:rotate(-90deg);stroke-width:1.8}
-.eh-link-reading+.eh-link-reading .eh-link-arrow {color:var(--dial-blue);background:#112b40}
-.eh-link-reading+.eh-link-reading .icon {transform:rotate(90deg)}
-.eh-link-reading>div {white-space:nowrap;line-height:1.08}
-.eh-link-reading strong {color:#edf5f9;font-size:clamp(1.48rem,9.5cqi,1.9rem);font-weight:700;letter-spacing:-.035em}
-.eh-link-reading small,.eh-link-reading>div span,.eh-workspace>.eh-rf>header>span {color:#a5bac8}
-.eh-link-reading small,.eh-link-reading>div span {font-size:clamp(.8rem,5cqi,.96rem)}
-@container(max-width:40rem) {
- .eh-service-heading h3 {gap:.55rem;font-size:1.16rem}
- .eh-service-heading h3 svg {width:1.95rem;height:1.95rem}
- .eh-service-heading h3 small {padding-left:.76rem;margin-left:.2rem;font-size:.92rem}
- .eh-ring-key {font-size:.79rem}
- .eh-ring-key span:not([hidden]) {gap:.35rem}
- .eh-city-gauge {padding:.65rem .08rem;gap:.25rem}
- .eh-city-gauge>small {font-size:.75rem}
+#dashboardPage .region-visuals .user-map-wrap,#dashboardPage .region-visuals .saudi-outline {
+ width:100%;height:100%;min-height:0;min-width:0;max-width:none;border:none;position:relative;padding:0
 }
-@container(max-width:28rem) {
- .eh-service-heading {flex-direction:column;align-items:flex-start;gap:.35rem}
- .eh-city-gauges {padding:.65rem 0;gap:.38rem}
- .eh-city-gauge {flex:0 0 calc((100% - .76rem)/3);padding:.55rem 0}
- .eh-count-ring {max-width:5.15rem}
- .eh-ring-key {align-content:center;justify-content:flex-start;gap:.22rem .85rem;min-height:2.85em;font-size:clamp(.72rem,3.9cqi,.82rem)}
+#dashboardPage .region-visuals .saudi-outline,#dashboardPage .show-saudi .user-map-wrap {display:none}
+#dashboardPage .region-visuals .user-map-wrap,#dashboardPage .show-saudi .saudi-outline {display:block}
+#dashboardPage .show-saudi .region-visuals .user-map-wrap {display:none}
+#dashboardPage .region-panel .region-footer {display:block;flex:none;padding:0;height:auto;min-height:0;margin:0}
+#dashboardPage .region-panel .state-counts,.mission-users .eh-map-key {
+ display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;justify-content:space-between;margin:0;
+ font-size:11px;color:#b0c4d0;line-height:1.25
+}
+#dashboardPage .state-counts .uv-state {font-size:11px;gap:4px;padding:0;margin:0;background:none;border:0}
+#dashboardPage .state-counts .uv-state i {width:6px;height:6px;box-shadow:none}
+#dashboardPage .state-counts .uv-state b {font-size:12px}
+.mission-users .eh-user-map svg {position:absolute;inset:0}
+
+/* Both sets of playback controls stay visible while the globe is in use. */
+#eh-simulation {padding-bottom:60px}
+#baselineTimeline.mission-time,#eh-simulation .mission-time {
+ position:fixed;inset:auto 0 0;z-index:26;display:flex;align-items:center;gap:14px;
+ height:62px;width:100%;margin:0;padding:10px clamp(1rem,3vw,2.8rem);
+ border:0;border-top:1px solid var(--outline);border-radius:0;background:#0c1b24fa;color:#e6f0f5
+}
+#baselineTimeline.mission-time[hidden],#eh-simulation[hidden] .mission-time {display:none}
+.mission-time .playback-controls {display:contents}
+.mission-time button.step-button,.mission-time .icon-button,.mission-time [data-eh=reset] {flex:none;color:#adc3cf;display:grid;place-items:center;width:25px;height:28px;padding:3px}
+.mission-time .step-button svg,.mission-time .icon-button svg,.mission-time [data-eh=reset] svg {width:18px;height:18px}
+.mission-time .play-button,.mission-time .eh-play {flex:none;display:flex;align-items:center;justify-content:center;gap:6px;min-width:78px;width:auto;min-height:33px;height:33px;padding:6px 10px;font-size:13px;border-radius:7px}
+.mission-time output,.mission-time .time-readout,.mission-time [data-eh=end],#baselineTimeline #timeEnd {font-size:13px;font-variant-numeric:tabular-nums;color:#b9cbd7;font-weight:500}
+.mission-time .time-readout,.mission-time output {min-width:58px;color:#f4f9fb}
+.mission-time .speed-control {display:flex;gap:0}
+#baselineTimeline .speed-control label,#baselineTimeline #passSpeed {display:none}
+.mission-time .speed-control select,#eh-simulation .mission-time select {min-height:32px;flex:none;width:73px;font-size:13px;padding:4px 8px;border:1px solid var(--outline);background:#10232d;border-radius:7px}
+#baselineTimeline #timeline,#eh-simulation .mission-time input[type=range] {flex:1;min-width:0;margin:0;cursor:pointer}
+@media(min-width:851px){
+ #dashboardPage,#enhancementPage:has(#eh-simulation:not([hidden])) {padding-block:12px 0}
+ #dashboardPage {padding-bottom:70px}
+ #eh-simulation {padding-bottom:70px}
+ #dashboardPage .mission-heading,#enhancementPage:has(#eh-simulation:not([hidden])) .mission-heading {margin-bottom:12px}
+ .mission-heading h1 {font-size:clamp(30px,2.65vw,38px)}
+ .mission-heading .fleet-totals {margin-top:8px}
+}
+@media(min-width:851px) and (max-height:840px) {
+ #dashboardPage .mission-workspace,.eh-workspace.mission-workspace {--stage:clamp(309px,calc(100svh - 429px),405px)}
+ .mission-workspace .mission-side {gap:9px}
+ #dashboardPage .mission-craft,.eh-sidebar .mission-craft {padding-block:7px}
+ #dashboardPage #satScopeScene,.mission-craft #enhancementScope {height:clamp(85px,calc(100svh - 683px),112px)}
+ .mission-craft .craft-rf {padding:6px 0}
+ .mission-craft .craft-facts {padding:6px 0}
+ .mission-craft .craft-position {padding-top:5px}
+ #dashboardPage .region-visuals,.mission-users .eh-user-map {flex-basis:clamp(120px,calc(100svh - 635px),160px);min-height:120px;height:120px}
+ #dashboardPage .instrument-deck .region-panel,.mission-side .eh-user-card {gap:4px;padding-block:7px}
+ .mission-orbits .orbit-head {padding-block:6px}
+ .mission-orbits .orbit-key,#dashboardPage .scene-legend {padding-block:6px;gap:4px}
+ .eh-service-counts {padding-block:5px}
+ .eh-service-heading {min-height:40px;padding-bottom:4px}
+ .eh-city-gauges {gap:4px}
+ .eh-count-ring b {font-size:14px}
+ .eh-ring-key {min-height:23px;padding-block:4px}
+ #dashboardPage .mission-heading h1,#enhancementPage:has(#eh-simulation:not([hidden])) .mission-heading h1 {font-size:30px}
+ #dashboardPage .mission-heading .fleet-totals,#enhancementPage:has(#eh-simulation:not([hidden])) .fleet-totals {margin-top:4px;font-size:13px}
+}
+@media(min-width:1210px) and (max-height:800px) {
+ #dashboardPage .mission-heading>div,#enhancementPage:has(#eh-simulation:not([hidden])) .mission-heading>div {display:flex;align-items:baseline;gap:20px}
+ #dashboardPage .mission-heading,#enhancementPage:has(#eh-simulation:not([hidden])) .mission-heading {align-items:center;min-height:48px}
+}
+@media(min-width:851px) and (max-width:1340px) {
+ #enhancementPage:has(#eh-simulation:not([hidden])) .p1-tabs button {font-size:13px;padding-inline:8px}
+ #enhancementPage:has(#eh-simulation:not([hidden])) .mission-heading {gap:12px}
+ #enhancementPage:has(#eh-simulation:not([hidden])) .fleet-totals {gap:12px}
+}
+@media(min-width:851px) and (max-height:755px) {
+ body:has(#dashboardPage:not([hidden]),#enhancementPage:not([hidden]) #eh-simulation:not([hidden])) {--header-height:64px}
+ .app-header:has(#navEnhancement) .brand-logo {max-height:62px}
+ #dashboardPage,#enhancementPage:has(#eh-simulation:not([hidden])) {padding-top:8px}
+ #dashboardPage .mission-heading,#enhancementPage:has(#eh-simulation:not([hidden])) .mission-heading {margin-bottom:8px}
+}
+@media(max-width:1080px) {
+ #dashboardPage .mission-workspace,.eh-workspace.mission-workspace {--rail:132px}
+ .eh-city-gauge {gap:2px 6px;padding:4px;grid-template-columns:43px minmax(0,1fr)}
+ .eh-city-gauge>small {font-size:10px}
+ .eh-service-heading {padding-left:0}
+ .eh-service-heading h3 {gap:2px 5px;font-size:15px}
+ .eh-service-heading h3 svg {width:24px;height:24px}
+ .orbit-members>strong {font-size:11px}
+ .mission-orbits .orbit-key button {font-size:10px;padding-inline:5px}
+ #dashboardPage .mission-craft,.eh-sidebar .mission-craft {padding-inline:11px}
+ #dashboardPage .craft-access {font-size:10px;gap:3px}
 }
 @media(max-width:850px) {
- .eh-workspace>.eh-rf>header {min-height:3.6rem}
- .eh-workspace>.eh-rf h3 {font-size:1.1rem}
- .eh-link-pair {padding:1.1rem 0}
- .eh-link-reading {gap:.42rem;font-size:.95rem}
- .eh-link-arrow {width:2.07rem;height:2.07rem}
+ #dashboardPage .mission-workspace,.eh-workspace.mission-workspace {grid-template-columns:minmax(0,1fr);--rail:150px;--stage:415px}
+ .mission-workspace .mission-side {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ #dashboardPage .mission-users .region-visuals,.mission-users .eh-user-map {min-height:171px}
+ .mission-workspace .mission-craft #enhancementScope,#dashboardPage #satScopeScene {height:134px}
+}
+@container(max-width:630px){
+ #dashboardPage .camera-controls span {display:none}
+ #dashboardPage .earth-scene,.mission-orbits .eh-earth {align-self:center;max-height:calc(100cqw - 98px)}
+ .mission-orbits [data-eh="home"] span {display:none}
+ .orbit-viewport {grid-template-columns:80px minmax(0,1fr)}
+ .eh-service-counts {padding:6px 0 6px 7px}
+ .eh-service-heading {padding:0 0 6px;min-height:39px;justify-content:center}
+ .eh-service-heading h3 {display:flex;align-items:center;flex-direction:column;font-size:13px}
+ .eh-service-heading h3 svg,.eh-city-gauge>small {display:none}
+ .eh-service-heading h3 small {font-size:9px}
+ .eh-city-gauge {display:flex;flex-flow:column;align-items:center;justify-content:center;gap:2px;padding:1px}
+ .eh-city-gauge>strong {font-size:11px;align-self:center}
+ .eh-count-ring {width:43px;flex:none}
+ .eh-count-ring b {font-size:13px}
+ .eh-ring-key {gap:4px 11px;padding:7px 8px;font-size:10.5px}
+ .mission-orbits .orbit-summary {font-size:11px;padding:8px 10px}
+ .orbit-members {flex-flow:column;align-items:flex-start;gap:5px}
+ .mission-orbits .orbit-key,#dashboardPage .scene-legend {padding:9px 11px;gap:7px}
+ .mission-orbits .orbit-head {padding:10px 12px}
+ .mission-orbits .orbit-head h2 {font-size:15px}
+ .orbit-facts-summary {font-size:11px}
+ .mission-orbits .globe-actions button {font-size:11px;padding-inline:7px}
+}
+@container(max-width:412px) {
+ .eh-globe-card .orbit-head {padding-inline:9px}
+ .eh-globe-card .orbit-head h2 {font-size:14px}
+ .eh-globe-card .orbit-facts-summary {font-size:10px}
+ .eh-globe-card .globe-actions {gap:3px}
+ .eh-globe-card .globe-actions button {padding-inline:5px}
+}
+@media(max-width:650px) {
+ #dashboardPage,#enhancementPage {padding-inline:.8rem}
+ .mission-heading {flex-wrap:wrap;gap:.8rem}
+ .mission-heading h1 {font-size:clamp(24px,7vw,30px)}
+ .mission-workspace .mission-side {display:flex;align-items:stretch}
+ .primary-nav {gap:.5rem}
+ .fleet-totals {flex-wrap:wrap;gap:.25rem .7rem;font-size:.8rem}
+ #dashboardPage .mission-workspace,.eh-workspace.mission-workspace {--stage:376px}
+ #dashboardPage .region-visuals,.mission-users .eh-user-map {height:185px;min-height:185px;flex-basis:185px}
+ #baselineTimeline.mission-time,#eh-simulation .mission-time {gap:8px;display:grid;grid-template-columns:auto auto auto auto 1fr auto;grid-template-rows:32px 20px;row-gap:4px;height:79px;padding:8px 12px 12px}
+ .mission-time input[type=range],#baselineTimeline #timeline {grid-column:1/-1;grid-row:2;width:100%;margin:0}
+ .mission-time .speed-control,.mission-time [data-eh=speed] {grid-column:6;grid-row:1}
+ .mission-time #timeEnd,.mission-time [data-eh=end] {display:none}
+ .mission-time .time-readout,.mission-time output {align-self:center;text-align:center;min-width:0;font-size:12px}
+ .mission-time .play-button,.mission-time .eh-play {min-width:63px;padding:5px 7px}
+ .mission-time .eh-play .icon {fill:currentColor}
+ .mission-time .speed-control select,#eh-simulation .mission-time select {width:65px}
+ #dashboardPage,#eh-simulation {padding-bottom:95px}
+}
+@media(max-width:390px){
+ #baselineTimeline.mission-time,#eh-simulation .mission-time {gap:4px;padding-inline:8px}
+ .mission-side .eh-map-key {font-size:10px}
 }
 /* Mission Control uses the same controls, surface and status colors as Enhancement. */
 .app-header {background:#050b12f5;border-color:var(--outline)}
