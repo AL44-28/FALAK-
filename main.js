@@ -107,12 +107,12 @@ function page(name,fragment=name){
 }
 async function openEnhancement(view='simulation',step){
  if(!ready)return;
- const fragment=view==='lab'?'enhancement-python':view==='phase'?'phase1/'+step:'enhancement';
+ const fragment=view==='lab'?'enhancement-python':view==='phase'?'phase1/'+step:view==='validation'?'phase2/'+step:'enhancement';
  page('enhancement',fragment);activeNav('navEnhancement');window.scrollTo({top:0});
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=one-second-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=inputs-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);
@@ -182,6 +182,7 @@ async function init(){
  const routeEnhancement=()=>{
   if(location.hash==='#enhancement-python')return openEnhancement('lab');
   if(/^#phase1(?:\/|$)/.test(location.hash))return openEnhancement('phase',location.hash.split('/')[1]||'fleet');
+  if(/^#phase2(?:\/|$)/.test(location.hash))return openEnhancement('validation',location.hash.split('/')[1]||'comparison');
   if(location.hash==='#enhancement')return openEnhancement();
  };
  window.addEventListener('hashchange',()=>run(routeEnhancement));

@@ -42,10 +42,10 @@
 .p1-decision dt,.p1-decision dd {margin:0;color:#c2d2dd;font-size:14px}
 .p1-decision dd {color:var(--p1-text);font-weight:600;text-align:right}
 .p1-decision dl div:last-child dd {color:var(--mint)}
-.p1-decision .p1-footnote,.p1-caption,.p1-rows,.p1-runbar span {font-size:13px;color:var(--p1-muted);line-height:1.55}
+.p1-decision .p1-footnote,.p1-caption,.p1-rows {font-size:13px;color:var(--p1-muted);line-height:1.55}
 .p1-icon {width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .p1-panel {background:var(--p1-bg);border-radius:16px;border:1px solid var(--outline);overflow:hidden}
-.p1-toolbar,.p1-modes,.p1-actions,.p1-viewer header,.p1-rows,.p1-runbar {display:flex;align-items:center;gap:5px}
+.p1-toolbar,.p1-modes,.p1-actions,.p1-viewer header,.p1-rows {display:flex;align-items:center;gap:5px}
 .p1-toolbar,.p1-viewer header {justify-content:space-between;border-bottom:1px solid var(--p1-edge);padding:12px 15px;flex-wrap:wrap}
 .p1-actions :is(button,a),.p1-viewer button,.p1-rows button {padding:7px 9px}
 .p1-actions :is(button,a):hover,.p1-rows button:hover {border-color:var(--outline)}
@@ -62,8 +62,8 @@
 .p1-pager span {color:var(--p1-muted);font-size:13px}
 .p1-pager .p1-prev,.p1-decision .p1-jump,.p1-root .p1-retry {justify-self:start;border-color:var(--outline);background:#0c1822;min-height:41px}
 .p1-decision .p1-jump {margin-top:16px;color:var(--mint)}
-.p1-pager .p1-next,.p1-runbar .p1-run {justify-self:end;background:var(--mint);color:#082419;font-weight:600;min-height:41px;padding-inline:16px}
-.p1-pager .p1-next:not(:disabled):hover,.p1-runbar .p1-run:not(:disabled):hover {background:#a8f4cd;color:#062518}
+.p1-pager .p1-next {justify-self:end;background:var(--mint);color:#082419;font-weight:600;min-height:41px;padding-inline:16px}
+.p1-pager .p1-next:not(:disabled):hover {background:#a8f4cd;color:#062518}
 .p1-data,.p1-wait {padding:18px}
 .p1-data select {background:var(--field);font:inherit;color:var(--p1-text);max-width:100%;border:1px solid var(--outline);border-radius:8px;padding:9px 12px}
 .p1-caption {margin:10px 0 14px}
@@ -74,16 +74,6 @@
 .p1-data tbody tr:hover {background:var(--p1-wash)}
 .p1-rows {margin-top:10px}
 .p1-rows span {margin-right:auto}
-.p1-runbar {padding:13px 16px;gap:12px;border-bottom:1px solid var(--p1-edge)}
-.p1-code pre {max-height:380px;overflow:auto;padding:16px 18px;background:#07121a;margin:0;color:#d4e8f3;font:13px/1.65 'SFMono-Regular',Consolas,'Liberation Mono',monospace}
-.p1-code code {font:inherit;color:inherit;background:none;white-space:pre}
-.p1-code b {color:#93c6ff}
-.p1-comment {color:#94cbb9}
-.p1-log pre {white-space:pre-wrap;overflow-wrap:anywhere;background:var(--p1-bg);max-height:160px}
-.p1-log pre:empty {display:none}
-.p1-log img {display:block;width:100%;max-height:65vh;object-fit:contain}
-.p1-code summary {padding:12px 18px;cursor:pointer;font-size:14px;color:#bed5e4;border-top:1px solid var(--p1-edge)}
-.p1-code summary:hover {color:var(--mint)}
 @media(max-width:960px){
  .p1-steps button {gap:6px;font-size:14px}
  .p1-study {grid-template-columns:minmax(250px,.48fr) minmax(0,1fr);gap:18px}
@@ -94,8 +84,8 @@
  .p1-study {grid-template-columns:minmax(0,1fr)}
  .p1-decision {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:24px;padding-top:0}
  .p1-decision>* {grid-column:1}
- .p1-decision dl {grid-column:2;grid-row:1/5;margin:0}
- .p1-decision .p1-footnote {grid-column:2;grid-row:5}
+ .p1-decision .p1-details {grid-column:2;grid-row:1/5}
+ .p1-decision dl {margin:0}
  .p1-steps button {flex-direction:column;font-size:13px;padding:10px 2px}
  .p1-figure img {height:auto;max-height:75vh}
 }
@@ -115,13 +105,96 @@
  .p1-pager {display:flex;justify-content:space-between;gap:6px}
  .p1-pager span {display:none}
  .p1-pager button,.p1-pager .p1-next {font-size:13px;padding:7px 10px}
- .p1-data,.p1-runbar {padding:12px}
- .p1-code pre {font-size:12px;padding:12px}
- .p1-runbar {flex-wrap:wrap}
+ .p1-data {padding:12px}
  .p1-viewer header {font-size:13px}
 }
 @media(max-width:380px){
  .p1-steps button {font-size:10px}
  .p1-modes,.p1-actions {gap:0}
  .p1-actions :is(button,a) {padding:6px 4px}
+}
+/* Phase I inputs and results */
+.p1-controls {margin-top:24px;display:grid;gap:16px}
+.p1-field {display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,42%);align-items:center;gap:10px}
+.p1-field label {color:#c8d8e5;font-size:14px}
+.p1-field input[type=number],.p1-field select {
+  width:100%;min-width:0;min-height:42px;border:1px solid #39505c;background:#0b1823;
+  color:var(--p1-text);padding:8px 10px;line-height:1.35;border-radius:8px;
+  font-family:inherit;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums
+}
+.p1-field select {font-size:14px}
+.p1-field:has(select) {grid-template-columns:minmax(0,1fr) minmax(0,65%)}
+.p1-field input[type=range] {grid-column:1/-1;accent-color:var(--mint);width:100%;margin:0;height:24px;cursor:pointer}
+.p1-field :is(input,select):focus-visible {outline:2px solid var(--mint);outline-offset:2px}
+.p1-field [aria-invalid=true] {border-color:#f3b672}
+.p1-alert {font-size:13px;color:#ffd093}
+.p1-alert:empty,.p1-root .p1-jump[hidden] {display:none}
+.p1-live .p1-math {margin-top:22px}
+.p1-output {padding:clamp(16px,2vw,30px);container-type:inline-size}
+.p1-output:empty {min-height:120px}
+.p1-results {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-bottom:1px solid var(--p1-edge);padding-bottom:18px}
+.p1-results span,.p1-results dt {color:var(--p1-muted);font-size:14px}
+.p1-results strong {display:block;color:var(--mint);font-size:clamp(32px,5.9cqw,46px);font-weight:600;
+  letter-spacing:-.04em;line-height:1.14;margin-top:4px}
+.p1-results dl {display:grid;gap:7px;margin:0;min-width:min(100%,265px)}
+.p1-results dl>div {display:flex;align-items:baseline;gap:14px;justify-content:space-between}
+.p1-results dd {margin:0;font-size:14px;text-align:right;font-weight:600}
+.p1-key {display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:#c2d7e6;font-size:13px;margin:20px 0 0}
+.p1-key span {display:inline-flex;gap:7px;align-items:center}
+.p1-key .p1-target {margin-left:auto;color:#f3c36d}
+.p1-key .p1-target::before {content:"";width:21px;border-top:2px dashed currentColor}
+.p1-key .p1-from::before,.p1-key .p1-to::before {content:"";width:10px;height:10px;border-radius:50%;background:#85baff}
+.p1-key .p1-to::before {background:var(--mint)}
+.p1-graph {display:block;width:100%;max-height:330px;margin:8px auto 0;overflow:visible}
+.p1-graph text {fill:#adc4d5;font-size:12px;font-family:inherit}
+.p1-graph text.active {fill:var(--mint);font-weight:700}
+.p1-graph .grid {stroke:#263d4a}
+.p1-graph .target {stroke:#f3c36d;stroke-dasharray:6 5;stroke-width:1.5}
+.p1-graph .trace {stroke:#85baff;stroke-width:2.25;fill:none;stroke-linejoin:round}
+.p1-graph .incoming,.p1-graph .chosen {stroke:var(--mint)}
+.p1-graph .chosen {stroke-dasharray:3 3}
+.p1-bars {display:grid;gap:24px;padding:30px 0 9px;font-size:14px}
+.p1-bars>div {display:grid;grid-template-columns:5.6em minmax(0,1fr) 4.8em;gap:14px;align-items:center}
+.p1-bars strong {font-weight:550;text-align:right}
+.p1-bars>div>div {height:12px;border-radius:5px;background:#1c303d;overflow:hidden}
+.p1-bars i {display:block;background:#78aeeb;height:100%;border-radius:inherit}
+.p1-bars .is-current {color:var(--mint);font-weight:600}
+.p1-bars .is-current i {background:var(--mint)}
+.p1-members {margin-top:20px;font-size:13px;color:#c5d4df}
+.p1-members summary {cursor:pointer;color:var(--mint)}
+.p1-members>div {line-height:1.65;margin-top:7px}
+.p1-members b {color:var(--mint);margin-right:5px}
+@container (max-width:490px){
+ .p1-results dl {width:100%}
+ .p1-graph text {font-size:16px}
+ .p1-bars {font-size:13px;gap:18px}
+ .p1-bars>div {gap:8px}
+ .p1-key {font-size:12px;gap:9px}
+}
+@media(max-width:800px){
+ .p1-live .p1-decision {display:block}
+ .p1-controls {margin-top:14px;gap:10px}
+ .p1-live .p1-math {margin-top:14px}
+ .p1-live .p1-footnote {margin-top:8px}
+}
+@media(max-width:610px){
+ .p1-field input[type=number],.p1-field select {min-height:40px}
+ .p1-live .p1-footnote {font-size:12px}
+ .p1-live .p1-math {font-size:13px;padding-block:6px}
+ .p1-results {gap:11px;padding-bottom:14px}
+ .p1-results dl {gap:4px}
+ .p1-results :is(span,dt,dd) {font-size:13px}
+ .p1-actions button.p1-reset {gap:3px}
+}
+@media(min-width:961px) and (max-height:900px){
+ .p1-root .p1-steps {margin-bottom:18px}
+ .p1-steps button {padding-block:10px}
+ .p1-output {padding:16px 22px}
+ .p1-key {margin-top:12px}
+ .p1-results {padding-bottom:12px}
+ .p1-graph {max-height:clamp(184px,calc(100vh - 536px),330px)}
+}
+@container(max-width:380px){
+ .p1-graph text {font-size:18px}
 }

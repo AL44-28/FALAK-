@@ -1,5 +1,6 @@
 import {EnhancementLab} from './lab/workspace.js?v=one-second-1';
-import {PhaseOne} from './phase1/view.js?v=one-second-1';
+import {PhaseTwo} from './phase2/validation.js?v=inputs-1';
+import {PhaseOne} from './phase1/view.js?v=inputs-1';
 import {ecef} from './simulation.js?v=saudi-shell-2';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js?v=user-packets-1';
@@ -44,10 +45,12 @@ export class EnhancementDashboard{
     <nav class="p1-tabs" aria-label="Enhancement views">
       <button data-eh="simulation-tab" aria-controls="eh-simulation" aria-pressed="true">Simulation</button>
       <button data-eh="phase-tab" aria-controls="eh-phase1" aria-pressed="false">Phase I · System Design</button>
+      <button data-eh="validation-tab" aria-controls="eh-phase2" aria-pressed="false">Phase II · Validation</button>
       <button data-eh="lab-tab" aria-controls="eh-lab" aria-pressed="false">Python Lab</button>
     </nav>
    </header>
    <section id="eh-phase1" data-eh="phase-pane" class="p1-root" aria-label="Phase I · System Design" hidden></section>
+   <section id="eh-phase2" data-eh="validation-pane" class="p1-root p2-root" aria-label="Phase II · Validation" hidden></section>
    <section id="eh-lab" data-eh="lab-pane" aria-label="Enhancement Python Lab" hidden></section>
    <div id="eh-simulation" data-eh="sim-pane">
    <div class="eh-filterbar" aria-label="Enhancement selection">
@@ -114,7 +117,7 @@ export class EnhancementDashboard{
  regionNames(){return this.manifest.regions.map(r=>typeof r==='string'?r:r.name)}
  switchView(view,step,event){
   this.pause();
-  for(const [name,pane] of [['simulation','sim'],['phase','phase'],['lab','lab']]){
+  for(const [name,pane] of [['simulation','sim'],['phase','phase'],['validation','validation'],['lab','lab']]){
    this.$(pane+'-pane').hidden=name!==view;
    this.$(name+'-tab').setAttribute('aria-pressed',String(name===view));
   }
@@ -126,8 +129,13 @@ export class EnhancementDashboard{
    this.lab??=new EnhancementLab(this.$('lab-pane'),this.data,this.duration,()=>this.state);
    return;
   }
+  if(view==='validation'){
+   this.phaseTwo??=new PhaseTwo(this.$('validation-pane'),this.comparison);
+   return this.phaseTwo.open(step);
+  }
   if(view==='phase'){
-   this.phaseOne??=new PhaseOne(this.$('phase-pane'),evt=>this.switchView('simulation',null,evt));
+   this.phaseOne??=new PhaseOne(this.$('phase-pane'),evt=>this.switchView('simulation',null,evt),
+     ()=>this.switchView('validation','comparison'));
    return this.phaseOne.open(step||this.phaseOne.step?.id);
   }
   history.replaceState(null,'','#enhancement');
@@ -144,7 +152,7 @@ export class EnhancementDashboard{
   });
  }
  bind(){
-  for(const name of ['simulation','phase','lab'])this.$(name+'-tab').onclick=()=>this.switchView(name);
+  for(const name of ['simulation','phase','validation','lab'])this.$(name+'-tab').onclick=()=>this.switchView(name);
   for(const kind of ['overflight','entry','gap'])this.$(kind).onclick=()=>this.jumpEvent(kind);
   this.$('legend').onclick=e=>{const button=e.target.closest('button[data-satellite]');if(button)this.selectSatellite(+button.dataset.satellite)};
   this.$('region').onchange=e=>this.selectRegion(e.target.value);

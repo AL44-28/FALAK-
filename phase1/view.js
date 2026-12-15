@@ -1,6 +1,7 @@
-import {steps, fields, result} from './study.js?v=one-second-1';
-import {resource, inputs, readFiles, pythonSource} from './source.js?v=one-second-1';
-import {PythonRunner} from '../python-workspace.js?v=mission-2';
+import {steps, fields, result} from './study.js?v=inputs-1';
+import {resource, inputs, readFiles, pythonSource} from './source.js?v=inputs-1';
+import {experiment, clock} from './experiments.js?v=inputs-1';
+import {controls} from './controls.js?v=inputs-1';
 
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n=>String(n+1).padStart(2,'0');
@@ -9,26 +10,23 @@ const glyph = {
   download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5', close:'M5 5l14 14M5 19 19 5',
   expand:'M4 10V4h6M4 4l6 6m4-6h6v6m0-6-6 6M4 14v6h6m-6 0 6-6m10 0v6h-6m6 0-6-6',
   plot:'M3 3v18h18M6 14l5-6 4 3 6-7',data:'M3 4h18v16H3zM3 9h18m0 5H3M9 4v16',
-  python:'m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',play:'M6 4l14 8-14 8z',
-  copy:'M8 8h12v13H8zM4 16V3h11'
+  play:'M6 4l14 8-14 8z',reset:'M3 4v6h6M4 10a8 8 0 1 1 1 7',
+  live:'M4 7h5m4 0h7M4 17h9m4 0h3M9 4h4v6H9zM13 14h4v6h-4z'
 };
 const icon=k=>'<svg class="p1-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>';
-const label={plot:'Plot',data:'Data',python:'Python'};
+const label={live:'Try it',plot:'Study plot',data:'Data'};
 function save(name,content,type){
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([content],{type}));link.download=name;
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
 }
-function showCode(text){
-  return text.split('\n').map(line=>line.trimStart().startsWith('#')?
-    '<span class="p1-comment">'+esc(line)+'</span>':
-    esc(line).replace(/\b(for|from|import|as|if|else|in|return|def|with|print|assert|continue|not|and|or|lambda|True|False|None)\b/g,'<b>$1</b>')).join('\n');
-}
 export class PhaseOne {
-  constructor(host,backToSimulation){
+  constructor(host,backToSimulation,openValidation){
+    this.openValidation=openValidation;
     this.host=host;
     this.backToSimulation=backToSimulation;
     this.cache=new Map();
+    this.trials=new Map();
     this.host.innerHTML=`
       <nav class="p1-steps" aria-label="Phase I steps">${steps.map((s,i)=>`
         <button data-step="${s.id}"><span>${num(i)}</span>${s.name}</button>`).join('')}</nav>
@@ -63,17 +61,17 @@ export class PhaseOne {
       const files=await this.getData(step.id);
       if(revision!==this.revision)return;
       this.files=files;
-      const stats=result(step.id,files);
+      if(!this.trials.has(step.id)){
+        const model=experiment(step.id,files);
+        this.trials.set(step.id,{model,state:{...model.defaults},reference:result(step.id,files,model)});
+      }
       this.study.innerHTML=`
         <article class="p1-decision">
           <div class="p1-concept">${step.concept}</div>
           <h2>${step.question}</h2>
-          <strong class="p1-answer">${stats.value}</strong>
-          <p>${step.intro}</p>
+          <div class="p1-settings"></div>
           <div class="p1-math">${step.formula}</div>
-          <dl>${stats.lines.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-          <p class="p1-footnote">${step.note}</p>
-          ${stats.event?'<button class="p1-jump">'+icon('play')+'See takeover at 09:14</button>':''}
+          <div class="p1-details"></div>
         </article>
         <section class="p1-panel" aria-label="Evidence">
           <div class="p1-toolbar">
@@ -85,13 +83,12 @@ export class PhaseOne {
         <nav class="p1-pager" aria-label="Study navigation">
           <button class="p1-prev">${icon('back')}${i?'Previous':'Simulation'}</button>
           <span>Step ${i+1} of ${steps.length}</span>
-          <button class="p1-next">${i===steps.length-1?'Return to simulation':steps[i+1].name}${icon('next')}</button>
+          <button class="p1-next">${i===steps.length-1?'Phase II · Validation':steps[i+1].name}${icon('next')}</button>
         </nav>`;
       this.$('.p1-prev').onclick=()=>this.navigate(i-1);
       this.$('.p1-next').onclick=()=>this.navigate(i+1);
-      if(stats.event)this.$('.p1-jump').onclick=()=>this.backToSimulation(stats.event);
       for(const b of this.study.querySelectorAll('[data-mode]'))b.onclick=()=>this.mode(b.dataset.mode);
-      this.mode('plot');
+      this.mode('live');
     }catch(e){
       if(revision!==this.revision)return;
       this.study.innerHTML='<p role="alert">'+esc(e.message)+' <button class="p1-retry">Retry</button></p>';
@@ -100,15 +97,35 @@ export class PhaseOne {
   }
   navigate(index){
     if(steps[index]){this.open(steps[index].id);this.host.querySelector('[aria-current=step]').focus({preventScroll:true})}
+    else if(index===steps.length)this.openValidation();
     else this.backToSimulation();
     window.scrollTo({top:0,behavior:'instant'});
   }
-  async mode(mode){
+  mode(mode){
     this.stop();
     const revision=this.revision;
     const {id,alt,name}=this.step, view=this.$('.p1-view'),actions=this.$('.p1-actions');
     for(const b of this.study.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
     actions.replaceChildren();
+    const {model,state,reference}=this.trials.get(id);
+    const settings=this.$('.p1-settings'),details=this.$('.p1-details');
+    const jump=reference.event?'<button class="p1-jump">'+icon('play')+'<span>See takeover at '+clock(+reference.event.takeover_s)+'</span></button>':'';
+    this.study.classList.toggle('p1-live',mode==='live');
+    if(mode==='live'){
+      settings.innerHTML='<form class="p1-controls" aria-label="'+esc(name)+' inputs" novalidate></form>';
+      const context={fleet:'Best fixed subset · 100 min · Elevation ≥ 10°',continuity:'100 users per trial · 100 min',
+        orbits:'15 satellites · 100 min',handovers:'100 min · 1 s decisions',beams:this.step.intro};
+      details.innerHTML='<p class="p1-footnote">'+esc(context[id])+'</p>'+jump;
+      actions.innerHTML='<button class="p1-reset">'+icon('reset')+'Reset</button>';
+      view.innerHTML='<div class="p1-output"></div>';
+      controls({form:settings.querySelector('form'),output:view.querySelector('.p1-output'),reset:actions.querySelector('button'),
+        model,state,jump:details.querySelector('button'),openEvent:this.backToSimulation});
+      return;
+    }
+    settings.innerHTML='<strong class="p1-answer">'+esc(reference.value)+'</strong><p>'+esc(this.step.intro)+'</p>';
+    details.innerHTML='<dl>'+reference.lines.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+
+      '</dl><p class="p1-footnote">'+esc(this.step.note)+'</p>'+jump;
+    if(jump)details.querySelector('button').onclick=()=>this.backToSimulation(reference.event);
     if(mode==='plot'){
       const src=resource(id+'.svg');
       actions.innerHTML=`<a href="${src}" download="FALAK_${id}.svg" title="Download SVG" aria-label="Download plot">${icon('download')}</a>
@@ -123,7 +140,18 @@ export class PhaseOne {
       return;
     }
     if(mode==='data'){
-      actions.innerHTML='<button title="Download CSV" aria-label="Download CSV">'+icon('download')+' CSV</button>';
+      actions.innerHTML='<button title="Download CSV" aria-label="Download CSV">'+icon('download')+' CSV</button>'+
+        '<button class="p1-save" aria-label="Download reference Python" title="Download reference Python">'+icon('download')+' .py</button>';
+      const download=actions.querySelector('.p1-save');
+      download.onclick=async()=>{
+        download.disabled=true;
+        try{
+          const src=await pythonSource(id,this.files);
+          if(revision===this.revision)save('FALAK_'+id+'.py',src.code,'text/plain;charset=utf-8');
+        }catch(err){
+          if(revision===this.revision)this.$('.p1-caption').textContent=err.message;
+        }finally{download.disabled=false}
+      };
       view.innerHTML=`<div class="p1-data"><select aria-label="Data file">${inputs[id].map(k=>`<option value="${k}">${fields[k][0]}</option>`).join('')}</select>
         <p class="p1-caption"></p><div class="p1-spread" tabindex="0"></div>
         <div class="p1-rows"><span></span><button aria-label="Previous rows">${icon('back')}</button><button aria-label="Next rows">${icon('next')}</button></div></div>`;
@@ -131,31 +159,6 @@ export class PhaseOne {
       select.onchange=()=>this.table(select.value);
       this.table(select.value);
       return;
-    }
-    view.innerHTML='<p class="p1-wait" role="status">Preparing Python…</p>';
-    try {
-      const src=await pythonSource(id,this.files);
-      if(revision!==this.revision)return;
-      actions.innerHTML=`<button class="p1-copy" aria-label="Copy complete Python script" title="Copy complete script">${icon('copy')}</button>
-        <button class="p1-save" aria-label="Download Python" title="Download Python with study data">${icon('download')} .py</button>`;
-      view.innerHTML=`<div class="p1-code">
-        <div class="p1-runbar"><button class="p1-run">${icon('play')}Run Python</button><span role="status">Inputs included · NumPy &amp; Matplotlib</span></div>
-        <div class="p1-log"></div>
-        <pre tabindex="0"><code>${showCode(src.calculation)}</code></pre>
-        <details><summary>Plot code</summary><pre tabindex="0"><code>${showCode(src.chart)}</code></pre></details>
-        <details><summary>Chart styling</summary><pre tabindex="0"><code>${showCode(src.style)}</code></pre></details>
-        <details><summary>Full script with embedded data</summary><pre tabindex="0"></pre></details>
-      </div>`;
-      this.$('.p1-code details:last-child pre').textContent=src.code;
-      this.$('.p1-save').onclick=()=>save('FALAK_'+id+'.py',src.code,'text/plain;charset=utf-8');
-      this.$('.p1-copy').onclick=async()=>{
-        const info=this.$('.p1-runbar span');
-        try{await navigator.clipboard.writeText(src.code);info.textContent='Complete script copied.'}
-        catch{info.textContent='Use the .py download or select the full script below.'}
-      };
-      this.$('.p1-run').onclick=()=>this.run(src.code);
-    }catch(err){
-      if(revision===this.revision)view.innerHTML='<p class="p1-wait" role="alert">'+esc(err.message)+'</p>';
     }
   }
   table(key){
@@ -181,35 +184,7 @@ export class PhaseOne {
   }
   stop(){
     this.revision=(this.revision||0)+1;
-    if(this.runner?.pending)this.runner.cancel();
     if(this.viewer.open)this.viewer.close();
   }
-  async run(code){
-    const button=this.$('.p1-run'),info=this.$('.p1-runbar span'),log=this.$('.p1-log');
-    if(this.runner?.pending){this.runner.cancel();return}
-    const revision=this.revision;
-    log.replaceChildren();
-    this.runner??=new PythonRunner(m=>{
-      const status=this.$('.p1-runbar span');
-      if(!status)return;
-      if(m.type==='stream')this.output.textContent+=m.text;
-      else if(m.type==='running')status.textContent='Running Python…';
-      else if(m.type==='progress')status.textContent=m.text.startsWith('Downloading Python')?'First run · downloading Python…':'Loading libraries…';
-    });
-    this.output=document.createElement('pre');log.append(this.output);
-    button.textContent='Stop';info.textContent='Starting Python…';
-    try {
-      const r=await this.runner.run(code,{data:{},history:{},selection:{},user:{},region:{},satellite:{},radio:{}});
-      if(revision!==this.revision)return;
-      if(r.error)throw Error(r.error);
-      if(!r.plots?.length)throw Error('The script produced no plot.');
-      info.textContent='Run complete';
-      const img=new Image();img.alt='Python output · '+this.step.alt;img.src='data:image/png;base64,'+r.plots[0];log.append(img);
-    } catch(e){
-      if(revision===this.revision){info.textContent='Run stopped';this.output.textContent+=e.message}
-    } finally{
-      if(revision===this.revision)button.innerHTML=icon('play')+'Run Python';
-    }
-  }
-  dispose(){this.stop();this.runner?.dispose()}
+  dispose(){this.stop();this.trials.clear();this.cache.clear()}
 }
