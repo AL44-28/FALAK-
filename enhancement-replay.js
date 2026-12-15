@@ -154,8 +154,14 @@ export class BeamReplay {
     return this.manifest.regions.map(({name})=>{
       const {users,counts}=this.regionalAssignments(frame,name);
       const delivery=this.packetService(frame,name,second),sat=delivery.bySatellite[selected];
+      // Keep the same user in each position around the city dial across handovers.
+      const userStates=users.map((user,i)=>{
+        const packet=delivery.packets[i];
+        if(user.assigned!==selected)return packet.connected?'other':'idle';
+        return packet.strong?'strong':packet.connected?'partial':'beam';
+      });
       return {region:name,total:users.length,assigned:counts[selected].assigned,connected:sat.connected,
-        strong:sat.strong,otherConnected:delivery.connected-sat.connected};
+        strong:sat.strong,otherConnected:delivery.connected-sat.connected,userStates};
     });
   }
   snapshot(time,region,selected) {

@@ -3,7 +3,7 @@ import {PhaseOne} from './phase1/view.js?v=orbit-count-2';
 import {ecef} from './simulation.js?v=saudi-shell-2';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js?v=user-packets-1';
-import {BeamReplay, loadServiceComparison, saudiClock} from './enhancement-replay.js?v=one-second-1';
+import {BeamReplay, loadServiceComparison, saudiClock} from './enhancement-replay.js?v=city-1';
 import {packetWindowSeconds} from './packet-service.js?v=user-packets-1';
 import {createScene} from './scene.js?v=globe-2';
 import {createScope} from './scope.js';
@@ -17,6 +17,41 @@ const number=(value,d=1)=>value!=null&&Number.isFinite(Number(value))?Number(val
 const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(v=>String(v).padStart(2,'0')).join(':');
 const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:NaN;
 const icon=name=>`<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const linkLabels={strong:'Strong',partial:'Partial',beam:'Beam only',other:'Other satellites',idle:'No link'};
+const directions=[['ul','Uplink'],['dl','Downlink']];
+
+function cityDial(name,users){
+ const marks=users.map(({id},i)=>`<path data-member="${esc(id)}" transform="rotate(${360*i/users.length} 50 50)" d="M50 3V10"/>`).join('');
+ return `<button type="button" class="eh-city-gauge" data-service-region="${esc(name)}" aria-pressed="false">
+   <strong>${esc(name)}</strong>
+   <span class="eh-count-ring" aria-hidden="true">
+    <svg viewBox="0 0 100 100" stroke-width="${users.length>25?4:4.8}" stroke-linecap="round">
+     <circle cx="50" cy="50" r="35" stroke-width="1"/>${marks}
+    </svg>
+    <b data-city-count>—</b>
+   </span>
+   <small data-city-via></small>
+  </button>`;
+}
+
+function cityCaption(name,{connected,strong,otherConnected,assigned}){
+ if(connected && otherConnected)return ['mixed',`${connected} via ${name} · ${otherConnected} others`];
+ if(connected){
+  const quality=strong===connected?'strong':strong?'mixed':'partial';
+  return [quality,'via '+name];
+ }
+ if(otherConnected)return ['other','via others'];
+ return assigned?['beam','Beam only']:['idle','No link'];
+}
+
+function linkReading([key,label]){
+ return `<div class="eh-link-reading">
+  <span class="eh-link-arrow">${icon('arrow')}</span>
+  <span>${label}</span>
+  <div data-eh="${key}-snr"><strong data-eh="${key}-value">—</strong><span data-eh="${key}-unit" hidden> dB</span></div>
+  <small data-eh="${key}-freq"></small>
+ </div>`;
+}
 const csv=rows=>{if(!rows.length)return '';const keys=[...new Set(rows.flatMap(row=>Object.keys(row)))],cell=v=>'"'+String(v??'').replaceAll('"','""')+'"';return [keys.map(cell).join(','),...rows.map(row=>keys.map(key=>cell(row[key])).join(','))].join('\n')+'\n'};
 
 /** Separate geometric experiment. It never changes Mission Control. */
@@ -54,19 +89,32 @@ export class EnhancementDashboard{
     <label>Region<select data-eh="region" aria-label="Enhancement region"></select></label>
    </div>
    <div class="eh-workspace">
-    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="orbit-facts-summary">2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination · ${number(this.data.radio.phy_rate_bps/1000)} kb/s</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div><section class="eh-service-counts" aria-labelledby="eh-service-title">
-      <div class="eh-service-heading"><h3 id="eh-service-title">Users connected to <span data-eh="service-satellite"></span></h3>
-       <div class="eh-ring-key"><span class="ring-strong">Strong</span><span class="ring-partial">Partial</span><span class="ring-beam">Beam only</span><span class="ring-other">Via other satellites</span><span>No other link</span></div></div>
-      <div class="eh-city-gauges" data-eh="service-regions">${this.manifest.regions.map(({name})=>`
-       <button type="button" class="eh-city-gauge" data-service-region="${esc(name)}" aria-pressed="false">
-        <span class="eh-count-ring" aria-hidden="true"><span class="eh-ring-center"><b data-connected>0</b><small> / <span data-total>${this.data.groups.get(name).length}</span></small></span></span>
-        <strong>${esc(name)}</strong><small><span data-assigned>0</span> on beam</small><small class="eh-via-others"><span data-others>0</span> via others</small>
-       </button>`).join('')}</div>
-     </section><div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div><div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div></section>
+    <section class="eh-globe-card"><div class="eh-globe-top"><div><h2>Saudi orbital passes</h2><span class="orbit-facts-summary">2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination · ${number(this.data.radio.phy_rate_bps/1000)} kb/s</span></div><div class="globe-actions"><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Show Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview">${icon('globe')} Overview</button></div></div><div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div><div class="eh-scene-caption"><strong data-eh="overhead">—</strong><span data-eh="visible">—</span><small data-eh="tracking">—</small></div>
+     <div class="eh-satellites" data-eh="legend" aria-label="Enhanced satellites"></div>
+     <div class="eh-stage-loading" data-eh="loading" role="status">Loading recorded trajectories…</div>
+    </section>
+    <section class="eh-service-counts" aria-labelledby="eh-service-title">
+     <header class="eh-service-heading">
+      <h3 id="eh-service-title">
+       <svg viewBox="-21 -21 42 42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <g transform="rotate(-34)">
+         <rect x="-6" y="-8" width="12" height="16" rx="2"/><rect x="-19" y="-5" width="10" height="10" rx="1"/><rect x="9" y="-5" width="10" height="10" rx="1"/>
+         <path d="M-14-5v10M14-5v10" stroke-width="1"/><path d="M-9 0h3M6 0h3M-4-11q4-4 8 0M0 8v6"/>
+        </g>
+       </svg>
+       <span data-eh="service-satellite"></span><small data-eh="service-count"></small>
+      </h3>
+      <div class="eh-ring-key">${Object.keys(linkLabels).map(state=>`<span data-eh="key-${state}" data-link="${state}" hidden></span>`).join('')}</div>
+     </header>
+     <div class="eh-city-gauges" data-eh="service-regions">${this.regionNames().map(name=>cityDial(name,this.data.groups.get(name))).join('')}</div>
+    </section>
+    <section class="eh-rf" aria-labelledby="eh-link-title">
+     <header><h3 id="eh-link-title">Link quality</h3><span title="Signal-to-noise ratio">SNR</span></header>
+     <div class="eh-link-pair">${directions.map(linkReading).join('')}</div>
+    </section>
     <aside class="eh-sidebar">
      <section class="eh-user-card"><div class="eh-card-heading"><h2>Users</h2><span data-eh="regional-count">—</span></div><div data-eh="map" class="eh-user-map" aria-label="Regional user connection status across all satellites"></div><div class="eh-map-key"><span><i style="background:${GREEN}"></i><b data-eh="connected-now">—</b> Strong</span><span><i style="background:${AMBER}"></i><b data-eh="covered-now">—</b> Partial</span><span><i style="background:${RED}"></i><b data-eh="uncovered-now">—</b> No two-way service</span></div><div class="eh-user-readout" data-eh="user-readout" hidden><strong data-eh="user-heading"></strong><div>Assigned beam · <span data-eh="user-beam"></span></div><div>Two-way exchanges · <span data-eh="user-exchanges"></span></div><div>Expected two-way success · <span data-eh="user-probability"></span></div><div>Uplink · <span data-eh="user-ul"></span></div><div>Downlink · <span data-eh="user-dl"></span></div><div data-eh="user-range"></div></div></section>
      <section class="eh-craft-card"><div class="eh-craft-access"><span data-eh="selected-status">—</span><button data-eh="best" title="Inspect the best eligible satellite for the current selection">Best eligible</button></div><div class="eh-craft-picker"><button data-eh="previous" aria-label="Previous enhanced satellite">‹</button><select data-eh="satellite" aria-label="Enhanced satellite"></select><button data-eh="next" aria-label="Next enhanced satellite">›</button></div><div id="enhancementScope" class="eh-craft-scope" aria-label="Selected enhanced satellite model"></div><div class="eh-facts"><div><span>Orbital speed</span><strong data-eh="velocity">—</strong></div><div><span>Inclination</span><strong data-eh="inclination">—</strong></div><div><span data-eh="elevation-label">Peak elevation</span><strong data-eh="elevation">—</strong></div></div><div class="eh-position" data-eh="position">—</div>
-       <div class="eh-rf"><div><span>Uplink <small data-eh="ul-freq"></small></span><strong data-eh="ul-snr">—</strong></div><div><span>Downlink <small data-eh="dl-freq"></small></span><strong data-eh="dl-snr">—</strong></div></div>
      </section>
     </aside>
    </div>
@@ -85,7 +133,8 @@ export class EnhancementDashboard{
   }).join('');
   this.$('satellite').innerHTML=this.manifest.satellites.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
   this.regionGauges=Array.from(this.$('service-regions').querySelectorAll('[data-service-region]'),button=>({
-   button,assigned:button.querySelector('[data-assigned]'),connected:button.querySelector('[data-connected]'),others:button.querySelector('[data-others]')
+   button,count:button.querySelector('[data-city-count]'),via:button.querySelector('[data-city-via]'),
+   marks:Array.from(button.querySelectorAll('[data-member]'))
   }));
   this.bind();
  }
@@ -230,9 +279,11 @@ export class EnhancementDashboard{
   }
   const reference=u??snapshot.users.reduce((best,v)=>v.inspectedRadio&&(!best||v.inspectedRadio.elevation>best.inspectedRadio.elevation)?v:best,null);
   const radio=this.data.radio,link=reference?.inspectedRadio;
-  this.$('ul-freq').textContent=radio?(radio.ul_hz/1e9).toFixed(3)+' GHz':'';
-  this.$('dl-freq').textContent=radio?(radio.dl_hz/1e9).toFixed(3)+' GHz':'';
-  this.$('ul-snr').textContent=snrLabel(link?.ul);this.$('dl-snr').textContent=snrLabel(link?.dl);
+  for(const [key] of directions){
+   this.$(key+'-freq').textContent=radio?(radio[key+'_hz']/1e9).toFixed(3)+' GHz':'';
+   this.$(key+'-value').textContent=link?link[key].snr.toFixed(2):'—';
+   this.$(key+'-unit').hidden=!link;
+  }
   this.$('overflight').disabled=!this.overflightTimes().length;
   this.renderServiceCounts(snapshot.packet_time_s,s);
   this.$('satellite').style.color=s.orbit_color||s.color||BLUE;
@@ -242,20 +293,35 @@ export class EnhancementDashboard{
  renderServiceCounts(time,satellite){
   const name=this.$('service-satellite');if(name.textContent!==satellite.name)name.textContent=satellite.name;
   const regions=this.data.satelliteUsersByRegion(time,satellite.index);
-  regions.forEach(({region,total,assigned,connected,strong,otherConnected},i)=>{
-   const gauge=this.regionGauges[i],button=gauge.button;
-   const label=`View ${region} users. ${connected} of ${total} on ${satellite.name} delivered two-way packets in the last ${packetWindowSeconds} seconds. ${strong} strong, ${connected-strong} partial. ${assigned} assigned to this satellite. ${otherConnected} connected via other satellites.`;
+  const active=new Set();
+  let served=0,totalUsers=0;
+  regions.forEach((city,i)=>{
+   const {region,total,assigned,connected,strong,otherConnected,userStates}=city;
+   const {button,count,via,marks}=this.regionGauges[i];
+   const online=connected+otherConnected;
+   served+=connected;totalUsers+=total;
+   userStates.forEach((state,j)=>{
+    active.add(state);
+    if(marks[j].dataset.link!==state)marks[j].dataset.link=state;
+   });
+   const label=`View ${region} users. ${online} of ${total} connected. ${assigned} assigned to ${satellite.name}, ${connected} delivered two-way packets in the last ${packetWindowSeconds} seconds. ${strong} strong, ${connected-strong} partial. ${otherConnected} connected via other satellites.`;
    if(button.title!==label){
-    if(gauge.assigned.textContent!==String(assigned))gauge.assigned.textContent=assigned;
-    if(gauge.connected.textContent!==String(connected))gauge.connected.textContent=connected;
-    if(gauge.others.textContent!==String(otherConnected))gauge.others.textContent=otherConnected;
-    for(const [key,value] of Object.entries({strong,connected,assigned,accounted:assigned+otherConnected})){
-     button.style.setProperty('--'+key,`${total?100*value/total:0}%`);
-    }
+    count.textContent=online;
+    const [quality,caption]=cityCaption(satellite.name,city);
+    via.textContent=caption;via.dataset.link=quality;
     button.title=label;button.setAttribute('aria-label',label);
    }
    button.setAttribute('aria-pressed',String(region===this.state.region));
   });
+  const summary=this.$('service-count'),text=`${served} of ${totalUsers} users`;
+  if(summary.textContent!==text)summary.textContent=text;
+  for(const [state,label] of Object.entries(linkLabels)){
+   const item=this.$('key-'+state);
+   item.hidden=!active.has(state);
+   const direct=state==='strong'||state==='partial';
+   const caption=direct&&active.size<=2?label+' via '+satellite.name:label;
+   if(item.textContent!==caption)item.textContent=caption;
+  }
  }
  drawUsers(users){
   if(this.mapRegion!==this.state.region){

@@ -20,7 +20,7 @@ const sim=makeSceneSimulation(manifest,day,null);
 function panel(){
  const nodes=new Map();
  const get=name=>{
-  if(!nodes.has(name)) nodes.set(name,{textContent:'',innerHTML:'',style:{setProperty(key,value){this[key]=value}},attributes:{},
+  if(!nodes.has(name)) nodes.set(name,{textContent:'',innerHTML:'',dataset:{},style:{},attributes:{},
    setAttribute(key,value){this.attributes[key]=value}, querySelectorAll(){return []}});
   return nodes.get(name);
  };
@@ -28,7 +28,10 @@ function panel(){
  const view=Object.create(EnhancementDashboard.prototype);
  Object.assign(view,{
   manifest,data:replay,dayData:day,sim,duration,comparison,$:get,host:{hidden:false},
-  regionGauges:manifest.regions.map(r=>({button:get('gauge-'+r.name),assigned:get('assigned-'+r.name),connected:get('connected-'+r.name),others:get('others-'+r.name)})),
+  regionGauges:manifest.regions.map(({name})=>({
+   button:get('gauge-'+name),count:get('count-'+name),via:get('via-'+name),
+   marks:replay.groups.get(name).map(u=>get('mark-'+u.id))
+  })),
   state:{day:1,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false},
   scene:{update:(snapshot,network,state)=>frames.push({kind:'scene',snapshot,state})},
   scope:{update:(snapshot,state)=>frames.push({kind:'scope',snapshot,state})},drawUsers(){}
@@ -53,6 +56,9 @@ test('Both mission views share a starfield and omit the decision strip and overv
  }
  assert.doesNotMatch(enhanced,/<table\b/i);
  assert.equal((enhanced.match(/class="eh-city-gauge"/g)||[]).length,5);
+ assert.deepEqual([...enhanced.matchAll(/data-member="([^"]+)"/g)].map(m=>m[1]),
+   manifest.regions.flatMap(r=>replay.groups.get(r.name).map(u=>u.id)));
+ assert.equal((enhanced.match(/class="eh-link-reading"/g)||[]).length,2);
 });
 
 test('Both dashboards expose the three remaining views without loading either notebook',()=>{
@@ -105,10 +111,13 @@ test('Every city counts the selected satellite’s own assignments and successfu
    const {users}=replay.snapshot(t,name,badr),assigned=users.filter(u=>u.assigned===badr);
    const connected=assigned.filter(u=>u.assignedRadio?.ul.pass&&u.assignedRadio?.dl.pass&&u.packets.exchanges>0);
    const others=users.filter(u=>u.assigned!==badr&&u.packets.connected);
-   assert.equal(+view.$('assigned-'+name).textContent,assigned.length);
-   assert.equal(+view.$('connected-'+name).textContent,connected.length);
-   assert.equal(+view.$('others-'+name).textContent,others.length);
-   assert.equal(view.$('gauge-'+name).style['--connected'],`${100*connected.length/replay.groups.get(name).length}%`);
+   const marks=users.map(user=>view.$('mark-'+user.id).dataset.link);
+   assert.equal(marks.filter(s=>['strong','partial','beam'].includes(s)).length,assigned.length);
+   assert.equal(marks.filter(s=>s==='strong'||s==='partial').length,connected.length);
+   assert.equal(marks.filter(s=>s==='other').length,others.length);
+   assert.equal(+view.$('count-'+name).textContent,connected.length+others.length);
+   for(const user of connected)assert.equal(view.$('mark-'+user.id).dataset.link,user.packets.strong?'strong':'partial');
+   for(const user of others)assert.equal(view.$('mark-'+user.id).dataset.link,'other');
    served||=connected.length>0;servedElsewhere||=others.length>0;
   }
  }
@@ -116,16 +125,44 @@ test('Every city counts the selected satellite’s own assignments and successfu
  view.pause=()=>{};view.selectSatellite(badr);view.selectRegion('Dammam');
  assert.equal(view.state.sat,badr);assert.equal(view.$('service-satellite').textContent,'Badr');
 });
+test('The city header, active key and paired SNR readings follow the selected satellite',()=>{
+ const {view}=panel();
+ const id=name=>manifest.satellites.findIndex(s=>s.name===name);
+ Object.assign(view.state,{sat:id('Barq'),user:null,time:0});
+ view.update();
+ assert.equal(view.$('service-count').textContent,'25 of 100 users');
+ assert.equal(view.$('via-Jeddah').textContent,'via Barq');
+ assert.equal(view.$('via-Madinah').textContent,'via others');
+ assert.equal(view.$('count-Madinah').textContent,15);
+ assert.equal(view.$('key-partial').textContent,'Partial via Barq');
+ for(const key of ['strong','partial','other','beam','idle']){
+  assert.equal(view.$('key-'+key).hidden,!['partial','other'].includes(key));
+ }
+ assert.equal(view.$('ul-value').textContent,'11.64');
+ assert.equal(view.$('dl-value').textContent,'9.13');
+ assert.equal(view.$('ul-freq').textContent,'1.995 GHz');
+ assert.equal(view.$('dl-freq').textContent,'2.185 GHz');
+ view.state.sat=0;view.update();
+ for(const key of ['ul','dl']){
+  assert.equal(view.$(key+'-value').textContent,'—');
+  assert.equal(view.$(key+'-unit').hidden,true);
+ }
+});
 test('Hilal serves Riyadh individually at the 553 s handover',()=>{
  const {view}=panel(),hilal=manifest.satellites.find(s=>s.name==='Hilal').index;
  view.state.sat=hilal;view.state.time=553;view.update();
- assert.equal(+view.$('assigned-Riyadh').textContent,30);
- assert.equal(+view.$('connected-Riyadh').textContent,29);
+ assert.equal(+view.$('count-Riyadh').textContent,29);
+ assert.equal(view.$('key-beam').hidden,false);
  const riyadh=replay.snapshot(553,'Riyadh',hilal);
  assert.ok(riyadh.users.every(u=>u.assigned===hilal && u.assignedRadio.connected));
  assert.deepEqual(new Set(riyadh.users.map(u=>u.packets.exchanges)),new Set([0,1]));
+ const missing=riyadh.users.find(u=>!u.packets.connected);
+ assert.equal(view.$('mark-'+missing.id).dataset.link,'beam');
  const next=replay.snapshot(554,'Riyadh',hilal);
  assert.equal(next.serving,riyadh.serving);assert.equal(next.counts.connected,30);
+ view.state.time=554;view.update();
+ assert.equal(+view.$('count-Riyadh').textContent,30);
+ assert.equal(view.$('mark-'+missing.id).dataset.link,'partial');
  assert.deepEqual(replay.snapshot(553,'Riyadh',hilal).users.map(u=>u.packets),riyadh.users.map(u=>u.packets));
 });
 
