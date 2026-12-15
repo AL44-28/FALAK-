@@ -1,6 +1,7 @@
 import {recordedGroundTrails,regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {directionalRadio,snrLabel} from './directional-radio.js?v=user-packets-1';
 import {orbitColor} from './craft-renderer.js';
+import {bindSatellitePicker,setSatelliteTrigger} from './satellite-picker.js?v=fleet-1';
 import {simulation} from './probability-simulation.js?v=original-control-1';
 import {createScene} from './scene.js?v=globe-2';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=saudi-shell-2';
@@ -37,7 +38,9 @@ function playback(){
 function stop(){state.play=false;last=performance.now();playback()}
 function selectedUser(){return regionalSnap.users.find(u=>u.id===state.user)||regionalSnap.users[0]}
 function info(){
- const s=snap.satellites[state.sat],accent=orbitColor(meta,s);$('satName').textContent=s.name;$('satName').style.color=accent;$('satSelect').value=String(state.sat);$('satSelect').style.color=accent;
+ const s=snap.satellites[state.sat],accent=orbitColor(meta,s);
+ $('satName').textContent=s.name;$('satName').style.color=accent;
+ setSatelliteTrigger($('satSelect'),s,accent);
  $('satState').textContent=s.access_users?'In view':'Out of view';$('satState').classList.toggle('in-view',!!s.access_users);
  $('satVelocity').textContent=format(s.velocity_km_s,2)+' km/s';$('satInclination').textContent=format(s.inclination_deg,1)+'°';
  $('satLatLon').textContent=`${format(Math.abs(s.lat),2)}° ${s.lat>=0?'N':'S'} / ${format(Math.abs(s.lon),2)}° ${s.lon>=0?'E':'W'}`;
@@ -130,7 +133,7 @@ async function openEnhancement(view='simulation',step){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=city-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=fleet-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);
@@ -166,7 +169,8 @@ function bind(){
  document.querySelector('.wordmark').onclick=e=>{e.preventDefault();page('dashboard');scene.home()};
  $('navEnhancement').onclick=()=>run(openEnhancement);
  $('navWhatIf').onclick=()=>run(openWhatIf);
- $('satSelect').onchange=e=>run(()=>chooseSat(+e.target.value));$('prevSat').onclick=()=>run(()=>chooseSat(state.sat-1));$('nextSat').onclick=()=>run(()=>chooseSat(state.sat+1));
+ bindSatellitePicker($('satSelect'),meta.satellites,index=>run(()=>chooseSat(index)));
+ $('prevSat').onclick=()=>run(()=>chooseSat(state.sat-1));$('nextSat').onclick=()=>run(()=>chooseSat(state.sat+1));
  $('regionSelect').onchange=e=>run(()=>chooseRegion(+e.target.value));$('closeUser').onclick=()=>$('selectedPanel').hidden=true;
  $('focusSaudi').onclick=()=>scene.home();$('focusRegion').onclick=()=>scene.region(state.region);$('focusSat').onclick=()=>{stop();scene.satellite(state.sat)};
  $('play').onclick=()=>{if(state.time>=orbitPlayback.duration)setTime(0);state.play=!state.play;last=performance.now();playback()};
@@ -187,7 +191,6 @@ async function init(){
  const opening=simulation.snapshot(state.time,state.region,state.sat);const available=opening.satellites.filter(s=>s.access_users>0).sort((a,b)=>(b.mean_margin_db??-Infinity)-(a.mean_margin_db??-Infinity));if(available.length)state.sat=available[0].index;
  $('loadingText').textContent='Preparing Earth and spacecraft…';$('timeline').step=meta.step_s;$('timeline').max=orbitPlayback.duration;$('timeEnd').textContent=clock(orbitPlayback.duration);
  $('regionSelect').innerHTML=meta.regions.map((r,i)=>`<option value="${i}">${escape(r.name)}</option>`).join('');
- $('satSelect').innerHTML=meta.satellites.map(s=>`<option value="${s.index}">${escape(s.name)}</option>`).join('');
  const handlers={sat:i=>run(()=>{chooseSat(i);openDetail('satellite')}),region:i=>run(()=>chooseRegion(i)),user:id=>run(()=>chooseUser(id))};
  [scene,scope]=await Promise.all([createScene('earthScene',meta,handlers,simulation),createScope('satScopeScene',meta,simulation)]);
  usersViz=await new UsersViz({userMap:'userMap',saudiMap:'saudiMap',stateCounts:'stateCounts'},meta,{user:id=>run(()=>chooseUser(id)),region:i=>run(()=>chooseRegion(i))}).init();

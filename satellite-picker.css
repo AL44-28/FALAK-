@@ -1,0 +1,81 @@
+.satellite-picker .fleet-trigger,.eh-craft-picker .fleet-trigger {
+  display:flex;align-items:center;justify-content:center;gap:.7rem;min-width:0;flex:1;
+  height:2.3rem;padding:0 .5rem;background:transparent;border:0;border-radius:.6rem;
+  font-size:1.35rem;font-weight:600;letter-spacing:-.035em;line-height:1.2
+}
+.fleet-trigger::after {
+  content:"";width:.36em;height:.36em;transform:translateY(-.1em) rotate(45deg);
+  border:solid #b4c9d8;border-width:0 2px 2px 0
+}
+.fleet-trigger[aria-expanded=true]::after {transform:translateY(.1em) rotate(-135deg)}
+.satellite-picker .fleet-trigger:is(:hover,[aria-expanded=true]),
+.eh-craft-picker .fleet-trigger:is(:hover,[aria-expanded=true]) {background:#a6d6fa0c}
+body:has(.fleet-menu[open]) {overflow:hidden!important}
+.fleet-menu {
+  --columns:2;--space:9px;--gutter:16px;--line:#29404a;
+  position:fixed;inset:0;margin:auto;padding:0;overflow:hidden;
+  width:min(382px,calc(100vw - 24px));max-width:none;
+  max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+  border-radius:18px;border:1px solid var(--line);color:#edf5f9;
+  background:#0a151e;box-shadow:0 14px 68px #0009;font:inherit
+}
+.fleet-menu[open] {display:flex;flex-direction:column}
+.fleet-orbits {--columns:4;width:min(654px,calc(100vw - 24px))}
+.fleet-menu::backdrop {background:#02070d6b}
+.fleet-menu header {
+  flex:none;display:flex;align-items:center;gap:.8rem;margin:0 var(--gutter);
+  min-height:58px;border-bottom:1px solid var(--line)
+}
+.fleet-menu h2 {font-size:1.2rem;font-weight:650;line-height:1.25;letter-spacing:-.035em;margin:0}
+.fleet-menu small {font-size:.815rem;color:#aec2cf;font-weight:450}
+.fleet-close {
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  margin-left:auto;color:#c3d7df;background:#142532
+}
+.fleet-close:hover {background:#23394a}
+.fleet-menu .fleet-close .icon {width:16px;height:16px;color:inherit}
+.fleet-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 var(--gutter) var(--gutter);scrollbar-width:thin}
+.fleet-menu:not(.fleet-orbits) .fleet-body {padding-top:14px}
+.fleet-group+.fleet-group {margin-top:.45rem}
+.fleet-group h3 {display:flex;align-items:center;gap:.7rem;min-height:44px;margin:0;font-size:.98rem;font-weight:630}
+.fleet-group h3::before {content:"";order:1;flex:1;height:1px;background:var(--line)}
+.fleet-group h3 small {order:2}
+.fleet-grid {display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space)}
+.fleet-option {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:0;flex:0 0 calc((100% - (var(--columns) - 1) * var(--space)) / var(--columns));
+  height:95px;gap:4px;padding:6px 4px 8px;border-radius:12px;border:1px solid #203644;
+  background:#0e1e2a;color:#e2edf6;font-family:inherit;font-size:.94rem;font-weight:600;letter-spacing:-.015em;line-height:1.2
+}
+.fleet-orbits .fleet-option {height:102px}
+.fleet-option img {display:block;max-width:86%;width:104px;height:60px;object-fit:contain;pointer-events:none}
+.fleet-option:hover {background:#142936;border-color:#637e90}
+.fleet-option[aria-pressed=true] {background:#1a3040;border-color:#b4d4e8}
+.fleet-check {
+  display:none;position:absolute;left:6px;top:6px;width:16px;height:16px;
+  color:#09222d;background:#d5ecfa;border-radius:50%;padding:3px;fill:none;
+  stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.6
+}
+.fleet-option[aria-pressed=true] .fleet-check {display:block}
+.fleet-menu button:focus-visible,.fleet-trigger:focus-visible {outline:2px solid #e6f7ff;outline-offset:2px}
+@media(max-width:700px),(max-height:680px) {
+  .fleet-menu {--gutter:12px;--space:7px}
+  .fleet-menu header {min-height:50px}
+  .fleet-menu h2 {font-size:1.075rem}
+  .fleet-group h3 {min-height:39px;font-size:.91rem}
+  .fleet-option,.fleet-orbits .fleet-option {height:84px;font-size:.87rem}
+  .fleet-option img {height:50px;max-width:95%}
+  .fleet-check {width:14px;height:14px;left:4px;top:4px}
+}
+@media(max-width:505px) {
+  .fleet-menu {--columns:4;--space:6px}
+  .fleet-option,.fleet-orbits .fleet-option {height:80px;font-size:clamp(.75rem,3.3vw,.85rem)}
+  .fleet-option img {height:44px}
+  .fleet-check {left:3px;top:3px;width:13px;height:13px;padding:2px}
+  .satellite-picker .fleet-trigger,.eh-craft-picker .fleet-trigger {font-size:1.2rem}
+}
+@media(max-width:360px) {
+  .fleet-menu {--columns:3;--gutter:9px;--space:5px}
+  .fleet-menu header {gap:.45rem}
+  .fleet-menu small {font-size:.75rem}
+}

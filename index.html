@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./phase1/study.css?v=orbit-count-2">
   <link rel="stylesheet" href="./phase2/validation.css?v=inputs-2">
   <link rel="stylesheet" href="./whatif/whatif.css?v=globe-2">
+  <link rel="stylesheet" href="./satellite-picker.css?v=fleet-1">
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -72,7 +73,11 @@
       </section>
       <aside class="satellite-panel panel" aria-label="Selected spacecraft">
         <div class="panel-heading"><span class="overline">SPACECRAFT</span><span id="satState" class="satellite-state">—</span></div>
-        <div class="satellite-picker"><button id="prevSat" class="circle-button" aria-label="Previous spacecraft">‹</button><select id="satSelect" aria-label="Select spacecraft"><option>Suhail</option></select><button id="nextSat" class="circle-button" aria-label="Next spacecraft">›</button></div>
+        <div class="satellite-picker">
+          <button id="prevSat" class="circle-button" aria-label="Previous spacecraft">‹</button>
+          <button type="button" id="satSelect" class="fleet-trigger" aria-haspopup="dialog" aria-expanded="false">Select satellite</button>
+          <button id="nextSat" class="circle-button" aria-label="Next spacecraft">›</button>
+        </div>
         <div class="satellite-viewport"><div id="satScopeScene" aria-label="Selected spacecraft tracking view"></div><span id="satName" class="scope-caption">Suhail</span><svg class="scope-target" aria-hidden="true" viewBox="0 0 100 100"><path d="M10 25V10h15m50 0h15v15m0 50v15H75m-50 0H10V75"/></svg></div>
         <div class="orbit-facts"><div><span>Orbital speed</span><strong id="satVelocity">—</strong></div><div><span>Inclination</span><strong id="satInclination">—</strong></div></div>
         <div class="coordinate-line"><span>Position</span><strong id="satLatLon">—</strong></div>
@@ -112,6 +117,6 @@
     </div>
   </div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=city-1"></script>
+  <script type="module" src="./main.js?v=fleet-1"></script>
 </body>
 </html>
