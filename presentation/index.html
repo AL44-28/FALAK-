@@ -301,8 +301,12 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 @media(max-width:540px){#navbar .brand{display:none}footer>button{min-width:36px;min-height:36px}}
 @media(max-height:520px) and (min-aspect-ratio:4/3){#navbar{height:39px}#navbar img{height:79%}nav button,nav a{font-size:12px}footer{height:41px}footer>button{min-height:32px;min-width:32px;font-size:14px}#line button{height:30px}}
 .fleet .sub{font-size:23px;margin-top:6px;max-width:480px}
-.fleet .big{font-size:110px;margin-top:16px}
-.fleet .units{margin-top:18px}
+.fleet .big{font-size:102px;margin-top:18px;display:flex;align-items:baseline;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fleet .measure{width:1.08em;text-align:center}
+.fleet .big small{font-size:.4em;margin-left:.21em}
+.fleet .planes{display:inline-flex;align-items:baseline;position:relative;margin-left:.52em;opacity:var(--planes,0);transform:translateX(calc(16px * (1 - var(--planes,0))))}
+.fleet .planes:before{content:"";position:absolute;left:-.245em;bottom:.07em;height:.57em;width:1px;background:#b3cde655}
+.fleet .units{margin-top:18px;opacity:var(--legend,0);transform:translateY(calc(9px * (1 - var(--legend,0))))}
 .hero .overline{width:max-content;max-width:660px;font-size:16px;letter-spacing:1.4px;pointer-events:auto;text-wrap:balance}
 .beam .wrap{width:460px}.beam .numbers{gap:19px}.beam .stat{padding-right:17px}.beam .stat b{font-size:33px}.beam .stat small{font-size:16px}
 .portrait .wrap{width:390px;left:25px;top:5%;text-align:left}
@@ -1009,23 +1013,77 @@ function mapView(v,t,n,e,sub){
  }
  ctx.restore()
 }
-function constellation(v,t,e,n,part) {
- const r=v.r*(n===4?1.32:1.31), zz=(n===4?e:1),theta=.018*t-.12;
- let ring=(i,N)=>theta+tau*i/N-PI/2;
- let place=(k,R)=>[v.x+cos(k)*R,v.y+sin(k)*R];
- // An inventory diagram, with one sector per orbit and no line crossing the planet.
- let rad=r*(1.004+.008*sin(t*.4));
- const border=(a,b,color)=>{ctx.beginPath();ctx.arc(v.x,v.y,rad*.934,a,b);ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke()};
- let split=ring(7.5,15),begin=ring(-.5,15),gap=.032;
- border(begin+gap,split-gap,blue+'b8');border(split+gap,begin+tau-gap,mint+'bf');
- for(let i=0;i<15;i++){
-  const added=i%3===2, fade=added?ease((zz-.16*Math.floor(i/3))/.36):1,ang=mix(ring(i-Math.floor(i/3),10),ring(i,15),ease(zz*1.8)),dist=rad*(1+.45*(1-fade));
-  let p=place(ang,dist),co=i<8?blue:mint;
-  ctx.save();ctx.globalAlpha*=fade;
-  let mark=place(ang,rad*.934);dot(...mark,2.6,co);light(ctx,...mark,10,co);
-  sat(...p,rad*.225,.2*sin(ang),i%2);
-  ctx.restore()
+// Display order around the inventory ring. IDs follow phase1/members.csv (zero based).
+// A contains 0–7. B keeps 8 and 9 and receives all five arrivals, 10–14.
+const fleetSlots=[0,10,1,8,2,11,3,12,4,13,5,9,6,14,7];
+const arrival=(t,id)=>id<10?1:cap((t-1.03-(id-10)*.198)/.49);
+function constellation(v,t,slot) {
+ // Finish the count, hold all 15 together, then separate the two orbital planes.
+ const spread=ease((t-.91)/.54), split=ease((t-2.64)/1.58);
+ const planes=ease((t-2.82)/.64), legend=ease((t-3.39)/.64);
+ const {x,y,r}=v;
+ const a=r*mix(1.245,1.64,split), b=r*mix(1.245,1.11,split);
+ const tilt=34*deg, first=-PI/2+.13+.021*t;
+ // Both planes have the same orbital radius. Their projected separation is
+ // exaggerated for this diagram so every spacecraft stays outside Earth's limb.
+ const ring=(angle,color,alpha)=>{
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.globalAlpha*=alpha;
+  const ink=ctx.createLinearGradient(0,-b,0,b);
+  ink.addColorStop(0,color+'ab');ink.addColorStop(.47,color+'d4');ink.addColorStop(1,color);
+  ctx.strokeStyle=ink;ctx.lineWidth=mobile?1.32:1.95;
+  ctx.beginPath();ctx.ellipse(0,0,a,b,0,0,tau);ctx.stroke();ctx.restore();
+ };
+ const separate=ease(split*5);
+ if(separate<1)ring(0,'#c1d9f4',.66*(1-separate));
+ if(separate>0){
+  ring(-tilt,blue,separate);
+  ring(tilt,mint,separate);
  }
+ let original=0,count=10;
+ for(const [i,id] of fleetSlots.entries()){
+  const added=id>=10, inB=id>=8, progress=arrival(t,id);
+  if(!progress)continue;
+  if(added&&progress>=.76)count++;
+  const settled=ease(progress),target=i*tau/15;
+  const bearing=first+(added?target-.10*(1-settled):mix(original++*tau/10+.105,target,spread));
+  // Put the crossings between spacecraft at the end of the reveal.
+  const sector=PI/2;
+  const offset=i<12?(i+.5)*sector/4:3*sector+(i-12+.5)*sector/3;
+  const angle=mix(bearing,-PI/2+offset+.016*(t-6),split);
+  const phi=angle-(inB?tilt:-tilt);
+  // Polar intersection with each projected circle preserves the spacing at crossings.
+  const radius=a*b/Math.hypot(b*cos(phi),a*sin(phi));
+  const dx=cos(angle),dy=sin(angle),depth=sin(phi)*split;
+  const color=split>0?(inB?mint:blue):pale;
+  const mx=x+dx*radius,my=y+dy*radius;
+  const dist=radius+r*(.068+.235*(1-settled));
+  const size=r*(.293-.019*split+.019*depth);
+  ctx.save();ctx.globalAlpha*=ease(progress*1.6);
+  const pulse=added?sin(PI*progress):0;
+  if(split>0){
+   // A short wake makes each marker's track clear as it passes an intersection.
+   const axis=inB?tilt:-tilt;
+   const u=Math.atan2(a*sin(phi),b*cos(phi));
+   ctx.save();ctx.translate(x,y);ctx.rotate(axis);ctx.globalAlpha*=split;
+   const wake=ctx.createLinearGradient(a*cos(u-.21),b*sin(u-.21),a*cos(u),b*sin(u));
+   wake.addColorStop(0,color+'00');wake.addColorStop(1,color);
+   ctx.strokeStyle=wake;ctx.lineWidth=mobile?2.4:3.6;
+   ctx.beginPath();ctx.ellipse(0,0,a,b,0,u-.21,u);ctx.stroke();ctx.restore();
+  }
+  light(ctx,mx,my,r*(.067+.05*pulse),color,.79+.2*pulse);
+  const pin=r*(.016+.007*pulse);
+  if(inB&&split>.1){
+   ctx.fillStyle=color;
+   ctx.fillRect(mx-pin,my-pin,2*pin,2*pin);
+  }else dot(mx,my,pin,color);
+  ctx.shadowColor='#010710bf';ctx.shadowBlur=4;
+  sat(x+dx*dist,y+dy*dist,size*(.74+.26*settled),.19*dy+.1*depth-.28*(1-settled),id%2);
+  ctx.restore();
+ }
+ if(slot.count!==count){slot.number.textContent=count;slot.count=count}
+ if(slot.planes!==planes){slot.el.style.setProperty('--planes',planes);slot.planes=planes}
+ if(slot.legend!==legend){slot.el.style.setProperty('--legend',legend);slot.legend=legend}
 }
 function ending(v,t){
  const pt=[v.x+v.r*.09*sin(t*.19),v.y-v.r*(1.055+.004*sin(t))];
@@ -1078,7 +1136,7 @@ function artFrame(v,slot,t,amount,factor){
  if(n===1)opening(v,t,factor);
  if(n===2||n===3)mapView(v,t,n,factor,part);
  if(n===4&&part===0)questionOrbits(v,t,factor);
- if(n===4&&part===1)constellation(v,t,factor,n,part);
+ if(n===4&&part===1)constellation(v,t,slot);
  if(n===5&&part<5)drawOrbitDetail(v,clock);
  if(n===7&&part===0)delivery(t);
  if(n===12)ending(v,t);
@@ -1223,7 +1281,7 @@ function slide(n,i){
   case 2:return display('original',badge('Original &nbsp; / &nbsp; System architecture')+'<h2>Direct to <br><span class="mint">Device.</span></h2><p class="sub">FALAK tracks 10 LEO satellites and tests two-way packet delivery to phones across Saudi Arabia.</p>'+stat(['100','Users'],['5','Cities'],['100 min','Replay']));
   case 3:return display('limits',badge('Original &nbsp; / &nbsp; Coverage')+'<h3>Time connected</h3><div class="big rose"><span class="measure">17.06</span>%</div><div class="subtle">Average across all 100 users</div><p class="sub">Users had a satellite in view 63.45% of the time. Even so, every user experienced an outage.</p>'+stat(['0%','Minimum uptime'],['100 min','Longest outage']));
   case 4:if(i===0)return probabilityQuestion();
-   return display('fleet',badge('Phase I &nbsp; / &nbsp; Enhancement')+'<h2>A new<br>constellation<span class="mint">.</span></h2><div class="big"><span class="mint measure">15</span><small>satellites</small></div><div class="units"><span class="blue"><i></i>Orbit A · 8</span><span class="mint"><i></i>Orbit B · 7</span></div><div class="subtle">Target for every user</div><p class="sub">At least 90% uptime, with no outage longer than 10 seconds.</p>');
+   return display('fleet',badge('Phase I &nbsp; / &nbsp; Enhancement')+'<h2>A new<br>constellation<span class="mint">.</span></h2><div class="big" aria-label="15 satellites in 2 orbits"><span class="mint measure">10</span><small>satellites</small><span class="planes"><span class="mint">2</span><small>orbits</small></span></div><div class="units"><span class="blue"><i></i>Orbit A · 8</span><span class="mint"><i></i>Orbit B · 7</span></div><div class="subtle">Target for every user</div><p class="sub">At least 90% uptime, with no outage longer than 10 seconds.</p>');
   case 5:return i<5?scientificStep(i):['technical',fullFlowchart];
   case 12:return display('thanks',badge('FALAK &nbsp; / &nbsp; TE311')+'<h2>Thank you<span class="mint">.</span></h2><div class="key">'+btn('restart','Restart','','reset')+link('enhancement','Open simulation','')+'</div>');
   default:return graph(n,i)
@@ -1434,7 +1492,7 @@ function change(n,part=0,first=false){
  move=instant?0:n===4?(part===0?2.08:2.25):fromFlow&&past?.n===5?.60:
   !past?1.12:past.n===n?(n===5?.50:.72):1.34;
  active.start=clock;
- $('reader').textContent='Slide '+n+' of 12. '+titles[n-1]+'. '+(n===5?(questions[part]?.[1]||'Full flowchart'):n===4?(part?'The enhanced constellation':'What if we could use probability to redesign the system itself?'):(group[n]?.[part]||''));
+ $('reader').textContent='Slide '+n+' of 12. '+titles[n-1]+'. '+(n===5?(questions[part]?.[1]||'Full flowchart'):n===4?(part?'Fifteen satellites in two orbits. Eight in Orbit A and seven in Orbit B.':'What if we could use probability to redesign the system itself?'):(group[n]?.[part]||''));
  $('number').textContent=pad(n);$('prev').disabled=n===1;$('next').disabled=n===12;
  for(let k of [$('line'),toc])[...k.children].forEach((b,i)=>{
   if(i+1===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('done',i+1<n)
@@ -1479,19 +1537,13 @@ function draw(now){
  setStyle(active.strip,enter,0,18*(1-enter));
  const onscreen=ease((f-.31)/.47);
  setStyle(active.graphic,onscreen,0,22*(1-onscreen));
- if(active.number){
-  if(n===4&&part===1){
-   let q=cap((f-.54)/.42),added=Array.from({length:5},(_,i)=>q>=i*.16+.17).filter(Boolean).length;
-   active.number.textContent=10+added;
-   active.el.querySelector('.units').style.opacity=ease((q-.69)/.31);
-  }else active.number.textContent=mix(0,17.06,ease((f-.27)/.62)).toFixed(2);
- }
+ if(n===3)active.number.textContent=mix(0,17.06,ease((f-.27)/.62)).toFixed(2);
  if(active.box){
   let u=ease((age-.35*move)/max(.001,move*.83));if(!move)u=1;
   active.box.style.clipPath=u===1?'none':'inset(-12% '+(100-100*u)+'% -12% -12%)';
  }
  const show=intro?ease((phase-.14)/.29):keep?1:!past?ease(f/.62):ease((phase-.51)/.42);
- artFrame(v,active,move?age:4.5,show,intro?ease((f-.29)/.55):n===4?cap((f-.54)/.42):keep?1:ease((f-.24)/.76));
+ artFrame(v,active,move?age:4.5,show,intro?ease((f-.29)/.55):keep?1:ease((f-.24)/.76));
  if(f>=1&&past){past.el.remove();past=null}
 }
 function loop(at){
