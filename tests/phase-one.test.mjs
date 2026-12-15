@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {experiment,splitVisibility} from '../phase1/experiments.js';
 import {orbitMetrics,orbitInfo,orbitSVG} from '../phase1/orbit-plots.js';
+import {areaSvgs,diagrams,fullFlowchart} from '../presentation/flowchart.js';
 import {trialStats} from '../phase2/validation.js';
 import {steps, records, result} from '../phase1/study.js';
 import {inputs, resource} from '../phase1/source.js';
@@ -58,7 +59,7 @@ test('Continuity and passing both targets are distinct outcomes over equal trial
 test('Orbit assignments and plotted visibility use their respective joint events',()=>{
   const r=result('orbits',study);
   assert.equal(r.value,'8 + 7 satellites');
-  assert.deepEqual(r.lines.map(a=>a[1]),['32,768','4,374','48.84%']);
+  assert.deepEqual(r.lines.map(a=>a[1]),['32,766','4,372','14','97.93%']);
   for(const [i,row] of records(study.members).entries()){
     assert.equal(schedule.satellites[i].name,row.satellite);
     assert.equal(row.orbit,['A','B'][schedule.satellites[i].plane]);
@@ -71,38 +72,79 @@ test('Orbit assignments and plotted visibility use their respective joint events
     if(r.orbit_A==='8'&&r.orbit_B==='7')assert.equal(+r.n00,0);
   }
 });
-test('Presentation and both orbit plots compare the same five measured splits in order',()=>{
+test('03A uses the weakest user’s joint PMF at each step of a fixed sequence',()=>{
+  const {growth}=experiment('orbits',study),rows=records(study.visibility);
+  const {series}=growth.calculate(growth.defaults).chart;
+  assert.equal(series.length,14);
+  for(const [i,r] of series.entries()){
+    const n=i+2;
+    assert.deepEqual([r.a,r.b],[Math.ceil(n/2),Math.floor(n/2)]);
+    const subset=rows.filter(s=>+s.orbit_A===r.a&&+s.orbit_B===r.b);
+    assert.equal(subset.length,100);
+    const missed=Math.max(...subset.map(s=>+s.n00));
+    assert.equal(r.bins[0],missed);
+    assert.equal(r.visibility,1-missed/6000);
+    assert.deepEqual(growth.calculate({n}).lists.map(a=>a.length),[r.a,r.b]);
+  }
+  for(const [n,p] of [[2,'21.57%'],[14,'96.47%'],[15,'100%']]){
+    assert.equal(orbitInfo(growth.calculate({n}).chart,'visibility').percent,p);
+  }
+});
+test('The slides, flowchart and simulation agree on the two different orbit comparisons',()=>{
   const model=experiment('orbits',study),{chart}=model.calculate(model.defaults);
   const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
   const snapshot=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[2].chart;
   assert.deepEqual(snapshot,chart);
-  assert.deepEqual(orbitMetrics.map(m=>m.id),['coverage','joint']);
-  assert.deepEqual(chart.comparison.map(r=>[r.a,r.b,r.coverage,r.joint]),[
-    [6,9,1,26745/60000],[7,8,1,29036/60000],[8,7,1,29303/60000],
-    [9,6,1,27070/60000],[10,5,1,34076/90000]
+  assert.deepEqual(orbitMetrics.map(m=>m.id),['visibility','service']);
+  assert.deepEqual(chart.comparison.map(r=>[r.a,r.b,r.success]),[
+    [6,9,7305],[7,8,8512],[8,7,9793],[9,6,7278],[10,5,5395]
   ]);
-  assert.equal(orbitInfo(chart,'coverage').percent,'100%');
-  assert.equal(orbitInfo(chart,'joint').percent,'48.84%');
-  for(const {id,title} of orbitMetrics){
+  assert.equal(orbitInfo(chart,'visibility').percent,'100%');
+  assert.equal(orbitInfo(chart,'service').percent,'97.93%');
+  assert.equal(chart.evaluated,14);
+  for(const {id,title,tag} of orbitMetrics){
     const svg=orbitSVG(chart,id,true);
     assert.ok(svg.includes(title)&&svg.includes('100%'));
-    assert.equal(svg.match(/data-split=/g).length,5);
+    assert.equal(svg.match(/data-split=/g).length,id==='visibility'?14:5);
     assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
-    if(id==='joint')assert.match(svg,/44\.58%/);
+    if(id==='service')assert.match(svg,/85\.12%.*97\.93%/);
+    for(const view of [areaSvgs[2],diagrams[2],fullFlowchart]){
+      assert.ok(view.includes('data-plot="'+tag+'"'));
+      assert.match(view,/97\.93%/);
+    }
   }
 });
-test('A custom split stays in both plots, including when outside the leading five',()=>{
-  const model=experiment('orbits',study);
-  for(let a=1;a<=14;a++){
+test('03B compares all nonempty fixed-size splits on the same seeds as Phase II',()=>{
+  const model=experiment('orbits',study),lines=records(study.split_trials);
+  const reference=records(study.continuity).filter(r=>r.layout==='A+B');
+  const counts=[];
+  for(let a=1;a<15;a++){
     const run=model.calculate({...model.defaults,split:String(a)});
-    assert.equal(run.chart.selected,a);
     const r=run.chart.comparison.find(row=>row.a===a);
-    assert.equal(r.joint,run.score);
-    assert.equal(r.coverage,Math.min(...run.chart.stats.map(o=>o.coverage)));
-    assert.ok(r.coverage>=r.joint);
+    assert.equal(run.chart.selected,a);
+    assert.equal(run.chart.leader,8);
+    assert.equal(r.a+r.b,15);
+    assert.deepEqual(run.lists.map(l=>l.length),[a,15-a]);
+    const rows=lines.filter(t=>+t.layout_id===run.mask);
+    assert.deepEqual(rows.map(t=>t.seed),reference.map(t=>t.seed));
+    if(a===8)assert.deepEqual(rows.map(t=>t.uninterrupted),reference.map(t=>t.uninterrupted));
+    const success=rows.reduce((sum,t)=>sum+(+t.uninterrupted),0);
+    counts.push(success);
+    assert.equal(r.total,10000);
+    assert.equal(r.service,success/r.total);
+    assert.equal(r.service,run.score);
   }
+  assert.deepEqual(counts,[1658,2201,2981,4056,5423,7305,8512,9793,7278,5395,3999,3008,2236,1635]);
+  const best=model.calculate(model.defaults);
+  assert.equal(best.mask,255);
+  assert.equal(best.swap,.6302);
+  assert.equal(best.score,Math.max(...counts)/10000);
   const strict=model.calculate({...model.defaults,gap:1});
-  assert.ok(strict.chart.comparison.every(row=>row.a+row.b===15));
+  assert.deepEqual(strict.chart.comparison.map(r=>r.mask),[255]);
+  assert.equal(strict.swap,null);
+  const alternate=model.calculate({...model.defaults,split:'9',gap:2});
+  assert.equal(alternate.mask,16639);
+  assert.equal(alternate.score,.7257);
   assert.equal(model.calculate({...model.defaults,uptime:100}).chart,undefined);
 });
 test('Every recorded handover agrees with the simulator and the Normal trigger',()=>{
@@ -136,7 +178,7 @@ test('Try it uses the same trials for every option and respects edited constrain
   assert.equal(chosen.mask,255);
   assert.equal(chosen.tested,6435);
   assert.equal(orbitSplit.calculate({...orbitSplit.defaults,uptime:100}).passing,0);
-  assert.equal(orbitSplit.calculate(orbitSplit.defaults).passing,4374);
+  assert.equal(orbitSplit.calculate(orbitSplit.defaults).passing,4372);
 });
 test('Recorded handovers retain full precision and edits respect pass boundaries',()=>{
   const model=experiment('handovers',study);

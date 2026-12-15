@@ -23,6 +23,12 @@ The 100-minute comparison uses the same mission epoch and 100 fixed users. Both 
 
 Historical experiments are documented in [Five satellites on existing planes](docs/FIFTEEN_SATELLITES.md) and [Normal/Uniform dataset](docs/ENHANCEMENT_FALAK.md).
 
+## Phase I orbit split
+
+- [03A · Visibility from the Joint PMF](https://al44-28.github.io/FALAK-/#phase1/orbits) follows the fixed sequence from 1 + 1 to 8 + 7. For each user, the fraction of seconds with a satellite in view is 1 − n₀₀ / 6,000. Each bar shows the minimum across 100 users. Step 01 instead searches all subsets of a given size.
+- [03B · Uninterrupted service](https://al44-28.github.io/FALAK-/#phase1/orbits/03B) holds the fleet at 15. The reference screen retains 4,372 of 32,766 assignments with two nonempty orbits. Each split contributes the qualifying assignment with the greatest minimum city P(1,1). Among these 14 representatives, 8 + 7 had 9,793 outage-free sessions out of 10,000. Other assignments with the same counts can perform differently.
+- Run `node tools/build_orbit_trials.mjs --splits` to regenerate `phase1/split_trials.csv` with the same seeds as the orbit count study. This includes representatives for stricter settings and a separate Shihab/Najm swap. The presentation and the simulation use the same chart renderer. The tests compare the presentation snapshot with results calculated from the CSV files.
+
 ## Validation
 
 Run `npm test` (Node.js built-in test runner). For an optional local static preview, run `npm run dev`. Visitors do not need Python or a local server.

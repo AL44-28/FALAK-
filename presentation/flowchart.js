@@ -94,55 +94,56 @@ export const areaSvgs=[
 <path d="M0 0L11 6L0 12Z" fill="#ffcf78"/>
 </marker>
 </defs>
-<g role="link" tabindex="0" data-focus-step="2" data-plot="03A" data-route="6-2" aria-label="03A Coverage">
-<title>Open 03A · Coverage</title>
-<rect class="hit" x="-20" y="632" width="608" height="220" fill="transparent"/>
+<g role="link" tabindex="0" data-focus-step="2" data-plot="03A" data-route="6-2" aria-label="03A Visibility from the Joint PMF">
+<title>Open 03A · Visibility from the Joint PMF</title>
+<rect class="hit" x="-20" y="632" width="608" height="71" fill="transparent"/>
 <g class="box node">
 <rect x="0" y="642" width="568" height="60" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="284.0" y="667.98" fill="#82efc1" font-size="22" font-weight="700" text-anchor="middle" font-family="Space,Arial,sans-serif" >03   Orbit split  ·  Joint PMF</text>
-<text x="284.0" y="689.96" fill="#f2f8ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Test each of the 2¹⁵ = 32,768 assignments.</text>
+<text x="284.0" y="667.98" fill="#82efc1" font-size="22" font-weight="700" text-anchor="middle" font-family="Space,Arial,sans-serif" >03A   Visibility from the Joint PMF</text>
+<text x="284.0" y="689.96" fill="#f2f8ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >1 + 1 to 8 + 7   ·   1 − P̂(0, 0) reaches 100%</text>
+<path class="fc-indicator" d="M527 672h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
+</g>
+<g role="link" tabindex="0" data-focus-step="2" data-plot="03B" data-route="6-3" aria-label="03B Uninterrupted service by split">
+<title>Open 03B · Uninterrupted service by split</title>
+<rect class="hit" x="-20" y="703" width="608" height="372" fill="transparent"/>
 <path d="M180 702V719" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
 <g class="decision node">
 <path d="M6.0 758L180 720.0 354.0 758 180 796.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="180" y="753.54" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >All users meet</text>
-<text x="180" y="775.04" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >both targets?</text>
+<text x="180" y="753.54" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >15 satellites</text>
+<text x="180" y="775.04" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Targets met?</text>
 </g>
 <path d="M354 758H417" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
 <text x="385" y="747" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
 <g class="box node">
 <rect x="418" y="734" width="150" height="48" fill="#1d2433" stroke="#d6a65a" stroke-width="2" rx="3"/>
-<text x="493.0" y="764.46" fill="#ffcf78" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Skip split</text>
+<text x="493.0" y="764.46" fill="#ffcf78" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Skip</text>
 </g>
 <path d="M180 796V817" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
 <text x="210" y="814" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
 <g class="box node">
 <rect x="0" y="818" width="452" height="34" fill="#10283c" stroke="#74a1ce" stroke-width="2" rx="3"/>
-<text x="226.0" y="841.63" fill="#a6d5ff" font-size="19.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >03A   Coverage = 1 − P̂(0, 0)</text>
+<text x="226.0" y="841.63" fill="#a6d5ff" font-size="19.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Highest worst-city P̂(1, 1) per split</text>
 </g>
 <path class="fc-indicator" d="M417 835h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g role="link" tabindex="0" data-focus-step="2" data-plot="03B" data-route="6-3" aria-label="03B Joint visibility">
-<title>Open 03B · Joint visibility</title>
-<rect class="hit" x="-20" y="852" width="608" height="223" fill="transparent"/>
 <g class="box node">
 <rect x="0" y="852" width="452" height="52" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="226.0" y="873.13" fill="#a6d5ff" font-size="19.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >03B   Joint visibility = P̂(1, 1)</text>
-<text x="226.0" y="895.62" fill="#f2f8ff" font-size="18" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Maximize the lowest P̂(1, 1) across cities.</text>
+<text x="226.0" y="873.13" fill="#a6d5ff" font-size="19.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >03B   Uninterrupted service</text>
+<text x="226.0" y="895.62" fill="#f2f8ff" font-size="18" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >14 splits  ·  10,000 sessions per split</text>
 </g>
 <path d="M226 904V921" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
 <path d="M493 782V956H404" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
 <g class="decision node">
 <path d="M49.0 956L226 922.0 403.0 956 226 990.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="226" y="962.29" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >All splits tested?</text>
+<text x="226" y="962.29" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >All 14 splits tested?</text>
 </g>
-<path d="M49 956H-15V672H-1" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
+<path d="M49 956H-15V710H180" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
 <text x="18" y="945" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
 <path d="M226 990V1010" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
 <text x="256" y="1007" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
 <g class="box node">
 <rect x="0" y="1011" width="568" height="51" fill="#0c302f" stroke="#50cda4" stroke-width="2" rx="3"/>
-<text x="284.0" y="1043.3" fill="#82efc1" font-size="20" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Orbit A = 8  ·  Orbit B = 7  ·  48.84% overlap in Abha</text>
+<text x="284.0" y="1043.3" fill="#82efc1" font-size="20" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >8 + 7 satellites  ·  97.93% outage-free sessions</text>
 </g>
 <path class="fc-indicator" d="M417 867h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
@@ -334,7 +335,7 @@ export const areaSvgs=[
 </svg>`];
 
 export const diagrams=[
-`<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Discrete PMF & CDF" viewBox="0 0 760 580" class="open-diagram">
+`<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Discrete PMF &amp; CDF" viewBox="0 0 760 580" class="open-diagram">
 <defs>
 <marker id="ID-line" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
 <path d="M1 1L11 6 1 11Z" fill="var(--line)"/>
@@ -346,8 +347,8 @@ export const diagrams=[
 <path d="M1 1L11 6 1 11Z" fill="var(--ochre)"/>
 </marker>
 </defs>
-<g class="way" data-plot="01" tabindex="0" role="link" aria-label="Open Discrete PMF & CDF plot">
-<title>Open Discrete PMF & CDF plot</title>
+<g class="way" data-plot="01" tabindex="0" role="link" aria-label="Open Discrete PMF &amp; CDF plot">
+<title>Open Discrete PMF &amp; CDF plot</title>
 <g class="fc-draw " style="--delay:30ms" data-piece="start">
 <rect x="168.0" y="12" rx="24" width="222" height="48" class="start-node"/>
 <text x="279" y="43" fill="var(--pale)" font-size="22" font-family="Space,Body,sans-serif" font-weight="500" text-anchor="middle">n = 1  ·  100 min</text>
@@ -449,62 +450,52 @@ export const diagrams=[
 <path d="M1 1L11 6 1 11Z" fill="var(--ochre)"/>
 </marker>
 </defs>
-<g class="way" data-plot="03A" tabindex="0" role="link" aria-label="Open Coverage probability">
-<title>Open Coverage probability</title>
-<g class="fc-draw " style="--delay:30ms" data-piece="start">
-<rect x="227.0" y="8" rx="24" width="298" height="48" class="start-node"/>
-<text x="376" y="39" fill="var(--pale)" font-size="22" font-family="Space,Body,sans-serif" font-weight="500" text-anchor="middle">32,768 assignments</text>
-</g>
-<path class="wire" style="--delay:90ms" pathLength="1" fill="none" d="M376 56V84" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw " style="--delay:160ms" data-piece="decision">
-<path class="diamond" d="M376 87.5L570.0 156 376 224.5 182.0 156Z"/>
-<text x="376" y="149.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Uptime ≥ 90% and</text>
-<text x="376" y="179.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">max gap ≤ 10 s?</text>
-</g>
-<path class="wire" style="--delay:270ms" pathLength="1" fill="none" d="M570 156H621" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<g class="fc-draw " style="--delay:300ms" data-piece="branch">
-<text x="596" y="142" fill="var(--ochre)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">No</text>
-</g>
-<g class="fc-draw " style="--delay:330ms" data-piece="loop">
-<rect x="625" y="130" width="126" height="52" rx="8" class="again"/>
-<text x="688" y="164" fill="var(--ochre)" font-size="22" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Skip split</text>
-</g>
-<path class="wire" style="--delay:390ms" pathLength="1" fill="none" d="M688 130V46Q688 32 674 32H529" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<path class="wire" style="--delay:335ms" pathLength="1" fill="none" d="M376 224.5V277" stroke="var(--mint)"/>
-<g class="fc-draw " style="--delay:360ms" data-piece="branch">
-<text x="407" y="257" fill="var(--mint)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Yes</text>
-</g>
-<path class="wire" style="--delay:420ms" pathLength="1" fill="none" d="M376 277H179Q167 277 167 289V302" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-<path class="wire" style="--delay:420ms" pathLength="1" fill="none" d="M376 277H573Q585 277 585 289V302" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-</g>
-<g class="way" data-plot="03A" tabindex="0" role="link" aria-label="Open Coverage">
-<title>Open Coverage</title>
-<g class="fc-draw " style="--delay:545ms" data-piece="process">
-<rect class="process-node" x="3" y="306" width="328" height="93" rx="9"/>
-<text x="155" y="342" fill="var(--white)" font-size="23" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">03A  Coverage</text>
-<path class="go-glyph" transform="translate(303 334) scale(0.9)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="167" y="377" fill="var(--ice)" font-size="23" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">1 − P̂(0, 0)</text>
-<path class="wire" style="--delay:650ms" pathLength="1" fill="none" d="M167 399V427Q167 440 179 440H376" stroke="var(--line)"/>
+<g class="way" data-plot="03A" tabindex="0" role="link" aria-label="Open 03A · Visibility from the Joint PMF">
+<title>Open 03A · Visibility from the Joint PMF</title>
+<g class="fc-draw" style="--delay:30ms" data-piece="start">
+<rect x="68" y="7" rx="9" width="496" height="84" class="process-node"/>
+<text x="307" y="41" fill="var(--white)" font-size="24" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">03A  Visibility from the Joint PMF</text>
+<path class="go-glyph" transform="translate(536 33)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="316" y="72" fill="var(--ice)" font-size="22" font-family="Body,sans-serif" text-anchor="middle">1 − P̂(0, 0) = 100% at 8 + 7</text>
 </g>
 </g>
-<g class="way" data-plot="03B" tabindex="0" role="link" aria-label="Open Joint visibility">
-<title>Open Joint visibility</title>
-<g class="fc-draw " style="--delay:545ms" data-piece="process">
-<rect class="process-node" x="421" y="306" width="328" height="93" rx="9"/>
-<text x="573" y="342" fill="var(--white)" font-size="23" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">03B  Joint visibility</text>
-<path class="go-glyph" transform="translate(721 334) scale(0.9)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="585" y="377" fill="var(--ice)" font-size="23" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">P̂(1, 1)</text>
-<path class="wire" style="--delay:650ms" pathLength="1" fill="none" d="M585 399V427Q585 440 573 440H376" stroke="var(--line)"/>
+<g class="way" data-plot="03B" tabindex="0" role="link" aria-label="Open 03B · Uninterrupted service by split">
+<title>Open 03B · Uninterrupted service by split</title>
+<path class="wire" style="--delay:115ms" pathLength="1" fill="none" d="M316 91V116" stroke="var(--line)" marker-end="url(#ID-line)"/>
+<g class="fc-draw" style="--delay:175ms" data-piece="process">
+<rect x="96" y="119" rx="24" width="440" height="48" class="start-node"/>
+<text x="316" y="150" fill="var(--pale)" font-size="22" font-family="Space,Body,sans-serif" font-weight="500" text-anchor="middle">15 satellites · 32,766 assignments</text>
 </g>
+<path class="wire" style="--delay:215ms" pathLength="1" fill="none" d="M316 167V193" stroke="var(--line)" marker-end="url(#ID-line)"/>
+<g class="fc-draw" style="--delay:265ms" data-piece="decision">
+<path class="diamond" d="M316 196L514 261 316 326 118 261Z"/>
+<text x="316" y="254" fill="var(--white)" font-size="23" font-family="Body,sans-serif" font-weight="700" text-anchor="middle">Uptime ≥ 90% and</text>
+<text x="316" y="282" fill="var(--white)" font-size="23" font-family="Body,sans-serif" font-weight="700" text-anchor="middle">max gap ≤ 10 s?</text>
 </g>
-<g class="way" data-plot="03B" tabindex="0" role="link" aria-label="Open Joint visibility probability">
-<title>Open Joint visibility probability</title>
-<path class="wire" style="--delay:740ms" pathLength="1" fill="none" d="M376 440V466" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-<g class="fc-draw finish" style="--delay:850ms" data-piece="result">
-<rect x="106" y="467" width="540" height="102" fill="transparent"/>
-<text x="363" y="515" fill="var(--mint)" font-size="42" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">8 + 7 satellites</text>
-<path class="go-glyph" transform="translate(526 501) scale(1.28)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="376" y="553" fill="var(--pale)" font-size="21" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">Highest minimum overlap · 48.84% in Abha</text>
+<path class="wire" style="--delay:340ms" pathLength="1" fill="none" d="M514 261H592" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
+<g class="fc-draw" style="--delay:365ms" data-piece="branch">
+<text x="550" y="248" fill="var(--ochre)" font-size="20" font-family="Body,sans-serif" text-anchor="middle">No</text>
+<rect x="596" y="235" width="134" height="52" rx="8" class="again"/>
+<text x="663" y="269" fill="var(--ochre)" font-size="22" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Skip</text>
+</g>
+<path class="wire" style="--delay:410ms" pathLength="1" fill="none" d="M663 235V155Q663 143 651 143H540" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
+<path class="wire" style="--delay:470ms" pathLength="1" fill="none" d="M316 326V361" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
+<g class="fc-draw" style="--delay:480ms" data-piece="branch">
+<text x="348" y="352" fill="var(--mint)" font-size="20" font-family="Body,sans-serif" text-anchor="middle">Yes</text>
+</g>
+<g class="fc-draw" style="--delay:550ms" data-piece="process">
+<rect x="68" y="365" width="496" height="105" rx="9" class="process-node"/>
+<text x="307" y="395" fill="var(--white)" font-size="24" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">03B  Uninterrupted service</text>
+<path class="go-glyph" transform="translate(536 388)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="316" y="426" fill="var(--ice)" font-size="21" font-family="Body,sans-serif" text-anchor="middle">Per split, maximize the lowest city P̂(1, 1)</text>
+<text x="316" y="454" fill="var(--pale)" font-size="21" font-family="Body,sans-serif" text-anchor="middle">14 splits · 10,000 sessions per split</text>
+</g>
+<path class="wire" style="--delay:705ms" pathLength="1" fill="none" d="M316 470V491" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
+<g class="fc-draw finish" style="--delay:810ms" data-piece="result">
+<rect x="46" y="493" width="540" height="83" fill="transparent"/>
+<text x="303" y="533" fill="var(--mint)" font-size="41" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">8 + 7 satellites</text>
+<path class="go-glyph" transform="translate(465 519) scale(1.28)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="316" y="566" fill="var(--pale)" font-size="22" font-family="Body,sans-serif" text-anchor="middle">97.93% of sessions had no outage</text>
 </g>
 </g>
 </svg>`,

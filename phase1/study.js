@@ -1,5 +1,5 @@
-import {experiment,percent} from './experiments.js?v=joint-3d-1';
-export {records} from './experiments.js?v=joint-3d-1';
+import {experiment,percent} from './experiments.js?v=split-study-2';
+export {records} from './experiments.js?v=split-study-2';
 
 export const steps = [
   {id:'fleet', name:'Fleet size', concept:'Discrete RV · PMF & CDF', question:'How many satellites do we need?',
@@ -12,11 +12,11 @@ export const steps = [
     intro:'X = 1 when a session has no outages.',
     note:'15 satellites · 100 users · 100 min',
     alt:'No outages over 100 minutes by layout, from one to five orbits. Two orbits had the highest observed rate.'},
-  {id:'orbits', name:'Orbit split', concept:'Joint PMF', question:'Which satellites go in each orbit?',
-    formula:'Score = min P̂(A = 1, B = 1) across cities',
-    intro:'Compare coverage first, then visibility of both orbits.',
-    note:'15 satellites · 100 users · 100 min',
-    alt:'Coverage and joint visibility for the five highest-ranked splits.'},
+  {id:'orbits', name:'Orbit split', concept:'Joint PMF', question:'How should we split the fleet?',
+    formula:'P̂(A = 1 or B = 1) = 1 − P̂(0, 0)',
+    intro:'Track visibility as satellites are added, then compare service with 15 satellites.',
+    note:'100 users · 100 minutes per session',
+    alt:'Visibility from the Joint PMF and uninterrupted service by split.'},
   {id:'handovers', name:'Handovers', concept:'Time-varying Normal model', question:'When should service switch?',
     formula:'Trigger = μ + σ',
     intro:'Switch at the first eligible second after the trigger.',
@@ -31,9 +31,10 @@ export const steps = [
 export const fields = {
   fleet:['Fleet visibility','For the least-covered user, n0, n1 and n2 count seconds with 0, 1 or 2 visible satellites.'],
   continuity:['User sessions','15 satellites · Fixed phases. For 3–5 orbits, nodes are evenly spaced across the original span. Splits are 5+5+5, 4+4+4+3 and 3+3+3+3+3.'],
-  visibility:['Visibility by user','Each row covers 6,000 one-second checks. 00 = neither orbit, 01 = B only, 10 = A only, 11 = both.'],
+  visibility:['Visibility by user','Fixed order, 6,000 seconds per user. 00 = neither orbit, 01 = B only, 10 = A only, 11 = both.'],
+  split_trials:['Split trials','100 users per trial. City columns count uninterrupted sessions. Each assignment has 100 trials.'],
   nodes:['Orbit visibility','Each bit identifies a visible satellite at one node angle. Angles span the original two orbits. The last column counts user-seconds.'],
-  layouts:['All assignments','The row ID selects orbit A. Joint counts are available for qualifying layouts only.'],
+  layouts:['All assignments','Layout ID selects orbit A. Exclude empty orbits. Joint counts are stored for eligible assignments.'],
   members:['Satellite assignments','Bit values identify each satellite in the assignment ID. The selected layout uses ID 255.'],
   handovers:['Handover events','Times are seconds from the start. The trigger is μ + σ. Takeover is the next eligible decision time.'],
   passes:['Pass parameters','The weight is the share of all eligible user observations in the city. A pass can start before the 100-minute window.'],
@@ -49,8 +50,9 @@ export function result(id,files,model=experiment(id,files)){
       lines:run.chart.stats.map(r=>[r.label,percent(r.p,orbit?2:0)])};
   }
   if(id==='orbits')return {value:run.value+' satellites',lines:[
-    ['Assignments tested',run.tested.toLocaleString('en-US')],
-    ['Met both targets',run.passing.toLocaleString('en-US')],run.lines[1]]};
+    ['Two-orbit assignments',run.tested.toLocaleString('en-US')],
+    ['Met both targets',run.passing.toLocaleString('en-US')],
+    ['Splits compared',String(run.chart.evaluated)],run.lines[1]]};
   const event=run.recorded;
   return {value:model.events.length+' handovers',event,lines:[
     [event.city,event.outgoing+' → '+event.incoming],

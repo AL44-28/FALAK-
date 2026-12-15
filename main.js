@@ -181,7 +181,7 @@ function openSlides(at=slideIndex){
  if(!showFrame){
   showFrame=document.createElement('iframe');
   showFrame.title='TE311 · FALAK Presentation';
-  showFrame.src='./presentation/index.html?host=falak&v=falak-two-orbits-1#'+slideIndex;
+  showFrame.src='./presentation/index.html?host=falak&v=split-study-2#'+slideIndex;
   showHost.append(showFrame);
  }else relay('goto',slideIndex);
  showFrame.focus();
@@ -237,7 +237,7 @@ async function openEnhancement(view='simulation',step){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=joint-3d-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=split-study-2');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);
@@ -316,7 +316,7 @@ async function init(){
   if(['#enhancement','#enhancement-python'].includes(location.hash))return openEnhancement();
   if(/^#presentation(?:\/|$)/.test(location.hash))return openSlides(location.hash.split('/').slice(1).join('/')||1);
   if(location.hash==='#what-if')return openWhatIf();
-  if(/^#phase1(?:\/|$)/.test(location.hash))return openEnhancement('phase',location.hash.split('/')[1]||'fleet');
+  if(/^#phase1(?:\/|$)/.test(location.hash))return openEnhancement('phase',location.hash==='#phase1/orbits/03B'?'orbits/03B':location.hash.split('/')[1]||'fleet');
   if(/^#phase2(?:\/|$)/.test(location.hash))return openEnhancement('validation',location.hash.split('/')[1]||'probability');
  };
  window.addEventListener('hashchange',()=>run(route));

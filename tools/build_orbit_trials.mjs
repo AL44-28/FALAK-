@@ -2,6 +2,7 @@
 // Estimate uninterrupted service for each fixed plane allocation from the
 // complete RF passes, including passes crossing the edges of the trial.
 import {readFileSync,writeFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {BeamReplay,enhancementRadio} from '../enhancement-replay.js';
 import {geometry} from '../simulation.js';
@@ -19,10 +20,11 @@ const duration=6000,margin=850;
 // two endpoints, without retuning any individual satellite phase.
 const a=original.satellites[0].raan_deg,b=original.satellites.at(-1).raan_deg;
 const groups={'A':[15],'B':[0,15],'A+B':[8,7],'A+B+C':[5,5,5],'A+B+C+D':[4,4,4,3],'A+B+C+D+E':[3,3,3,3,3]};
-function simulate(layout){
+function simulate(layout,mask=null,cityCounts=null){
   const m=structuredClone(original);
-  const ids=groups[layout].flatMap((n,id)=>Array(n).fill(id));
-  const stride=(b-a)/Math.max(1,groups[layout].length-1);
+  const ids=mask===null?groups[layout].flatMap((n,id)=>Array(n).fill(id)):
+    m.satellites.map((_,i)=>mask & (1<<i) ? 0 : 1);
+  const stride=mask===null?(b-a)/Math.max(1,groups[layout].length-1):b-a;
   m.satellites.forEach((sat,i)=>{sat.plane=ids[i];sat.raan_deg=a+stride*ids[i]});
   const replay=new BeamReplay(m,catalog,radio);
   const cities=m.regions.map(({name})=>({
@@ -99,18 +101,75 @@ function simulate(layout){
         else if(++user.age[i]>=packetWindowSeconds)user.active.splice(j,1);
       }
     }
-    for(const i of user.active)counts[i]++;
+    for(const i of user.active){
+      counts[i]++;
+      if(cityCounts)cityCounts[city.name][i]++;
+    }
   }
   const old=study.filter(r=>r.layout===layout);
   if(['A','B','A+B'].includes(layout))assert.deepEqual(counts,old.map(r=>+r.uninterrupted));
   console.log(layout,counts.reduce((a,b)=>a+b,0));
   return counts;
 }
-const results=Object.fromEntries(Object.keys(groups).map(name=>[name,simulate(name)]));
-const csv=['layout,seed,users,uninterrupted'];
-for(const [i,seed] of seeds.entries()){
-  for(const layout of ['A+B','A','B','A+B+C','A+B+C+D','A+B+C+D+E']){
-    csv.push([layout,seed,original.users.length,results[layout][i]].join(','));
+// Reuse the same orbit, handover, radio and packet code for each two-plane
+// assignment that can be selected in Phase I, including tighter user limits.
+function buildSplits(){
+  const cities=original.regions.map(c=>c.name);
+  const users=cities.map(c=>original.users.filter(u=>u.region===c).length);
+  const rows=records(gunzipSync(readFileSync(file('phase1/layouts.csv.gz'))).toString());
+  assert.equal(rows.length,2**original.satellites.length);
+  const candidates=[];
+  rows.forEach((row,mask)=>{
+    const time=+row.min_connected_s,gap=+row.max_gap_s;
+    if(!mask||mask===rows.length-1||time<.9*duration||gap>10)return;
+    const count=mask.toString(2).replaceAll('0','').length;
+    const overlap=Math.min(...cities.map((c,i)=>+row['both_'+c]/(duration*users[i])));
+    candidates.push({mask,time,gap,count,overlap});
+  });
+  // All possible thresholds reduce to the times and gaps observed in the file.
+  // Retain one representative per A/B count, using the lowest city P(1,1).
+  const masks=new Set();
+  for(const t of new Set(candidates.map(x=>x.time))){
+    for(const limit of new Set(candidates.map(x=>x.gap))){
+      const chosen=new Map();
+      for(const item of candidates){
+        if(item.time<t||item.gap>limit)continue;
+        const prev=chosen.get(item.count);
+        if(!prev||item.overlap>prev.overlap)chosen.set(item.count,item);
+      }
+      for(const row of chosen.values())masks.add(row.mask);
+    }
   }
+  const reference=original.satellites.reduce((mask,s,i)=>s.plane===0?mask|(1<<i):mask,0);
+  // A separate fixed-count check, never used as a candidate in the ranking.
+  const swap=reference^['Shihab','Najm'].reduce((bits,name)=>{
+    const index=original.satellites.findIndex(s=>s.name===name);
+    assert.ok(index>=0);
+    return bits|(1<<index);
+  },0);
+  masks.add(swap);
+  const lines=[['layout_id','orbit_A','orbit_B','seed','users','uninterrupted',...cities].join(',')];
+  for(const mask of [...masks].sort((a,b)=>a-b)){
+    const item=candidates.find(x=>x.mask===mask);
+    const perCity=Object.fromEntries(cities.map(c=>[c,new Uint16Array(seeds.length)]));
+    const counts=simulate(mask===reference?'A+B':'layout '+mask,mask,perCity);
+    counts.forEach((n,i)=>{
+      const totals=cities.map(c=>perCity[c][i]);
+      assert.equal(totals.reduce((a,b)=>a+b,0),n);
+      lines.push([mask,item.count,original.satellites.length-item.count,seeds[i],original.users.length,n,...totals].join(','));
+    });
+  }
+  writeFileSync(file('phase1/split_trials.csv'),lines.join('\n')+'\n');
 }
-writeFileSync(file('phase1/continuity.csv'),csv.join('\n')+'\n');
+if(process.argv.includes('--splits')){
+  buildSplits();
+}else{
+  const results=Object.fromEntries(Object.keys(groups).map(name=>[name,simulate(name)]));
+  const csv=['layout,seed,users,uninterrupted'];
+  for(const [i,seed] of seeds.entries()){
+    for(const layout of ['A+B','A','B','A+B+C','A+B+C+D','A+B+C+D+E']){
+      csv.push([layout,seed,original.users.length,results[layout][i]].join(','));
+    }
+  }
+  writeFileSync(file('phase1/continuity.csv'),csv.join('\n')+'\n');
+}

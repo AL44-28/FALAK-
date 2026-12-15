@@ -1,8 +1,8 @@
-import {steps, fields, result} from './study.js?v=joint-3d-1';
-import {resource, inputs, readFiles, pythonSource} from './source.js?v=joint-3d-1';
-import {experiment, clock, splitVisibility} from './experiments.js?v=joint-3d-1';
-import {controls,splitControls,orbitPair} from './controls.js?v=joint-3d-1';
-import {orbitInfo,orbitSVG} from './orbit-plots.js?v=joint-3d-1';
+import {steps, fields, result} from './study.js?v=split-study-2';
+import {resource, inputs, readFiles, pythonSource} from './source.js?v=split-study-2';
+import {experiment, clock, splitVisibility} from './experiments.js?v=split-study-2';
+import {controls,splitControls,orbitPair,orbitFigure} from './controls.js?v=split-study-2';
+import {orbitInfo,orbitSVG} from './orbit-plots.js?v=split-study-2';
 
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n=>String(n+1).padStart(2,'0');
@@ -48,11 +48,13 @@ export class PhaseOne {
     return this.cache.get(id);
   }
   async open(id){
+    const service=id==='orbits/03B';
+    if(service)id='orbits';
     this.stop();
     const revision=this.revision;
     const i=Math.max(0,steps.findIndex(s=>s.id===id)),step=steps[i];
     this.step=step;
-    history.replaceState(null,'','#phase1/'+step.id);
+    history.replaceState(null,'','#phase1/'+step.id+(service?'/03B':''));
     for(const b of this.host.querySelectorAll('[data-step]')) {
       if(b.dataset.step===step.id)b.setAttribute('aria-current','step');
       else b.removeAttribute('aria-current');
@@ -66,7 +68,11 @@ export class PhaseOne {
         const model=experiment(step.id,files);
         this.trials.set(step.id,{model,state:{...model.defaults},reference:result(step.id,files,model)});
       }
-      if(step.id==='orbits')this.trials.get(step.id).metric='coverage';
+      if(step.id==='orbits'){
+        const trial=this.trials.get(step.id);
+        trial.metric=service?'service':'visibility';
+        if(service)trial.n=2;
+      }
       this.study.innerHTML=`
         <article class="p1-decision">
           <div class="p1-concept">${step.concept}</div>
@@ -94,7 +100,7 @@ export class PhaseOne {
     }catch(e){
       if(revision!==this.revision)return;
       this.study.innerHTML='<p role="alert">'+esc(e.message)+' <button class="p1-retry">Retry</button></p>';
-      this.$('.p1-retry').onclick=()=>this.open(step.id);
+      this.$('.p1-retry').onclick=()=>this.open(service?'orbits/03B':step.id);
     }
   }
   navigate(index){
@@ -121,6 +127,7 @@ export class PhaseOne {
       this.viewer.showModal();
     }};
     this.$('.p1-math').textContent=this.step.formula;
+    this.$('.p1-concept').textContent=this.step.concept;
     const settings=this.$('.p1-settings'),details=this.$('.p1-details');
     const jump=reference.event?'<button class="p1-jump">'+icon('play')+'<span>See takeover at '+clock(+reference.event.takeover_s)+'</span></button>':'';
     this.study.classList.toggle('p1-live',mode==='live');
@@ -150,12 +157,17 @@ export class PhaseOne {
       actions.innerHTML=`<button title="Download SVG" aria-label="Download plot">${icon('download')}</button>
         <button title="Expand plot" aria-label="Expand plot">${icon('expand')}</button>`;
       view.innerHTML='<div class="p1-pair p1-reference"></div>';
-      orbitPair(view.firstElementChild,chart,pair,info=>{
-        const line=details.querySelector('dl>div:last-child');
-        line.querySelector('dt').textContent=info.id==='joint'?'Both visible · '+info.current.city:'Lowest coverage';
-        line.querySelector('dd').textContent=info.percent;
-        actions.firstElementChild.onclick=()=>save('FALAK_'+info.id+'_probability.svg',orbitSVG(chart,info.id,true),'image/svg+xml');
-        actions.lastElementChild.onclick=()=>pair.expand(chart,info.id);
+      orbitPair(view.firstElementChild,pair,(id,body)=>{
+        const info=orbitInfo(chart,id),growth=id==='visibility';
+        const {current}=info;
+        settings.innerHTML='<strong class="p1-answer">'+(growth?info.percent:esc(reference.value))+'</strong><p>'+
+          (growth?'Lowest user visibility at 8 + 7':'Highest outage-free session rate')+'</p>';
+        const rows=growth?[['First split','1 + 1'],['Final split','8 + 7'],['Seconds with neither visible','0 / 6,000']]:reference.lines;
+        details.innerHTML='<dl>'+rows.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+
+          '</dl><p class="p1-footnote">'+(growth?'Fixed order · 100 users · 100 min':current.success.toLocaleString('en-US')+' of 10,000 sessions had no outage.')+'</p>';
+        body.innerHTML=orbitFigure(chart,id);
+        actions.firstElementChild.onclick=()=>save('FALAK_'+info.id+'_probability.svg',orbitSVG(chart,id,true),'image/svg+xml');
+        body.querySelector('.p1-figure').onclick=actions.lastElementChild.onclick=()=>pair.expand(chart,id);
       });
       return;
     }
@@ -173,7 +185,7 @@ export class PhaseOne {
       return;
     }
     if(mode==='data'){
-      if(id==='orbits')details.insertAdjacentHTML('beforeend','<a class="p1-custom" href="'+resource('orbits.svg')+'" target="_blank" rel="noopener">Visibility from 1 + 1 to 8 + 7 ↗</a>');
+      if(id==='orbits')this.$('.p1-math').textContent='03A · Visibility     /     03B · Uninterrupted service';
       actions.innerHTML='<button title="Download CSV" aria-label="Download CSV">'+icon('download')+' CSV</button>'+
         '<button class="p1-save" aria-label="Download reference Python" title="Download reference Python">'+icon('download')+' .py</button>';
       const download=actions.querySelector('.p1-save');
@@ -191,6 +203,7 @@ export class PhaseOne {
         <div class="p1-rows"><span></span><button aria-label="Previous rows">${icon('back')}</button><button aria-label="Next rows">${icon('next')}</button></div></div>`;
       const select=view.querySelector('select');
       select.onchange=()=>this.table(select.value);
+      if(id==='orbits'&&trial.metric==='service')select.value='split_trials';
       this.table(select.value);
       return;
     }
@@ -199,7 +212,10 @@ export class PhaseOne {
     const csv=this.files[key],lines=csv.trimEnd().split(/\r?\n/),keys=lines.shift().split(',');
     if(key==='layouts')keys.unshift('layout_id');
     const body=this.$('.p1-spread'),[prev,next]=this.study.querySelectorAll('.p1-rows button');
-    this.$('.p1-actions button').onclick=()=>save('FALAK_'+key+'.csv',csv,'text/csv;charset=utf-8');
+    this.$('.p1-actions button').onclick=()=>{
+      const data=key==='layouts'?[keys.join(','),...lines.map((line,i)=>i+','+line)].join('\n')+'\n':csv;
+      save('FALAK_'+key+'.csv',data,'text/csv;charset=utf-8');
+    };
     this.$('.p1-caption').textContent=fields[key][1];
     let start=0;
     const show=()=>{
