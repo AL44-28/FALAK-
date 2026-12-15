@@ -136,6 +136,14 @@ export function bindUserMap({card,dialog,button,surface,redraw}) {
     paint();
   }
   function reset() { view.reset();paint(); }
+  const mapToggle=card.querySelector('[data-saudi-toggle]');
+  mapToggle.onclick=()=>{
+    const saudi=card.classList.toggle('show-saudi');
+    mapToggle.setAttribute('aria-pressed',String(saudi));
+    mapToggle.title=saudi?'Show individual users':'Show Saudi map';
+    mapToggle.setAttribute('aria-label',mapToggle.title);
+    reset();
+  };
   bar.onclick=e=>{
     const action=e.target.closest('[data-zoom]')?.dataset.zoom;
     if(action)adjust(action);
@@ -225,57 +233,43 @@ export function bindUserMap({card,dialog,button,surface,redraw}) {
   return {view,reset,close:()=>{if(dialog.open)dialog.close()}};
 }
 
-export class UsersViz {
-  constructor({userMap, saudiMap, stateCounts} = {}, meta, handlers = {}) {
-    this.host = resolveElement(userMap); this.saudiHost = resolveElement(saudiMap);
-    this.countHost = resolveElement(stateCounts); this.meta = meta; this.handlers = handlers;
-    if (!this.host || !this.saudiHost) throw new Error('UsersViz requires userMap and saudiMap elements.');
-    this.canvas = this.host.tagName?.toLowerCase() === 'canvas' ? this.host : this.host.appendChild(document.createElement('canvas'));
-    this.svg = this.saudiHost.tagName?.toLowerCase() === 'svg' ? this.saudiHost : this.saudiHost.appendChild(svgNode('svg'));
-    this.points = []; this.users = []; this.markers = []; this.countNodes = new Map();
-    this.state = {region: 0, user: null}; this.hoverId = null; this.width = 180; this.height = 180;
-    this.bound = []; this.mapBound = [];
+let saudiBoundary;
+export async function loadSaudiBoundary() {
+  if (!saudiBoundary) {
+    const response=await fetch(new URL('./assets/saudi.geojson',import.meta.url));
+    if(!response.ok)throw Error(`Saudi boundary could not load (${response.status}).`);
+    saudiBoundary=await response.json();
   }
+  return saudiBoundary;
+}
 
-  async init() {
-    styles(); this.canvas.classList.add('uv-canvas'); this.canvas.tabIndex = 0;
-    this.canvas.setAttribute('role', 'img');
-    this.canvas.setAttribute('aria-label', 'Regional users. Arrow keys select a user; Enter opens details.');
+// Each simulation gets its own region selection and live tracks on the same map.
+export class SaudiMap {
+  constructor(host,meta,geo,onRegion){
+    styles();
+    this.svg=host.tagName.toLowerCase()==='svg'?host:host.appendChild(svgNode('svg'));
+    this.meta=meta;this.geo=geo;this.onRegion=onRegion;
+    this.region=0;this.mapBound=[];
     this.svg.classList.add('uv-saudi'); this.svg.setAttribute('viewBox', '0 0 240 220');
     this.svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); this.svg.setAttribute('role', 'group');
     this.svg.setAttribute('aria-label', 'Saudi Arabia: select Riyadh, Jeddah, Madinah, Dammam or Abha');
-    const response = await fetch(new URL('./assets/saudi.geojson', import.meta.url));
-    if (!response.ok) throw new Error(`Saudi boundary could not load (${response.status}).`);
-    this.geo = await response.json(); this.drawSaudi(); this.createCounts();
-    this.listen(this.canvas, 'pointermove', e => this.pointer(e));
-    this.listen(this.canvas, 'pointerleave', () => {this.hoverId = null; this.drawUsers();});
-    this.listen(this.canvas, 'click', e => {
-      const p = this.hit(e); if (p) this.handlers.user?.(p.user.id);
-    });
-    this.listen(this.canvas, 'keydown', e => this.key(e));
-    this.listen(this.canvas, 'blur', () => {this.hoverId = null; this.drawUsers();});
-    this.resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => this.resize()) : null;
-    this.resizeObserver?.observe(this.canvas);
-    this.resizeObserver?.observe(this.svg);
-    this.resize(); return this;
+    this.drawSaudi();
+    this.observer=new ResizeObserver(()=>this.resize());
+    this.observer.observe(this.svg);
   }
 
-  listen(element, event, callback) {
-    element.addEventListener(event, callback); this.bound.push([element, event, callback]);
-  }
-
-  createCounts() {
-    if (!this.countHost) return;
-    this.countHost.replaceChildren(); this.countHost.classList.add('uv-states');
-    for (const [key, info] of Object.entries(USER_STATES)) {
-      const item = document.createElement('span'); item.className = 'uv-state';
-      item.style.setProperty('--state-color', info.color); item.dataset.status = key;
-      item.setAttribute('aria-label', `${info.label}: 0 users`);
-      const dot = document.createElement('i'); dot.style.background = info.color;
-      const count = document.createElement('b'); count.textContent = '0';
-      const label = document.createElement('span'); label.textContent = info.label;
-      item.append(dot, count, label); this.countHost.append(item); this.countNodes.set(key, count);
+  update(region,tracks){
+    if(region!==this.region){
+      this.region=region;
+      this.updateSaudiSelection();
     }
+    this.groundTracks=tracks;
+    this.drawGroundTrails();
+  }
+
+  resize(){
+    const saudi = this.svg.getBoundingClientRect();
+    if (this.geo && saudi.width > 0 && saudi.height > 0 && (!this.saudiSize || Math.abs(saudi.width - this.saudiSize[0]) > .5 || Math.abs(saudi.height - this.saudiSize[1]) > .5)) this.drawSaudi();
   }
 
   drawSaudi() {
@@ -318,9 +312,9 @@ export class UsersViz {
       label.textContent = region.name;
       const tooltip = svgNode('title'); tooltip.textContent = `${region.name} · ${userCount} users · ${Number(region.lat).toFixed(5)}° N, ${Number(region.lon).toFixed(5)}° E`;
       group.append(hit, ring, dot, label, tooltip); this.svg.append(group);
-      mapListen(group, 'click', () => this.handlers.region?.(index));
+      mapListen(group, 'click', () => this.onRegion?.(index));
       mapListen(group, 'keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); this.handlers.region?.(index);}
+        if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); this.onRegion?.(index);}
       });
       return {group, ring, dot, label, color, x, y};
     });
@@ -361,10 +355,75 @@ export class UsersViz {
     }
   }
 
+  updateSaudiSelection() {
+    for (const [index, marker] of this.markers.entries()) {
+      const selected = index === Number(this.region);
+      marker.group.setAttribute('aria-pressed', String(selected));
+      marker.ring.setAttribute('r', selected ? 8.8 : 7.3);
+      marker.ring.setAttribute('fill-opacity', selected ? .3 : .1);
+      marker.dot.setAttribute('r', selected ? 4.5 : 3.6);
+      marker.label.setAttribute('fill', selected ? '#FFFFFF' : '#BDCEE1');
+      marker.label.setAttribute('font-weight', selected ? '650' : '500');
+    }
+  }
+
+  destroy(){
+    this.observer.disconnect();
+    for(const [node,event,handler] of this.mapBound)node.removeEventListener(event,handler);
+    this.mapBound=[];
+  }
+}
+
+export class UsersViz {
+  constructor({userMap, saudiMap, stateCounts} = {}, meta, handlers = {}) {
+    this.host = resolveElement(userMap); this.saudiHost = resolveElement(saudiMap);
+    this.countHost = resolveElement(stateCounts); this.meta = meta; this.handlers = handlers;
+    if (!this.host || !this.saudiHost) throw new Error('UsersViz requires userMap and saudiMap elements.');
+    this.canvas = this.host.tagName?.toLowerCase() === 'canvas' ? this.host : this.host.appendChild(document.createElement('canvas'));
+    this.points = []; this.users = []; this.countNodes = new Map();
+    this.state = {region: 0, user: null}; this.hoverId = null; this.width = 180; this.height = 180;
+    this.bound = [];
+  }
+
+  async init() {
+    styles(); this.canvas.classList.add('uv-canvas'); this.canvas.tabIndex = 0;
+    this.canvas.setAttribute('role', 'img');
+    this.canvas.setAttribute('aria-label', 'Regional users. Arrow keys select a user; Enter opens details.');
+    this.geo=await loadSaudiBoundary();
+    this.overview=new SaudiMap(this.saudiHost,this.meta,this.geo,this.handlers.region);
+    this.createCounts();
+    this.listen(this.canvas, 'pointermove', e => this.pointer(e));
+    this.listen(this.canvas, 'pointerleave', () => {this.hoverId = null; this.drawUsers();});
+    this.listen(this.canvas, 'click', e => {
+      const p = this.hit(e); if (p) this.handlers.user?.(p.user.id);
+    });
+    this.listen(this.canvas, 'keydown', e => this.key(e));
+    this.listen(this.canvas, 'blur', () => {this.hoverId = null; this.drawUsers();});
+    this.resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => this.resize()) : null;
+    this.resizeObserver?.observe(this.canvas);
+    this.resize(); return this;
+  }
+
+  listen(element, event, callback) {
+    element.addEventListener(event, callback); this.bound.push([element, event, callback]);
+  }
+
+  createCounts() {
+    if (!this.countHost) return;
+    this.countHost.replaceChildren(); this.countHost.classList.add('uv-states');
+    for (const [key, info] of Object.entries(USER_STATES)) {
+      const item = document.createElement('span'); item.className = 'uv-state';
+      item.style.setProperty('--state-color', info.color); item.dataset.status = key;
+      item.setAttribute('aria-label', `${info.label}: 0 users`);
+      const dot = document.createElement('i'); dot.style.background = info.color;
+      const count = document.createElement('b'); count.textContent = '0';
+      const label = document.createElement('span'); label.textContent = info.label;
+      item.append(dot, count, label); this.countHost.append(item); this.countNodes.set(key, count);
+    }
+  }
+
   update(snap, state, groundTracks=[]) {
     const oldRegion = this.state.region;
-    this.groundTracks=groundTracks;
-    this.drawGroundTrails();
     this.state = {...this.state, ...state};
     if (oldRegion !== this.state.region) this.mapZoom?.reset();
     const region = this.meta.regions[this.state.region];
@@ -385,21 +444,9 @@ export class UsersViz {
       node.textContent = counts[key];
       node.parentElement.setAttribute('aria-label', `${USER_STATES[key].label}: ${counts[key]} users`);
     }
-    this.updateSaudiSelection();
+    this.overview.update(this.state.region,groundTracks);
     this.canvas.setAttribute('aria-label', `${region.name}, ${this.users.length} users, ${this.satelliteName}. ${counts.Good} Strong, ${counts.Weak} Weak, ${counts.Outage} No connection. Arrow keys select a user; Enter opens details.`);
     this.drawUsers();
-  }
-
-  updateSaudiSelection() {
-    for (const [index, marker] of this.markers.entries()) {
-      const selected = index === Number(this.state.region);
-      marker.group.setAttribute('aria-pressed', String(selected));
-      marker.ring.setAttribute('r', selected ? 8.8 : 7.3);
-      marker.ring.setAttribute('fill-opacity', selected ? .3 : .1);
-      marker.dot.setAttribute('r', selected ? 4.5 : 3.6);
-      marker.label.setAttribute('fill', selected ? '#FFFFFF' : '#BDCEE1');
-      marker.label.setAttribute('font-weight', selected ? '650' : '500');
-    }
   }
 
   resize() {
@@ -410,8 +457,7 @@ export class UsersViz {
     const width = Math.round(this.width * ratio), height = Math.round(this.height * ratio);
     if (this.canvas.width !== width || this.canvas.height !== height) {this.canvas.width = width; this.canvas.height = height;}
     this.pixelRatio = ratio;
-    const saudi = this.svg.getBoundingClientRect();
-    if (this.geo && saudi.width > 0 && saudi.height > 0 && (!this.saudiSize || Math.abs(saudi.width - this.saudiSize[0]) > .5 || Math.abs(saudi.height - this.saudiSize[1]) > .5)) this.drawSaudi();
+    this.overview?.resize();
     this.drawUsers();
   }
 
@@ -533,7 +579,8 @@ export class UsersViz {
   }
   destroy() {
     this.resizeObserver?.disconnect();
-    for (const [element,event,callback] of [...this.bound,...this.mapBound]) element.removeEventListener(event,callback);
-    this.bound = []; this.mapBound = [];
+    this.overview?.destroy();
+    for (const [element,event,callback] of this.bound) element.removeEventListener(event,callback);
+    this.bound = [];
   }
 }

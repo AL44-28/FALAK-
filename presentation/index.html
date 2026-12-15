@@ -303,7 +303,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 .fleet .sub{font-size:23px;margin-top:6px;max-width:480px}
 .fleet .big{font-size:110px;margin-top:16px}
 .fleet .units{margin-top:18px}
-.hero .overline{font-size:16px;letter-spacing:1.7px;pointer-events:auto}
+.hero .overline{width:max-content;max-width:660px;font-size:16px;letter-spacing:1.4px;pointer-events:auto;text-wrap:balance}
 .beam .wrap{width:460px}.beam .numbers{gap:19px}.beam .stat{padding-right:17px}.beam .stat b{font-size:33px}.beam .stat small{font-size:16px}
 .portrait .wrap{width:390px;left:25px;top:5%;text-align:left}
 .portrait .overline{font-size:12.7px;letter-spacing:1.65px;margin-bottom:15px;gap:12px}
@@ -312,7 +312,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 .portrait .sub{margin-top:14px;font-size:18px;line-height:1.36}
 .portrait .subtle{font-size:16px}
 .portrait .hero .wrap{top:6%;text-align:center}.portrait .hero .overline,.portrait .thanks .overline{justify-content:center}
-.portrait .hero .overline{letter-spacing:.8px}
+.portrait .hero .overline{width:100%;letter-spacing:.8px}
 .portrait .hero .overline:before{display:none}
 .portrait h1{font-size:77px;letter-spacing:.083em;margin:0 0 0 5px}
 .portrait .hero .sub{font-size:26px;margin-top:9px;line-height:1.15}
@@ -1084,7 +1084,7 @@ function graph(n,i){
 function slide(n,i){
  const display=(kind,body)=>[kind,wrap(body)];
  switch(n){
-  case 1:return display('hero','<div class="overline" title="العمليات العشوائية في أنظمة الاتصالات">TE311 &nbsp; / &nbsp; Random Process in Telecommunication</div><h1>FALAK</h1><p class="sub">From uncertainty<br>to <span class="mint">connectivity.</span></p>'+btn('advance','Start presentation'));
+  case 1:return display('hero','<div class="overline" title="العمليات العشوائية في أنظمة الاتصالات">TE311 &nbsp; / &nbsp; Random Process in Telecommunication System</div><h1>FALAK</h1><p class="sub">From uncertainty<br>to <span class="mint">connectivity.</span></p>'+btn('advance','Start presentation'));
   case 2:return display('original',badge('Original &nbsp; / &nbsp; System architecture')+'<h2>Direct to <br><span class="mint">Device.</span></h2><p class="sub">FALAK tracks 10 LEO satellites and tests two-way packet delivery to phones across Saudi Arabia.</p>'+stat(['100','Users'],['5','Cities'],['100 min','Replay']));
   case 3:return display('limits',badge('Original &nbsp; / &nbsp; Coverage')+'<h3>Time connected</h3><div class="big rose"><span class="measure">17.06</span>%</div><div class="subtle">Average across all 100 users</div><p class="sub">Users had a satellite in view 63.45% of the time. Even so, every user experienced an outage.</p>'+stat(['0%','Minimum uptime'],['100 min','Longest outage']));
   case 4:return display('fleet',badge('Phase I &nbsp; / &nbsp; Enhancement')+'<h2>A new<br>constellation<span class="mint">.</span></h2><div class="big"><span class="mint measure">15</span><small>satellites</small></div><div class="units"><span class="blue"><i></i>Orbit A · 8</span><span class="mint"><i></i>Orbit B · 7</span></div><div class="subtle">Target for every user</div><p class="sub">At least 90% uptime, with no outage longer than 10 seconds.</p>');

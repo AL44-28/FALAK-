@@ -570,11 +570,8 @@ body.orbit-full #dashboardPage .mission-workspace,body.orbit-full .eh-workspace.
  .orbit-full .eh-city-gauge>strong {align-self:center;font-size:12px}
  .orbit-full .eh-ring-key {font-size:11px;padding:2px;min-height:20px}
 }
-.mission-orbits [data-eh=overflight] svg {display:none}
 @container(max-width:375px) {
  .eh-globe-card .orbit-head {column-gap:4px;padding-inline:6px}
- .mission-orbits [data-eh=overflight] span {display:none}
- .mission-orbits [data-eh=overflight] svg {display:block}
 }
 @media(max-height:500px) and (orientation:landscape) {
  .orbit-full .mission-orbits .orbit-head {
@@ -583,7 +580,6 @@ body.orbit-full #dashboardPage .mission-workspace,body.orbit-full .eh-workspace.
  }
  .orbit-full .orbit-head>div:first-child,.orbit-full #dashboardPage .camera-controls span,
  .orbit-full .mission-orbits .globe-actions button span {display:none}
- .orbit-full .mission-orbits [data-eh=overflight] svg {display:block}
  .orbit-full #dashboardPage .camera-controls,.orbit-full .mission-orbits .globe-actions {
   display:grid;grid-template-columns:36px;gap:5px
  }
@@ -679,4 +675,23 @@ dialog.users-dialog::backdrop {background:#02070dc9;backdrop-filter:blur(5px)}
  .users-dialog [data-zoom] {width:45px;border-radius:0}
  .users-dialog [data-zoom=fit] {font-size:11px}
  .users-dialog [data-zoom=fit] svg {display:none}
+}
+
+/* City selection in both user panels. */
+:is(#dashboardPage,#userMapDialog,#enhancementPage) .region-tools [data-saudi-toggle] {
+ display:grid;place-items:center;flex:none;width:31px;height:31px;padding:0;border-radius:7px;
+ color:var(--mint);border:1px solid #83e5b74a;background:#102823
+}
+:is(#dashboardPage,#userMapDialog,#enhancementPage) .region-tools [data-saudi-toggle]:is(:hover,[aria-pressed=true]) {
+ border-color:var(--mint);background:#173c32
+}
+.mission-users .region-tools [data-saudi-toggle] svg {width:16px;height:16px}
+.mission-users .eh-country-map,.mission-users.show-saudi [data-eh=map],
+#enhancedUserMapDialog .show-saudi [data-eh=user-readout],.eh-user-card.show-saudi .eh-user-readout {display:none}
+.mission-users.show-saudi .eh-country-map {display:block}
+.eh-user-card {container-type:inline-size}
+@container(max-width:320px){
+ .eh-user-card .region-tools {gap:4px}
+ .eh-user-card .eh-card-heading select {max-width:7em;padding-inline:4px;font-size:13px}
+ .eh-user-card .eh-card-heading [data-eh=regional-count] {font-size:11px;text-align:center;line-height:1.2}
 }

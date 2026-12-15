@@ -7,7 +7,7 @@ import {simulation} from './probability-simulation.js?v=original-control-1';
 import {createScene} from './scene.js?v=globe-4';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=saudi-shell-2';
 import {createScope} from './scope.js?v=rail-1';
-import {UsersViz,geoRings,bindUserMap} from './users-viz.js?v=map-1';
+import {UsersViz,geoRings,bindUserMap} from './users-viz.js?v=regions-1';
 import {missionColors,serviceColors as colors} from './mission-palette.js';
 import {advancePlayback} from './playback.js?v=constant-speed-20261206';
 
@@ -180,7 +180,7 @@ function openSlides(at=slideIndex){
  if(!showFrame){
   showFrame=document.createElement('iframe');
   showFrame.title='TE311 · FALAK Presentation';
-  showFrame.src='./presentation/index.html?host=falak&v=show-2#'+slideIndex;
+  showFrame.src='./presentation/index.html?host=falak&v=course-3#'+slideIndex;
   showHost.append(showFrame);
  }else relay('goto',slideIndex);
  showFrame.focus();
@@ -236,7 +236,7 @@ async function openEnhancement(view='simulation',step){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=map-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=regions-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);
@@ -290,13 +290,6 @@ function bind(){
   dialog:$('userMapDialog'),card:userCard,button:$('expandUserMap'),surface:$('userMap'),
   redraw:()=>usersViz.resize()
  });
- const mapToggle=$('toggleSaudiMap');
- mapToggle.onclick=()=>{
-  const saudi=userCard.classList.toggle('show-saudi');
-  mapToggle.setAttribute('aria-pressed',String(saudi));
-  mapToggle.title=saudi?'Show individual users':'Show Saudi map';mapToggle.setAttribute('aria-label',mapToggle.title);
-  usersViz.mapZoom.reset();
- };
  $('radioInfo').onclick=()=>toast(`QPSK · ${meta.radio.phy_rate_bps/1000} kbit/s · UE ${meta.radio.ue_power_dbm} dBm · EIRP ${meta.radio.eirp_density_dbw_mhz} dBW/MHz`);
  addEventListener('keydown',e=>{if(e.key==='Escape')$('selectedPanel').hidden=true});document.addEventListener('visibilitychange',()=>{last=performance.now()});
 }

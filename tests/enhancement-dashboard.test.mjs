@@ -55,7 +55,7 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.match(enhanced,/data-eh="map"/);
  assert.doesNotMatch(enhanced,/timing\.html|Saudi ground tracks|next national beam|three-hour interval/i);
  assert.doesNotMatch(enhanced,/Scheduled regional beam|eh-service-window|eh-visible-now|eh-pass-controls|rf-reference|Show scheduled entry|Show gap filled/);
- for(const key of ['service-satellite','service-regions','ul-snr','dl-snr','overflight','legend']){
+ for(const key of ['service-satellite','service-regions','ul-snr','dl-snr','toggle-map','saudi-map','legend']){
   assert.ok(enhanced.includes('data-eh="'+key+'"'));
  }
  assert.doesNotMatch(enhanced,/<table\b/i);
@@ -63,6 +63,15 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.deepEqual([...enhanced.matchAll(/data-member="([^"]+)"/g)].map(m=>m[1]),
    manifest.regions.flatMap(r=>replay.groups.get(r.name).map(u=>u.id)));
  assert.equal((enhanced.match(/class="eh-link-reading"/g)||[]).length,2);
+});
+
+test('Both user panels include a Saudi map and no overflight jump',()=>{
+ const {view}=panel();view.bind=()=>{};view.build();
+ for(const markup of [read('index.html'),view.host.innerHTML]){
+  assert.equal(markup.split('data-saudi-toggle').length,2);
+  assert.match(markup,/data-saudi-toggle[^>]+aria-label="Show Saudi map"[^>]+aria-pressed="false"/);
+  assert.doesNotMatch(markup,/data-eh="overflight"|Saudi overflight/i);
+ }
 });
 
 test('Both live user maps expose their own expand control and dialog',()=>{
@@ -162,9 +171,6 @@ test('Original and Enhancement share an epoch and both endpoints of the replay',
  }
  const end=new OrbitPlayback(sim).at(duration+86400);assert.equal(end.time_s,duration);
  assert.ok(end.positions[14].every((v,j)=>Math.abs(v-replay.statesAt(duration)[14].position[j])<.001));
- for(const sat of manifest.satellites){
-  for(const t of view.overflightTimes(sat.index))assert.ok(t>=0&&t<=duration);
- }
 });
 
 test('Every city counts the selected satellite’s own assignments and successful two-way links',()=>{
