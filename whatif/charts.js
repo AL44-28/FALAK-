@@ -70,15 +70,25 @@ export function updateCharts(host,r,s,m){
       <span>${name}</span><div><i style="width:${100*p}%"></i></div><b>${on?pct(p):'—'}</b>
      </div>`;
   }).join('');
-  // One bucket per ten seconds. The preview is a time series, independent
-  // of the visitor's selected playback rate.
-  const paths=[];
+}
+
+// Keep the delivery history in Packet delivery details, separate from seeking.
+export function deliveryHistory(history){
+  const points=[];
   for(let i=0;i<duration;i+=10){
-    let v=0;
-    for(let j=0;j<10;j++)v+=r.history[i+j];
-    paths.push('L'+i/10+' '+(38-v*3.3).toFixed(2));
+    let sum=0;
+    for(let j=0;j<10;j++)sum+=history[i+j];
+    points.push(i/10+','+(50-5*sum).toFixed(2));
   }
-  get('.wi-area').setAttribute('d','M0 38'+paths.join('')+'H600V38Z');
+  return `<figure class="wi-history">
+    <figcaption>Delivery rate · 10 s averages</figcaption>
+    <svg viewBox="0 -1 599 52" preserveAspectRatio="none" role="img" aria-label="Two-way packet delivery rate from zero to 100 percent over 100 minutes">
+      <path d="M0 0H599M0 25H599M0 50H599" stroke="#2e465b" vector-effect="non-scaling-stroke"/>
+      <polygon points="0,50 ${points.join(' ')} 599,50" fill="#84bdff30"/>
+      <polyline points="${points.join(' ')}" fill="none" stroke="#91bfff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div><span>0 min</span><span>50 min</span><span>100 min</span></div>
+  </figure>`;
 }
 
 const digit=x=>x===null?'—':(+x.toFixed(3)).toString();

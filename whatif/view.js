@@ -3,7 +3,7 @@ import {Board} from './board.js?v=globe-2';
 import {limits,colors,duration,letters,clamp,satCount,userCount,citiesOn,clock,pct,initial,plane,
   setSatellites,setUsers,setCity,addPlane,removePlane,setPlanes,activePlanes,validDesign} from './model.js?v=globe-2';
 import {missions,starter,evaluate} from './challenges.js?v=globe-2';
-import {chartShell,updateCharts,ProbabilityPanel} from './charts.js?v=globe-2';
+import {chartShell,updateCharts,ProbabilityPanel,deliveryHistory} from './charts.js?v=playback-3';
 
 const clone=s=>JSON.parse(JSON.stringify(s));
 const get=async path=>{
@@ -69,9 +69,9 @@ function shell(m){
       <div class="wi-playback">
         ${action('play','Play','play')}
         <div class="wi-clock"><b>00:00</b><span> / 100 min</span></div>
-        <div class="wi-track"><svg viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path class="wi-area"/></svg>
-         <input type="range" aria-label="Simulation time in seconds" min="0" max="${duration-1}" value="0" step="1"></div>
-        <select aria-label="Playback speed" class="wi-speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="30">30×</option><option value="60">60×</option><option value="120">120×</option></select>
+        <div class="wi-track">
+         <input type="range" aria-label="Simulation time in seconds" min="0" max="${duration}" value="0" step="1"></div>
+        <select aria-label="Playback speed" class="wi-speed"><option value="1">1×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option><option value="100" selected>100×</option><option value="120">120×</option></select>
       </div>
     </section>
     <aside class="wi-charts" aria-label="100 minute probabilities">${chartShell}</aside>
@@ -92,7 +92,7 @@ export class WhatIf{
     this.source=source;
     this.m=source.manifest;
     this.s=initial(this.m);
-    this.time=0;this.speed=10;
+    this.time=0;
     this.playing=false;this.visible=false;
     this.history=[];this.version=0;
     this.wins=new Set();
@@ -101,6 +101,7 @@ export class WhatIf{
       this.wins=new Set(won.filter(i=>[1,2,3].includes(i)));
     }catch{}
     host.innerHTML=shell(this.m);
+    this.rate=this.$('.wi-speed');
     this.board=new Board(this.$('.wi-board'),this.m,source.template,{
       orbit:id=>this.editPlane(id),city:i=>this.toggleCity(i)
     });
@@ -109,6 +110,7 @@ export class WhatIf{
     this.bind();
     this.refresh();
   }
+  get speed(){return Number(this.rate.value)}
   $(selector){return this.host.querySelector(selector)}
   all(selector){return this.host.querySelectorAll(selector)}
   show(){this.visible=true;this.board.globe.resize();this.draw()}
@@ -272,18 +274,19 @@ export class WhatIf{
     // Keep accelerated round-robin allocation from flashing on screen.
     // Pausing and seeking always show the exact selected second.
     const slowLinks=this.playing&&this.speed>1&&this.s.beams<citiesOn(this.s);
-    const now=performance.now(),r=this.result;
+    // The status can refresh less often, but the time control follows the clock.
+    const now=performance.now(),r=this.result,elapsed=Math.floor(this.time);
     if(!slowLinks||this.lastReport!==r||!this.updated||now-this.updated>=510){
-      this.sample=Math.floor(this.time);this.lastReport=r;this.updated=now;
+      this.sample=Math.min(duration-1,elapsed);this.lastReport=r;this.updated=now;
     }
     const t=this.sample;
     this.board.frame(this.time,r,t);
     this.$('.wi-linked span').textContent=r?r.linked[t]+' / '+userCount(this.s)+' users linked':'Calculating…';
     this.$('.wi-linked').classList.toggle('empty',!!r&&!r.linked[t]);
-    this.$('.wi-clock b').textContent=clock(t);
+    this.$('.wi-clock b').textContent=clock(elapsed);
     const bar=this.$('.wi-track input');
-    bar.value=t;bar.setAttribute('aria-valuetext',clock(t));
-    bar.style.setProperty('--played',(100*t/(duration-1))+'%');
+    bar.value=elapsed;bar.setAttribute('aria-valuetext',clock(elapsed));
+    bar.style.setProperty('--played',(100*elapsed/duration)+'%');
   }
   pause(){
     cancelAnimationFrame(this.raf);
@@ -294,7 +297,7 @@ export class WhatIf{
   }
   play(){
     if(this.playing){this.pause();return}
-    if(this.time>=duration-1)this.time=0;
+    if(this.time>=duration)this.time=0;
     this.updated=0;
     this.playing=true;
     const b=this.$('[data-do="play"]');b.innerHTML=icon('pause',19);
@@ -303,10 +306,10 @@ export class WhatIf{
     const tick=now=>{
       if(!this.playing||!this.visible)return;
       if(!document.hidden&&now-then>=32){
-        this.time=Math.min(duration-1,this.time+this.speed*Math.min(now-then,160)/1000);
+        this.time=Math.min(duration,this.time+this.speed*(now-then)/1000);
         then=now;this.draw();
       }
-      if(this.time>=duration-1){this.pause();return}
+      if(this.time>=duration){this.pause();return}
       this.raf=requestAnimationFrame(tick);
     };
     this.raf=requestAnimationFrame(tick);
@@ -381,7 +384,8 @@ export class WhatIf{
   help(){
     this.modal('How it works',`<dl class="wi-help">
       <div><dt>Build</dt><dd>Drag a satellite to an orbit or a user to a city. Tap an orbit to tune it. Toggle the letters to change which orbits fly.</dd></div>
-      <div><dt>Packet delivery</dt><dd>Expected two-way success for a random user and second. Includes beam limits and the FALAK radio model.</dd></div>
+      <div><dt>Packet delivery</dt><dd>Expected two-way success for a random user and second. Includes beam limits and the FALAK radio model.
+        ${this.result?deliveryHistory(this.result.history):''}</dd></div>
       <div><dt>Satellites in view</dt><dd>X counts satellites at elevation ≥ 10°. PMF gives P(X = x). CDF gives P(X ≤ x). Orbit events mean at least one satellite in view.</dd></div>
       <div><dt>Probability</dt><dd>Each user and second has equal weight. D means packet delivery. A dash means a result is undefined.</dd></div>
       <div><dt>Sandbox model</dt><dd>100 min · 1 s samples · SGP4 · city centers. One beam per city, up to ${this.result?.capacity??48} users per beam. Longest wait first.</dd></div>
@@ -499,8 +503,7 @@ export class WhatIf{
     h.addEventListener('pointerup',e=>this.drop(e));
     h.addEventListener('pointercancel',()=>this.cancelDrag());
     h.addEventListener('lostpointercapture',()=>this.cancelDrag());
-    this.$('.wi-track input').oninput=e=>{this.pause();this.time=+e.target.value;this.draw()};
-    this.$('.wi-speed').onchange=e=>this.speed=+e.target.value;
+    this.$('.wi-track input').oninput=e=>{this.time=+e.target.value;if(this.playing)this.pause();else this.draw()};
     this.dialog.onclick=e=>{
       if(e.target!==this.dialog)return;
       const r=this.dialog.getBoundingClientRect();

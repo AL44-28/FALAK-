@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import {orbitPMF,moments,threshold,joint,bayes,autocorrelation} from '../whatif/probability.js';
 import {Sky} from '../whatif/propagation.js';
 import {Engine} from '../whatif/engine.js';
+import {WhatIf} from '../whatif/view.js';
+import {deliveryHistory} from '../whatif/charts.js';
 import {initial,validDesign,limits,duration,total,addPlane,removePlane,satCount,
   setPlanes,activePlanes,setSatellites,userCount,setUsers,setCity,fleet} from '../whatif/model.js';
 import {starter,evaluate} from '../whatif/challenges.js';
@@ -185,4 +187,36 @@ test('PMF, joint visibility, Bayes, covariance and lagged pairs agree with sampl
   const dark=joint(new Uint8Array(5),s,0,1);
   assert.equal(dark.given,null);
   assert.equal(dark.rho,null);
+});
+
+test('Playback keeps the clock and seek bar in sync between link samples and at the finish',()=>{
+  const view=Object.create(WhatIf.prototype),nodes=new Map();
+  view.$=key=>{
+    if(!nodes.has(key))nodes.set(key,{classList:{toggle(){}},style:{setProperty(){}},setAttribute(){}});
+    return nodes.get(key);
+  };
+  view.s=initial(m);view.s.beams=1;
+  view.rate={value:'100'};
+  view.board={frame(){}};
+  view.time=2400.8;view.sample=2390;view.playing=true;view.updated=performance.now();
+  view.draw();
+  assert.equal(view.speed,100);
+  assert.equal(view.sample,2390);
+  assert.equal(view.$('.wi-track input').value,2400);
+  assert.equal(view.$('.wi-clock b').textContent,'40:00');
+  view.playing=false;view.time=duration;view.draw();
+  assert.equal(view.sample,duration-1);
+  assert.equal(view.$('.wi-track input').value,duration);
+  assert.equal(view.$('.wi-clock b').textContent,'100:00');
+});
+
+test('The delivery graph averages ten seconds per point outside the seek bar',()=>{
+  const history=new Float32Array(duration).fill(1);
+  history.fill(0,0,5);
+  const graph=deliveryHistory(history);
+  assert.match(graph,/polyline points="0,25\.00 1,0\.00 /);
+  assert.match(graph,/599,0\.00"/);
+  const source=readFileSync(new URL('../whatif/view.js',import.meta.url),'utf8');
+  assert.match(source,/class="wi-speed".*value="100" selected/);
+  assert.match(source,/class="wi-track">\s*<input type="range"[^>]*><\/div>/);
 });

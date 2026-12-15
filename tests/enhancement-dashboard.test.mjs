@@ -42,6 +42,8 @@ function panel(){
 test('Both mission views share a starfield and omit the decision strip and overview ratios',()=>{
  const {view}=panel();view.bind=()=>{};view.build();
  const original=read('index.html'),enhanced=view.host.innerHTML,theme=read('mission-theme.css');
+ assert.equal(original.match(/id="engineeringCredit"/g)?.length,1);
+ assert.match(original,/Engineered by <strong>Alaa Y\.<\/strong>/);
  assert.match(original,/mission-theme.css/);assert.match(original,/class="mission-heading"/);
  assert.match(enhanced,/class="mission-heading"/);assert.match(enhanced,/enhancement-star[^>]*>★/);
  assert.match(theme,/background-image:var\(--stars\)/);
@@ -61,10 +63,12 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.equal((enhanced.match(/class="eh-link-reading"/g)||[]).length,2);
 });
 
-test('Both dashboards expose the three remaining views without loading either notebook',()=>{
+test('The site includes Presentation, keeps the three enhancement tabs and loads no notebooks',()=>{
  const {view}=panel();view.bind=()=>{};view.build();
  const original=read('index.html'),enhanced=view.host.innerHTML;
- assert.deepEqual([...original.matchAll(/<button id="(nav\w+)"/g)].map(m=>m[1]),['navDashboard','navEnhancement','navWhatIf']);
+ assert.deepEqual([...original.matchAll(/<button id="(nav\w+)"/g)].map(m=>m[1]),['navDashboard','navEnhancement','navWhatIf','navPresentation']);
+ assert.match(original,/id="presentationPage"[^>]*hidden/);
+ assert.match(read('main.js'),/\.\/presentation\/index\.html/);
  assert.deepEqual([...enhanced.matchAll(/data-eh="(\w+)-tab"/g)].map(m=>m[1]),['simulation','phase','validation']);
  assert.doesNotMatch(original+enhanced,/originalNotebook|scenariosPage|eh-lab|Python Lab|lab\/workspace\.css|scenarios\.css/);
  assert.doesNotMatch(read('main.js')+read('enhancement-dashboard.js'),/python-workspace\.js|scenarios\.js|lab\/workspace\.js|new EnhancementLab|new Scenarios/);

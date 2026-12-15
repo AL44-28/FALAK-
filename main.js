@@ -104,14 +104,62 @@ function setTime(t,fromPlayback=false){state.time=Math.max(meta.times[0],Math.mi
 function chooseRegion(index,focus=true){if(!ready)return;stop();state.region=Number(index);state.user=meta.users.find(u=>u.region_index===state.region).id;refresh();if(focus&&state.page==='dashboard')scene.region(state.region)}
 function chooseSat(index){if(!ready)return;stop();state.sat=(Number(index)+meta.satellites.length)%meta.satellites.length;probability?.setPrimary(state.sat);refresh()}
 function chooseUser(id,open=true){if(!ready)return;stop();const u=meta.users.find(x=>x.id===+id);if(!u)return;state.region=u.region_index;state.user=u.id;refresh();if(open){if($('userMapDialog').open)$('userMapDialog').close();showUser()}}
+
+let showFrame,slideIndex=1;
+const showHost=$('presentationPage');
+const relay=(action,value)=>showFrame?.contentWindow?.postMessage({source:'falak-host',action,value},location.origin);
+const locate=()=>showHost.style.setProperty('--deck-top',document.querySelector('.app-header').getBoundingClientRect().height+'px');
+new ResizeObserver(locate).observe(document.querySelector('.app-header'));
+function focusMode(value){
+ showHost.classList.toggle('focus-mode',value);
+ relay('full',value);
+}
+function leaveSlides(){
+ if(!showFrame)return;
+ relay('pause');
+ if(document.fullscreenElement===showHost)document.exitFullscreen().catch(()=>{});
+ focusMode(false);
+}
+async function toggleSlidesFull(){
+ if(document.fullscreenElement===showHost)return document.exitFullscreen();
+ if(showHost.classList.contains('focus-mode'))return focusMode(false);
+ try{await showHost.requestFullscreen()}catch{focusMode(true)}
+}
+document.addEventListener('fullscreenchange',()=>{if(state.page==='presentation')focusMode(document.fullscreenElement===showHost)});
+function openSlides(at=slideIndex){
+ if(!ready)return;
+ slideIndex=Math.min(12,Math.max(1,Number(at)||1));
+ page('presentation','presentation/'+slideIndex);
+ window.scrollTo({top:0});locate();
+ if(!showFrame){
+  showFrame=document.createElement('iframe');
+  showFrame.title='TE311 · FALAK Presentation';
+  showFrame.src='./presentation/index.html?host=falak&v=show-1#'+slideIndex;
+  showHost.append(showFrame);
+ }else relay('goto',slideIndex);
+ showFrame.focus();
+}
+addEventListener('message',e=>{
+ if(e.origin!==location.origin||!showFrame||e.source!==showFrame.contentWindow||e.data?.source!=='falak-presentation')return;
+ const {event,detail}=e.data;
+ if(state.page!=='presentation'){if(event==='ready')relay('pause');return}
+ if(event==='ready'){showFrame.focus();relay('goto',slideIndex)}
+ if(event==='slide'&&Number.isInteger(detail)&&detail>=1&&detail<=12){
+  slideIndex=detail;history.replaceState(null,'','#presentation/'+slideIndex)
+ }
+ if(event==='fullscreen')run(toggleSlidesFull);
+ if(event==='simulation'&&detail==='enhancement')run(openEnhancement);
+});
 function page(name,fragment=name){
+ if(state.page==='presentation'&&name!=='presentation')leaveSlides();
+ showHost.hidden=name!=='presentation';
  if(!ready)return;stop();enhancement?.hide();whatIf?.hide();state.page=name;
  $('whatIfPage').hidden=name!=='what-if';
  $('dashboardPage').hidden=name!=='dashboard';$('enhancementPage').hidden=name!=='enhancement';
  $('baselineTimeline').hidden=name!=='dashboard';$('selectedPanel').hidden=true;
- for(const [id,p]of [['navDashboard','dashboard'],['navEnhancement','enhancement'],['navWhatIf','what-if']]){const active=name===p;$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+ for(const [id,p]of [['navDashboard','dashboard'],['navEnhancement','enhancement'],['navWhatIf','what-if'],['navPresentation','presentation']]){const active=name===p;$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
  history.replaceState(null,'','#'+fragment);
- if(name==='what-if')return;
+ if(name==='what-if'||name==='presentation')return;
  if(name!=='enhancement')refresh();
  requestAnimationFrame(()=>{if(state.page!==name)return;if(name==='dashboard'){scene.resize?.();scope.resize?.();usersViz.update(regionalSnap,state)}else enhancement?.resize()});
 }
@@ -121,7 +169,7 @@ async function openWhatIf(){
  const host=$('whatIfPage');
  if(!whatIf&&!whatIfLoading){
   host.textContent='Preparing your constellation…';
-  whatIfLoading=import('./whatif/view.js?v=globe-2').then(({WhatIf})=>WhatIf.load(host,meta.radio));
+  whatIfLoading=import('./whatif/view.js?v=playback-3').then(({WhatIf})=>WhatIf.load(host,meta.radio));
  }
  try{
   whatIf??=await whatIfLoading;
@@ -175,6 +223,7 @@ function bind(){
  $('navDashboard').onclick=()=>{page('dashboard');window.scrollTo({top:0,behavior:'smooth'})};
  document.querySelector('.wordmark').onclick=e=>{e.preventDefault();page('dashboard');scene.home()};
  $('navEnhancement').onclick=()=>run(openEnhancement);
+ $('navPresentation').onclick=()=>run(()=>openSlides());
  $('navWhatIf').onclick=()=>run(openWhatIf);
  bindSatellitePicker($('satSelect'),meta.satellites,index=>run(()=>chooseSat(index)));
  $('prevSat').onclick=()=>run(()=>chooseSat(state.sat-1));$('nextSat').onclick=()=>run(()=>chooseSat(state.sat+1));
@@ -222,6 +271,7 @@ async function init(){
   // Old editor bookmarks now lead to their corresponding simulation.
   if(['#dashboard','#original-control','#scenarios'].includes(location.hash))return page('dashboard');
   if(['#enhancement','#enhancement-python'].includes(location.hash))return openEnhancement();
+  if(/^#presentation(?:\/|$)/.test(location.hash))return openSlides(location.hash.split('/')[1]||1);
   if(location.hash==='#what-if')return openWhatIf();
   if(/^#phase1(?:\/|$)/.test(location.hash))return openEnhancement('phase',location.hash.split('/')[1]||'fleet');
   if(/^#phase2(?:\/|$)/.test(location.hash))return openEnhancement('validation',location.hash.split('/')[1]||'probability');
