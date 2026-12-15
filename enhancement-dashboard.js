@@ -1,4 +1,4 @@
-import {PhaseTwo} from './phase2/validation.js?v=inputs-1';
+import {PhaseTwo} from './phase2/validation.js?v=proof-1';
 import {bindSatellitePicker,setSatelliteTrigger} from './satellite-picker.js?v=fleet-1';
 import {PhaseOne} from './phase1/view.js?v=orbit-count-2';
 import {ecef} from './simulation.js?v=saudi-shell-2';
@@ -147,13 +147,14 @@ export class EnhancementDashboard{
   }
   window.scrollTo({top:0,behavior:'instant'});
   if(view!=='phase')this.phaseOne?.stop();
+  if(view!=='validation')this.phaseTwo?.stop();
   if(view==='validation'){
    this.phaseTwo??=new PhaseTwo(this.$('validation-pane'),this.comparison);
    return this.phaseTwo.open(step);
   }
   if(view==='phase'){
    this.phaseOne??=new PhaseOne(this.$('phase-pane'),evt=>this.switchView('simulation',null,evt),
-     ()=>this.switchView('validation','comparison'));
+     ()=>this.switchView('validation','probability'));
    return this.phaseOne.open(step||this.phaseOne.step?.id);
   }
   history.replaceState(null,'','#enhancement');
@@ -365,7 +366,7 @@ export class EnhancementDashboard{
  }
  fail(error,initial=false){this.onError(error);if(initial){this.scene?.dispose();this.scope?.dispose();this.host.innerHTML=`<div class="eh-loading" role="alert"><p>${esc(error.message||error)}</p><button class="eh-primary" data-eh="retry">Retry loading</button></div>`;this.$('retry').onclick=()=>this.init()}else{this.pause();this.loading=true;this.controlsDisabled(true);this.$('loading').hidden=false;this.$('loading').innerHTML=`<p>${esc(error.message||error)}</p><button data-eh="retry">Retry</button>`;this.$('retry').onclick=()=>this.loadWindow().catch(e=>this.fail(e))}}
  show(){this.visible=true;this.host.hidden=false;requestAnimationFrame(()=>this.resize())}
- hide(){this.visible=false;this.phaseOne?.stop();this.pause();this.host.hidden=true}
+ hide(){this.visible=false;this.phaseOne?.stop();this.phaseTwo?.stop();this.pause();this.host.hidden=true}
  resize(){if(this.$('sim-pane')?.hidden)return;this.scene?.resize();this.scope?.resize()}
- dispose(){this.sequence++;this.phaseOne?.dispose();this.pause();this.scene?.dispose();this.scope?.dispose();this.host.replaceChildren()}
+ dispose(){this.sequence++;this.phaseOne?.dispose();this.phaseTwo?.stop();this.pause();this.scene?.dispose();this.scope?.dispose();this.host.replaceChildren()}
 }

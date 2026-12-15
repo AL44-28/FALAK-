@@ -23,7 +23,7 @@ function summarize(users, duration, maxGap, minPercent) {
 }
 
 // Use each design's own assignments. Measure identical one-second, two-way exchanges.
-export function measurePacketService(original, enhanced) {
+export function measurePacketService(original, enhanced, onRegionSample) {
   const manifest=enhanced.manifest, duration=original.replayDuration;
   const maxGap=10, minPercent=90, seed=enhanced.radio.seed;
   if (duration!==6000 || original.meta.epoch!==manifest.epoch || original.baseRadio.seed!==seed) {
@@ -61,6 +61,8 @@ export function measurePacketService(original, enhanced) {
         record(group.original[i],userPacketWindow(group.history,i,links[i]).connected);
         record(group.enhancement[i],enhancedPackets[i].connected);
       }
+      // Optional read-only snapshot for the Phase II charts, after both scores are updated.
+      onRegionSample?.(t,group,enhanced.regionalAssignments(enhancedFrame,group.name));
     }
     previousFrame=frame;
   }
