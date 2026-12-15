@@ -151,7 +151,8 @@ addEventListener('keydown',event=>{
  if(event.key==='Escape'&&expandedOrbit&&!document.querySelector('dialog[open]')&&$('selectedPanel').hidden)closeOrbit();
 });
 
-let showFrame,slideIndex=1;
+let showFrame,slideIndex='1';
+const validSlide=route=>/^(?:[1-9]|1[0-2])(?:\/(?:fleet|all|0[1-5]|03[AB]))?$/.test(route);
 const showHost=$('presentationPage');
 const relay=(action,value)=>showFrame?.contentWindow?.postMessage({source:'falak-host',action,value},location.origin);
 const locate=()=>showHost.style.setProperty('--deck-top',document.querySelector('.app-header').getBoundingClientRect().height+'px');
@@ -174,13 +175,13 @@ async function toggleSlidesFull(){
 document.addEventListener('fullscreenchange',()=>{if(state.page==='presentation')focusMode(document.fullscreenElement===showHost)});
 function openSlides(at=slideIndex){
  if(!ready)return;
- slideIndex=Math.min(12,Math.max(1,Number(at)||1));
+ slideIndex=validSlide(at)?String(at):'1';
  page('presentation','presentation/'+slideIndex);
  window.scrollTo({top:0});locate();
  if(!showFrame){
   showFrame=document.createElement('iframe');
   showFrame.title='TE311 · FALAK Presentation';
-  showFrame.src='./presentation/index.html?host=falak&v=joint-3d-1#'+slideIndex;
+  showFrame.src='./presentation/index.html?host=falak&v=falak-flow-4#'+slideIndex;
   showHost.append(showFrame);
  }else relay('goto',slideIndex);
  showFrame.focus();
@@ -190,8 +191,8 @@ addEventListener('message',e=>{
  const {event,detail}=e.data;
  if(state.page!=='presentation'){if(event==='ready')relay('pause');return}
  if(event==='ready'){showFrame.focus();relay('goto',slideIndex)}
- if(event==='slide'&&Number.isInteger(detail)&&detail>=1&&detail<=12){
-  slideIndex=detail;history.replaceState(null,'','#presentation/'+slideIndex)
+ if(event==='slide'&&['string','number'].includes(typeof detail)&&validSlide(detail)){
+  slideIndex=String(detail);history.replaceState(null,'','#presentation/'+slideIndex)
  }
  if(event==='fullscreen')run(toggleSlidesFull);
  if(event==='simulation'&&detail==='enhancement')run(openEnhancement);
@@ -313,7 +314,7 @@ async function init(){
   // Old editor bookmarks now lead to their corresponding simulation.
   if(['#dashboard','#original-control','#scenarios'].includes(location.hash))return page('dashboard');
   if(['#enhancement','#enhancement-python'].includes(location.hash))return openEnhancement();
-  if(/^#presentation(?:\/|$)/.test(location.hash))return openSlides(location.hash.split('/')[1]||1);
+  if(/^#presentation(?:\/|$)/.test(location.hash))return openSlides(location.hash.split('/').slice(1).join('/')||1);
   if(location.hash==='#what-if')return openWhatIf();
   if(/^#phase1(?:\/|$)/.test(location.hash))return openEnhancement('phase',location.hash.split('/')[1]||'fleet');
   if(/^#phase2(?:\/|$)/.test(location.hash))return openEnhancement('validation',location.hash.split('/')[1]||'probability');

@@ -363,7 +363,73 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 .portrait .graph.orbit-pair .plot{height:207px}
 .portrait .graph.orbit-pair .key{margin-top:12px;justify-content:center;gap:7px}
 .portrait .orbit-pair .key .math{margin-left:0}
-</style></head>
+/* Bridge from the observed outages to the two phases of the redesign. */
+.probability{--amber:#ffcf80}
+.probability .wrap{left:84px;width:700px}
+.probability .mode-pair{display:inline-grid;grid-template-columns:130px 175px;align-items:center;position:relative;border-radius:30px;border:1px solid #435868;background:#081221c9;padding:4px;isolation:isolate}
+.mode-pair::before{content:"";position:absolute;inset:4px auto 4px 4px;width:128px;border-radius:30px;background:#273c53;border:1px solid #6f95ba;z-index:-1;animation:mode-switch .64s cubic-bezier(.2,.68,.22,1) .86s both}
+@keyframes mode-switch{to{transform:translateX(130px);width:173px;border-color:#6fdeb4;background:#11352feb}}
+.probability .mode-pair button{height:34px;justify-content:center;font:700 17px Space,Body,sans-serif;letter-spacing:.01em;border-radius:24px;color:#a9bdce}
+.probability .mode-pair button:last-child{color:#94f4c8}
+.probability .mode-pair button:last-child::before{content:"";background:currentColor;width:7px;height:7px;border-radius:50%}
+.probability .mode-pair button:hover{color:white}
+.probability h2{margin-top:23px;font-size:61px;line-height:1.06;letter-spacing:-.045em}
+.probability h2 .phrase{display:block;white-space:nowrap;animation:phrase-in .64s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--wait)}
+.probability .phrase:first-child{--wait:.32s}
+.probability .phrase:nth-child(2){--wait:.54s}
+.probability .phrase:nth-child(3){--wait:.75s}
+.probability .key-word{animation:word-color .57s .84s both}
+@keyframes word-color{from{color:var(--text)}to{color:var(--mint)}}
+@keyframes phrase-in{from{opacity:0;translate:0 15px}to{opacity:1;translate:0 0}}
+.probability .p-goals{margin-top:31px;animation:phrase-in .52s 1.08s both}
+.p-goals .subtitle{font-size:19px;color:#d5e2ef;margin-bottom:13px}
+.p-goals .criteria{display:flex;gap:36px}
+.p-goals .criterion{width:242px;display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:baseline;color:var(--mint)}
+.p-goals .criterion+.criterion{color:var(--amber)}
+.p-goals b{font:700 35px/1.06 Space,sans-serif;letter-spacing:-.055em}
+.p-goals .criterion span{font-size:17px;font-weight:500;white-space:nowrap;color:#e6eff8}
+.p-goals .criterion svg{width:100%;height:29px;grid-column:span 2;display:block;overflow:visible}
+.p-goals .uptime{display:flex;gap:4px;grid-column:span 2;align-items:center;height:29px}
+.p-goals .uptime i{flex:1;height:9px;background:currentColor;border-radius:2px;transform-origin:left;animation:fill-bar .20s ease-out calc(1.34s + var(--bar) * .047s) both}
+.p-goals .uptime i:last-child{background:#375069}
+@keyframes fill-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.p-goals .trace{stroke-dasharray:1;animation:draw-gap .65s ease-out 1.44s backwards}
+@keyframes draw-gap{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.probability .p-plan{margin-top:29px;animation:phrase-in .54s 1.42s both}
+.probability .p-lead{color:#d5e2ef;font-size:19px;margin-bottom:15px}
+.probability .phase-links{display:flex;gap:28px;align-items:center}
+.phase-links button{display:flex;gap:14px;text-align:left;font:700 23px/1.22 Space,Body,sans-serif;letter-spacing:-.025em}
+.phase-links button>svg{color:var(--blue);width:39px;height:39px;stroke-width:1.32}
+.phase-links button+svg+button>svg{color:var(--mint)}
+.phase-links>svg{color:#8199b1;width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.phase-links small{display:block;color:var(--blue);font:700 13.5px/1.6 Body,sans-serif;text-transform:uppercase;letter-spacing:.14em}
+.phase-links button:last-child small{color:var(--mint)}
+.portrait .probability .wrap{inset:0 20px;width:auto;text-align:center}
+.portrait .probability .mode-pair{margin-top:3%;grid-template-columns:92px 134px;padding:3px}
+.portrait .probability .mode-pair button{height:26px;font-size:14px}
+.portrait .probability .mode-pair::before{inset:3px auto 3px 3px;width:90px;animation-name:mode-switch-phone}
+@keyframes mode-switch-phone{to{transform:translateX(92px);width:132px;border-color:#6fdeb4;background:#11352feb}}
+.portrait .probability h2{margin:17px 0 0;font-size:35px;line-height:1.08}
+.portrait .p-lower{position:absolute;bottom:3%;width:100%}
+.portrait .probability .p-goals,.portrait .probability .p-plan{margin-top:0}
+.portrait .p-goals .subtitle{font-size:15px;margin-bottom:12px}
+.portrait .p-goals .criteria{gap:22px;justify-content:center}
+.portrait .criterion{width:180px;gap:2px 7px;text-align:left}
+.portrait .criterion b{font-size:27px}
+.portrait .criterion span{font-size:13.8px}
+.portrait .p-goals .uptime{gap:3px}
+.portrait .p-goals .uptime i{height:7px}
+.portrait .probability .p-lead{font-size:15px;margin:15px 0 10px}
+.portrait .probability .phase-links{justify-content:center;gap:16px}
+.portrait .phase-links button{font-size:17px;gap:9px}
+.portrait .phase-links small{font-size:11.5px}
+.portrait .phase-links button>svg{width:29px;height:29px}
+@media(prefers-reduced-motion:reduce){
+ .probability *,.probability .mode-pair::before{animation-duration:.001s!important;animation-delay:0s!important}
+}
+</style>
+<link href="./flowchart.css?v=falak-flow-4" rel="stylesheet">
+</head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <filter id="falak-ink" color-interpolation-filters="sRGB">
@@ -394,7 +460,11 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <main id="stage" role="region" aria-roledescription="slide show" aria-label="Falak TE311">
 <canvas id="sky" aria-hidden="true"></canvas><canvas id="earth" aria-hidden="true"></canvas><canvas id="art" aria-hidden="true"></canvas>
 <div id="layers"></div>
-</main>
+<button id="fc-back" aria-label="Back to flowchart">← Flowchart</button></main>
+<dialog id="fc-detail" aria-labelledby="fc-title">
+ <div class="fc-top"><button type="button" id="fc-close">← Flowchart</button><div class="fc-seq" role="group" aria-label="Choose a step"><button type="button" data-focus-no="0" aria-label="Fleet size">01</button><button type="button" data-focus-no="1" aria-label="Orbit count">02</button><button type="button" data-focus-no="2" aria-label="Orbit split">03</button><button type="button" data-focus-no="3" aria-label="Handover timing">04</button><button type="button" data-focus-no="4" aria-label="Beam count">05</button></div></div>
+ <div class="fc-inner"><div id="fc-figure" class="fc-figure"></div><div id="fc-message"></div></div>
+</dialog>
 <footer>
 <button id="contents" title="All slides (G)" aria-label="All slides"><svg><use href="#i-index"/></svg><span> Slides</span></button>
 <div id="line"></div>
@@ -409,6 +479,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <div class="reader" aria-live="polite" id="reader"></div>
 <script type="module">
 import {orbitSVG,orbitInfo,orbitMetrics} from '../phase1/orbit-plots.js?v=joint-3d-1';
+import {areaSvgs,diagrams,fullFlowchart} from './flowchart.js?v=falak-flow-4';
 (()=>{'use strict';
 const embedded=window.self!==window.top&&new URLSearchParams(location.search).get('host')==='falak';
 if(embedded)document.body.classList.add('embed');
@@ -852,18 +923,22 @@ function setGeom(){
 }
 const camera=(x,y,r,lon,lat,shade=0,mask=0,alpha=1)=>({x,y,r,lon,lat,shade,mask,alpha});
 function shot(n,part=0){
- const atlas=n===2||n===3||n===5&&part===4;
+ if(n===4&&part===0)return mobile
+  ?camera(220,H*.484,min(132,H*.169),45,24,.22)
+  :camera(1054,337,228,45,24,.20);
+ const atlas=n===2||n===3;
  if(mobile){
   if(n===1)return camera(225,H*.68,157,22,15);
   if(atlas)return camera(221,H*.716,763,45,24,.69,1);
-  if(n===4||n===5)return camera(220,H*(n===4?.69:.59),n===4?128:105,37,21,.1);
+  if(n===4)return camera(220,H*.69,128,37,21,.1);
+  if(n===5)return camera(322,H+487,607,45+part*4,16,.3,0,.33);
   if(n===12)return camera(218,H*1.15,452,44,1,.25,0);
   return camera(220,H*1.41,345,44,14,.6,0,.38)
  }
  if(n===1)return camera(1036,342,285,21,13);
  if(atlas)return camera(1020,343,n===2?1220:1390,45,24,.72,1);
  if(n===4)return camera(1022,343,214,44,17,.12);
- if(n===5)return camera(1020,277,173,45,21,.18);
+ if(n===5)return camera(351+part*5,1439,825,40+part*4,18,.26,0,.46);
  if(n===12)return camera(720,1554,1127,30,10,.15);
  return camera(1100,1614,1060,51,9,.65,0,.19)
 }
@@ -910,7 +985,7 @@ function mapView(v,t,n,e,sub){
  const border=data.geo.map(p=>project(p,v));ctx.save();
  line(border,'#a7fdd1',mobile?1.3:2);ctx.fillStyle='#4ad1ae1e';ctx.fill();
  let origin=[v.x+v.r*.09,v.y-v.r*.17];
- if(n===5){origin=[v.x,v.y-v.r*.15];sat(...origin,mobile?122:178,-.15)}
+
  const desc=n===3;
  const place=mobile?[[1,5],[ -1,14],[-1,-10],[1,-24],[1,10]]:[[1,27],[-1,23],[-1,-9],[1,-27],[-1,41]];
  for(let i of [2,1,4,3,0]){
@@ -919,7 +994,7 @@ function mapView(v,t,n,e,sub){
   const a=ease((e-.11*i)/.55);
   ctx.save();ctx.globalAlpha*=a;
   const [sign,delta]=place[i],ex=v.x+sign*(mobile?143:224),ey=pt[1]+delta;
-  if(n===5)beam(origin,pt,mint,t*.55+i*.12,.9,mobile?.85:1.4);
+
   if(n!==5||!mobile){
    line([pt,[pt[0]+sign*abs(delta),ey],[ex,ey]],color+'b0',1.1);
    let align=sign===1?'left':'right',tx=ex+sign*10;
@@ -1001,34 +1076,17 @@ function artFrame(v,slot,t,amount,factor){
  let {n,part}=slot;
  ctx.save();ctx.globalAlpha=amount;
  if(n===1)opening(v,t,factor);
- if(n===2||n===3||n===5&&part===4)mapView(v,t,n,factor,part);
- if(n===4||n===5&&part<4)constellation(v,t,factor,n,part);
+ if(n===2||n===3)mapView(v,t,n,factor,part);
+ if(n===4&&part===0)questionOrbits(v,t,factor);
+ if(n===4&&part===1)constellation(v,t,factor,n,part);
+ if(n===5&&part<5)drawOrbitDetail(v,clock);
  if(n===7&&part===0)delivery(t);
  if(n===12)ending(v,t);
  ctx.restore()
 }
-function fleetAsData(v,clock,newSlide,f){
- let r=v.r*1.31*(1.004+.008*sin(clock*.4)),theta=.018*clock-.12;
- const bounds=newSlide.targets;
- for(let i=0;i<15;i++){
-  const u=ease((f-.057-i*.012)/.65);
-  const s=theta+tau*i/15-PI/2;
-  const sx=v.x+cos(s)*r,sy=v.y+sin(s)*r;
-  const [ex,ey]=bounds[i],co=i===14?mint:i<8?blue:mint;
-  let X=mix(sx,ex,u)+sin(u*PI)*(i-7)*7;
-  let Y=mix(sy,ey,u)-sin(PI*u)*min(80,sy*.45);
-  ctx.save();
-  ctx.globalAlpha=1-ease((f-.79)/.2);
-  light(ctx,X,Y,mix(14,21,u),co,.82);dot(X,Y,4+2*sin(u*PI),co);
-  ctx.globalAlpha*=1-ease(u*1.7);
-  sat(X,Y,r*.225*(1-cap(1.5*u)),.2*sin(s),i%2);
-  ctx.restore();
- }
-}
-
 const charts=makeCharts(analyze(data.replay,data.report));
 const pad=n=>String(n).padStart(2,'0');
-const titles=['From uncertainty to connectivity','System architecture','Original system limitations','The enhanced constellation','Enhancement flowchart','Fleet size and orbits','Handovers and beams','Probability models','Stability and availability','Queueing validation','Downlink signal quality','Thank you'];
+const titles=['From uncertainty to connectivity','System architecture','Original system limitations','Probability and the enhanced constellation','Enhancement flowchart','Fleet size and orbits','Handovers and beams','Probability models','Stability and availability','Queueing validation','Downlink signal quality','Thank you'];
 const sectionNames=['Original','Original','Original','Phase I','Phase I','Phase I','Phase I','Phase II','Phase II','Phase II','Phase II','FALAK'];
 const badge=s=>'<div class="overline">'+s+'</div>';
 const icon=k=>'<svg aria-hidden="true"><use href="#i-'+k+'"/></svg>';
@@ -1037,13 +1095,6 @@ const link=(target,label,cls='button')=>'<a class="'+cls+'" data-sim="'+target+'
 const btn=(action,label,cls='button',ic='forward')=>'<button data-act="'+action+'" class="'+cls+'">'+label+icon(ic)+'</button>';
 const wrap=html=>'<div class="wrap">'+html+'</div>';
 const picker=(labels,index,start=1,cls='modes')=>'<div class="'+cls+'" role="group" aria-label="Choose a topic">'+labels.map((s,i)=>'<button data-part="'+i+'" aria-pressed="'+(i===index)+'"><span class="num">'+(Array.isArray(start)?start[i]:pad(start+i))+'</span><span>'+s+'</span></button>').join('')+'</div>';
-const steps=[
-  ['Fleet size','How many satellites do we need?','15 satellites','Only 15 removed every observed visibility gap.','Discrete PMF & CDF'],
-  ['Orbit count','How many orbits keep users online?','Two orbits','97.93% of the 10,000 sessions had no outage.','Bernoulli trials'],
-  ['Orbit split','How should we split the fleet?','8 + 7 satellites','Of 32,768 layouts, 4,374 met both service targets.','Joint PMF'],
-  ['Handovers','When should the next satellite take over?','At μ + σ','Check for an eligible pass every second after the trigger.','Normal model'],
-  ['Beams','How many beams does each satellite need?','Five beams','All 10,000 sessions met both targets with five beams.','Conditional probability']
-];
 const group={6:['Fleet size','Orbit count','Coverage','Joint visibility'],7:['Handovers','Beams'],8:['Binomial','Geometric','Poisson','Exponential'],9:['Stationarity','Autocorrelation','Availability'],10:['System stability','Little’s law','Queue backlog'],11:['SNR by city','Weibull fading']};
 const startAt={6:1,7:4,8:1,9:5,10:8,11:11};
 const headings={6:'Fleet size<br>and orbits',7:'Handovers<br>and beams',8:'Probability<br>models',9:'Stability and<br>availability',10:'Queueing<br>validation',11:'Downlink<br>signal quality'};
@@ -1095,17 +1146,85 @@ function graph(n,i){
  let html=wrap(intro+tabs+controls)+'<div class="graphic"><div class="chartHead"><h4>'+title+'</h4><p class="sub">'+caption+'</p></div><div class="plot" role="img" aria-label="'+title+'. '+caption+'">'+(pair?orbitSVG(data.study[2].chart,pair.id):phase?phaseGraph(k):'')+'</div><div class="key">'+key+'<span class="math">'+equation+'</span></div></div>';
  return ['graph'+(n===6?' fleet-plots':'')+(pair?' orbit-pair':'')+(n===7?' beam':'')+(n===11?' signal':''),html,chart];
 }
+// A presenter-controlled opening for slide 4. The second beat is the original fleet reveal.
+function probabilityQuestion(){
+ const cells=Array.from({length:10},(_,i)=>'<i style="--bar:'+i+'"></i>').join('');
+ return ['probability',wrap(`
+  <div class="mode-pair" role="group" aria-label="System mode">
+   <button data-slide-route="3">Original</button><button data-slide-route="4/fleet">Enhancement</button>
+  </div>
+  <h2><span class="phrase">What if we could use</span> <span class="phrase"><span class="key-word">probability</span> to redesign</span> <span class="phrase">the system itself?</span></h2>
+  <div class="p-lower">
+   <div class="p-goals">
+    <div class="subtitle">System targets for every user</div>
+    <div class="criteria">
+     <div class="criterion"><b>≥90%</b><span>Time connected</span><div class="uptime" aria-hidden="true">${cells}</div></div>
+     <div class="criterion"><b>≤10 s</b><span>Longest outage</span>
+      <svg aria-hidden="true" viewBox="0 0 240 30">
+       <path d="M1 6H85V24H155V6H239" stroke="#31475a" stroke-width="3" fill="none"/>
+       <path class="trace" pathLength="1" d="M1 6H85V24H155V6H239" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/>
+       <path class="trace" pathLength="1" d="M1 6H85 M155 6H239" fill="none" stroke="#8ee7c1" stroke-width="3"/>
+      </svg>
+     </div>
+    </div>
+   </div>
+   <div class="p-plan">
+    <div class="p-lead">Let’s switch to the enhancement mode</div>
+    <div class="phase-links">
+     <button data-slide-route="4/fleet"><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="4"/><ellipse cx="16" cy="16" rx="15" ry="6.6" transform="rotate(-38 16 16)"/><ellipse cx="16" cy="16" rx="15" ry="6.6" transform="rotate(38 16 16)"/></svg><span><small>Phase I</small>System Design</span></button>
+     ${icon('forward')}
+     <button data-slide-route="8"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 3L27 7V15 Q27 24 16 29 Q5 24 5 15V7Z"/><path d="M10.5 15.5l3.6 3.7L21 12.3"/></svg><span><small>Phase II</small>Validation</span></button>
+    </div>
+   </div>
+  </div>`)];
+}
+
+// Draw the same geographic outline used in Original while the camera pulls back.
+// The far half of each orbit is hidden whenever it passes behind Earth's disc.
+function questionOrbits(v,age,reveal){
+ const {x,y,r}=v;
+ ctx.save();
+ const outline=data.geo.map(p=>project(p,v));
+ line(outline,'#92f5ce',mobile?1.5:2);
+ ctx.fillStyle='rgba(89,236,190,.23)';ctx.fill();
+ ctx.globalAlpha*=reveal;
+ const orbitRadius=r*1.39,tilt=.424;
+ const limb=Math.asin(sqrt(1-1/(1.39*1.39))/sqrt(1-tilt*tilt));
+ const planes=[[.385,blue,[.21,2.65]],[-.44,'#b3a1ff',[.10]]];
+ const crafts=[];
+ for(const [angle,color,phases] of planes){
+  const point=u=>{
+   const dx=orbitRadius*cos(u),dy=orbitRadius*tilt*sin(u);
+   return [x+dx*cos(angle)-dy*sin(angle),y+dy*cos(angle)+dx*sin(angle)]
+  };
+  const path=(a,b)=>Array.from({length:94},(_,i)=>point(mix(a,b,i/93)));
+  const sweep=reduced.matches?1:reveal;
+  line(path(-limb,-limb+(PI+2*limb)*sweep),color+'d9',mobile?1.1:1.6);
+  for(const [j,phase]of phases.entries()){
+   const u=(phase+(reduced.matches?0:age*.043))%tau;
+   const [sx,sy]=point(u);
+   const fade=sin(u)<0?ease((Math.hypot(sx-x,sy-y)-r)/(.15*r)):1;
+   if(fade>0)crafts.push({sx,sy,fade,j,angle,z:sin(u)});
+  }
+ }
+ for(const {sx,sy,fade,j,angle,z} of crafts.sort((a,b)=>a.z-b.z)){
+  ctx.save();ctx.globalAlpha*=fade*ease((reveal-.35)/.65);
+  ctx.shadowColor='#010815af';ctx.shadowBlur=6;
+  sat(sx,sy,r*(.29+.036*z),angle*.4,j);
+  ctx.restore()
+ }
+ ctx.restore();
+}
+
 function slide(n,i){
  const display=(kind,body)=>[kind,wrap(body)];
  switch(n){
   case 1:return display('hero','<div class="overline" title="العمليات العشوائية في أنظمة الاتصالات">TE311 &nbsp; / &nbsp; Random Process in Telecommunication System</div><h1>FALAK</h1><p class="sub">From uncertainty<br>to <span class="mint">connectivity.</span></p>'+btn('advance','Start presentation'));
   case 2:return display('original',badge('Original &nbsp; / &nbsp; System architecture')+'<h2>Direct to <br><span class="mint">Device.</span></h2><p class="sub">FALAK tracks 10 LEO satellites and tests two-way packet delivery to phones across Saudi Arabia.</p>'+stat(['100','Users'],['5','Cities'],['100 min','Replay']));
   case 3:return display('limits',badge('Original &nbsp; / &nbsp; Coverage')+'<h3>Time connected</h3><div class="big rose"><span class="measure">17.06</span>%</div><div class="subtle">Average across all 100 users</div><p class="sub">Users had a satellite in view 63.45% of the time. Even so, every user experienced an outage.</p>'+stat(['0%','Minimum uptime'],['100 min','Longest outage']));
-  case 4:return display('fleet',badge('Phase I &nbsp; / &nbsp; Enhancement')+'<h2>A new<br>constellation<span class="mint">.</span></h2><div class="big"><span class="mint measure">15</span><small>satellites</small></div><div class="units"><span class="blue"><i></i>Orbit A · 8</span><span class="mint"><i></i>Orbit B · 7</span></div><div class="subtle">Target for every user</div><p class="sub">At least 90% uptime, with no outage longer than 10 seconds.</p>');
-  case 5:{
-   let [label,q,r,caption,method]=steps[i];
-   return ['flow',wrap(badge('Phase I &nbsp; / &nbsp; Design sequence')+'<h3>'+q+'</h3><div class="emphasis">'+r+'</div><div class="subtle">'+method+'</div><p class="sub">'+caption+'</p>')+picker(steps.map(s=>s[0]),i,1,'strip')]
-  }
+  case 4:if(i===0)return probabilityQuestion();
+   return display('fleet',badge('Phase I &nbsp; / &nbsp; Enhancement')+'<h2>A new<br>constellation<span class="mint">.</span></h2><div class="big"><span class="mint measure">15</span><small>satellites</small></div><div class="units"><span class="blue"><i></i>Orbit A · 8</span><span class="mint"><i></i>Orbit B · 7</span></div><div class="subtle">Target for every user</div><p class="sub">At least 90% uptime, with no outage longer than 10 seconds.</p>');
+  case 5:return i<5?scientificStep(i):['technical',fullFlowchart];
   case 12:return display('thanks',badge('FALAK &nbsp; / &nbsp; TE311')+'<h2>Thank you<span class="mint">.</span></h2><div class="key">'+btn('restart','Restart','','reset')+link('enhancement','Open simulation','')+'</div>');
   default:return graph(n,i)
  }
@@ -1114,8 +1233,165 @@ function slide(n,i){
 const drawer=$('drawer'),toc=drawer.querySelector('.choices');
 let active=null,past=null,raf=0,t0=0,clock=0,move=0,prevDraw=-1,off=false,manual=false;
 
-const queryNumber=()=>Math.max(1,Math.min(12,parseInt(location.hash.slice(1),10)||1));
+// Links to slides remain stable when the presenter moves between substeps.
+function slideRoute(n,part){
+ if(n===4&&part===1)return '4/fleet';
+ if(n===5&&part)return '5/'+(part===5?'all':pad(part+1));
+ const tag=plotFor(n,part);
+ if(tag&&(fromFlow||part))return n+'/'+tag;
+ if(n>=8&&part)return n+'/'+pad(part+1);
+ return String(n)
+}
+function seek(value){
+ const [id,anchor]=String(value||1).split('/');
+ const n=Math.min(12,Math.max(1,parseInt(id,10)||1));
+ const hit=navTargets.find(([tag,slide])=>slide===n&&tag===anchor);
+ let part=0;
+ if(n===4&&anchor==='fleet')part=1;
+ if(n===5)part=anchor==='all'?5:Math.min(4,Math.max(0,(parseInt(anchor,10)||1)-1));
+ if(hit)part=hit[2];
+ if(n>=8&&group[n])part=Math.min(group[n].length-1,Math.max(0,(parseInt(anchor,10)||1)-1));
+ if(active?.n===n&&active.part===part&&slideRoute(n,part)===String(value))return;
+ fromFlow=Boolean(hit);goBackTo=activeChapterByTag(anchor);lastLink=hit?anchor:'';
+ go(n,part)
+}
 const send=(event,detail)=>{if(embedded)parent.postMessage({source:'falak-presentation',event,detail},location.origin)};
+const questions=[
+ ['How many<br>satellites','Fleet size','Fleet'],
+ ['How many<br>orbits','Orbit count','Orbits'],
+ ['How do we<br>split the fleet','Orbit split','Split'],
+ ['When do we<br>switch','Handovers','Handover'],
+ ['How many<br>beams','Beam count','Beams']
+];
+let graphSerial=0,savedChapter=0,goBackTo=0;
+const allIcon='<svg viewBox="0 0 24 24" fill="none"><rect x="8.5" y="2" width="7" height="5" rx=".8"/><path d="M12 7v5M5 16v-4h14v4"/><rect x="1.5" y="16" width="7" height="5" rx=".8"/><rect x="15.5" y="16" width="7" height="5" rx=".8"/></svg>';
+function scientificStep(n) {
+ const title=questions[n][0];
+ const menu=questions.map(([q,l,short],j)=>'<button data-section="'+j+'" aria-label="'+l+'" aria-pressed="'+(j===n)+'"><span class="num">'+pad(j+1)+'</span><span class="wide">'+l+'</span><span class="narrow">'+short+'</span></button>').join('');
+ const side='<div class="chapter-side">'+badge('Phase I &nbsp; / &nbsp; System design')+'<h2>'+title+'<span class="mint">?</span></h2><div class="modes" role="group" aria-label="Design decisions">'+menu+'</div><button class="full-flow" data-section="5">'+allIcon+'Full flowchart</button></div>';
+ const figure='<div class="chapter-art">'+diagrams[n].replaceAll('ID-', 'mark'+(++graphSerial)+'-')+'</div>';
+ return ['chapter',side+figure]
+}
+function selectChapter(j,keyboard=false){
+ if(j<0||j>5||active.n!==5)return;
+ if(j===active.part&&j!==5)return;
+ go(5,j);
+ if(keyboard)active.el.querySelector(j===5?'[data-rejoin]':'[data-section="'+j+'"]')?.focus({preventScroll:true})
+}
+function activeChapterByTag(tag){
+ return ({'01':0,'02':1,'03A':2,'03B':2,'04':3,'05':4})[tag]??0;
+}
+function drawOrbitDetail(v,t){
+ if(mobile||v.alpha<.04)return;
+ const r=v.r+51;
+ const pos=(q,dist)=>[v.x+dist*Math.sin(q),v.y-dist*Math.cos(q)];
+ const route=Array.from({length:150},(_,i)=>pos(-.34+i*.008,r));
+ const gr=ctx.createLinearGradient(...pos(-.12,r),...pos(.546,r));
+ gr.addColorStop(.13,'#93d2ff00');gr.addColorStop(.42,'#93d2ff77');gr.addColorStop(.55,'#96ecc97c');gr.addColorStop(.72,'#82e8bf00');
+ line(route,gr,1.3);
+ const angle=.245+(reduced.matches?0:.041*Math.sin(.29*t)),[x,y]=pos(angle,r);
+ ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=10;sat(x,y,112,.18+.03*Math.sin(t*.36),0);ctx.restore();
+}
+
+const fcData=[
+  {label:"Fleet size",subtitle:"Discrete PMF & CDF",desc:"For each n, test every subset across all users. Choose the subset that minimizes N₀ for the least-covered user. N₀ counts seconds with no visible satellite.",rows:[["First to reach 90% visibility","12 satellites"],["14 satellites · worst user","92 s missed"],["15 satellites · worst user","0 s missed"]],plot:[["Fleet size",6,0]]},
+  {label:"Orbit count",subtitle:"Bernoulli trials",desc:"A session succeeds only if it has no outage in 6,000 seconds. For each layout, test 10,000 sessions with 15 satellites in one to five orbits.",rows:[["One orbit · A only","12.32%"],["One orbit · B only","12.24%"],["Two orbits · 9,793 successes","97.93%"]],plot:[["Orbit count",6,1]]},
+  {label:"Orbit split",subtitle:"Joint PMF",desc:"A and B indicate whether each orbit is visible. Among the eligible assignments, maximize the chance of seeing both orbits in the weakest city.",rows:[["Eligible assignments","4,374 / 32,768"],["At least one orbit in view","100%"],["Both visible · Abha","29,303 / 60,000"],["Best split · A + B","8 + 7"]],plot:[["03A Coverage",6,2],["03B Joint visibility",6,3]]},
+  {label:"Barq → Hilal",subtitle:"Handover timing",desc:"In Riyadh, Hilal was already eligible when Barq reached its trigger. The handover took place at the next one-second check.",rows:[["Weighted mean μ","360.80 s"],["Standard deviation σ","192.12 s"],["Trigger μ + σ","552.92 s"],["Handover","553 s"]],plot:[["Replay handover",7,0]]},
+  {label:"Beam count",subtitle:"Conditional probability",desc:"At each beam count, test 10,000 sessions. A session must achieve at least 5,400 seconds online with no outage longer than 10 seconds.",rows:[["1 or 2 beams","0% passed"],["3 beams","30% passed"],["4 beams","75% passed"],["5 beams","100% passed"]],plot:[["Beam count",7,1]]}
+];
+const fcModal=$('fc-detail'),fcMessage=$('fc-message'),fcFigure=$('fc-figure'),flowBack=$('fc-back');
+const navTargets=[['01',6,0],['02',6,1],['03A',6,2],['03B',6,3],['04',7,0],['05',7,1]];
+function plotFor(n,i){return navTargets.find(row=>row[1]===n&&row[2]===i)?.[0]}
+let focused=0,fromFlow=false,flowPosition=0,lastLink='',returnFocus=false;
+function jumpFromDiagram(tag,keyboard=false){
+ const row=navTargets.find(r=>r[0]===tag);
+ if(!row||active?.n!==5)return;
+ const small=active.el.querySelector('.fc-small');
+ flowPosition=small?.scrollTop||0;
+ lastLink=tag;goBackTo=active.part;
+ if(fcModal.open)fcModal.close();
+ fromFlow=true;go(row[1],row[2]);
+ if(keyboard)flowBack.focus({preventScroll:true})
+}
+function backToDiagram(keyboard=false){
+ returnFocus=keyboard;
+ fromFlow=false;go(5,goBackTo);
+}
+function restoreDiagram(){
+ const small=active.el.querySelector('.fc-small');
+ if(small)small.scrollTop=flowPosition;
+ if(returnFocus&&lastLink){
+  const select=(small?.clientWidth?'.fc-small':'.flowchart')+' [data-plot="'+lastLink+'"]';
+  active.el.querySelector(select)?.focus({preventScroll:true})
+ }
+ returnFocus=false
+}
+function showDecision(k){
+ focused=(k+5)%5;
+ const item=fcData[focused];
+ fcFigure.className='fc-figure'+(focused>=3?' tall':'');
+ fcFigure.innerHTML=areaSvgs[focused].replaceAll('focus-','zoom-').replace('class="zoom-plot"','class="focus-plot"');
+ fcMessage.innerHTML=badge(pad(focused+1)+' &nbsp; / &nbsp; '+item.subtitle)+'<h2 id="fc-title">'+item.label+'</h2><p>'+item.desc+'</p><dl>'+item.rows.map(([name,v])=>'<div><dt>'+name+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><div class="fc-selectplot">'+item.plot.map(([title,n,i])=>'<button type="button" data-jump="'+n+'-'+i+'">'+title+icon('forward')+'</button>').join('')+'</div>';
+ fcModal.querySelectorAll('[data-focus-no]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.focusNo===focused)));
+ if(!fcModal.open)fcModal.showModal();
+ fcFigure.scrollTop=0;fcMessage.scrollTop=0;fcModal.querySelector('.fc-inner').scrollTop=0;
+}
+fcModal.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-plot]');if(!b)return;
+ if(b.id==='fc-close')fcModal.close();
+ if(b.dataset.focusNo!==undefined)showDecision(+b.dataset.focusNo);
+ if(b.dataset.plot)jumpFromDiagram(b.dataset.plot,e.detail===0);
+ if(b.dataset.jump!==undefined){const [n,i]=b.dataset.jump.split('-').map(Number);jumpFromDiagram(plotFor(n,i),e.detail===0)}
+});
+flowBack.onclick=e=>backToDiagram(e.detail===0);
+function fcEvent(e){
+ const jump=e.target.closest('[data-section],[data-rejoin]');
+ if(jump&&active?.n===5&&!jump.closest('[inert]')){
+  e.preventDefault();e.stopImmediatePropagation();
+  selectChapter(jump.hasAttribute('data-rejoin')?savedChapter:+jump.dataset.section,e.detail===0);return
+ }
+ const target=e.target.closest('[data-plot],[data-zoom]');
+ if(!target||active?.n!==5||target.closest('[inert]'))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(target.hasAttribute('data-zoom'))showDecision(focused);
+ else jumpFromDiagram(target.dataset.plot,e.type==='keydown'||e.detail===0);
+}
+stage.addEventListener('click',fcEvent);
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||drawer.open||!ready||e.repeat)return;
+ if(fromFlow&&['Escape','Backspace'].includes(e.key)&&!document.fullscreenElement){
+  e.preventDefault();e.stopImmediatePropagation();backToDiagram(true);return
+ }
+ if(active?.n!==5)return;
+ if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-plot],[data-zoom],[data-section],[data-rejoin]'))return fcEvent(e);
+ if(fcModal.open){
+  e.stopImmediatePropagation();
+  if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
+   e.preventDefault();showDecision(focused+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1))
+  }
+  return;
+ }
+ if(active.part<5){
+  if(/^[1-5]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();selectChapter(Number(e.key)-1,true);return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();e.stopImmediatePropagation();selectChapter((active.part+(e.key==='ArrowDown'?1:4))%5,true);return
+  }
+  return;
+ }
+ if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();selectChapter(savedChapter,true);return}
+ if(['1','2','3','4','5'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();jumpFromDiagram(['01','02','03A','04','05'][+e.key-1],true);return}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();e.stopImmediatePropagation();
+  const small=active.el.querySelector('.fc-small');
+  const targets=[...active.el.querySelectorAll((small?.clientWidth?'.fc-small':'.flowchart')+' [data-plot]')];
+  const cur=targets.indexOf(document.activeElement),down=e.key==='ArrowDown';
+  const i=cur<0?(down?0:5):(cur+(down?1:5))%6;
+  targets[i].focus({preventScroll:true});
+  if(small?.clientWidth)targets[i].scrollIntoView({block:'nearest'});
+ }
+},true);
+
 function create(n,part){
  let [kind,content,plot]=slide(n,part);
  const el=document.createElement('section');
@@ -1138,28 +1414,34 @@ const setStyle=(el,amount,x=0,y=0)=>{
 }
 function change(n,part=0,first=false){
  if(!ready||n<1||n>12)return;
+ if(fcModal.open)fcModal.close();
  if(active?.n===n&&active?.part===part&&!first)return;
+ if(n===5&&part<5){savedChapter=part;focused=part;}
  past?.el.remove();
  past=active;
  if(past){past.el.setAttribute('inert','');past.el.setAttribute('aria-hidden','true')}
  active=create(n,part);adjustPlot(active);
- active.morph=n===6&&part===0&&past?.n===5&&past.part<4;
- if(active.morph){
-  const bb=stage.getBoundingClientRect();
-  active.targets=[...active.box.querySelectorAll('circle')].map(o=>{
-   const b=o.getBoundingClientRect();return [(b.left+b.width/2-bb.left-ox)/px,(b.top+b.height/2-bb.top-oy)/px]
-  })
+ if(n!==6&&n!==7)fromFlow=false;
+ flowBack.classList.toggle('show',fromFlow);
+ if(n===5&&part===5)restoreDiagram();
+ if(n===5&&part<5){
+  if(past&&past.n!==5)active.el.style.setProperty("--start","340ms");
+  if(past?.n===5&&past.part<5){past.el.style.visibility='hidden';active.el.dataset.same=''}
+  if(returnFocus)active.el.querySelector('[data-plot="'+lastLink+'"]')?.focus({preventScroll:true});
+  returnFocus=false;
  }
  const instant=matchMedia('(prefers-reduced-motion: reduce)').matches;
- move=instant?0:!past?1.12:past.n===n?.72:n===4?2.55:active.morph?1.89:1.34;
+ move=instant?0:n===4?(part===0?2.08:2.25):fromFlow&&past?.n===5?.60:
+  !past?1.12:past.n===n?(n===5?.50:.72):1.34;
  active.start=clock;
- $('reader').textContent='Slide '+n+' of 12. '+titles[n-1]+'. '+(group[n]?.[part]||'');
+ $('reader').textContent='Slide '+n+' of 12. '+titles[n-1]+'. '+(n===5?(questions[part]?.[1]||'Full flowchart'):n===4?(part?'The enhanced constellation':'What if we could use probability to redesign the system itself?'):(group[n]?.[part]||''));
  $('number').textContent=pad(n);$('prev').disabled=n===1;$('next').disabled=n===12;
  for(let k of [$('line'),toc])[...k.children].forEach((b,i)=>{
   if(i+1===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('done',i+1<n)
  });
- if(embedded)send('slide',n);
- else if(!manual)try{history.replaceState(null,'','#'+n)}catch{}
+ const route=slideRoute(n,part);
+ if(embedded)send('slide',route);
+ else if(!manual)try{history.replaceState(null,'','#'+route)}catch{}
  draw(clock);
  wake()
 }
@@ -1168,25 +1450,29 @@ function draw(now){
  const age=max(0,now-active.start),f=move?cap(age/move):1;
  const {n,part}=active,local=past?.n===n,sign=!past||past.n<n?1:-1;
  const progress=ease(f);
- const dest=shot(n,part),src=past?shot(past.n,past.part):{...dest,r:dest.r*.91,lon:dest.lon-10};
+ const dest=shot(n,part),src=past?shot(past.n,past.part):
+  n===4&&!part?shot(3):{...dest,r:dest.r*.91,lon:dest.lon-10};
  const v={};
- const phase=n===4?cap(f*1.96):f;let motion=ease(ease(phase)*.7+phase*.3);
+ const intro=n===4&&part===0;
+ const phase=intro?cap(f*1.48):n===4?cap(f*1.96):f;let motion=ease(ease(phase)*.7+phase*.3);
  for(let key in dest)v[key]=mix(src[key],dest[key],motion);
- if((n===4||n===1)&&past&&!local&&src.r>dest.r*2){v.r=src.r*pow(dest.r/src.r,motion);v.lon+=17*sin(PI*motion)}
+ if((intro||((n===4||n===1)&&past&&!local))&&src.r>dest.r*2){
+  v.r=src.r*pow(dest.r/src.r,motion);
+  v.lon+=(intro?5:17)*sin(PI*motion)
+ }
  
+ if(n===5&&part<5&&past?.n!==5)active.el.style.opacity=past?ease((phase-.265)/.32):1;
  globe(v);
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,art.width,art.height);
  ctx.setTransform(px*dpr,0,0,px*dpr,ox*dpr,oy*dpr);
- const keep=past&&n===5&&part<4&&(past.n===5&&past.part<4||past.n===4);
+ const keep=past?.n===5&&n===5&&past.part<5&&part<5;
  const graphicOnly=n>=6&&n<=11&&!(n===7&&part===0);
- art.style.visibility=graphicOnly&&f>=(active.morph?.998:.27)?'hidden':'visible';
- sky.style.opacity=mix(past?.n>=6&&past?.n<=11?.21:1, n>=6&&n<=11?.21:1, f);
+ art.style.visibility=graphicOnly&&f>=.27?'hidden':'visible';
+ sky.style.opacity=mix(past?.n===5?.48:past?.n>=6&&past?.n<=11?.21:1, n===5?.48:n>=6&&n<=11?.21:1, f);
  if(past&&f<1){
   const rem=1-ease(phase/.32);
   setStyle(past.el,rem,local?0:-30*sign*(1-rem),local?-14*(1-rem):0);
-  if(active.morph){
-   fleetAsData(src,now-past.start,active,f)
-  }else if(!keep)artFrame(v,past,now-past.start,1-ease(phase/.27),1)
+  if(!keep)artFrame(v,past,now-past.start,1-ease(phase/.27),1)
  }
  const enter=ease((phase-(past?.17:.01))/.6);
  setStyle(active.wrap,enter,local?0:33*sign*(1-enter),18*(1-enter));
@@ -1194,18 +1480,18 @@ function draw(now){
  const onscreen=ease((f-.31)/.47);
  setStyle(active.graphic,onscreen,0,22*(1-onscreen));
  if(active.number){
-  if(n===4){
+  if(n===4&&part===1){
    let q=cap((f-.54)/.42),added=Array.from({length:5},(_,i)=>q>=i*.16+.17).filter(Boolean).length;
    active.number.textContent=10+added;
    active.el.querySelector('.units').style.opacity=ease((q-.69)/.31);
   }else active.number.textContent=mix(0,17.06,ease((f-.27)/.62)).toFixed(2);
  }
  if(active.box){
-  let u=ease((age-.35*move)/max(.001,move*.83));if(active.morph)u=ease((f-.55)/.43);if(!move)u=1;
+  let u=ease((age-.35*move)/max(.001,move*.83));if(!move)u=1;
   active.box.style.clipPath=u===1?'none':'inset(-12% '+(100-100*u)+'% -12% -12%)';
  }
- const show=keep?1:!past?ease(f/.62):ease((phase-.51)/.42);
- artFrame(v,active,move?age:4.5,show,n===4?cap((f-.54)/.42):keep?1:ease((f-.24)/.76));
+ const show=intro?ease((phase-.14)/.29):keep?1:!past?ease(f/.62):ease((phase-.51)/.42);
+ artFrame(v,active,move?age:4.5,show,intro?ease((f-.29)/.55):n===4?cap((f-.54)/.42):keep?1:ease((f-.24)/.76));
  if(f>=1&&past){past.el.remove();past=null}
 }
 function loop(at){
@@ -1214,7 +1500,7 @@ function loop(at){
  clock=(at-t0)/1000;
  if((at-prevDraw)>1000/61){draw(clock);prevDraw=at}
  const age=clock-active.start;
- if(move&&(age<move*1.35||[1,2,3,4,5,12].includes(active.n)||active.n===7&&active.part===0&&age<4.25))wake()
+ if(move&&(age<move*1.35||[1,2,3,4,12].includes(active.n)||active.n===5&&active.part<5&&!mobile||active.n===7&&active.part===0&&age<4.25))wake()
 }
 function wake(){if(!manual&&!raf&&!off&&!document.hidden)raf=requestAnimationFrame(loop)}
 function resize(){if(!ready||!stage.clientHeight||!stage.clientWidth)return;setGeom();adjustPlot(active);draw(clock)}
@@ -1225,6 +1511,15 @@ function go(n,p=0){
 }
 function next(d){
  if(!active)return;
+ if(active.n===4&&d===1&&active.part===0)return go(4,1);
+ if(active.n===4&&d===-1&&active.part===1)return go(4,0);
+ if(active.n===5&&active.part===0&&d===-1)return go(4,1);
+ if(active.n===5){
+  if(active.part===5)return selectChapter(savedChapter);
+  const nextPart=active.part+d;
+  if(nextPart>=0&&nextPart<5)return selectChapter(nextPart);
+ }
+ if(active.n===6&&d===-1&&active.part!==3)return fromFlow?backToDiagram():go(5,4);
  if(active.n===6&&((d===1&&active.part===2)||(d===-1&&active.part===3)))return go(6,active.part+d);
  go(active.n+d)
 }
@@ -1248,8 +1543,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){resize();
 window.addEventListener('message',event=>{
  if(event.source!==parent||event.origin!==location.origin||event.data?.source!=='falak-host'||!embedded)return;
  const {action,value}=event.data;
- if(action==='goto'){off=false;go(value);resize();wake()}
- if(action==='pause'){off=true;drawer.close()}
+ if(action==='goto'){off=false;seek(value);resize();wake()}
+ if(action==='pause'){off=true;drawer.close();fcModal.close()}
  if(action==='full')setFull(Boolean(value))
 });
 window.addEventListener('resize',resize);
@@ -1268,6 +1563,7 @@ stage.addEventListener('click',e=>{
  let b=e.target.closest('button,a');
  if(!b)return;
  const d=b.dataset;
+ if(d.slideRoute)return seek(d.slideRoute);
  if(d.part!=null)go(active.n,+d.part);
  if(d.act==='advance')next(1);
  if(d.act==='restart')go(1);
@@ -1298,7 +1594,7 @@ async function init(){
   sceneDraw=renderCPU(sourceCanvas)
  }
  ready=true;
- document.body.dataset.ready='yes';t0=performance.now();change(queryNumber());send('ready');
+ document.body.dataset.ready='yes';t0=performance.now();seek(location.hash.slice(1));send('ready');
 }
 init();
 
