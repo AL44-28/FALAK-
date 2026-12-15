@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {GlobeScene} from '../scene.js';
+import {SoftwareScene} from '../software-scene.js';
 import {UserMapZoom} from '../users-viz.js';
 import {EnhancementDashboard} from '../enhancement-dashboard.js';
 import {BeamReplay, enhancementRadio, serviceAt} from '../enhancement-replay.js';
@@ -104,24 +105,48 @@ test('User zoom keeps the pointer location fixed and returns to the complete map
  assert.deepEqual(a,b);
 });
 
-test('An overhead pass keeps both the satellite and city labels readable',()=>{
+test('A satellite pass leaves the selected city pinned at its projected location',()=>{
  for(const [width,height] of [[1175,503],[390,390],[448,190],[208,200]]){
   const scene=Object.create(GlobeScene.prototype);
   scene.el={clientWidth:width,clientHeight:height};scene.visible=()=>true;
-  for(const x of [-.94,0,.94])for(const dx of [-20,0,20])for(const distance of [0,17,22,23,33]){
-   const placed=[];
-   for(const [offset,dy,size] of [[distance,-30,94],[0,-7,62]]){
-    const label={style:{},classList:{contains:()=>dy===-30},offsetWidth:size,offsetHeight:24};
-    const world={clone:()=>({project:()=>({x:x+(dy===-30&&x===0?2*dx/width:0),y:-2*offset/height,z:0})})};
-    scene.projectLabel(label,world,dy,placed);
+  const world=(x,y)=>({clone:()=>({project:()=>({x,y,z:0})})});
+  for(const x of [-.94,0,.94]){
+   const label={style:{},offsetWidth:62,offsetHeight:24};
+   scene.state={region:0};
+   scene.regionLabels=[{index:0,marker:{position:world(x,0)},label,pin:{style:{}}}];
+   let anchor;
+   for(const dx of [-20,0,20])for(const distance of [-42,0,17,22,23,33,74]){
+    const placed=[];
+    scene.placeCities(placed);
+    const satellite={style:{},classList:{contains:()=>true},offsetWidth:94,offsetHeight:24};
+    scene.projectLabel(satellite,world(x+(x===0?2*dx/width:0),-2*distance/height),-30,placed);
     assert.equal(label.hidden,false);
+    assert.equal(satellite.hidden,false);
+    const [city,point,craft,sat]=placed;
+    anchor??={...city};
+    assert.deepEqual(city,anchor);
+    assert.equal(city.top,height/2+7);
+    for(const fixed of [city,point]){
+     assert.ok(sat.bottom<fixed.top||fixed.bottom<sat.top||sat.right<fixed.left||fixed.right<sat.left);
+    }
+    assert.ok([sat,city].every(b=>b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height));
    }
-   const [craft,sat,city]=placed;
-   assert.ok(sat.bottom<city.top||city.bottom<sat.top||sat.right<city.left||city.right<sat.left);
-   assert.ok(craft.bottom<city.top||city.bottom<craft.top||craft.right<city.left||city.right<craft.left);
-   assert.ok([sat,city].every(b=>b.left>=0&&b.right<=width&&b.top>=0&&b.bottom<=height));
+   scene.visible=()=>false;scene.placeCities([]);assert.ok(label.hidden);scene.visible=()=>true;
   }
  }
+});
+
+test('Canvas city labels stay anchored during an overhead pass',()=>{
+ const scene=Object.create(SoftwareScene.prototype),points=[];
+ scene.ctx={measureText:()=>({width:58}),beginPath(){},arc(){},fill(){},stroke(){},roundRect(){},
+  fillText(text,x,y){if(text==='City')points.push([x,y])}};
+ scene.w=400;scene.h=300;
+ for(const dx of [-60,-8,0,20,60]){
+  scene.hits=[{x:200+dx,y:169,kind:'sat'}];
+  scene.labels=[{text:'Sat',x:200+dx,y:169,kind:'sat',priority:6},{text:'City',x:200,y:150,kind:'region',priority:8}];
+  scene.drawLabels();
+ }
+ assert.deepEqual(points,Array(5).fill([200,168]));
 });
 
 test('Both replays offer one full-screen toggle and keep the overview control',()=>{

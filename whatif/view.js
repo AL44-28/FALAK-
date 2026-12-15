@@ -1,5 +1,5 @@
 import {icon,piece,star} from './art.js?v=globe-2';
-import {Board} from './board.js?v=globe-2';
+import {Board} from './board.js?v=city-anchor-1';
 import {limits,colors,duration,letters,clamp,satCount,userCount,citiesOn,clock,pct,initial,plane,
   setSatellites,setUsers,setCity,addPlane,removePlane,setPlanes,activePlanes,validDesign} from './model.js?v=globe-2';
 import {missions,starter,evaluate} from './challenges.js?v=globe-2';

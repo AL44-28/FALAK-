@@ -3,7 +3,8 @@ import * as THREE from './vendor/three/build/three.module.js';
 import {OrbitControls} from './vendor/three/examples/jsm/controls/OrbitControls.js';
 import {loadCraft,makeRenderer,orbitColor,orbitRepresentatives,addCraftAccent} from './craft-renderer.js';
 import {RoomEnvironment} from './vendor/three/examples/jsm/environments/RoomEnvironment.js';
-import {SoftwareScene} from './software-scene.js?v=globe-3';
+import {SoftwareScene} from './software-scene.js?v=city-anchor-1';
+import {cityLabelBox} from './globe-labels.js?v=city-anchor-1';
 import {cameraClipping,OrbitPlayback} from './orbit-playback.js?v=saudi-shell-2';
 import {modelAxes} from './scope.js?v=rail-1';
 
@@ -36,7 +37,11 @@ export class GlobeScene{
   const env=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer);this.environment=pmrem.fromScene(env,.04);this.scene.environment=this.environment.texture;env.dispose();pmrem.dispose();
   this.craftTemplate=template;
   this.configureFleet(this.meta);
-  for(const [i,r]of this.meta.regions.entries()){const marker=new THREE.Mesh(new THREE.SphereGeometry(.003,10,6),new THREE.MeshBasicMaterial({color:r.color||'#b7dcff'}));marker.position.copy(surface(r.lon,r.lat,1));this.scene.add(marker);const label=makeLabel(this.overlay,r.name,'#dcecff','city-label');label.onclick=()=>this.handlers.region?.(i);this.regionLabels.push({label,marker,index:i});}
+  for(const [i,r]of this.meta.regions.entries()){const marker=new THREE.Mesh(new THREE.SphereGeometry(.003,10,6),new THREE.MeshBasicMaterial({color:r.color||'#b7dcff'}));marker.position.copy(surface(r.lon,r.lat,1));this.scene.add(marker);const label=makeLabel(this.overlay,r.name,'#dcecff','city-label');label.onclick=()=>this.handlers.region?.(i);
+   const pin=document.createElement('span');
+   pin.style.cssText='position:absolute;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:currentColor;box-shadow:0 0 0 1px #0a1727;pointer-events:none';
+   label.append(pin);this.regionLabels.push({label,marker,pin,index:i});
+  }
   const rings=geo.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.flat());for(const ring of rings)this.scene.add(line(ring.map(p=>surface(p[0],p[1],.7)),0xf9dfb2,.55));
   this.resize();this.running=true;const tick=()=>{if(!this.running)return;this.controls.update();this.raf=requestAnimationFrame(tick)};tick();return this;
  }
@@ -180,7 +185,49 @@ export class GlobeScene{
   }else y+=dy;
   label.style.left=x+'px';label.style.top=y+'px';
  }
- render(){if(!this.renderer||!this.el.clientWidth)return;const placed=this.missionView?[]:null;this.renderer.domElement.dataset.cameraMode=this.mode;const clip=cameraClipping(this.camera.position.distanceTo(this.controls.target));if(this.camera.near!==clip.near||this.camera.far!==clip.far){this.camera.near=clip.near;this.camera.far=clip.far;this.camera.updateProjectionMatrix()}const h=this.el.clientHeight||1,highlighted=new Set(this.state?.highlightSatellites||[]);for(let i=0;i<this.models.length;i++){const m=this.models[i],d=this.camera.position.distanceTo(m.position);m.scale.setScalar(this.mode==='satellite-focus'&&i===this.state?.sat ? .014 : d*Math.tan(this.camera.fov*RAD/2)/h*(i===this.state?.sat?46:highlighted.has(i)?42:Array.isArray(this.state?.highlightSatellites)?26:32));if(i===this.state?.sat||highlighted.has(i)||i===this.hoverSat)this.projectLabel(this.labels[i],m.position,-30,placed);else this.labels[i].hidden=true;this.projectLabel(this.accents[i],m.position,i===this.state?.sat||highlighted.has(i)?28:21)}for(const l of this.orbits)l.material.uniforms.resolution.value.set(this.el.clientWidth,h);for(const r of this.regionLabels){if(r.index===this.state?.region||r.index===this.hoverRegion)this.projectLabel(r.label,r.marker.position,-7,placed);else r.label.hidden=true;}this.renderer.render(this.scene,this.camera)}
+ placeCities(placed){
+  const w=this.el.clientWidth,h=this.el.clientHeight,selected=this.state?.region;
+  // Reserve the selected city first, then a second city on hover. Only
+  // spacecraft labels are free to search for space around the reserved areas.
+  for(const r of this.regionLabels)if(r.index!==selected&&r.index!==this.hoverRegion)r.label.hidden=true;
+  for(const index of new Set([selected,this.hoverRegion])){
+   const region=this.regionLabels[index];
+   if(!region)continue;
+   const {marker,label,pin}=region,p=marker.position,v=p.clone().project(this.camera);
+   label.hidden=!(this.visible(p)&&v.z>=-1&&v.z<=1&&Math.abs(v.x)<=1&&Math.abs(v.y)<=1);
+   if(label.hidden)continue;
+   const x=(v.x+1)*w/2,y=(1-v.y)*h/2;
+   const box=cityLabelBox(x,y,label.offsetWidth,label.offsetHeight,w,h,index!==selected);
+   if(!box||placed.some(b=>box.left<b.right+3&&box.right>b.left-3&&box.top<b.bottom+3&&box.bottom>b.top-3)){
+    label.hidden=true;continue;
+   }
+   label.style.left=(box.left+box.right)/2+'px';
+   label.style.top=box.bottom+'px';
+   pin.style.left=x-box.left-1+'px';
+   pin.style.top=y-box.top-1+'px';
+   placed.push(box,{left:x-4,right:x+4,top:y-4,bottom:y+4});
+  }
+ }
+ render(){
+  if(!this.renderer||!this.el.clientWidth)return;
+  this.renderer.domElement.dataset.cameraMode=this.mode;
+  const clip=cameraClipping(this.camera.position.distanceTo(this.controls.target));
+  if(this.camera.near!==clip.near||this.camera.far!==clip.far){
+   this.camera.near=clip.near;this.camera.far=clip.far;this.camera.updateProjectionMatrix();
+  }
+  this.camera.updateMatrixWorld();
+  const placed=[],h=this.el.clientHeight||1,highlighted=new Set(this.state?.highlightSatellites||[]);
+  this.placeCities(placed);
+  for(let i=0;i<this.models.length;i++){
+   const m=this.models[i],d=this.camera.position.distanceTo(m.position);
+   m.scale.setScalar(this.mode==='satellite-focus'&&i===this.state?.sat ? .014 : d*Math.tan(this.camera.fov*RAD/2)/h*(i===this.state?.sat?46:highlighted.has(i)?42:Array.isArray(this.state?.highlightSatellites)?26:32));
+   if(i===this.state?.sat||highlighted.has(i)||i===this.hoverSat)this.projectLabel(this.labels[i],m.position,-30,placed);
+   else this.labels[i].hidden=true;
+   this.projectLabel(this.accents[i],m.position,i===this.state?.sat||highlighted.has(i)?28:21);
+  }
+  for(const l of this.orbits)l.material.uniforms.resolution.value.set(this.el.clientWidth,h);
+  this.renderer.render(this.scene,this.camera);
+ }
  dispose(){this.running=false;cancelAnimationFrame(this.raf);this.resizer.disconnect();this.controls.dispose();this.environment?.dispose();this.renderer.dispose();this.el.replaceChildren()}
 }
 export async function createScene(id,meta,handlers,simulation){

@@ -1,3 +1,4 @@
+import {cityLabelBox} from './globe-labels.js?v=city-anchor-1';
 import {OrbitPlayback} from './orbit-playback.js?v=saudi-shell-2';
 import {orbitColor,orbitRepresentatives} from './craft-renderer.js';
 import {spacecraftSprite} from './mesh-raster.js';
@@ -57,9 +58,28 @@ export class SoftwareScene{
  drawLabels(){
   const c=this.ctx,placed=[],overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
   for(const l of this.labels.sort((a,b)=>b.priority-a.priority)){c.font=l.kind==='sat'?'600 13px Segoe UI':'500 12px Segoe UI';const width=c.measureText(l.text).width+12,height=21;
-   const offsets=l.kind==='sat'?[[0,-35],[0,40],[48,0],[-48,0],[50,-31],[-50,-31],[65,34],[-65,34]]:[[0,23],[31,-15],[-31,-15],[42,28],[-42,28],[0,-29],[64,0],[-64,0]];
-   let box;for(const [dx,dy]of offsets){const b={x:l.x+dx-width/2,y:l.y+dy-height/2,w:width,h:height};if(b.x<8||b.x+b.w>this.w-8||b.y<8||b.y+b.h>this.h-8)continue;if(placed.some(p=>overlap(b,p)))continue;if(this.hits.some(p=>p.kind==='sat'&&overlap(b,{x:p.x-20,y:p.y-18,w:40,h:36})))continue;box=b;break;}
-   if(!box)continue;placed.push({...box,x:box.x-4,y:box.y-3,w:box.w+8,h:box.h+6});
+   let box;
+   if(l.kind==='region'){
+    const area=cityLabelBox(l.x,l.y,width,height,this.w,this.h,l.hover);
+    if(!area)continue;
+    box={x:area.left,y:area.top,w:width,h:height};
+    if(placed.some(p=>overlap(box,p)))continue;
+    // Keep the actual city point readable when a spacecraft passes overhead.
+    c.beginPath();c.arc(l.x,l.y,2.8,0,Math.PI*2);c.fillStyle=l.color;c.fill();
+    c.strokeStyle='#0a1727';c.lineWidth=1;c.stroke();
+    placed.push({x:l.x-6,y:l.y-6,w:12,h:12});
+   }else{
+    const offsets=[[0,-35],[0,40],[48,0],[-48,0],[50,-31],[-50,-31],[65,34],[-65,34],[0,64],[0,-64]];
+    for(const [dx,dy] of offsets){
+     const b={x:l.x+dx-width/2,y:l.y+dy-height/2,w:width,h:height};
+     if(b.x<8||b.x+b.w>this.w-8||b.y<8||b.y+b.h>this.h-8)continue;
+     if(placed.some(p=>overlap(b,p)))continue;
+     if(this.hits.some(p=>p.kind==='sat'&&overlap(b,{x:p.x-20,y:p.y-18,w:40,h:36})))continue;
+     box=b;break;
+    }
+   }
+   if(!box)continue;
+   placed.push({...box,x:box.x-4,y:box.y-3,w:box.w+8,h:box.h+6});
    c.fillStyle='#061327b8';c.beginPath();c.roundRect(box.x,box.y,box.w,box.h,5);c.fill();c.textAlign='center';c.textBaseline='middle';c.fillStyle=l.color;c.fillText(l.text,box.x+box.w/2,box.y+box.h/2+.5);c.textBaseline='alphabetic';
   }
  }
@@ -111,7 +131,7 @@ export class SoftwareScene{
  }
  this.drawGeometricLinks();
  if(this.network&&(this.state.showLinks||this.state.page==='scenarios')&&!this.small)this.network.edges.forEach(e=>{const path=this.network.path,route=path.some((v,i)=>i<path.length-1&&new Set([v,path[i+1],e.a,e.b]).size===2);if(!e.earth_clear||(!route&&e.a!==this.state.source&&e.b!==this.state.source))return;c.setLineDash(e.failed?[7,5]:route?[]:[3,5]);this.line([this.snap.satellites[e.a].xyz_km,this.snap.satellites[e.b].xyz_km],e.failed?'#ef7d85':route&&this.state.failed?'#e8c482':'#7cb5eb66',route?1.5:.8)});c.setLineDash([]);
- if(!this.small)this.meta.regions.forEach((r,i)=>{const p=this.project(pos(r.lon,r.lat));if(!p.visible)return;c.beginPath();c.arc(p.x,p.y,i===this.state.region?3.7:2.8,0,7);c.fillStyle=r.color;c.fill();this.hits.push({kind:'region',id:i,x:p.x,y:p.y,r:13});if(i===this.state.region||this.hover==='region:'+i)this.labels.push({text:r.name,color:r.color,x:p.x,y:p.y,kind:'region',priority:i===this.state.region?3:4});});
+ if(!this.small)this.meta.regions.forEach((r,i)=>{const p=this.project(pos(r.lon,r.lat));if(!p.visible)return;c.beginPath();c.arc(p.x,p.y,i===this.state.region?3.7:2.8,0,7);c.fillStyle=r.color;c.fill();this.hits.push({kind:'region',id:i,x:p.x,y:p.y,r:13});if(i===this.state.region||this.hover==='region:'+i)this.labels.push({text:r.name,color:r.color,x:p.x,y:p.y,kind:'region',hover:i!==this.state.region,priority:i===this.state.region?8:7});});
  this.snap.satellites.forEach((s,i)=>{const p=this.project(this.displayFrame.positions[i]);if(!p.visible)return;this.ship(p.x,p.y,this.small?1.2:highlighted.has(i)?6.2:accessMode&&i!==this.state.sat?3.5:5.3,-.35+i*.18);if(!this.small){const accent=orbitColor(this.meta,s),selected=i===this.state.sat,active=highlighted.has(i);if(active){c.strokeStyle=accent+'99';c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,31,0,Math.PI*2);c.stroke();}c.fillStyle=accent;c.fillRect(p.x-(selected?7:5),p.y+(selected?25:21),selected?14:10,3);if(selected){c.strokeStyle=accent;c.lineWidth=1.4;c.beginPath();c.moveTo(p.x-27,p.y-9);c.lineTo(p.x-27,p.y-17);c.lineTo(p.x-19,p.y-17);c.moveTo(p.x+27,p.y+9);c.lineTo(p.x+27,p.y+17);c.lineTo(p.x+19,p.y+17);c.stroke();}this.hits.push({kind:'sat',id:i,x:p.x,y:p.y,r:24});if(selected||active||this.hover==='sat:'+i){const access=this.snap.geometric_links?.find(l=>l.satellite_index===i);this.labels.push({text:access?`${s.name} · ${access.elevation_deg.toFixed(1)}°`:s.name,color:orbitColor(this.meta,s),x:p.x,y:p.y,kind:'sat',priority:active?6:selected?5:4});}}});
  this.drawLabels();
  }

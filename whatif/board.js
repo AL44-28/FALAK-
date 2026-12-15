@@ -1,4 +1,4 @@
-import {createScene,surface,toWorld} from '../scene.js?v=globe-2';
+import {createScene,surface,toWorld} from '../scene.js?v=city-anchor-1';
 import {ecef} from '../simulation.js?v=saudi-shell-2';
 import {Sky} from './propagation.js?v=globe-2';
 import {colors} from './model.js?v=globe-2';

@@ -7,7 +7,7 @@ import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js?v=user-packets-1';
 import {BeamReplay, loadServiceComparison, saudiClock} from './enhancement-replay.js?v=city-1';
 import {serviceRail,bindGauges,paintGauges,linkPair,directions} from './mission-instruments.js?v=rail-1';
-import {createScene} from './scene.js?v=globe-4';
+import {createScene} from './scene.js?v=city-anchor-1';
 import {createScope} from './scope.js?v=rail-1';
 import {saveText} from './probability-plots.js';
 import {makeSceneSimulation} from './enhancement-model.js?v=compare-100m';
