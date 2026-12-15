@@ -67,10 +67,9 @@ body,#earthScene,#enhancementEarth {
 .eh-earth {min-height:350px}
 .eh-user-card,.eh-craft-card {background:var(--surface)}
 .eh-user-card {flex:0 0 auto}
-.eh-craft-card {flex:1 1 auto}
-.handover-status {margin:.75rem 1.1rem;display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem .9rem;font-size:.92rem}
-.handover-status span,.handover-status small {color:#acc1c8}
-.handover-status strong,.added-sat {color:var(--mint)}
+.eh-craft-card {flex:1 1 auto;display:flex;flex-direction:column}
+.eh-craft-card .eh-craft-scope {flex:1 0 auto}
+.added-sat {color:var(--mint)}
 .py-context {justify-content:flex-end}
 @media(max-width:850px) {
   #dashboardPage .mission-hero,.eh-workspace {grid-template-columns:minmax(0,1fr)}
@@ -81,7 +80,7 @@ body,#earthScene,#enhancementEarth {
 @media(max-width:620px) {
   #dashboardPage,#enhancementPage {padding-inline:.8rem}
   .mission-heading {flex-wrap:wrap;gap:.8rem}
-  .eh-sidebar {display:flex}
+  .eh-sidebar {display:flex;align-items:stretch}
   .control-globe {grid-template-rows:auto 320px auto auto auto}
   #dashboardPage .earth-scene,.eh-earth {min-height:320px}
   #dashboardPage .camera-controls span {display:none}
@@ -89,12 +88,9 @@ body,#earthScene,#enhancementEarth {
   .fleet-totals {flex-wrap:wrap;gap:.25rem .7rem}
 }
 
-.eh-rf,.eh-pass-controls,.eh-user-readout {border-top:1px solid var(--outline);padding-top:.65rem;margin-top:.65rem;font-size:.85rem}
+.eh-rf,.eh-user-readout {border-top:1px solid var(--outline);padding-top:.65rem;margin-top:.65rem;font-size:.85rem}
 .eh-rf>div {display:flex;justify-content:space-between;gap:.5rem;padding:.15rem 0}
-.eh-rf small,.eh-pass-controls small {color:#afc4cd}
-.eh-pass-controls {display:flex;gap:.35rem;flex-wrap:wrap}
-.eh-pass-controls span,.eh-pass-controls small {flex-basis:100%}
-.eh-pass-controls button {padding:.3rem .45rem;border:1px solid var(--outline);border-radius:.4rem;color:var(--mint)}
+.eh-rf small {color:#afc4cd}
 .eh-user-readout div {margin-top:.24rem}
 #dashboardPage .mission-hero {grid-template-areas:"globe craft" "users users"}
 #dashboardPage .region-visuals {display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.7fr);grid-template-rows:minmax(0,1fr);width:100%;height:clamp(240px,24vw,330px);flex:none}
@@ -125,8 +121,6 @@ body,#earthScene,#enhancementEarth {
 .eh-earth {flex:0 0 auto;height:clamp(320px,38vw,500px)}
 .eh-person .eh-selection {visibility:hidden}
 .eh-person[aria-pressed="true"] .eh-selection,.eh-person:focus-visible .eh-selection {visibility:visible}
-.eh-visible-now button[hidden],.eh-visible-now small[hidden] {display:none}
-.eh-visible-now {min-height:46px}
 .eh-user-readout [data-eh=user-range] {min-height:1.3em}
 .eh-filterbar label {flex:0 1 22rem}
 .eh-service-counts {--ring-good:#75e4ae;--ring-weak:#f1c66e;--ring-beam:#ce7984;--ring-other:#74acff;--ring-idle:#405561;container-type:inline-size;margin:0 1.1rem 1rem;border-top:1px solid var(--outline);padding-top:1rem}
@@ -136,7 +130,6 @@ body,#earthScene,#enhancementEarth {
 .eh-ring-key {display:flex;flex-wrap:wrap;gap:.3rem .8rem;color:#b5c6cc;font-size:.75rem}
 .eh-ring-key span {display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
 .eh-ring-key span::before {content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--ring-idle)}
-.eh-service-window {display:block;margin-top:.2rem;font-size:.75rem;color:#b5c6cc}
 .eh-ring-key .ring-strong::before {background:var(--ring-good)}
 .eh-ring-key .ring-partial::before {background:var(--ring-weak)}
 .eh-ring-key .ring-beam::before {background:var(--ring-beam)}

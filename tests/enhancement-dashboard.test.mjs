@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {EnhancementDashboard} from '../enhancement-dashboard.js';
-import {BeamReplay, enhancementRadio, saudiClock, serviceAt} from '../enhancement-replay.js';
+import {BeamReplay, enhancementRadio, serviceAt} from '../enhancement-replay.js';
 import {makeSceneSimulation} from '../enhancement-model.js';
 import {OrbitPlayback} from '../orbit-playback.js';
 
@@ -28,7 +28,7 @@ function panel(){
  const view=Object.create(EnhancementDashboard.prototype);
  Object.assign(view,{
   manifest,data:replay,dayData:day,sim,duration,comparison,$:get,host:{hidden:false},
-  candidateButtons:[],regionGauges:manifest.regions.map(r=>({button:get('gauge-'+r.name),assigned:get('assigned-'+r.name),connected:get('connected-'+r.name),others:get('others-'+r.name)})),
+  regionGauges:manifest.regions.map(r=>({button:get('gauge-'+r.name),assigned:get('assigned-'+r.name),connected:get('connected-'+r.name),others:get('others-'+r.name)})),
   state:{day:1,region:'Madinah',user:'U056',sat:0,time:0,speed:100,play:false},
   scene:{update:(snapshot,network,state)=>frames.push({kind:'scene',snapshot,state})},
   scope:{update:(snapshot,state)=>frames.push({kind:'scope',snapshot,state})},drawUsers(){}
@@ -47,7 +47,10 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.doesNotMatch(original,/id="userSelect"/);
  assert.match(enhanced,/data-eh="map"/);
  assert.doesNotMatch(enhanced,/timing\.html|Saudi ground tracks|next national beam|three-hour interval/i);
- assert.ok(enhanced.indexOf('Scheduled regional beam')<enhanced.indexOf('data-eh="service-regions"'));
+ assert.doesNotMatch(enhanced,/Scheduled regional beam|eh-service-window|eh-visible-now|eh-pass-controls|rf-reference|Show scheduled entry|Show gap filled/);
+ for(const key of ['service-satellite','service-regions','ul-snr','dl-snr','overflight','legend']){
+  assert.ok(enhanced.includes('data-eh="'+key+'"'));
+ }
  assert.doesNotMatch(enhanced,/<table\b/i);
  assert.equal((enhanced.match(/class="eh-city-gauge"/g)||[]).length,5);
 });
@@ -77,8 +80,8 @@ test('Original and Enhancement share an epoch and both endpoints of the replay',
  }
  const end=new OrbitPlayback(sim).at(duration+86400);assert.equal(end.time_s,duration);
  assert.ok(end.positions[14].every((v,j)=>Math.abs(v-replay.statesAt(duration)[14].position[j])<.001));
- for(const kind of ['entry','overflight','gap'])for(const region of manifest.regions)for(const sat of manifest.satellites){
-  for(const t of view.eventTimes(kind,sat.index,region.name))assert.ok(t>=0&&t<=duration);
+ for(const sat of manifest.satellites){
+  for(const t of view.overflightTimes(sat.index))assert.ok(t>=0&&t<=duration);
  }
 });
 
@@ -138,12 +141,12 @@ test('Region view aggregates eligible satellites and keeps individual inspection
  const {view,frames}=panel();
  view.pause=()=>{};view.selectRegion('Madinah');
  assert.equal(view.state.user,null);
- assert.equal(view.$('visible-label').textContent,'Beam eligible · Madinah');
+ assert.match(view.$('visible').textContent,/Madinah/);
  assert.equal(view.$('user-readout').hidden,true);
  assert.match(view.$('selected-status').textContent,/of 15 users in beam/);
  assert.ok(frames[0].state.highlightSatellites.length>0);
  view.selectUser('U056');assert.equal(view.$('user-readout').hidden,false);
- assert.match(view.$('visible-label').textContent,/U056/);
+ assert.match(view.$('user-heading').textContent,/U056/);
 });
 
 test('Leaving the enhancement pauses it and suppresses stale renders while loading',()=>{
@@ -200,8 +203,8 @@ test('The regional schedule follows the published handovers and identifies the f
  const {view}=panel();
  const entry=manifest.service.Madinah.find(e=>e.start>0 && e.basis==='two_way' && e.satellite>=10);
  view.state.time=entry.start;view.update();
- assert.equal(view.$('serving').textContent,manifest.satellites[entry.satellite].name+' · added');
- assert.equal(view.$('takeover').textContent,'RF window opens '+saudiClock(manifest,entry.rise)+' · Took over '+saudiClock(manifest,entry.start)+' KSA');
+ assert.equal(view.snapshot.serving,entry.satellite);
+ assert.equal(view.snapshot.entry.start,entry.start);
  assert.equal(serviceAt(manifest,'Madinah',entry.start).satellite,entry.satellite);
  assert.equal(serviceAt(manifest,'Madinah',-86400),null);
 });
