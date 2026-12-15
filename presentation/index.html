@@ -282,6 +282,16 @@ h2{font-size:75px}h3{font-size:55px}h4{font-size:31px}
 .portrait .presenters{font-size:21px;margin-top:13px}
 .portrait .presenters,.portrait .presenters span+span{gap:12px}
 footer{background:#040910f5;flex:none;border-top:1px solid #203141;color:#bed1dd;gap:12px;padding:0 3.7vw;height:clamp(58px,8vh,78px)}
+/* Overlay the controls without resizing the canvas when they appear. */
+.full footer{position:fixed;inset:auto 0 0;z-index:30;opacity:0;pointer-events:none;box-sizing:content-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+.full footer:is(.revealed,:focus-within){opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:no-preference){
+ .full footer{transition:opacity .16s ease}
+}
+@media(any-pointer:fine) and (forced-colors:none){
+ .full #stage{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='18' viewBox='0 0 14 18'%3E%3Cpath d='M1 1L12 11H7L10 16L7.5 17L5 11.8L1 15Z' fill='%23e6fff7' fill-opacity='.72' stroke='%23051523' stroke-opacity='.8' stroke-linejoin='round'/%3E%3C/svg%3E") 1 1,default}
+}
+.full.pointer-idle #stage,.full.pointer-idle #stage *{cursor:none!important}
 footer>button,.dhead button{border-radius:8px;font-size:17px;justify-content:center;min-width:42px;min-height:42px}
 footer>button:hover:not(:disabled),.dhead button:hover{background:#16323a}
 #contents{padding:0 10px;font-size:15px;gap:10px}
@@ -1653,8 +1663,57 @@ async function fullscreen(){
  if(document.body.classList.contains('full')){setFull(false);return}
  try{await document.documentElement.requestFullscreen();setFull(true)}catch{setFull(true)}
 }
+const toolbar=document.querySelector('footer');
+let toolbarTimer,pointerTimer,touchPointer=false;
+function hideToolbar(){
+ clearTimeout(toolbarTimer);
+ toolbar.classList.remove('revealed');
+ if(toolbar.contains(document.activeElement))document.activeElement.blur()
+}
+function revealToolbar(){
+ clearTimeout(toolbarTimer);
+ toolbar.classList.add('revealed');
+ toolbarTimer=setTimeout(hideToolbar,2400)
+}
+function pointerActivity(e){
+ if(!document.body.classList.contains('full')||drawer.open||fcModal.open)return;
+ if(e.type==='pointerdown')touchPointer=e.pointerType==='touch';
+ if(e.pointerType==='touch'){
+  if(toolbar.contains(e.target))revealToolbar();
+  return
+ }
+ if(e.type==='pointermove'&&!e.movementX&&!e.movementY)return;
+ clearTimeout(pointerTimer);
+ document.body.classList.remove('pointer-idle');
+ pointerTimer=setTimeout(()=>document.body.classList.add('pointer-idle'),1300);
+ const edge=toolbar.classList.contains('revealed')?toolbar.offsetHeight+8:28;
+ if(e.clientY>=innerHeight-edge&&!e.target.closest('input'))revealToolbar();
+ else hideToolbar()
+}
+document.addEventListener('pointermove',pointerActivity,{passive:true});
+document.addEventListener('pointerdown',pointerActivity,{passive:true});
+document.addEventListener('keydown',e=>{
+ if(!document.body.classList.contains('full'))return;
+ // Keyboard users can tab through all controls without racing the timer.
+ if(e.key==='Tab'){
+  clearTimeout(toolbarTimer);
+  toolbar.classList.remove('revealed')
+ }
+ else if(['ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(e.key))hideToolbar()
+},true);
+stage.addEventListener('click',e=>{
+ if(!document.body.classList.contains('full')||e.target.closest('button,a,input,[role="link"],[role="button"]'))return;
+ if(touchPointer){
+  if(toolbar.classList.contains('revealed'))hideToolbar();
+  else revealToolbar()
+ }
+});
 function setFull(yes){
+ touchPointer=false;
+ clearTimeout(pointerTimer);
+ hideToolbar();
  document.body.classList.toggle('full',yes);
+ document.body.classList.toggle('pointer-idle',yes);
  $('focus').innerHTML=icon(yes?'close':'full');$('focus').setAttribute('aria-label',yes?'Exit full screen':'Full screen');
  $('focus').title=yes?'Exit full screen (F)':'Full screen (F)';resize()
 }
