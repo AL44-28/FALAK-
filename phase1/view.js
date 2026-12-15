@@ -1,7 +1,8 @@
-import {steps, fields, result} from './study.js?v=orbit-count-2';
-import {resource, inputs, readFiles, pythonSource} from './source.js?v=orbit-count-2';
-import {experiment, clock, splitVisibility} from './experiments.js?v=orbit-count-2';
-import {controls,splitControls} from './controls.js?v=orbit-count-2';
+import {steps, fields, result} from './study.js?v=joint-3d-1';
+import {resource, inputs, readFiles, pythonSource} from './source.js?v=joint-3d-1';
+import {experiment, clock, splitVisibility} from './experiments.js?v=joint-3d-1';
+import {controls,splitControls,orbitPair} from './controls.js?v=joint-3d-1';
+import {orbitInfo,orbitSVG} from './orbit-plots.js?v=joint-3d-1';
 
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n=>String(n+1).padStart(2,'0');
@@ -65,6 +66,7 @@ export class PhaseOne {
         const model=experiment(step.id,files);
         this.trials.set(step.id,{model,state:{...model.defaults},reference:result(step.id,files,model)});
       }
+      if(step.id==='orbits')this.trials.get(step.id).metric='coverage';
       this.study.innerHTML=`
         <article class="p1-decision">
           <div class="p1-concept">${step.concept}</div>
@@ -109,6 +111,15 @@ export class PhaseOne {
     actions.replaceChildren();
     const trial=this.trials.get(id);
     const {model,state,reference}=trial;
+    const pair={trial,math:this.$('.p1-math'),expand:(chart,metric)=>{
+      const plot=orbitInfo(chart,metric);
+      this.viewer.classList.remove('zoomed');
+      this.viewer.querySelector('strong').textContent=plot.tag+' · '+plot.title;
+      Object.assign(this.viewer.querySelector('img'),{
+        src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(orbitSVG(chart,metric,true)),alt:plot.caption
+      });
+      this.viewer.showModal();
+    }};
     this.$('.p1-math').textContent=this.step.formula;
     const settings=this.$('.p1-settings'),details=this.$('.p1-details');
     const jump=reference.event?'<button class="p1-jump">'+icon('play')+'<span>See takeover at '+clock(+reference.event.takeover_s)+'</span></button>':'';
@@ -126,7 +137,7 @@ export class PhaseOne {
         model,state,jump:details.querySelector('button'),openEvent:this.backToSimulation};
       if(id==='orbits'){
         trial.score??=splitVisibility(this.files);
-        splitControls({...args,score:trial.score,trial,math:this.$('.p1-math'),note:details.querySelector('.p1-footnote')});
+        splitControls({...args,...pair,score:trial.score,note:details.querySelector('.p1-footnote')});
       }else controls(args);
       return;
     }
@@ -134,6 +145,20 @@ export class PhaseOne {
     details.innerHTML='<dl>'+reference.lines.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+
       '</dl><p class="p1-footnote">'+esc(this.step.note)+'</p>'+jump;
     if(jump)details.querySelector('button').onclick=()=>this.backToSimulation(reference.event);
+    if(mode==='plot'&&id==='orbits'){
+      const {chart}=model.calculate(model.defaults);
+      actions.innerHTML=`<button title="Download SVG" aria-label="Download plot">${icon('download')}</button>
+        <button title="Expand plot" aria-label="Expand plot">${icon('expand')}</button>`;
+      view.innerHTML='<div class="p1-pair p1-reference"></div>';
+      orbitPair(view.firstElementChild,chart,pair,info=>{
+        const line=details.querySelector('dl>div:last-child');
+        line.querySelector('dt').textContent=info.id==='joint'?'Both visible · '+info.current.city:'Lowest coverage';
+        line.querySelector('dd').textContent=info.percent;
+        actions.firstElementChild.onclick=()=>save('FALAK_'+info.id+'_probability.svg',orbitSVG(chart,info.id,true),'image/svg+xml');
+        actions.lastElementChild.onclick=()=>pair.expand(chart,info.id);
+      });
+      return;
+    }
     if(mode==='plot'){
       const src=resource(id+'.svg');
       actions.innerHTML=`<a href="${src}" download="FALAK_${id}.svg" title="Download SVG" aria-label="Download plot">${icon('download')}</a>
@@ -148,6 +173,7 @@ export class PhaseOne {
       return;
     }
     if(mode==='data'){
+      if(id==='orbits')details.insertAdjacentHTML('beforeend','<a class="p1-custom" href="'+resource('orbits.svg')+'" target="_blank" rel="noopener">Visibility from 1 + 1 to 8 + 7 ↗</a>');
       actions.innerHTML='<button title="Download CSV" aria-label="Download CSV">'+icon('download')+' CSV</button>'+
         '<button class="p1-save" aria-label="Download reference Python" title="Download reference Python">'+icon('download')+' .py</button>';
       const download=actions.querySelector('.p1-save');

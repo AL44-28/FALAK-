@@ -5,7 +5,7 @@ export const inputs = {
 };
 export const resource = name => {
   const url = new URL('./'+name, import.meta.url);
-  if (url.protocol !== 'file:') url.searchParams.set('v','orbit-count-2');
+  if (url.protocol !== 'file:') url.searchParams.set('v','joint-3d-1');
   return url.href;
 };
 

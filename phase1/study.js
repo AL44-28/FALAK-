@@ -1,5 +1,5 @@
-import {experiment,percent} from './experiments.js?v=orbit-count-2';
-export {records} from './experiments.js?v=orbit-count-2';
+import {experiment,percent} from './experiments.js?v=joint-3d-1';
+export {records} from './experiments.js?v=joint-3d-1';
 
 export const steps = [
   {id:'fleet', name:'Fleet size', concept:'Discrete RV · PMF & CDF', question:'How many satellites do we need?',
@@ -14,9 +14,9 @@ export const steps = [
     alt:'No outages over 100 minutes by layout, from one to five orbits. Two orbits had the highest observed rate.'},
   {id:'orbits', name:'Orbit split', concept:'Joint PMF', question:'Which satellites go in each orbit?',
     formula:'Score = min P̂(A = 1, B = 1) across cities',
-    intro:'Maximize visibility of both orbits in the weakest city.',
-    note:'The study plot shows either orbit in view, 1 − P̂(0,0).',
-    alt:'3D chart of the lowest probability of seeing either orbit at each step from 1 + 1 through 8 + 7.'},
+    intro:'Compare coverage first, then visibility of both orbits.',
+    note:'15 satellites · 100 users · 100 min',
+    alt:'Coverage and joint visibility for the five highest-ranked splits.'},
   {id:'handovers', name:'Handovers', concept:'Time-varying Normal model', question:'When should service switch?',
     formula:'Trigger = μ + σ',
     intro:'Switch at the first eligible second after the trigger.',

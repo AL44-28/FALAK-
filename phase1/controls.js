@@ -1,4 +1,5 @@
-import {percent} from './experiments.js?v=orbit-count-2';
+import {percent,orbitPercent} from './experiments.js?v=joint-3d-1';
+import {orbitMetrics,orbitInfo,orbitSVG} from './orbit-plots.js?v=joint-3d-1';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const optionsHtml=rows=>rows.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
@@ -27,12 +28,12 @@ function fleetChart({series,n,target,visibility}){
       <circle cx="${x(n)}" cy="${y(visibility)}" r="6.5" fill="var(--mint)" stroke="#0b1720" stroke-width="2"/>
     `);
 }
-function bars({stats,active}){
+function bars({stats,active},format=percent){
   return '<div class="p1-bars">'+stats.map(r=>`
     <div class="${r.id===active?'is-current':''}">
       <span>${esc(r.label)}</span>
       <div aria-hidden="true"><i style="width:${100*r.p}%"></i></div>
-      <strong>${percent(r.p)}</strong>
+      <strong>${format(r.p)}</strong>
     </div>`).join('')+'</div>';
 }
 function passChart({outgoing,incoming,mean,sd,trigger}){
@@ -58,9 +59,30 @@ function passChart({outgoing,incoming,mean,sd,trigger}){
       ${trigger>=lo&&trigger<=hi?line(x(trigger),10,x(trigger),181,'target'):''}
     `);
 }
-function draw(output,run){
+// Both modes share the metric selector but keep their own assignments.
+export function orbitPair(host,chart,{trial,math,expand},update){
+  host.innerHTML=`<div class="p1-orbit-tabs" role="group" aria-label="Orbit split plots">
+    ${orbitMetrics.map(m=>`<button type="button" data-metric="${m.id}"><span>${m.tag}</span>${m.title}</button>`).join('')}
+    </div><p class="p1-orbit-caption" aria-live="polite"></p>
+    <button type="button" class="p1-figure" aria-label="Open full plot"></button>`;
+  const figure=host.querySelector('.p1-figure');
+  const tabs=host.querySelectorAll('[data-metric]');
+  function show(id){
+    trial.metric=id;
+    const info=orbitInfo(chart,id);
+    for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.metric===id));
+    host.querySelector('.p1-orbit-caption').textContent=info.caption;
+    math.textContent=info.formula;
+    figure.innerHTML=orbitSVG(chart,id);
+    figure.onclick=()=>expand(chart,id);
+    update(info);
+  }
+  for(const tab of tabs)tab.onclick=()=>show(tab.dataset.metric);
+  show(trial.metric??'coverage');
+}
+function draw(output,run,pair){
   const chart=run.chart;
-  const visual=!chart?'':chart.type==='fleet'?fleetChart(chart):
+  const visual=!chart?'':chart.comparison?'<div class="p1-pair"></div><details class="p1-members p1-cities"><summary>By city</summary><div></div></details>':chart.type==='fleet'?fleetChart(chart):
     chart.type==='bars'?bars(chart):passChart(chart);
   const members=run.lists?`<details class="p1-members"><summary>Satellites by orbit</summary>
     ${run.lists.map((names,i)=>'<div><b>'+'ABCDE'[i]+'</b> '+esc(names.join(' · '))+'</div>').join('')}</details>`:'';
@@ -68,6 +90,16 @@ function draw(output,run){
     <div><span>${esc(run.title)}</span><strong>${esc(run.value)}</strong></div>
     <dl>${run.lines.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')}</dl>
     </div>${visual}${members}`;
+  if(chart?.comparison){
+    orbitPair(output.querySelector('.p1-pair'),chart,pair,info=>{
+      const both=info.id==='joint',values=output.querySelector('.p1-results dl>div:last-child');
+      values.querySelector('dt').textContent=both?'Both visible · '+info.current.city:'Lowest coverage';
+      values.querySelector('dd').textContent=info.percent;
+      output.querySelector('.p1-cities>div').innerHTML=bars({
+        stats:chart.stats.map(r=>({...r,p:both?r.p:r.coverage})),active:both?chart.active:null
+      },orbitPercent);
+    });
+  }
 }
 
 function field(f){
@@ -81,7 +113,7 @@ function field(f){
     ${slide?`<input type="range" aria-label="${esc(f.label)} slider" data-slider="${f.name}" ${range}>`:''}
   </div>`;
 }
-export function controls({form,output,reset,model,state,jump,openEvent}){
+export function controls({form,output,reset,model,state,jump,openEvent,pair}){
   form.innerHTML=model.fields.map(field).join('')+'<div class="p1-alert" role="alert"></div>';
   const get=key=>form.elements.namedItem(key);
   const sliders=Array.from(form.querySelectorAll('[data-slider]'));
@@ -109,7 +141,7 @@ export function controls({form,output,reset,model,state,jump,openEvent}){
     for(const slider of sliders)slider.value=params[slider.dataset.slider];
     Object.assign(state,params);
     const run=model.calculate(params);
-    draw(output,run);
+    draw(output,run,pair);
     if(jump&&run.recorded){
       jump.hidden=false;
       jump.querySelector('span').textContent='See takeover at '+run.value;
@@ -123,13 +155,13 @@ export function controls({form,output,reset,model,state,jump,openEvent}){
     if(target.name==='event'||target.name==='city')set(model.moments(get('event').value));
     refresh();
   };
-  reset.onclick=()=>{set(model.defaults);refresh()};
+  reset.onclick=()=>{if(pair)pair.trial.metric='coverage';set(model.defaults);refresh()};
   set(state);refresh();
 }
 
 // Two orbits retain the recorded, target-constrained assignment search.
 // More planes use the visibility counts for the chosen ordered allocation.
-export function splitControls({form,output,reset,model,state,score,trial,math,note}){
+export function splitControls({form,output,reset,model,state,score,trial,math,note,expand}){
   const group=document.createElement('div');
   group.className='p1-plane-count';
   group.innerHTML='<span>Orbits</span>'+[2,3,4,5].map(n=>`<button type="button" data-split-count="${n}" aria-label="Split across ${n} orbits">${n}</button>`).join('');
@@ -141,7 +173,7 @@ export function splitControls({form,output,reset,model,state,score,trial,math,no
     for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.splitCount===n));
     if(n===2){
       math.textContent=initial;note.textContent='Two-orbit study · 15 satellites · 100 min';
-      controls({form,output,reset,model,state});
+      controls({form,output,reset,model,state,pair:{trial,math,expand}});
       return;
     }
     const balanced=()=>Array.from({length:n},(_,i)=>Math.floor(size/n)+(i<size%n?1:0));

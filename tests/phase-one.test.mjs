@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {experiment,splitVisibility} from '../phase1/experiments.js';
+import {orbitMetrics,orbitInfo,orbitSVG} from '../phase1/orbit-plots.js';
 import {trialStats} from '../phase2/validation.js';
 import {steps, records, result} from '../phase1/study.js';
 import {inputs, resource} from '../phase1/source.js';
@@ -69,6 +70,40 @@ test('Orbit assignments and plotted visibility use their respective joint events
     assert.equal(+r.n00 + +r.n01 + +r.n10 + +r.n11,6000);
     if(r.orbit_A==='8'&&r.orbit_B==='7')assert.equal(+r.n00,0);
   }
+});
+test('Presentation and both orbit plots compare the same five measured splits in order',()=>{
+  const model=experiment('orbits',study),{chart}=model.calculate(model.defaults);
+  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
+  const snapshot=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[2].chart;
+  assert.deepEqual(snapshot,chart);
+  assert.deepEqual(orbitMetrics.map(m=>m.id),['coverage','joint']);
+  assert.deepEqual(chart.comparison.map(r=>[r.a,r.b,r.coverage,r.joint]),[
+    [6,9,1,26745/60000],[7,8,1,29036/60000],[8,7,1,29303/60000],
+    [9,6,1,27070/60000],[10,5,1,34076/90000]
+  ]);
+  assert.equal(orbitInfo(chart,'coverage').percent,'100%');
+  assert.equal(orbitInfo(chart,'joint').percent,'48.84%');
+  for(const {id,title} of orbitMetrics){
+    const svg=orbitSVG(chart,id,true);
+    assert.ok(svg.includes(title)&&svg.includes('100%'));
+    assert.equal(svg.match(/data-split=/g).length,5);
+    assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
+    if(id==='joint')assert.match(svg,/44\.58%/);
+  }
+});
+test('A custom split stays in both plots, including when outside the leading five',()=>{
+  const model=experiment('orbits',study);
+  for(let a=1;a<=14;a++){
+    const run=model.calculate({...model.defaults,split:String(a)});
+    assert.equal(run.chart.selected,a);
+    const r=run.chart.comparison.find(row=>row.a===a);
+    assert.equal(r.joint,run.score);
+    assert.equal(r.coverage,Math.min(...run.chart.stats.map(o=>o.coverage)));
+    assert.ok(r.coverage>=r.joint);
+  }
+  const strict=model.calculate({...model.defaults,gap:1});
+  assert.ok(strict.chart.comparison.every(row=>row.a+row.b===15));
+  assert.equal(model.calculate({...model.defaults,uptime:100}).chart,undefined);
 });
 test('Every recorded handover agrees with the simulator and the Normal trigger',()=>{
   const events=records(study.handovers);

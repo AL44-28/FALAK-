@@ -9,6 +9,9 @@ export function records(csv) {
   });
 }
 export const percent=(value,digits=2)=>(100*value).toFixed(digits)+'%';
+// Round decimal percentages from the unscaled ratio (e.g. 0.44575 → 44.58%).
+const orbitFormat=new Intl.NumberFormat('en-US',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+export const orbitPercent=p=>p===1?'100%':orbitFormat.format(p);
 const fmt=n=>n.toLocaleString('en-US');
 const count=(n,unit)=>fmt(n)+' '+unit+(n===1?'':'s');
 const num=(name,label,value,min,max,step=1)=>({name,label,value,min,max,step});
@@ -83,6 +86,27 @@ function orbits(files){
   const members=records(files.members);
   const cities=['Riyadh','Jeddah','Madinah','Dammam','Abha'], users=[30,25,15,20,10];
   const checks=6000, size=members.length;
+  const nodes=records(files.nodes).map(r=>({
+    city:cities.indexOf(r.city),a:+r.start,b:+r.end,weight:+r.user_seconds
+  }));
+  const measured=new Map();
+  // Use the same assignment for both events. Two equally sized splits can
+  // put different satellites in A, so the winning mask matters here.
+  function measure(row){
+    if(!measured.has(row.mask)){
+      const either=cities.map(()=>0),both=cities.map(()=>0);
+      for(const node of nodes){
+        const a=row.mask & node.a, b=~row.mask & node.b;
+        if(a||b)either[node.city]+=node.weight;
+        if(a&&b)both[node.city]+=node.weight;
+      }
+      const coverage=either.map((n,i)=>n/(users[i]*checks));
+      if(both.some((n,i)=>n/(users[i]*checks)!==row.scores[i]))throw Error('Orbit visibility samples do not match the selected layout.');
+      measured.set(row.mask,{coverage,point:{a:row.a,b:size-row.a,coverage:Math.min(...coverage),
+        joint:row.score,city:cities[row.scores.indexOf(row.score)]}});
+    }
+    return measured.get(row.mask);
+  }
   const layouts=files.layouts.trimEnd().split(/\r?\n/).slice(1);
   const candidates=[], totals=Array(size+1).fill(0);
   // Joint counts only exist for assignments that passed the original limits.
@@ -102,22 +126,29 @@ function orbits(files){
     calculate({split,uptime,gap}){
       const tested=split==='auto'?layouts.length:totals[+split];
       let passing=0,best;
+      const winners=new Map();
       for(const r of candidates){
-        if(split!=='auto'&&r.a!==+split)continue;
         if(r.time*100/checks<uptime-1e-12||r.gap>gap)continue;
+        if(r.a>0&&r.a<size&&(!winners.has(r.a)||r.score>winners.get(r.a).score))winners.set(r.a,r);
+        if(split!=='auto'&&r.a!==+split)continue;
         passing++;
         if(!best||r.score>best.score)best=r;
       }
       const countLine=['Qualifying layouts',fmt(passing)+' / '+fmt(tested)];
       if(!best)return {value:'No match',title:'Orbit A + B',lines:[countLine],passing,tested};
       const {mask,a,scores,score}=best;
-      const stats=cities.map((city,i)=>({id:city,label:city,p:scores[i]}));
+      const ranked=[...winners.values()].sort((x,y)=>y.score-x.score||x.mask-y.mask);
+      const shortlist=ranked.slice(0,5);
+      if(!shortlist.includes(best))shortlist.splice(4,1,best);
+      const comparison=shortlist.sort((x,y)=>x.a-y.a).map(row=>measure(row).point);
+      const {coverage}=measure(best);
+      const stats=cities.map((city,i)=>({id:city,label:city,p:scores[i],coverage:coverage[i]}));
       const active=cities[scores.indexOf(score)];
       const lists=[[],[]];
       for(const r of members)lists[mask & +r.bit?0:1].push(r.satellite);
       return {value:a+' + '+(size-a),title:'Best split · A + B',lists,
-        lines:[countLine,['Both visible · '+active,percent(score)]],
-        chart:{type:'bars',stats,active},passing,tested,mask,score};
+        lines:[countLine,['Both visible · '+active,orbitPercent(score)]],
+        chart:{type:'bars',stats,active,comparison,selected:a},passing,tested,mask,score};
     }
   };
 }

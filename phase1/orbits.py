@@ -1,5 +1,11 @@
 # Each layout is identified by its zero-based row number (a 15-bit mask).
 # A set bit assigns that satellite to orbit A. A clear bit assigns it to B.
+from decimal import Decimal, ROUND_HALF_UP
+
+def percentage(p):
+    value = (Decimal(str(p)) * 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return f"{value}%"
+
 TARGET = 0.90
 CHECKS = 6000  # One observation per user per second.
 city_users = dict(Riyadh=30, Jeddah=25, Madinah=15, Dammam=20, Abha=10)
@@ -22,59 +28,63 @@ print(f"Best minimum P(A=1, B=1) = {scores[best]:.2%}")
 print(f"A ({len(in_A)}):", ", ".join(in_A))
 print(f"B ({len(in_B)}):", ", ".join(in_B))
 
-# Separate check for the 3D plot: P(at least one visible) = 1 - P(0,0).
-# The plot follows one sequence of additions, keeping existing slots fixed.
-by_split = {}
-for r in rows("visibility"):
-    split = int(r["orbit_A"]), int(r["orbit_B"])
-    states = [int(r["n" + k]) for k in ("00", "01", "10", "11")]
-    assert sum(states) == CHECKS
-    by_split.setdefault(split, []).append(states)
-JOINT = []
-for (a, b), users in by_split.items():
-    assert len(users) == 100
-    worst = max(users, key=lambda counts: counts[0])
-    JOINT.append([a, b, *worst])
-    print(f"{a} + {b}: {1 - worst[0] / sum(worst):.2%} minimum visibility")
+
+# Take the best eligible assignment per split. Measure both events on the
+# same user-seconds, using the A and B node masks for the selected satellites.
+winners = {}
+for mask, score in scores.items():
+    a = bin(mask).count("1")
+    if 0 < a < len(members) and (a not in winners or score > scores[winners[a]]):
+        winners[a] = mask
+top = sorted(winners, key=lambda a: scores[winners[a]], reverse=True)[:5]
+nodes = rows("nodes")
+results = []
+for a in sorted(top):
+    mask = winners[a]
+    either, both = dict.fromkeys(city_users, 0), dict.fromkeys(city_users, 0)
+    for r in nodes:
+        A = int(r["start"]) & mask
+        B = int(r["end"]) & ~mask
+        if A or B:
+            either[r["city"]] += int(r["user_seconds"])
+        if A and B:
+            both[r["city"]] += int(r["user_seconds"])
+    assert all(both[c] == int(layouts[mask]["both_" + c]) for c in city_users)
+    coverage = min(either[c] / (CHECKS * n) for c, n in city_users.items())
+    b = len(members) - a
+    results.append((a, b, coverage, scores[mask]))
+    print(f"{a} + {b}   Coverage {coverage:.2%}   Joint visibility {percentage(scores[mask])}")
 
 # --- Chart ---
-def joint_visibility():
-    fig = plt.figure(figsize=(10.8, 8.95))
-    heading(fig, "Visibility from the Joint PMF", size=21.2, y=.966)
-    ax = fig.add_axes([-.019, .111, .912, .781], projection="3d")
+def plot_splits(column, title, caption):
+    fig = plt.figure(figsize=(11, 7.6))
+    heading(fig, title, size=21, y=.964)
+    fig.text(.5, .886, caption, color="white", ha="center", size=13)
+    ax = fig.add_axes([.01, .075, .98, .71], projection="3d")
     ax.set_proj_type("ortho")
-    ax.view_init(25, -48)
-    ax.set_box_aspect((8,7,6.35), zoom=1.19)
-    rows = np.asarray(JOINT)
-    x, y = rows[:,0], rows[:,1]
-    states = rows[:,2:]
-    probs = states / states.sum(axis=1, keepdims=True)
-    z = 1 - probs[:,0]
-    assert np.allclose(probs.sum(axis=1), 1)
-    ax.set(xlim=(.35,8.65), ylim=(.35,7.65), zlim=(0,1),
-           xticks=range(1,9), yticks=range(1,8), zticks=[0,.25,.5,.75,.9,1])
+    ax.view_init(21, -135)
+    ax.set_box_aspect((5, 5, 4.15), zoom=1.2)
+    ax.set(xlim=(5.5, 10.5), ylim=(4.5, 9.5), zlim=(0, 1),
+           xticks=range(6, 11), yticks=range(5, 10), zticks=[0, .25, .50, .75, 1])
     ax.zaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
-        axis.set_pane_color(to_rgba(BG, 0))
-        axis._axinfo["grid"].update(color=to_rgba(GRID,.9),linewidth=.68,linestyle="-")
+        axis.set_pane_color(to_rgba("#122637", .60))
+        axis._axinfo["grid"].update(color=to_rgba(GRID, .9), linewidth=.7)
         axis.line.set_color(AXIS)
-        axis.line.set_linewidth(.9)
-    ax.tick_params(labelsize=12, pad=2)
-    ax.tick_params(axis="z", pad=5)
-    ax.set_xlabel("Satellites in orbit A", labelpad=11, fontsize=13.5)
-    ax.set_ylabel("Satellites in orbit B", labelpad=11, fontsize=13.5)
-    ax.zaxis.set_rotate_label(False)
-    ax.set_zlabel("Lowest user probability of visibility", labelpad=20,
-                  rotation=90, fontsize=13.5)
-    ax.plot([.35,.35,8.65], [.35,7.65,7.65], [TARGET]*3,
-            ls=(0,(4,4)), lw=1.1, color=AMBER, alpha=.9, zorder=.2)
-    w = .425
-    faces = ["#207A5D","#95F3C4","#3ECA91","#338867","#39AC80","#198763"]
-    ax.bar3d(x-w/2, y-w/2, np.zeros_like(z), w,w,z,
-             shade=False, color=faces*len(z), edgecolor="#0D5D47", linewidth=.30,
-             zsort="average", clip_on=False)
+    ax.set_xlabel("Satellites in orbit A", labelpad=10, size=12)
+    ax.set_ylabel("Satellites in orbit B", labelpad=10, size=12)
+    ax.set_zlabel("Lowest city probability", labelpad=11, size=12)
+    for row in results:
+        a, b, p = row[0], row[1], row[column]
+        color = GREEN if winners[a] == best else BLUE
+        ax.bar3d(a - .30, b - .30, 0, .6, .6, p, color=color, shade=True)
+        ax.text(a, b, p + .09, percentage(p), ha="center", weight="bold",
+                color=color, size=11)
     return fig
 
 with plt.rc_context(STYLE):
-    figure = joint_visibility()
+    coverage_figure = plot_splits(2, "Coverage Probability",
+        "All five splits kept at least one orbit in view for every user over 100 minutes.")
+    joint_figure = plot_splits(3, "Joint Visibility Probability",
+        "8 + 7 led with 48.84% simultaneous visibility in its weakest city, Abha.")
 plt.show()
