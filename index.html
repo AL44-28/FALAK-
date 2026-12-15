@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="./receiver-panel.css?v=receiver-20261206b">
   <link rel="stylesheet" href="./markov-panel.css?v=markov-orbit-20261206c">
   <link rel="stylesheet" href="./enhancement-dashboard.css?v=sim-4">
-  <link rel="stylesheet" href="./mission-theme.css?v=show-1">
+  <link rel="stylesheet" href="./mission-theme.css?v=globe-3">
   <link rel="stylesheet" href="./phase1/study.css?v=orbit-count-2">
   <link rel="stylesheet" href="./phase2/validation.css?v=proof-1">
   <link rel="stylesheet" href="./whatif/whatif.css?v=playback-3">
@@ -34,6 +34,8 @@
                                          0 0 0 0 1
                                          0.6 0.6 0 0 -0.024"/>
     </filter>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-contract" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5m0 6h-5v5M4 15h5v5"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
@@ -66,7 +68,7 @@
       <section class="control-globe mission-orbits" aria-label="Original orbit replay">
         <div class="orbit-head">
           <div><h2 class="stage-title">Orbital replay</h2><span class="orbit-facts-summary">SGP4 · 100 min</span></div>
-      <div class="camera-controls globe-actions" aria-label="Camera controls"><button id="focusSaudi" aria-label="Saudi Arabia overview" title="Saudi Arabia overview"><svg class="icon"><use href="#i-globe"/></svg><span>Overview</span></button><button id="focusRegion" aria-label="Focus selected region" title="Focus selected region"><svg class="icon"><use href="#i-pin"/></svg><span>Region</span></button><button id="focusSat" aria-label="Focus selected satellite" title="Focus selected satellite; camera remains fixed"><svg class="icon"><use href="#i-sat"/></svg><span>Focus</span></button></div>
+      <div class="camera-controls globe-actions" aria-label="Camera controls"><button id="focusSaudi" aria-label="Saudi Arabia overview" title="Saudi Arabia overview"><svg class="icon"><use href="#i-globe"/></svg><span>Overview</span></button><button type="button" data-orbit-full aria-label="Full screen" title="Full screen" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>Full screen</span></button></div>
         </div>
         <div class="orbit-viewport" id="missionViewport">
           <div id="earthScene" class="earth-scene" aria-label="Interactive Earth and satellite constellation"></div>
@@ -134,6 +136,6 @@
     </div>
   </div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=show-2"></script>
+  <script type="module" src="./main.js?v=globe-3"></script>
 </body>
 </html>

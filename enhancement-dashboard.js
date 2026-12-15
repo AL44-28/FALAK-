@@ -6,7 +6,7 @@ import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js?v=user-packets-1';
 import {BeamReplay, loadServiceComparison, saudiClock} from './enhancement-replay.js?v=city-1';
 import {serviceRail,bindGauges,paintGauges,linkPair,directions} from './mission-instruments.js?v=rail-1';
-import {createScene} from './scene.js?v=rail-1';
+import {createScene} from './scene.js?v=globe-3';
 import {createScope} from './scope.js?v=rail-1';
 import {saveText} from './probability-plots.js';
 import {makeSceneSimulation} from './enhancement-model.js?v=compare-100m';
@@ -52,7 +52,7 @@ export class EnhancementDashboard{
    <section id="eh-phase2" data-eh="validation-pane" class="p1-root p2-root" aria-label="Phase II · Validation" hidden></section>
    <div id="eh-simulation" data-eh="sim-pane">
    <div class="eh-workspace mission-workspace">
-    <section class="eh-globe-card mission-orbits"><div class="eh-globe-top orbit-head"><div><h2>Saudi orbital passes</h2><span class="orbit-facts-summary">2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination · ${number(this.data.radio.phy_rate_bps/1000)} kb/s</span></div><div class="globe-actions"><button data-eh="schedule-download" title="Download handover schedule" aria-label="Download handover schedule"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite">Saudi overflight</button><button data-eh="home" title="Saudi Arabia overview" aria-label="Saudi Arabia overview">${icon('globe')} <span>Overview</span></button></div></div>
+    <section class="eh-globe-card mission-orbits"><div class="eh-globe-top orbit-head"><div><h2>Saudi orbital passes</h2><span class="orbit-facts-summary">2 orbits · ${this.manifest.satellites[0].inclination_deg}° inclination · ${number(this.data.radio.phy_rate_bps/1000)} kb/s</span></div><div class="globe-actions"><button data-eh="schedule-download" title="Download handover schedule" aria-label="Download handover schedule"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button><button data-eh="overflight" title="Jump to a direct Saudi overflight by the selected satellite" aria-label="Saudi overflight"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20a13 13 0 0 1 20 0M3 10Q8 2 17 5m-3-3 3 3-4 2"/><circle cx="20" cy="9" r="2"/></svg><span>Saudi overflight</span></button><button data-eh="home" title="Saudi Arabia overview" aria-label="Saudi Arabia overview">${icon('globe')} <span>Overview</span></button><button type="button" data-orbit-full aria-label="Full screen" title="Full screen" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>Full screen</span></button></div></div>
      <div class="orbit-viewport">
       ${serviceRail('eh',this.regionNames().map(name=>[name,this.data.groups.get(name)]))}
       <div id="enhancementEarth" class="eh-earth" aria-label="Enhanced constellation from recorded trajectories"></div>

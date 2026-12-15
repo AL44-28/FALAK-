@@ -9,7 +9,7 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 const norm=a=>{const n=Math.hypot(...a);return a.map(x=>x/n)};
 const pos=(lon,lat,r=R)=>{const a=lat*rad,o=lon*rad,n=R/Math.sqrt(1-E2*Math.sin(a)**2),h=r-R;return[(n+h)*Math.cos(a)*Math.cos(o),(n+h)*Math.cos(a)*Math.sin(o),(n*B2+h)*Math.sin(a)]};
 export class SoftwareScene{
- constructor(id,meta,handlers,small=false,simulation=null){this.sim=simulation;this.el=document.getElementById(id);this.el.innerHTML='';this.canvas=document.createElement('canvas');this.el.append(this.canvas);this.canvas.style.cssText='width:100%;height:100%;touch-action:none;cursor:grab';this.ctx=this.canvas.getContext('2d');this.meta=meta;this.handlers=handlers;this.small=small;this.lon=44;this.lat=24;this.zoom=small?.78:1;this.pan=[0,0];this.hits=[];this.mode='earth';this.cache=document.createElement('canvas');this.skyCache=document.createElement('canvas');this.dirty=true;
+ constructor(id,meta,handlers,small=false,simulation=null,missionView=false){this.missionView=missionView;this.sim=simulation;this.el=document.getElementById(id);this.el.innerHTML='';this.canvas=document.createElement('canvas');this.el.append(this.canvas);this.canvas.style.cssText='width:100%;height:100%;touch-action:none;cursor:grab';this.ctx=this.canvas.getContext('2d');this.meta=meta;this.handlers=handlers;this.small=small;this.lon=44;this.lat=24;this.zoom=small?.78:1;this.pan=[0,0];this.hits=[];this.mode='earth';this.cache=document.createElement('canvas');this.skyCache=document.createElement('canvas');this.dirty=true;
  let down;this.canvas.onpointerdown=e=>{down={x:e.offsetX,y:e.offsetY,lon:this.lon,lat:this.lat,pan:[...this.pan],shift:e.shiftKey};this.canvas.setPointerCapture(e.pointerId)};
  this.canvas.onpointermove=e=>{if(!down){const hit=[...this.hits].reverse().find(h=>Math.hypot(h.x-e.offsetX,h.y-e.offsetY)<h.r),key=hit?hit.kind+':'+hit.id:null;if(key!==this.hover){this.hover=key;this.canvas.style.cursor=hit?'pointer':'grab';this.draw()}return;}const dx=e.offsetX-down.x,dy=e.offsetY-down.y;if(down.shift)this.pan=[down.pan[0]+dx,down.pan[1]+dy];else {this.lon=down.lon-dx/this.zoom*.12;this.lat=Math.max(-85,Math.min(85,down.lat+dy/this.zoom*.12));}this.dirty=true;this.draw()};
  this.canvas.onpointerup=e=>{if(down&&Math.hypot(e.offsetX-down.x,e.offsetY-down.y)<5){const hit=[...this.hits].reverse().find(h=>Math.hypot(h.x-e.offsetX,h.y-e.offsetY)<h.r);if(hit)this.handlers[hit.kind]?.(hit.id);else if(this.small)this.handlers.all?.()}down=null};
@@ -43,6 +43,7 @@ export class SoftwareScene{
     for(let ch=0;ch<3;ch++){const tone=255*Math.pow(t.data[q+ch]/255,.9)*light;o[i+ch]=(tone*(1-alpha)+242*light*alpha)*(1-haze)+[44,128,220][ch]*haze;}o[i+3]=255;
    }}cc.putImageData(im,0,0);this.dirty=false;
   }
+  if(this.missionView){c.drawImage(this.cache,0,0);return}
   c.save();c.shadowColor='#428ed6';c.shadowBlur=this.small?4:16;c.drawImage(this.cache,0,0);c.restore();c.beginPath();c.arc(this.cx,this.cy,this.radius,0,Math.PI*2);c.strokeStyle='#83c6ff70';c.lineWidth=this.small?1:1.4;c.stroke();
  }
  stars(){
@@ -78,7 +79,11 @@ export class SoftwareScene{
  person(x,y,col,id){const c=this.ctx;c.fillStyle=col;c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(x,y-7,2.7,0,7);c.fill();c.beginPath();c.moveTo(x,y-3);c.lineTo(x,y+5);c.moveTo(x-5,y+4);c.lineTo(x,y-2);c.lineTo(x+5,y+4);c.moveTo(x-3,y+11);c.lineTo(x,y+4);c.lineTo(x+3,y+11);c.stroke();if(id===this.state.user){c.strokeStyle='#e9f4ff';c.lineWidth=1;c.strokeRect(x-10,y-13,20,29)}this.hits.push({kind:'user',id,x,y,r:13})}
  draw(){this.canvas.dataset.cameraMode=this.mode;const w=Math.round(this.el.clientWidth),h=Math.round(this.el.clientHeight);if(!w||!h)return;if(w!==this.w||h!==this.h){this.w=w;this.h=h;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(w*this.dpr);this.canvas.height=Math.round(h*this.dpr);this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0);this.dirty=true}const c=this.ctx;c.clearRect(0,0,w,h);this.stars();this.hits=[];this.labels=[];if(!this.snap)return;
  if(this.mode==='satellite-focus'){const s=this.snap.satellites[this.state.sat];this.ship(w*.47,h*.47,Math.min(w,h)*.07*this.zoom,-.3);c.fillStyle=orbitColor(this.meta,s);c.textAlign='center';c.font='24px Segoe UI';c.fillText(s.name,w*.47,h*.7);return}
- this.eye=norm(pos(this.lon,this.lat));this.east=norm([-Math.sin(this.lon*rad),Math.cos(this.lon*rad),0]);this.north=cross(this.eye,this.east);this.cx=w*(this.small?.5:.49)+this.pan[0];this.cy=h*(this.small?.5:.52)+this.pan[1];this.radius=(this.sim?.sharedPlanes?Math.min(w,h)*.35:Math.min(w*.44,h*.435))*this.zoom;
+ this.eye=norm(pos(this.lon,this.lat));this.east=norm([-Math.sin(this.lon*rad),Math.cos(this.lon*rad),0]);this.north=cross(this.eye,this.east);
+ const centered=this.small||this.missionView;
+ this.cx=w*(centered ? .5 : .49)+this.pan[0];this.cy=h*(centered ? .5 : .52)+this.pan[1];
+ const framing=this.missionView?(w/h<1.25?1.02:1.06):1;
+ this.radius=(this.sim?.sharedPlanes?Math.min(w,h)*.35:Math.min(w*.44,h*.435))*this.zoom*framing;
  this.earth();const rings=this.geo?.features[0].geometry.coordinates||[];rings.forEach(r=>this.line(r.map(p=>pos(...p)),'#d7c89c99',.8));const representatives=new Set(orbitRepresentatives(this.meta,this.state.sat)),highlighted=new Set(this.state.highlightSatellites||[]),accessMode=Array.isArray(this.state.highlightSatellites),orbitIndices=Array.isArray(this.state.orbitIndices)?new Set(this.state.orbitIndices):null;if(this.displayFrame.planePaths){
    const paths=this.state.showOrbits===false?[]:this.displayFrame.planePaths;
    this.canvas.dataset.displayedOrbitIndices=paths.map(plane=>plane.index).join(',');

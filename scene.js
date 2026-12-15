@@ -3,7 +3,7 @@ import * as THREE from './vendor/three/build/three.module.js';
 import {OrbitControls} from './vendor/three/examples/jsm/controls/OrbitControls.js';
 import {loadCraft,makeRenderer,orbitColor,orbitRepresentatives,addCraftAccent} from './craft-renderer.js';
 import {RoomEnvironment} from './vendor/three/examples/jsm/environments/RoomEnvironment.js';
-import {SoftwareScene} from './software-scene.js?v=saudi-800-1';
+import {SoftwareScene} from './software-scene.js?v=globe-3';
 import {cameraClipping,OrbitPlayback} from './orbit-playback.js?v=saudi-shell-2';
 import {modelAxes} from './scope.js?v=rail-1';
 
@@ -21,7 +21,7 @@ function orbitRibbonGeometry(points){const n=points.length,p=[],before=[],after=
 function orbitRibbon(color){return new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,uniforms:{color:{value:new THREE.Color(color)},opacity:{value:.75},width:{value:1.75},resolution:{value:new THREE.Vector2(1,1)}},vertexShader:'attribute vec3 previous;attribute vec3 next;attribute float side;uniform vec2 resolution;uniform float width;varying float vSide;void main(){vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);vec4 a=projectionMatrix*modelViewMatrix*vec4(previous,1.);vec4 b=projectionMatrix*modelViewMatrix*vec4(next,1.);vec2 delta=(b.xy/b.w-a.xy/a.w)*resolution;vec2 direction=delta/max(length(delta),.0001);vec2 normal=vec2(-direction.y,direction.x);p.xy+=normal*side*width/resolution*p.w;gl_Position=p;vSide=side;}',fragmentShader:'uniform vec3 color;uniform float opacity;varying float vSide;void main(){float edge=1.-smoothstep(.55,1.,abs(vSide));gl_FragColor=vec4(color,opacity*edge);\n#include <colorspace_fragment>\n}'}))}
 function makeLabel(el,text,color,className){const label=document.createElement('button');label.className='space-label '+className;label.textContent=text;label.style.cssText=`position:absolute;left:0;top:0;pointer-events:auto;color:${color};background:rgba(6,22,48,.56);border:1px solid ${color}45;border-radius:5px;padding:3px 7px;font:500 12px system-ui;white-space:nowrap;text-shadow:0 1px 3px #000;transform:translate(-50%,-100%);cursor:pointer`;el.append(label);return label}
 export class GlobeScene{
- constructor(id,meta,handlers,sim){this.el=document.getElementById(id);this.meta=meta;this.handlers=handlers;this.sim=sim;this.mode='earth';this.renderer=makeRenderer(this.el);this.kind='webgl';this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(36,1,.05,30);this.camera.up.set(0,1,0);this.controls=new OrbitControls(this.camera,this.renderer.domElement);this.controls.enableDamping=false;this.controls.autoRotate=false;this.controls.enablePan=true;this.controls.minDistance=1.05;this.controls.maxDistance=12;this.controls.rotateSpeed=.45;this.controls.zoomSpeed=.7;this.controls.addEventListener('change',()=>this.render());this.overlay=document.createElement('div');this.overlay.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';this.el.append(this.overlay);this.models=[];this.orbits=[];this.labels=[];this.accents=[];this.regionLabels=[];this.layers=new THREE.Group();this.scene.add(this.layers);this.beamGroup=new THREE.Group();this.scene.add(this.beamGroup);this.userGroup=new THREE.Group();this.scene.add(this.userGroup);this.resizer=new ResizeObserver(()=>this.resize());this.resizer.observe(this.el);this.home();
+ constructor(id,meta,handlers,sim,missionView=false){this.missionView=missionView;this.el=document.getElementById(id);this.meta=meta;this.handlers=handlers;this.sim=sim;this.mode='earth';this.renderer=makeRenderer(this.el);this.kind='webgl';this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(36,1,.05,30);this.camera.up.set(0,1,0);this.controls=new OrbitControls(this.camera,this.renderer.domElement);this.controls.enableDamping=false;this.controls.autoRotate=false;this.controls.enablePan=true;this.controls.minDistance=1.05;this.controls.maxDistance=12;this.controls.rotateSpeed=.45;this.controls.zoomSpeed=.7;this.controls.addEventListener('change',()=>this.render());this.overlay=document.createElement('div');this.overlay.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';this.el.append(this.overlay);this.models=[];this.orbits=[];this.labels=[];this.accents=[];this.regionLabels=[];this.layers=new THREE.Group();this.scene.add(this.layers);this.beamGroup=new THREE.Group();this.scene.add(this.beamGroup);this.userGroup=new THREE.Group();this.scene.add(this.userGroup);this.resizer=new ResizeObserver(()=>this.resize());this.resizer.observe(this.el);this.home();
  this.renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons)return;const r=this.renderer.domElement.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const near=(p,radius)=>{const v=p.clone().project(this.camera);return this.visible(p)&&v.z<1&&Math.hypot((v.x+1)*r.width*.5-x,(1-v.y)*r.height*.5-y)<radius};const si=this.models.findIndex(m=>near(m.position,25)),ri=this.regionLabels.findIndex(m=>near(m.marker.position,12));if(si!==this.hoverSat||ri!==this.hoverRegion){this.hoverSat=si;this.hoverRegion=ri;this.renderer.domElement.style.cursor=si>=0||ri>=0?'pointer':'grab';this.render()}});this.renderer.domElement.addEventListener('pointerleave',()=>{this.hoverSat=-1;this.hoverRegion=-1;this.render()});
  let down;this.renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);this.renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const rect=this.renderer.domElement.getBoundingClientRect(),r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),this.camera);const hits=r.intersectObjects([...this.models,...this.userGroup.children],true);if(hits[0]?.object.userData.userId!==undefined){this.handlers.user?.(hits[0].object.userData.userId);return;}if(hits.length){let o=hits[0].object;while(o&&o.userData.satelliteIndex===undefined)o=o.parent;if(o)this.handlers.sat?.(o.userData.satelliteIndex)}});
  }
@@ -29,7 +29,9 @@ export class GlobeScene{
   const loader=new THREE.TextureLoader();const [map,clouds,template,geo]=await Promise.all([loader.loadAsync('./assets/earth.jpg'),loader.loadAsync('./assets/earth-clouds.jpg'),loadCraft(),fetch('./assets/saudi.geojson').then(r=>r.json())]);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=Math.min(this.renderer.capabilities.getMaxAnisotropy(),8);clouds.colorSpace=THREE.NoColorSpace;
   this.earth=new THREE.Mesh(earthGeometry(),new THREE.MeshPhongMaterial({map,color:0xffffff,shininess:14,specular:0x16283b}));this.scene.add(this.earth);
   this.clouds=new THREE.Mesh(earthGeometry(11),new THREE.MeshPhongMaterial({color:0xffffff,alphaMap:clouds,transparent:true,opacity:.72,depthWrite:false,shininess:2}));this.scene.add(this.clouds);
-  const atmosphere=new THREE.Mesh(earthGeometry(85),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{glow:{value:new THREE.Color('#589efc')}},vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 glow;varying vec3 vN;varying vec3 vV;void main(){float edge=pow(1.-abs(dot(normalize(vN),normalize(vV))),3.0);gl_FragColor=vec4(glow,edge*.32);}'}));this.scene.add(atmosphere);
+  if(!this.missionView){
+   const atmosphere=new THREE.Mesh(earthGeometry(85),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:{glow:{value:new THREE.Color('#589efc')}},vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 glow;varying vec3 vN;varying vec3 vV;void main(){float edge=pow(1.-abs(dot(normalize(vN),normalize(vV))),3.0);gl_FragColor=vec4(glow,edge*.32);}'}));this.scene.add(atmosphere);
+  }
   this.scene.add(new THREE.AmbientLight(0xd7e8ff,1.75));const sun=new THREE.DirectionalLight(0xfff5df,2.0);sun.position.copy(surface(5,45).multiplyScalar(5));this.scene.add(sun);const fill=new THREE.DirectionalLight(0x9fcaff,.7);fill.position.copy(surface(85,10).multiplyScalar(5));this.scene.add(fill);
   const env=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer);this.environment=pmrem.fromScene(env,.04);this.scene.environment=this.environment.texture;env.dispose();pmrem.dispose();
   this.craftTemplate=template;
@@ -121,25 +123,41 @@ export class GlobeScene{
   this.render();
  }
  clearGroup(group){for(const o of [...group.children]){group.remove(o);o.geometry?.dispose();o.material?.dispose()}}
- home(){
-  this.mode='earth';this.controls.target.set(0,0,0);this.controls.minDistance=1.06;this.controls.maxDistance=12;
+ overviewDistance(){
   // Fit the outer orbit inside the available canvas, including the original replay.
   const aspect=(this.el.clientWidth||1)/(this.el.clientHeight||1);
   const angle=Math.atan(Math.tan(this.camera.fov*RAD/2)*Math.min(1,aspect));
   const radius=this.sim.sharedPlanes
    ?1+this.meta.satellites[0].altitude_km/EARTH_A
    :Math.max(1,...this.meta.satellites.map((_,i)=>toWorld(this.sim.vec('pos_ecef',0,i)).length()));
-  this.camera.position.copy(surface(44,24).normalize().multiplyScalar(1.08*radius/Math.sin(angle)));
+  // Move the overview camera closer without rescaling any recorded orbit.
+  const padding=this.missionView?(aspect<1.25?1.045:1.015):1.08;
+  return padding*radius/Math.sin(angle);
+ }
+ home(){
+  this.mode='earth';this.controls.target.set(0,0,0);this.controls.minDistance=1.06;this.controls.maxDistance=12;
+  this.homeDistance=this.overviewDistance();
+  this.camera.position.copy(surface(44,24).normalize().multiplyScalar(this.homeDistance));
   this.camera.lookAt(0,0,0);this.controls.update();this.render();
  }
  region(index=this.state?.region??0){const r=this.meta.regions[index];this.mode='region';const p=surface(r.lon,r.lat,.1);this.controls.target.copy(p);this.camera.position.copy(p.clone().add(p.clone().normalize().multiplyScalar(.024)));this.controls.minDistance=.001;this.controls.maxDistance=12;this.controls.update();if(this.snap)this.update(this.snap,this.network,this.state)}
  satellite(index=this.state?.sat??0){if(!this.snap)return;this.mode='satellite-focus';const p=this.models[index].position;this.controls.target.copy(p);this.camera.position.copy(p.clone().add(new THREE.Vector3(.11,.055,.11)));this.controls.minDistance=.035;this.controls.maxDistance=12;this.controls.update();this.render()}
- resize(){const w=this.el.clientWidth,h=this.el.clientHeight;if(!w||!h)return;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.render()}
+ resize(){
+  const w=this.el.clientWidth,h=this.el.clientHeight;
+  if(!w||!h)return;
+  // Refit an overview on rotation or expansion. Preserve manual zoom and pan.
+  if(this.missionView&&this.mode==='earth'&&this.controls.target.lengthSq()<1e-10&&Math.abs(this.camera.position.length()-this.homeDistance)<1e-5){
+   this.homeDistance=this.overviewDistance();
+   this.camera.position.setLength(this.homeDistance);
+  }
+  this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.render();
+ }
  visible(p){const a=this.camera.position.clone();a.y*=EARTH_A/EARTH_B;const b=p.clone();b.y*=EARTH_A/EARTH_B;const d=b.clone().sub(a),t=THREE.MathUtils.clamp(-a.dot(d)/d.lengthSq(),0,1);return a.addScaledVector(d,t).lengthSq()>.9995}
  projectLabel(label,p,dy=0){const v=p.clone().project(this.camera),w=this.el.clientWidth,h=this.el.clientHeight;const show=this.visible(p)&&v.z<1&&v.x>-1.1&&v.x<1.1&&v.y>-1.1&&v.y<1.1;label.hidden=!show;if(show){label.style.left=((v.x+1)*.5*w)+'px';label.style.top=((1-v.y)*.5*h+dy)+'px'}}
  render(){if(!this.renderer||!this.el.clientWidth)return;this.renderer.domElement.dataset.cameraMode=this.mode;const clip=cameraClipping(this.camera.position.distanceTo(this.controls.target));if(this.camera.near!==clip.near||this.camera.far!==clip.far){this.camera.near=clip.near;this.camera.far=clip.far;this.camera.updateProjectionMatrix()}const h=this.el.clientHeight||1,highlighted=new Set(this.state?.highlightSatellites||[]);for(let i=0;i<this.models.length;i++){const m=this.models[i],d=this.camera.position.distanceTo(m.position);m.scale.setScalar(this.mode==='satellite-focus'&&i===this.state?.sat ? .014 : d*Math.tan(this.camera.fov*RAD/2)/h*(i===this.state?.sat?46:highlighted.has(i)?42:Array.isArray(this.state?.highlightSatellites)?26:32));if(i===this.state?.sat||highlighted.has(i)||i===this.hoverSat)this.projectLabel(this.labels[i],m.position,-30);else this.labels[i].hidden=true;this.projectLabel(this.accents[i],m.position,i===this.state?.sat||highlighted.has(i)?28:21)}for(const l of this.orbits)l.material.uniforms.resolution.value.set(this.el.clientWidth,h);for(const r of this.regionLabels){if(r.index===this.state?.region||r.index===this.hoverRegion)this.projectLabel(r.label,r.marker.position,-7);else r.label.hidden=true;}this.renderer.render(this.scene,this.camera)}
  dispose(){this.running=false;cancelAnimationFrame(this.raf);this.resizer.disconnect();this.controls.dispose();this.environment?.dispose();this.renderer.dispose();this.el.replaceChildren()}
 }
 export async function createScene(id,meta,handlers,simulation){
- let globe;try{globe=new GlobeScene(id,meta,handlers,simulation);return await globe.init()}catch(e){globe?.dispose();console.info('Using the compatibility renderer:',e.message);const s=await new SoftwareScene(id,meta,handlers,false,simulation).init();s.kind='cpu';s.resize=()=>{s.dirty=true;s.draw()};return s}
+ const missionView=id==='earthScene'||id==='enhancementEarth';
+ let globe;try{globe=new GlobeScene(id,meta,handlers,simulation,missionView);return await globe.init()}catch(e){globe?.dispose();console.info('Using the compatibility renderer:',e.message);const s=await new SoftwareScene(id,meta,handlers,false,simulation,missionView).init();s.kind='cpu';s.resize=()=>{s.dirty=true;s.draw()};return s}
 }

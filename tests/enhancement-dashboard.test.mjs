@@ -63,6 +63,17 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.equal((enhanced.match(/class="eh-link-reading"/g)||[]).length,2);
 });
 
+test('Both replays offer one full-screen toggle and keep the overview control',()=>{
+ const {view}=panel();view.bind=()=>{};view.build();
+ const home=read('index.html'),enhanced=view.host.innerHTML;
+ for(const markup of [home,enhanced]){
+  assert.equal(markup.match(/<button[^>]+data-orbit-full/g)?.length,1);
+  assert.match(markup,/aria-label="Saudi Arabia overview"/);
+  assert.doesNotMatch(markup,/id="focus(?:Region|Sat)"/);
+ }
+ assert.doesNotMatch(read('main.js'),/['"]focus(?:Region|Sat)['"]/);
+});
+
 test('The site includes Presentation, keeps the three enhancement tabs and loads no notebooks',()=>{
  const {view}=panel();view.bind=()=>{};view.build();
  const original=read('index.html'),enhanced=view.host.innerHTML;

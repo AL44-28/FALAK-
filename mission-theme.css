@@ -505,3 +505,93 @@ body:has(#presentationPage:not([hidden])){overflow:hidden}
 @media(max-height:480px) and (max-width:680px){
  body:has(#presentationPage:not([hidden])) .app-header .wordmark{display:none}
 }
+
+/* Keep the live globe and the same playback bar in full screen. */
+.mission-orbits .globe-actions [data-orbit-full],#dashboardPage .camera-controls [data-orbit-full] {
+ color:var(--mint);border-color:#83e5b74a;background:#102823
+}
+.mission-orbits .globe-actions [data-orbit-full]:hover,#dashboardPage .camera-controls [data-orbit-full]:hover {
+ background:#173c32;border-color:var(--mint)
+}
+@container(max-width:750px) {
+ .mission-orbits [data-orbit-full] span {display:none}
+}
+body.orbit-full:has(.mission-workspace) {overflow:hidden}
+body.orbit-full :is(.app-header,.mission-heading,.mission-side) {display:none}
+body.orbit-full #dashboardPage .mission-workspace,body.orbit-full .eh-workspace.mission-workspace {
+ position:fixed;inset:0 0 calc(var(--controls-height) + var(--credit-height));z-index:25;
+ grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0
+}
+.orbit-full .mission-workspace .mission-orbits {border:0;border-radius:0;background:var(--surface)}
+.orbit-full .orbit-viewport {flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+.orbit-full .mission-orbits :is(.orbit-head,.orbit-key,.orbit-summary) {flex:none}
+.orbit-full .mission-orbits .orbit-head {padding-top:max(7px,env(safe-area-inset-top))}
+.orbit-full .mission-orbits .orbit-key {background:#0b1720}
+.orbit-full .eh-city-gauge {grid-template-columns:clamp(42px,min(5.4vw,9svh),85px) minmax(0,1fr)}
+@media(max-width:850px), (max-height:500px) and (orientation:landscape) {
+ .orbit-full .mission-orbits .orbit-summary {display:none}
+ .orbit-full .mission-orbits .orbit-key,.orbit-full #dashboardPage .scene-legend {
+  display:flex;flex-flow:row nowrap;gap:6px;padding:7px 10px;overflow:auto;scrollbar-width:thin
+ }
+ .orbit-full .orbit-members,.orbit-full .orbit-members>div {display:flex;flex-flow:row nowrap;flex:none;align-items:center}
+ .orbit-full .orbit-members+.orbit-members {margin-left:12px}
+ .orbit-full .mission-orbits .orbit-key button {flex:none}
+}
+@media(orientation:portrait) {
+ .orbit-full .orbit-viewport {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto}
+ .orbit-full #dashboardPage .earth-scene,.orbit-full .mission-orbits .eh-earth {
+  grid-area:1/1;max-height:100cqw;align-self:center
+ }
+ .orbit-full .eh-service-counts {grid-area:2/1;padding:0 10px}
+ .orbit-full .eh-service-heading {padding:4px 0;min-height:0;justify-content:center}
+ .orbit-full .eh-service-heading h3 {display:flex;align-items:center;flex-direction:row;gap:8px}
+ .orbit-full .eh-service-heading h3 svg {display:none}
+ .orbit-full .eh-service-heading h3 small {font-size:12px}
+ .orbit-full .eh-city-gauges {grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto;gap:4px}
+ .orbit-full .eh-city-gauge {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px}
+ .orbit-full .eh-city-gauge>strong {font-size:clamp(11px,3.25vw,16px);align-self:center}
+ .orbit-full .eh-city-gauge>small {display:none}
+ .orbit-full .eh-count-ring {width:clamp(38px,11vw,57px)}
+ .orbit-full .eh-ring-key {grid-area:3/1;padding:6px}
+}
+@media(max-height:600px) and (orientation:landscape) {
+ .orbit-full .mission-orbits .orbit-summary,.orbit-full .orbit-facts-summary,
+ .orbit-full .eh-service-heading,.orbit-full .eh-city-gauge>small {display:none}
+ .orbit-full .mission-orbits .orbit-head {padding:4px 10px}
+ .orbit-full .orbit-viewport {grid-template-columns:120px minmax(0,1fr)}
+ .orbit-full .eh-service-counts {padding:4px 0 4px 6px}
+ .orbit-full .eh-city-gauges {gap:3px}
+ .orbit-full .eh-city-gauge {
+  display:grid;grid-template-columns:clamp(20px,8.4svh,32px) auto;grid-template-rows:1fr;
+  padding:0 3px;gap:5px;justify-content:start
+ }
+ .orbit-full .eh-count-ring {grid-row:1;width:100%}
+ .orbit-full .eh-count-ring b {font-size:12px}
+ .orbit-full .eh-city-gauge>strong {align-self:center;font-size:12px}
+ .orbit-full .eh-ring-key {font-size:11px;padding:2px;min-height:20px}
+}
+.mission-orbits [data-eh=overflight] svg {display:none}
+@container(max-width:375px) {
+ .eh-globe-card .orbit-head {column-gap:4px;padding-inline:6px}
+ .mission-orbits [data-eh=overflight] span {display:none}
+ .mission-orbits [data-eh=overflight] svg {display:block}
+}
+@media(max-height:500px) and (orientation:landscape) {
+ .orbit-full .mission-orbits .orbit-head {
+  position:absolute;inset:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) auto auto;
+  z-index:4;padding:0
+ }
+ .orbit-full .orbit-head>div:first-child,.orbit-full #dashboardPage .camera-controls span,
+ .orbit-full .mission-orbits .globe-actions button span {display:none}
+ .orbit-full .mission-orbits [data-eh=overflight] svg {display:block}
+ .orbit-full #dashboardPage .camera-controls,.orbit-full .mission-orbits .globe-actions {
+  display:grid;grid-template-columns:36px;gap:5px
+ }
+ .orbit-full .mission-orbits .globe-actions [data-orbit-full] {grid-row:1}
+ .orbit-full .mission-orbits .orbit-key,.orbit-full #dashboardPage .scene-legend {padding-block:5px}
+ body.orbit-full {--controls-height:46px}
+ body.orbit-full #baselineTimeline.mission-time,body.orbit-full #eh-simulation .mission-time {
+  display:flex;gap:clamp(6px,1.5vw,14px);padding:4px 9px
+ }
+ body.orbit-full #baselineTimeline #timeline,body.orbit-full #eh-simulation .mission-time input[type=range] {width:auto}
+}

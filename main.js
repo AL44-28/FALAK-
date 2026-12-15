@@ -4,7 +4,7 @@ import {orbitColor} from './craft-renderer.js';
 import {bindSatellitePicker,setSatelliteTrigger} from './satellite-picker.js?v=fleet-1';
 import {serviceRail,bindGauges,paintGauges,originalCoverage,linkPair,directions} from './mission-instruments.js?v=rail-1';
 import {simulation} from './probability-simulation.js?v=original-control-1';
-import {createScene} from './scene.js?v=rail-1';
+import {createScene} from './scene.js?v=globe-3';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=saudi-shell-2';
 import {createScope} from './scope.js?v=rail-1';
 import {UsersViz,geoRings} from './users-viz.js?v=rail-1';
@@ -105,6 +105,52 @@ function chooseRegion(index,focus=true){if(!ready)return;stop();state.region=Num
 function chooseSat(index){if(!ready)return;stop();state.sat=(Number(index)+meta.satellites.length)%meta.satellites.length;probability?.setPrimary(state.sat);refresh()}
 function chooseUser(id,open=true){if(!ready)return;stop();const u=meta.users.find(x=>x.id===+id);if(!u)return;state.region=u.region_index;state.user=u.id;refresh();if(open){if($('userMapDialog').open)$('userMapDialog').close();showUser()}}
 
+// Expand only the active replay. Its globe, selection and playback stay mounted.
+let expandedOrbit=null;
+function paintOrbitButton(button,expanded){
+ const name=expanded?'Exit full screen':'Full screen';
+ button.title=name;
+ button.setAttribute('aria-label',name);
+ button.setAttribute('aria-pressed',String(expanded));
+ button.querySelector('span').textContent=name;
+ button.querySelector('use').setAttribute('href',expanded?'#i-contract':'#i-expand');
+}
+function closeOrbit(){
+ if(!expandedOrbit)return;
+ const {button,scroll,native}=expandedOrbit;
+ expandedOrbit=null;
+ document.body.classList.remove('orbit-full');
+ paintOrbitButton(button,false);
+ if(native&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
+ button.focus({preventScroll:true});
+ window.scrollTo({top:scroll,behavior:'instant'});
+}
+async function expandOrbit(button){
+ if(expandedOrbit)return closeOrbit();
+ const view=expandedOrbit={button,scroll:window.scrollY,native:false};
+ $('selectedPanel').hidden=true;
+ document.body.classList.add('orbit-full');
+ paintOrbitButton(button,true);
+ if(!document.fullscreenEnabled||document.fullscreenElement)return;
+ try{
+  await document.documentElement.requestFullscreen();
+  if(expandedOrbit===view)view.native=true;
+  else if(!expandedOrbit&&document.fullscreenElement===document.documentElement)await document.exitFullscreen();
+ }catch{
+  // Keep the edge-to-edge layout when the browser only supports in-page viewing.
+ }
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-orbit-full]');
+ if(button)run(()=>expandOrbit(button));
+});
+document.addEventListener('fullscreenchange',()=>{
+ if(expandedOrbit?.native&&!document.fullscreenElement)closeOrbit();
+});
+addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&expandedOrbit&&!document.querySelector('dialog[open]')&&$('selectedPanel').hidden)closeOrbit();
+});
+
 let showFrame,slideIndex=1;
 const showHost=$('presentationPage');
 const relay=(action,value)=>showFrame?.contentWindow?.postMessage({source:'falak-host',action,value},location.origin);
@@ -151,6 +197,7 @@ addEventListener('message',e=>{
  if(event==='simulation'&&detail==='enhancement')run(openEnhancement);
 });
 function page(name,fragment=name){
+ closeOrbit();
  if(state.page==='presentation'&&name!=='presentation')leaveSlides();
  showHost.hidden=name!=='presentation';
  if(!ready)return;stop();enhancement?.hide();whatIf?.hide();state.page=name;
@@ -188,7 +235,7 @@ async function openEnhancement(view='simulation',step){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=rail-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=globe-3');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);
@@ -232,7 +279,7 @@ function bind(){
   if(city)run(()=>chooseRegion(meta.regions.findIndex(r=>r.name===city.dataset.serviceRegion),false));
  };
  $('regionSelect').onchange=e=>run(()=>chooseRegion(+e.target.value));$('closeUser').onclick=()=>$('selectedPanel').hidden=true;
- $('focusSaudi').onclick=()=>scene.home();$('focusRegion').onclick=()=>scene.region(state.region);$('focusSat').onclick=()=>{stop();scene.satellite(state.sat)};
+ $('focusSaudi').onclick=()=>scene.home();
  $('play').onclick=()=>{if(state.time>=orbitPlayback.duration)setTime(0);state.play=!state.play;last=performance.now();playback()};
  $('reset').onclick=()=>run(()=>{stop();setTime(0)});$('stepBack').onclick=()=>run(()=>{stop();setTime(state.time-meta.step_s)});$('stepForward').onclick=()=>run(()=>{stop();setTime(state.time+meta.step_s)});
  $('timeline').oninput=e=>{const value=Number(e.target.value);run(()=>{stop();setTime(value)})};$('speed').onchange=e=>{state.speed=Number(e.target.value);last=performance.now();playback()};
