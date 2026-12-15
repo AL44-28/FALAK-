@@ -15,7 +15,7 @@ const $=id=>document.getElementById(id);
 const state={time:0,region:0,sat:3,user:1,play:false,speed:100,page:'dashboard',source:0,destination:1,failed:false,showLinks:false};
 let meta,snap,regionalSnap,network,scene,scope,usersViz,scenarios,probability,ready=false,drawing=false;
 let insights;
-let enhancement,enhancementLoading;
+let enhancement,enhancementLoading,whatIf,whatIfLoading;
 let last=performance.now(),playhead=0,orbitPlayback,saudiRings;
 const labels={Good:'Strong',Weak:'Weak',Outage:'No connection'};
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -98,12 +98,32 @@ function chooseRegion(index,focus=true){if(!ready)return;stop();state.region=Num
 function chooseSat(index){if(!ready)return;stop();state.sat=(Number(index)+meta.satellites.length)%meta.satellites.length;probability?.setPrimary(state.sat);refresh()}
 function chooseUser(id,open=true){if(!ready)return;stop();const u=meta.users.find(x=>x.id===+id);if(!u)return;state.region=u.region_index;state.user=u.id;refresh();if(open){if($('userMapDialog').open)$('userMapDialog').close();showUser()}}
 function page(name,fragment=name){
- if(!ready)return;stop();enhancement?.hide();state.page=name;
- $('dashboardPage').hidden=name!=='dashboard';$('enhancementPage').hidden=name!=='enhancement';$('scenariosPage').hidden=name!=='scenarios';$('baselineTimeline').hidden=name==='enhancement';$('selectedPanel').hidden=true;
- for(const [id,p]of [['navDashboard','dashboard'],['navEnhancement','enhancement'],['navScenarios','scenarios']]){const active=name===p;$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+ if(!ready)return;stop();enhancement?.hide();whatIf?.hide();state.page=name;
+ $('whatIfPage').hidden=name!=='what-if';
+ $('dashboardPage').hidden=name!=='dashboard';$('enhancementPage').hidden=name!=='enhancement';$('scenariosPage').hidden=name!=='scenarios';$('baselineTimeline').hidden=name==='enhancement'||name==='what-if';$('selectedPanel').hidden=true;
+ for(const [id,p]of [['navDashboard','dashboard'],['navEnhancement','enhancement'],['navWhatIf','what-if'],['navScenarios','scenarios']]){const active=name===p;$(id).classList.toggle('active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
  history.replaceState(null,'','#'+fragment);
+ if(name==='what-if')return;
  if(name!=='enhancement')refresh();
  requestAnimationFrame(()=>{if(state.page!==name)return;if(name==='dashboard'){scene.resize?.();scope.resize?.();usersViz.update(regionalSnap,state)}else if(name==='scenarios')scenarios.resize();else enhancement?.resize()});
+}
+async function openWhatIf(){
+ if(!ready)return;
+ page('what-if');window.scrollTo({top:0});
+ const host=$('whatIfPage');
+ if(!whatIf&&!whatIfLoading){
+  host.textContent='Preparing your constellation…';
+  whatIfLoading=import('./whatif/view.js?v=build-1').then(({WhatIf})=>WhatIf.load(host,meta.radio));
+ }
+ try{
+  whatIf??=await whatIfLoading;
+  if(state.page==='what-if')whatIf.show();
+ }catch(e){
+  whatIfLoading=undefined;
+  host.innerHTML='Could not load What If. <button>Retry</button>';
+  host.querySelector('button').onclick=()=>run(openWhatIf);
+  error(e);
+ }
 }
 async function openEnhancement(view='simulation',step){
  if(!ready)return;
@@ -150,6 +170,7 @@ function bind(){
  document.querySelectorAll('[data-insight]').forEach(button=>{button.onclick=()=>openDetail(button.dataset.insight,button)});
  $('navDashboard').onclick=()=>{page('dashboard');activeNav('navDashboard');window.scrollTo({top:0,behavior:'smooth'})};$('navScenarios').onclick=()=>{page('scenarios');activeNav('navScenarios');window.scrollTo({top:0})};document.querySelector('.wordmark').onclick=e=>{e.preventDefault();page('dashboard');scene.home()};
  $('navEnhancement').onclick=()=>run(openEnhancement);
+ $('navWhatIf').onclick=()=>run(openWhatIf);
  $('satSelect').onchange=e=>run(()=>chooseSat(+e.target.value));$('prevSat').onclick=()=>run(()=>chooseSat(state.sat-1));$('nextSat').onclick=()=>run(()=>chooseSat(state.sat+1));
  $('regionSelect').onchange=e=>run(()=>chooseRegion(+e.target.value));$('closeUser').onclick=()=>$('selectedPanel').hidden=true;
  $('focusSaudi').onclick=()=>scene.home();$('focusRegion').onclick=()=>scene.region(state.region);$('focusSat').onclick=()=>{stop();scene.satellite(state.sat)};
@@ -180,6 +201,7 @@ async function init(){
  scenarios=await new Scenarios({tabs:'scenarioTabs',content:'scenariosContent'},simulation,{getState:()=>state,onTime:t=>run(()=>{stop();setTime(t)}),onSatellite:i=>run(()=>chooseSat(i)),onRegion:i=>run(()=>chooseRegion(i,false)),onUser:id=>run(()=>chooseUser(id,false)),onError:error,onNetworkChange:changes=>{Object.assign(state,changes);run(refresh)}}).init();
  bind();ready=true;refresh();document.body.dataset.ready='true';document.body.dataset.renderer=scene.kind||'webgl';scene.resize?.();scope.resize?.();
  const routeEnhancement=()=>{
+  if(location.hash==='#what-if')return openWhatIf();
   if(location.hash==='#enhancement-python')return openEnhancement('lab');
   if(/^#phase1(?:\/|$)/.test(location.hash))return openEnhancement('phase',location.hash.split('/')[1]||'fleet');
   if(/^#phase2(?:\/|$)/.test(location.hash))return openEnhancement('validation',location.hash.split('/')[1]||'comparison');
