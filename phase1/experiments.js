@@ -22,9 +22,9 @@ function fleet(files){
     const n=+row.n, checks=+row.checks, missed=+row.n0;
     const bins=Object.keys(row).filter(k=>/^n\d+$/.test(k)).map(k=>+row[k]);
     if(!checks||bins.reduce((s,c)=>s+c,0)!==checks)throw Error('Incomplete visibility counts.');
-    // For a nonnegative count, F(0) equals the zero bin of its empirical PMF.
-    const cdfAtZero=missed/checks;
-    return {n,checks,missed,visibility:1-cdfAtZero};
+    // Use the PMF at zero to find the probability of at least one visible satellite.
+    const pZero=missed/checks;
+    return {n,checks,missed,visibility:1-pZero};
   });
   const all=series.find(row=>row.missed===0);
   const max=series.at(-1).n;

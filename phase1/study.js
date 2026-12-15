@@ -1,11 +1,13 @@
-import {experiment,percent} from './experiments.js?v=madinah-1';
-export {records} from './experiments.js?v=madinah-1';
+import {experiment,percent} from './experiments.js?v=fleet-variable-1';
+export {records} from './experiments.js?v=fleet-variable-1';
 
 export const steps = [
-  {id:'fleet', name:'Fleet size', concept:'Discrete RV · PMF & CDF', question:'How many satellites do we need?',
-    formula:'P̂(Xₙ ≥ 1) = 1 − F̂(0)',
-    intro:'Best fixed subset for each n · Lowest visibility across 100 users.',
-    note:'100 min · 1 s samples · Elevation ≥ 10°',
+  {id:'fleet', name:'Fleet size', concept:'Discrete PMF & Complement Rule', question:'How many satellites do we need?',
+    definition:'Xₙ = number of visible satellites per user',
+    domain:'n = number of satellites tested   ·   Xₙ ∈ {0, 1, …, n}',
+    formula:'P(Xₙ ≥ 1) = 1 − P(Xₙ = 0) = 1 − N₀/N',
+    intro:'Each point shows the lowest visibility across 100 users for the best fixed subset of n satellites.',
+    note:'100 min · Elevation ≥ 10° · N = 6,000 seconds per user. N₀ counts seconds with no satellite in view.',
     alt:'Lowest visibility in 100 minutes. The first fleet to reach 90% has 12 satellites. At 15, no gaps were observed.'},
   {id:'continuity', name:'Orbit count', concept:'Bernoulli PMF', question:'Which layout avoids interruptions?',
     formula:'P̂(X = 1) = uninterrupted / total',

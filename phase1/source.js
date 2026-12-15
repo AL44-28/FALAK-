@@ -5,7 +5,7 @@ export const inputs = {
 };
 export const resource = name => {
   const url = new URL('./'+name, import.meta.url);
-  if (url.protocol !== 'file:') url.searchParams.set('v','split-study-2');
+  if (url.protocol !== 'file:') url.searchParams.set('v',name==='fleet.py'||name==='fleet.svg'?'fleet-variable-1':'split-study-2');
   return url.href;
 };
 

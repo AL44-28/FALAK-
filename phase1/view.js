@@ -1,6 +1,6 @@
-import {steps, fields, result} from './study.js?v=madinah-1';
-import {resource, inputs, readFiles, pythonSource} from './source.js?v=split-study-2';
-import {experiment, clock, splitVisibility} from './experiments.js?v=madinah-1';
+import {steps, fields, result} from './study.js?v=fleet-variable-1';
+import {resource, inputs, readFiles, pythonSource} from './source.js?v=fleet-variable-1';
+import {experiment, clock, splitVisibility} from './experiments.js?v=fleet-variable-1';
 import {controls,splitControls,orbitPair,orbitFigure} from './controls.js?v=madinah-1';
 import {orbitInfo,orbitSVG} from './orbit-plots.js?v=split-study-2';
 
@@ -77,6 +77,7 @@ export class PhaseOne {
         <article class="p1-decision">
           <div class="p1-concept">${step.concept}</div>
           <h2>${step.question}</h2>
+          ${step.id==='fleet'?'<p class="p1-definition">'+step.definition+'<br>'+step.domain+'</p>':''}
           <div class="p1-settings"></div>
           <div class="p1-math">${step.formula}</div>
           <div class="p1-details"></div>
@@ -133,7 +134,7 @@ export class PhaseOne {
     this.study.classList.toggle('p1-live',mode==='live');
     if(mode==='live'){
       settings.innerHTML='<form class="p1-controls" aria-label="'+esc(name)+' inputs" novalidate></form>';
-      const context={fleet:'Best fixed subset · 100 min · Elevation ≥ 10°',continuity:'15 satellites · 100 users · 100 min',
+      const context={fleet:this.step.note,continuity:'15 satellites · 100 users · 100 min',
         orbits:'Two-orbit study · 15 satellites · 100 min',handovers:'100 min · 1 s decisions',beams:this.step.intro};
       details.innerHTML='<p class="p1-footnote">'+esc(context[id])+'</p>'+jump;
       if(['orbits','continuity'].includes(id))details.insertAdjacentHTML('beforeend',

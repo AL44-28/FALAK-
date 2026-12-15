@@ -1,5 +1,6 @@
 # Each row uses the best fixed subset of n satellites for the weakest user.
-# n0, n1, ... count one-second observations of each visible satellite count.
+# X_n counts visible satellites out of n for one user at a uniformly chosen second.
+# N is the number of checks. N_0 counts checks with no satellite in view.
 series = rows("fleet")
 sizes = np.array([int(r["n"]) for r in series])
 checks = np.array([int(r["checks"]) for r in series])
@@ -7,8 +8,9 @@ bins = [k for k in series[0] if k.startswith("n") and k[1:].isdigit()]
 counts = np.array([[int(r[k]) for k in bins] for r in series])
 assert np.array_equal(counts.sum(axis=1), checks)
 pmf = counts / checks[:, None]
-cdf = pmf.cumsum(axis=1)
-visibility = 1 - cdf[:, 0]
+# Complement rule: P(X_n >= 1) = 1 - P(X_n = 0) = 1 - N_0/N
+p_zero = pmf[:, 0]
+visibility = 1 - p_zero
 target = 0.90
 first = np.flatnonzero(visibility >= target)
 clear = np.flatnonzero(counts[:, 0] == 0)
@@ -22,7 +24,7 @@ for n, v in zip(sizes, visibility):
 # --- Chart ---
 def fleet():
     fig = plt.figure(figsize=(12, 6.75))
-    heading(fig, "Fleet Size · Empirical PMF & CDF")
+    heading(fig, "Fleet Size · Discrete PMF & Complement Rule")
     ax = basic_axes(fig, left=.103, right=.955, top=.803, bottom=.16, arrows=False)
     ax.set(xlim=(.7, 15.3), ylim=(0, 1.066), xticks=sizes, yticks=np.arange(11)/10)
     ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))

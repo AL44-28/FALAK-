@@ -23,7 +23,7 @@ test('Phase I has five ordered plots and matching Python sources',()=>{
     assert.ok(inputs[id].every(key=>study[key].trim()));
   }
 });
-test('Fleet visibility is the complement of the measured count CDF at zero',()=>{
+test('Fleet visibility uses the complement of the measured PMF at zero',()=>{
   const fleet=experiment('fleet',study);
   const data=records(study.fleet);
   assert.equal(data.length,schedule.satellites.length);
@@ -41,6 +41,22 @@ test('Fleet visibility is the complement of the measured count CDF at zero',()=>
   assert.equal(fleet.calculate({n:12,target:90}).value,'92.38%');
   assert.equal(fleet.calculate({n:14,target:100}).first,15);
   assert.equal(fleet.calculate(fleet.defaults).missed,0);
+});
+test('Fleet size uses the same discrete count and complement rule in the study and slides',()=>{
+  const fleet=steps.find(s=>s.id==='fleet');
+  assert.equal(fleet.formula,'P(Xₙ ≥ 1) = 1 − P(Xₙ = 0) = 1 − N₀/N');
+  assert.match(fleet.definition,/Xₙ = number of visible satellites per user/);
+  for(const svg of [diagrams[0],areaSvgs[0],fullFlowchart]){
+    assert.ok(svg.includes(fleet.definition) && svg.includes(fleet.domain));
+    assert.ok(svg.indexOf(fleet.definition)<svg.indexOf(fleet.formula));
+    assert.match(svg,/Discrete PMF &amp; Complement Rule/);
+    assert.doesNotMatch(svg,/CDF|P̂\(Xₙ|F̂/);
+  }
+  for(const ext of ['py','svg']){
+    const plot=file('fleet.'+ext).toString();
+    assert.match(plot,/Discrete PMF &(?:amp;)? Complement Rule/);
+    assert.doesNotMatch(plot,/\bcdf\b/i);
+  }
 });
 test('Continuity and passing both targets are distinct outcomes over equal trial sets',()=>{
   for(const key of ['continuity','beams']){

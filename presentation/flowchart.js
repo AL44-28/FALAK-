@@ -1,10 +1,13 @@
 // Each step uses the same TE311 text in the animated view, overview and zoom.
 // Line breaks and layout change with the available space.
+import {steps as studySteps} from '../phase1/study.js?v=fleet-variable-1';
+export const fleetStep=studySteps.find(step=>step.id==='fleet');
 const steps=[
   {
-    title:'01   Fleet size · Discrete PMF & CDF', link:'Fleet size',
-    setup:['Count visible satellites per user.', 'n = 1   ·   Test all fixed subsets of size n'],
-    formula:'P̂(Xₙ ≥ 1) = 1 − F̂ₓₙ(0) = 1 − N₀/N',
+    title:'01   Fleet size · '+fleetStep.concept, link:'Fleet size',
+    setup:['Define the Discrete Random Variable',fleetStep.definition,fleetStep.domain],
+    test:'Test all fixed subsets of size n.',
+    formula:fleetStep.formula,
     check:['Zero gaps for','every user?'], retry:'n += 1',
     result:['15 satellites','100% observed visibility']
   },{
@@ -105,17 +108,17 @@ function figure(i,width,height,compact,draw){
 // Wide, animated chapters retain the same decisions and branches as the overview.
 export const diagrams=[
   figure(0,760,580,false,({box,diamond,wire,branch,finish},s)=>{
-    box(203,5,154,48,[row('Start',23,'pale',true)],20,24,'start-node');
-    wire('M280 53V77',70);
-    box(16,80,528,81,[heading(s.setup[0],23),row(s.setup[1],21,'pale')],120,30);
-    wire('M280 161V188',165);
-    box(16,191,528,92,[heading(s.title,24),code(s.formula,24)],215,34);
-    wire('M280 283V316',260);
-    diamond(280,383,372,128,s.check,315,22);
-    branch('M466 383H551',507,366,false,405);
-    box(554,352,180,62,retry([s.retry],25),470,24,'again');
-    wire('M644 352V252Q644 237 629 237H548',535,'ochre');
-    branch('M280 447V486',311,467,true,670);
+    box(180,4,200,45,[row('Start   ·   n = 1',22,'pale',true)],20,24,'start-node');
+    wire('M280 49V68',70);
+    box(16,71,528,108,[heading(s.setup[0],23),code(s.setup[1],22),row(s.setup[2],20,'pale')],120,30);
+    wire('M280 179V199',165);
+    box(16,202,528,110,[heading(s.title,21),row(s.test,21,'pale'),code(s.formula,24)],215,32);
+    wire('M280 312V337',260);
+    diamond(280,398,372,116,s.check,315,22);
+    branch('M466 398H551',507,381,false,405);
+    box(554,367,180,62,retry([s.retry],25),470,24,'again');
+    wire('M644 367V272Q644 257 629 257H548',535,'ochre');
+    branch('M280 456V486',311,470,true,670);
     finish(280,514,126,765);
   }),
   figure(1,760,580,false,({box,wire,finish},s)=>{
@@ -197,17 +200,17 @@ export const diagrams=[
 // Tall chapters are used in the three-column overview, the zoom panel and on phones.
 export const areaSvgs=[
   figure(0,590,306,true,({box,diamond,wire,branch,result},s)=>{
-    box(10,7,115,53,[answer('Start',20)],0,22,'start-node');
-    wire('M125 33H150',0);
-    box(153,5,417,57,[heading(s.setup[0],19),code(s.setup[1],18)],0,23);
-    wire('M290 62V78',0);
-    box(10,81,560,60,[heading(s.title,21),code(s.formula,20)],0,24);
-    wire('M190 141V158',0);
-    diamond(190,197,349,73,s.check,0,17);
-    branch('M365 197H421',391,184,false,0);
-    box(424,173,146,48,retry([s.retry],19),0,21,'again');
-    wire('M497 173V144',0,'ochre');
-    branch('M190 234V254',219,244,true,0);
+    box(10,10,96,62,[answer('Start',19),row('n = 1',18,'mint')],0,22,'start-node');
+    wire('M106 41H127',0);
+    box(130,4,440,74,[heading(s.setup[0],19),code(s.setup[1],18),row(s.setup[2],17,'pale')],0,22);
+    wire('M290 78V91',0);
+    box(10,94,560,74,[heading(s.title,20),row(s.test,18,'pale'),code(s.formula,20)],0,22);
+    wire('M190 168V181',0);
+    diamond(190,212,349,56,[s.check.join(' ')],0,16);
+    branch('M365 212H421',391,199,false,0);
+    box(424,191,146,44,retry([s.retry],19),0,21,'again');
+    wire('M497 191V171',0,'ochre');
+    branch('M190 240V254',222,247,true,0);
     result(257);
   }),
   figure(1,590,178,true,({box,wire,result},s)=>{

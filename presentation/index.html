@@ -519,7 +519,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <script type="module">
 import {originalStats,evidencePlots,limitations,bindTimeline} from './original.js?v=baseline-1';
 import {orbitSVG,orbitInfo} from '../phase1/orbit-plots.js?v=split-study-2';
-import {areaSvgs,diagrams,fullFlowchart} from './flowchart.js?v=pmf-wide-1';
+import {areaSvgs,diagrams,fullFlowchart,fleetStep} from './flowchart.js?v=fleet-variable-1';
 (()=>{'use strict';
 const embedded=window.self!==window.top&&new URLSearchParams(location.search).get('host')==='falak';
 if(embedded)document.body.classList.add('embed');
@@ -1215,7 +1215,7 @@ const group={6:['Fleet size','Orbit count','Joint PMF'],7:['Handovers','Beams'],
 const startAt={6:1,7:4,8:1,9:5,10:8,11:11};
 const headings={6:'Fleet size<br>and orbits',7:'Handovers<br>and beams',8:'Probability<br>models',9:'Stability and<br>availability',10:'Queueing<br>validation',11:'Downlink<br>signal quality'};
 const designCharts=[
- ['Discrete PMF & CDF','Only the full fleet of 15 kept a satellite in view for every user throughout the 100 minutes.','P̂(Xₙ ≥ 1) = 1 − F̂ₙ(0)'],
+ [fleetStep.concept,'Xₙ counts how many of the n satellites a user can see at a randomly chosen second. Only the full fleet of 15 kept a satellite in view for every user throughout the 100 minutes.',fleetStep.formula],
  ['Bernoulli trials','Of the six layouts tested with 15 satellites, two orbits led at 97.93% outage-free sessions.','100 users × 100 trials'],
  null, // Visibility from the Joint PMF.
  ['','', ''],
@@ -1420,7 +1420,7 @@ function drawOrbitDetail(v,t,part){
 }
 
 const fcData=[
-  {label:"Fleet size",subtitle:"Discrete PMF & CDF",desc:"Count visible satellites per user. Test all fixed subsets of size n.",rows:[["Fleet visibility test","100 minutes"],["First to reach 90% visibility","12 satellites"],["Zero gaps for every user","15 satellites"]],plot:[["Fleet size",6,0]]},
+  {label:"Fleet size",subtitle:fleetStep.concept,desc:"For each user, Xₙ counts visible satellites at a uniformly chosen second. N₀ counts the seconds with no satellite in view. Divide N₀ by the total number of seconds (N = 6,000) and subtract the result from 1.",rows:[["Fleet visibility test","100 minutes"],["First to reach 90% visibility","12 satellites"],["Zero gaps for every user","15 satellites"]],plot:[["Fleet size",6,0]]},
   {label:"Orbit count",subtitle:"Bernoulli process",desc:"Compare 15 satellites in A only, B only or both.",rows:[["One orbit · A only","12.32%"],["One orbit · B only","12.24%"],["Two orbits · 9,793 successes","97.93%"]],plot:[["Orbit count",6,1]]},
   {label:"Orbit split",subtitle:"Joint PMF",desc:"Test all 32,768 ways to assign 15 satellites to A or B. Choose the highest score across qualifying splits.",rows:[["Best split","8 in A + 7 in B"],["Lowest regional overlap","48.84%"],["Lowest user visibility","100%"]],plot:[["03 Joint PMF",6,2]]},
   {label:handover.outgoing.satellite+" → "+handover.incoming.satellite,subtitle:"Handover timing",desc:handover.outgoing.city+" · Both passes are active at μ + σ. The switch occurs at the next one-second check.",rows:[["Weighted mean μ",handover.mean.toFixed(3)+" s"],["Standard deviation σ",handover.sd.toFixed(3)+" s"],["Trigger μ + σ",handover.trigger.toFixed(3)+" s"],["Handover",handover.second+" s"]],plot:[["Replay handover",7,0]]},

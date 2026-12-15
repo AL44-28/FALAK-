@@ -36,6 +36,7 @@
 .p1-decision h2 {font:600 clamp(24px,2vw,31px)/1.2 Inter,'Segoe UI',sans-serif;letter-spacing:-.032em;margin:12px 0 14px;color:var(--p1-text)}
 .p1-answer {display:block;font-size:clamp(28px,2.5vw,39px);font-weight:600;color:var(--mint);line-height:1.12;letter-spacing:-.035em}
 .p1-decision p {color:#c4d3df;margin:14px 0 0;line-height:1.55;font-size:15px}
+.p1-decision .p1-definition {margin:0 0 14px}
 .p1-math {font-size:14px;color:#bedbfc;background:linear-gradient(90deg,#72acff14,transparent);margin-top:18px;border-left:2px solid #74acff;padding:9px 10px 9px 14px;line-height:1.5}
 .p1-decision dl {margin:12px 0}
 .p1-decision dl div {display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--p1-edge)}
