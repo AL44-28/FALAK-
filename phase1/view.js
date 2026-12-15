@@ -1,7 +1,7 @@
-import {steps, fields, result} from './study.js?v=split-study-2';
+import {steps, fields, result} from './study.js?v=madinah-1';
 import {resource, inputs, readFiles, pythonSource} from './source.js?v=split-study-2';
-import {experiment, clock, splitVisibility} from './experiments.js?v=split-study-2';
-import {controls,splitControls,orbitPair,orbitFigure} from './controls.js?v=split-study-2';
+import {experiment, clock, splitVisibility} from './experiments.js?v=madinah-1';
+import {controls,splitControls,orbitPair,orbitFigure} from './controls.js?v=madinah-1';
 import {orbitInfo,orbitSVG} from './orbit-plots.js?v=split-study-2';
 
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

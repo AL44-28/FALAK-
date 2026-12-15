@@ -1,5 +1,5 @@
-import {experiment,percent} from './experiments.js?v=split-study-2';
-export {records} from './experiments.js?v=split-study-2';
+import {experiment,percent} from './experiments.js?v=madinah-1';
+export {records} from './experiments.js?v=madinah-1';
 
 export const steps = [
   {id:'fleet', name:'Fleet size', concept:'Discrete RV · PMF & CDF', question:'How many satellites do we need?',

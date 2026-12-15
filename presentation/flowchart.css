@@ -1,5 +1,13 @@
 #layers .technical {pointer-events:auto;display:block;inset:0;animation:fc-arrive .65s ease both}
 .technical .flowchart {display:block;width:100%;height:100%;overflow:visible}
+/* Shared SVG shapes in the overview, the phone layout and the detail viewer. */
+:is(.flowchart,.focus-plot) .process-node{fill:#0e2036;stroke:#6589b1;stroke-width:1.9}
+:is(.flowchart,.focus-plot) .start-node{fill:#133630;stroke:#75dfb8;stroke-width:1.9}
+:is(.flowchart,.focus-plot) .outcome{fill:#0c302f;stroke:#50cda4;stroke-width:1.9}
+:is(.flowchart,.focus-plot) .again{fill:#1d2433;stroke:#d6a65a;stroke-width:1.9}
+:is(.flowchart,.focus-plot) .wire{stroke-width:2;stroke-linejoin:round}
+:is(.flowchart,.focus-plot) .diamond{fill:#1a2c49;stroke:#99b6e2;stroke-width:1.9}
+:is(.flowchart,.focus-plot) .branch text{paint-order:stroke;stroke:#07111f;stroke-width:3px}
 .technical .flowchart [data-focus-step],.fc-small [data-focus-step]{cursor:pointer;outline:none;pointer-events:auto}
 .technical .flowchart [data-focus-step]:is(:hover,:focus-visible) .box rect{stroke:#8cedcc;stroke-width:3px}
 .technical .flowchart [data-focus-step]:is(:hover,:focus-visible) .hit {fill:#63d3c00a}
@@ -95,6 +103,7 @@
 .chapter-side{position:absolute;left:86px;width:410px;top:50%;transform:translateY(-50%);text-align:left}
 .chapter-side .overline{font-size:17px;letter-spacing:2.35px;gap:14px;margin-bottom:23px;white-space:nowrap}
 .chapter-side h2{font-size:62px;line-height:1.04;letter-spacing:-.047em;min-height:2.08em}
+.chapter-side .sample-time{margin-top:13px;color:#c5dafa;font-size:20px}
 .chapter-side .modes{margin-top:33px;max-width:394px}
 .chapter-side .modes button{font-size:22px;gap:21px;padding:16px 0;position:relative;color:#c2d1e1}
 .chapter-side .modes button[aria-pressed=true]{color:var(--mint)}
@@ -107,6 +116,11 @@
 .chapter-side .full-flow:before{content:"";position:absolute;inset:-10px}
 .chapter-side .narrow{display:none}
 .chapter .chapter-art{position:absolute;left:565px;right:80px;top:39px;transform:none;pointer-events:auto}
+.chapter .chapter-vertical{display:none}
+#stage:not(.portrait) .chapter.detailed .chapter-side{left:51px;width:357px}
+#stage:not(.portrait) .chapter.detailed .chapter-side .modes{max-width:320px}
+#stage:not(.portrait) .chapter.detailed .chapter-side h2{font-size:55px}
+#stage:not(.portrait) .chapter.detailed .chapter-art{left:425px;right:32px;top:22px}
 .chapter .open-diagram{width:100%;display:block;height:auto;overflow:visible;user-select:none}
 .chapter .open-diagram text{paint-order:stroke;letter-spacing:-.014em;stroke:#030b1377;stroke-width:1px}
 .chapter .open-diagram .finish text:first-of-type{letter-spacing:-.038em}
@@ -141,6 +155,15 @@
 .portrait .chapter-side .narrow{display:block}
 .portrait .chapter .chapter-art{left:13px;right:13px;top:60%;transform:translateY(-50%)}
 .portrait .chapter .open-diagram{width:100%}
+.portrait .chapter-side .sample-time{font-size:16px;margin-top:7px}
+.portrait .chapter-side .sample-time+.modes{margin-top:8px}
+.portrait .chapter.detailed .chapter-side h2{font-size:34px;min-height:0}
+.portrait .chapter.detailed .chapter-side h2 br{display:none}
+.portrait .chapter.detailed .chapter-side .modes{margin-top:12px}
+.portrait .chapter.detailed .chapter-art{top:179px;bottom:6px;transform:none}
+.portrait .chapter.detailed .open-diagram{display:none}
+.portrait .chapter .chapter-vertical{display:block;width:100%;height:100%}
+.portrait .chapter .chapter-vertical .focus-plot{display:block;width:100%;height:100%}
 .portrait .chapter .open-diagram text{stroke-width:.7px}
 .portrait .chapter .open-diagram :is(.diamond,.wire,.process-node,.start-node,.again){stroke-width:2.1}
 .portrait .chapter .open-diagram .go-glyph{stroke-width:3}

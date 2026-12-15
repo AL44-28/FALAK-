@@ -90,11 +90,11 @@ test('03A uses the weakest user’s joint PMF at each step of a fixed sequence',
     assert.equal(orbitInfo(growth.calculate({n}).chart,'visibility').percent,p);
   }
 });
-test('The slides, flowchart and simulation agree on the two different orbit comparisons',()=>{
+test('The slides show the same visibility data as the lab, which keeps both orbit comparisons',()=>{
   const model=experiment('orbits',study),{chart}=model.calculate(model.defaults);
   const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
   const snapshot=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[2].chart;
-  assert.deepEqual(snapshot,chart);
+  assert.deepEqual(snapshot,{n:chart.n,series:chart.series});
   assert.deepEqual(orbitMetrics.map(m=>m.id),['visibility','service']);
   assert.deepEqual(chart.comparison.map(r=>[r.a,r.b,r.success]),[
     [6,9,7305],[7,8,8512],[8,7,9793],[9,6,7278],[10,5,5395]
@@ -102,17 +102,34 @@ test('The slides, flowchart and simulation agree on the two different orbit comp
   assert.equal(orbitInfo(chart,'visibility').percent,'100%');
   assert.equal(orbitInfo(chart,'service').percent,'97.93%');
   assert.equal(chart.evaluated,14);
-  for(const {id,title,tag} of orbitMetrics){
+  for(const {id,title} of orbitMetrics){
     const svg=orbitSVG(chart,id,true);
     assert.ok(svg.includes(title)&&svg.includes('100%'));
     assert.equal(svg.match(/data-split=/g).length,id==='visibility'?14:5);
     assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
     if(id==='service')assert.match(svg,/85\.12%.*97\.93%/);
-    for(const view of [areaSvgs[2],diagrams[2],fullFlowchart]){
+  }
+  assert.doesNotMatch(deck,/Service by split|14 satellites · 92 s missed/);
+});
+test('The five chapters, phone layout and overview use the same flowchart text and links',()=>{
+  const words=svg=>[...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)]
+    .flatMap(r=>r[1].toLowerCase().split(/[\s·]+/)).filter(Boolean).sort();
+  assert.equal(diagrams.length,5);
+  for(let i=0;i<5;i++){
+    const tag='0'+(i+1);
+    assert.deepEqual(words(diagrams[i]),words(areaSvgs[i]));
+    for(const view of [areaSvgs[i],diagrams[i],fullFlowchart]){
       assert.ok(view.includes('data-plot="'+tag+'"'));
-      assert.match(view,/97\.93%/);
+      assert.doesNotMatch(view,/03[AB]|Service by split|92 s missed|24 hours/);
     }
   }
+  assert.equal((fullFlowchart.split('<div')[0].match(/data-plot=/g)||[]).length,5);
+  assert.match(fullFlowchart,/Fleet visibility test · 100 minutes/);
+  assert.match(diagrams[2],/32,768/);
+  assert.match(diagrams[2],/score = min\(regional_overlap\)/);
+  assert.match(diagrams[2],/8 in orbit A  \+  7 in orbit B/);
+  assert.match(diagrams[3],/trigger = mu \+ sigma/);
+  assert.match(diagrams[4],/pass_rate = passed \/ 10000/);
 });
 test('03B compares all nonempty fixed-size splits on the same seeds as Phase II',()=>{
   const model=experiment('orbits',study),lines=records(study.split_trials);
@@ -162,7 +179,23 @@ test('Every recorded handover agrees with the simulator and the Normal trigger',
     assert.equal(schedule.satellites[region[i-1].satellite].name,e.outgoing);
     assert.ok(t>=Number(e.incoming_RF_start_s));
   }
-  assert.equal(result('handovers',study).event.takeover_s,'553');
+});
+test('Madinah replay stops at the first eligible one-second check, with both passes in view',()=>{
+  const model=experiment('handovers',study),run=model.calculate(model.defaults);
+  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
+  const replay=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[3].chart;
+  assert.deepEqual(replay,run.chart);
+  const {outgoing,incoming,mean,sd,trigger,second}=replay;
+  assert.deepEqual([outgoing.city,incoming.city,outgoing.satellite,incoming.satellite],
+    ['Madinah','Madinah','Afaq','Najm']);
+  for(const p of [outgoing,incoming])assert.ok(+p.rise_s<=trigger&&second<+p.set_excl_s);
+  const gaps=model.events.filter(e=>e.city==='Madinah').map(e=>+e.takeover_s-(+e.mu_s + +e.sigma_s));
+  assert.equal(second-trigger,Math.min(...gaps));
+  assert.equal(trigger,mean+sd);
+  assert.equal(trigger.toFixed(3),'5587.953');
+  assert.equal(Math.round(1000*(second-trigger)),47);
+  assert.equal(second,5588);
+  assert.equal(result('handovers',study).event.takeover_s,String(second));
 });
 test('Try it uses the same trials for every option and respects edited constraints',()=>{
   const orbit=experiment('continuity',study);

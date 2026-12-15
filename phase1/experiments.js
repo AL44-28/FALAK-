@@ -215,7 +215,17 @@ function handovers(files){
   const events=records(files.handovers), passes=records(files.passes);
   const cities=[...new Set(events.map(e=>e.city))];
   const options=city=>events.flatMap((e,i)=>e.city===city?[[String(i),e.outgoing+' → '+e.incoming]]:[]);
-  const start=events.findIndex(e=>e.city==='Riyadh'&&e.outgoing==='Barq');
+  // Use the recorded Madinah overlap closest to its outgoing μ + σ.
+  // Both passes must be available at the trigger and the first decision after it.
+  let start=0, shortest=Infinity;
+  for(const [i,e] of events.entries()){
+    if(e.city!=='Madinah')continue;
+    const t=+e.mu_s + +e.sigma_s, delay=+e.takeover_s-t;
+    if(+e.incoming_RF_start_s>t || delay<0 || delay>=1 || delay>=shortest)continue;
+    if(![e.outgoing,e.incoming].every(name=>passes.some(p=>p.city===e.city&&
+        p.satellite===name&&+p.rise_s<=t&&+e.takeover_s<+p.set_excl_s)))continue;
+    start=i;shortest=delay;
+  }
   function moments(index){
     const e=events[index];
     return {mu:decimal(e.mu_s),sigma:decimal(e.sigma_s)};

@@ -1,678 +1,325 @@
-// Slide 5 uses these same five diagrams on desktop, in the zoom viewer and on phones.
-// Scope each marker ID to its rendering so inline SVG arrows never share a target.
-export const areaSvgs=[
-`<svg class="focus-plot" xmlns="http://www.w3.org/2000/svg" viewBox="-24 113 620 358" role="group" aria-label="Fleet size">
-<defs>
-<marker id="focus-go" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#b5d4ec"/>
-</marker>
-<marker id="focus-yes" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#82efc1"/>
-</marker>
-<marker id="focus-no" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#ffcf78"/>
-</marker>
-</defs>
-<g role="link" tabindex="0" data-focus-step="0" data-plot="01" data-route="6-0" aria-label="01 Fleet size">
-<title>Open 01 · Fleet size</title>
-<rect class="hit" x="-20" y="113" width="608" height="355" fill="transparent"/>
-<ellipse cx="62" cy="157" rx="60" ry="23" fill="#82efc1"/>
-<text x="62" y="164" fill="#062622" font-size="21" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Start</text>
-<path d="M122 157H151" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="box node">
-<rect x="152" y="124" width="416" height="66" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="360.0" y="150.96" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Set n = 1  ·  Sample every second</text>
-<text x="360.0" y="175.96" fill="#a6d5ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Visible when elevation ≥ 10°</text>
-</g>
-<path d="M284 190V208" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="box node">
-<rect x="0" y="209" width="568" height="86" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="284.0" y="235.48" fill="#82efc1" font-size="22" font-weight="700" text-anchor="middle" font-family="Space,Arial,sans-serif" >01   Fleet size  ·  Discrete PMF &amp; CDF</text>
-<text x="284.0" y="258.46" fill="#f2f8ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Test each fixed n-satellite subset across all users.</text>
-<text x="284.0" y="282.8" fill="#a6d5ff" font-size="20" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >P̂(Xₙ ≥ 1) = 1 − F̂ₙ(0) = 1 − N₀ / 6,000</text>
-</g>
-<path d="M183 295V311" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="decision node">
-<path d="M3.0 353L183 312.0 363.0 353 183 394.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="183" y="348.54" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Zero visibility gaps</text>
-<text x="183" y="370.04" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >for every user?</text>
-</g>
-<path d="M363 353H429" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="395" y="343" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<g class="box node">
-<rect x="430" y="328" width="138" height="50" fill="#1d2433" stroke="#d6a65a" stroke-width="2" rx="3"/>
-<text x="499.0" y="359.8" fill="#ffcf78" font-size="20" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >n ← n + 1</text>
-</g>
-<path d="M499 328V296" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<path d="M183 394V416" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="213" y="412" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<g class="box node">
-<rect x="0" y="417" width="568" height="43" fill="#0c302f" stroke="#50cda4" stroke-width="2" rx="3"/>
-<text x="284.0" y="445.3" fill="#82efc1" font-size="20" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >15 satellites  ·  100% observed visibility</text>
-</g>
-<path class="fc-indicator" d="M535 228h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</svg>`,
-`<svg class="focus-plot" xmlns="http://www.w3.org/2000/svg" viewBox="-24 468 620 167" role="group" aria-label="Orbit count">
-<defs>
-<marker id="focus-go" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#b5d4ec"/>
-</marker>
-<marker id="focus-yes" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#82efc1"/>
-</marker>
-<marker id="focus-no" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#ffcf78"/>
-</marker>
-</defs>
-<g role="link" tabindex="0" data-focus-step="1" data-plot="02" data-route="6-1" aria-label="02 Orbit count">
-<title>Open 02 · Orbit count</title>
-<rect class="hit" x="-20" y="468" width="608" height="164" fill="transparent"/>
-<g class="box node">
-<rect x="0" y="480" width="568" height="80" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="284.0" y="504.48" fill="#82efc1" font-size="22" font-weight="700" text-anchor="middle" font-family="Space,Arial,sans-serif" >02   Orbit count  ·  Bernoulli trials</text>
-<text x="284.0" y="526.46" fill="#f2f8ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Compare 1–5 orbits with 15 satellites. Maximize p̂.</text>
-<text x="284.0" y="549.46" fill="#a6d5ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >p̂ = outage-free sessions / 10,000</text>
-</g>
-<path d="M284 560V578" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="box node">
-<rect x="0" y="579" width="568" height="43" fill="#0c302f" stroke="#50cda4" stroke-width="2" rx="3"/>
-<text x="284.0" y="607.3" fill="#82efc1" font-size="20" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >2 orbits  ·  97.93% outage-free sessions</text>
-</g>
-<path class="fc-indicator" d="M535 498h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</svg>`,
-`<svg class="focus-plot" xmlns="http://www.w3.org/2000/svg" viewBox="-24 630 620 448" role="group" aria-label="Orbit split">
-<defs>
-<marker id="focus-go" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#b5d4ec"/>
-</marker>
-<marker id="focus-yes" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#82efc1"/>
-</marker>
-<marker id="focus-no" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#ffcf78"/>
-</marker>
-</defs>
-<g role="link" tabindex="0" data-focus-step="2" data-plot="03A" data-route="6-2" aria-label="03A Visibility from the Joint PMF">
-<title>Open 03A · Visibility from the Joint PMF</title>
-<rect class="hit" x="-20" y="632" width="608" height="71" fill="transparent"/>
-<g class="box node">
-<rect x="0" y="642" width="568" height="60" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="284.0" y="667.98" fill="#82efc1" font-size="22" font-weight="700" text-anchor="middle" font-family="Space,Arial,sans-serif" >03A   Visibility from the Joint PMF</text>
-<text x="284.0" y="689.96" fill="#f2f8ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >1 + 1 to 8 + 7   ·   1 − P̂(0, 0) reaches 100%</text>
-<path class="fc-indicator" d="M527 672h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</g>
-<g role="link" tabindex="0" data-focus-step="2" data-plot="03B" data-route="6-3" aria-label="03B Uninterrupted service by split">
-<title>Open 03B · Uninterrupted service by split</title>
-<rect class="hit" x="-20" y="703" width="608" height="372" fill="transparent"/>
-<path d="M180 702V719" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="decision node">
-<path d="M6.0 758L180 720.0 354.0 758 180 796.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="180" y="753.54" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >15 satellites</text>
-<text x="180" y="775.04" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Targets met?</text>
-</g>
-<path d="M354 758H417" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="385" y="747" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<g class="box node">
-<rect x="418" y="734" width="150" height="48" fill="#1d2433" stroke="#d6a65a" stroke-width="2" rx="3"/>
-<text x="493.0" y="764.46" fill="#ffcf78" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Skip</text>
-</g>
-<path d="M180 796V817" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="210" y="814" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<g class="box node">
-<rect x="0" y="818" width="452" height="34" fill="#10283c" stroke="#74a1ce" stroke-width="2" rx="3"/>
-<text x="226.0" y="841.63" fill="#a6d5ff" font-size="19.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Highest worst-city P̂(1, 1) per split</text>
-</g>
-<path class="fc-indicator" d="M417 835h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<g class="box node">
-<rect x="0" y="852" width="452" height="52" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="226.0" y="873.13" fill="#a6d5ff" font-size="19.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >03B   Uninterrupted service</text>
-<text x="226.0" y="895.62" fill="#f2f8ff" font-size="18" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >14 splits  ·  10,000 sessions per split</text>
-</g>
-<path d="M226 904V921" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<path d="M493 782V956H404" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="decision node">
-<path d="M49.0 956L226 922.0 403.0 956 226 990.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="226" y="962.29" fill="#f2f8ff" font-size="18.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >All 14 splits tested?</text>
-</g>
-<path d="M49 956H-15V710H180" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="18" y="945" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<path d="M226 990V1010" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="256" y="1007" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<g class="box node">
-<rect x="0" y="1011" width="568" height="51" fill="#0c302f" stroke="#50cda4" stroke-width="2" rx="3"/>
-<text x="284.0" y="1043.3" fill="#82efc1" font-size="20" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >8 + 7 satellites  ·  97.93% outage-free sessions</text>
-</g>
-<path class="fc-indicator" d="M417 867h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</svg>`,
-`<svg class="focus-plot" xmlns="http://www.w3.org/2000/svg" viewBox="-24 111 620 968" role="group" aria-label="Handover timing">
-<defs>
-<marker id="focus-go" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#b5d4ec"/>
-</marker>
-<marker id="focus-yes" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#82efc1"/>
-</marker>
-<marker id="focus-no" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#ffcf78"/>
-</marker>
-</defs>
-<g role="link" tabindex="0" data-focus-step="3" data-plot="04" data-route="7-0" aria-label="04 Handovers">
-<title>Open 04 · Handovers</title>
-<rect class="hit" x="-20" y="111" width="608" height="965" fill="transparent"/>
-<g class="box node">
-<rect x="0" y="124" width="568" height="193" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="284.0" y="155.82" fill="#82efc1" font-size="23" font-weight="700" text-anchor="middle" font-family="Space,Arial,sans-serif" >04   Handover timing  ·  Normal model</text>
-<text x="284.0" y="183.46" fill="#f2f8ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >For each pass, weight time by the user count.</text>
-<text x="284.0" y="212.46" fill="#bdd7ed" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >wₜ = users with a two-way link at second t</text>
-<text x="284.0" y="242.48" fill="#a6d5ff" font-size="22" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >μ = Σ wₜ t / Σ wₜ</text>
-<text x="284.0" y="271.48" fill="#a6d5ff" font-size="22" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >σ² = Σ wₜ (t − μ)² / Σ wₜ</text>
-<text x="284.0" y="300.14" fill="#82efc1" font-size="21" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Trigger time   T = μ + σ</text>
-</g>
-<path d="M161 317V345" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="decision node">
-<path d="M6.0 406L161 346.0 316.0 406 161 466.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="161" y="401.46" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >t ≥ T or current</text>
-<text x="161" y="423.46" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >pass ended?</text>
-</g>
-<path d="M316 406H372" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="345" y="394" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<g class="box node">
-<rect x="373" y="369" width="195" height="74" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="470.5" y="400.96" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Keep current</text>
-<text x="470.5" y="423.96" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >satellite</text>
-</g>
-<path d="M161 466V501" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="194" y="491" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<g class="decision node">
-<path d="M8.0 559L161 502.0 314.0 559 161 616.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="161" y="554.46" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >New eligible</text>
-<text x="161" y="576.46" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >pass available?</text>
-</g>
-<path d="M314 559H352" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="333" y="546" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<g class="decision node">
-<path d="M353.0 559L460 495.5 567.0 559 460 622.5Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="460" y="554.7" fill="#f2f8ff" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Current pass</text>
-<text x="460" y="575.2" fill="#f2f8ff" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >still active?</text>
-</g>
-<path d="M460 495.5V444" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="491" y="478" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<path d="M161 616V672" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="194" y="651" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<path d="M460 622.5V672" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="489" y="653" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<g class="box node">
-<rect x="0" y="673" width="284" height="115" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="142.0" y="708.13" fill="#f2f8ff" font-size="19.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Rank eligible passes</text>
-<text x="142.0" y="736.62" fill="#a6d5ff" font-size="18" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Select the best pass.</text>
-<text x="142.0" y="766.13" fill="#82efc1" font-size="19.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Switch satellite</text>
-</g>
-<g class="box node">
-<rect x="310" y="673" width="258" height="115" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="439.0" y="707.96" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Try an active pass</text>
-<text x="439.0" y="736.79" fill="#f2f8ff" font-size="18.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >If none is available,</text>
-<text x="439.0" y="765.79" fill="#ffcf78" font-size="18.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >record no link.</text>
-</g>
-<path d="M568 406H582V813H142V788" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M439 788V813" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round"/>
-<circle cx="284" cy="813" r="4" fill="#b5d4ec"/>
-<path d="M284 813V841" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="decision node">
-<path d="M101.5 896L284 842.0 466.5 896 284 950.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="284" y="891.46" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >6,000 checks per</text>
-<text x="284" y="913.46" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >region complete?</text>
-</g>
-<path d="M101.5 896H-13V406H5" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="44" y="884" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<text x="54" y="922" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Next second</text>
-<path d="M284 950V998" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="316" y="980" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<g class="box node">
-<rect x="0" y="999" width="568" height="63" fill="#0c302f" stroke="#50cda4" stroke-width="2" rx="3"/>
-<text x="284.0" y="1037.64" fill="#82efc1" font-size="21" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >69 handovers across five regions</text>
-</g>
-<path class="fc-indicator" d="M535 146h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</svg>`,
-`<svg class="focus-plot" xmlns="http://www.w3.org/2000/svg" viewBox="-24 111 620 972" role="group" aria-label="Beam count">
-<defs>
-<marker id="focus-go" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#b5d4ec"/>
-</marker>
-<marker id="focus-yes" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#82efc1"/>
-</marker>
-<marker id="focus-no" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#ffcf78"/>
-</marker>
-</defs>
-<g role="link" tabindex="0" data-focus-step="4" data-plot="05" data-route="7-1" aria-label="05 Beams">
-<title>Open 05 · Beams</title>
-<rect class="hit" x="-20" y="111" width="608" height="969" fill="transparent"/>
-<g class="box node">
-<rect x="0" y="124" width="568" height="72" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="284.0" y="153.98" fill="#82efc1" font-size="22" font-weight="700" text-anchor="middle" font-family="Space,Arial,sans-serif" >05   Beam count  ·  Conditional probability</text>
-<text x="284.0" y="179.96" fill="#f2f8ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Start with b = 1 beam per satellite. Test up to 5.</text>
-</g>
-<path d="M284 196V217" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="box node">
-<rect x="0" y="218" width="568" height="75" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="284.0" y="249.3" fill="#f2f8ff" font-size="20" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >100 users × 100 trials = 10,000 sessions</text>
-<text x="284.0" y="274.79" fill="#bdd7ed" font-size="18.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Reset online time, current gap and longest gap.</text>
-</g>
-<path d="M284 293V315" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="box node">
-<rect x="0" y="316" width="568" height="71" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="284.0" y="346.64" fill="#82efc1" font-size="21" font-weight="700" text-anchor="middle" font-family="Space,Arial,sans-serif" >Assign one beam per region when available</text>
-<text x="284.0" y="369.96" fill="#f2f8ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Prioritize regions that have waited longest.</text>
-</g>
-<path d="M284 387V409" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="decision node">
-<path d="M46.0 460L284 410.0 522.0 460 284 510.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="284" y="455.56" fill="#f2f8ff" font-size="18.4" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Valid link and two-way</text>
-<text x="284" y="476.96" fill="#f2f8ff" font-size="18.4" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >exchange in the last 10 s?</text>
-</g>
-<path d="M46 460H5V517H132V541" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="39" y="505" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<path d="M522 460H563V517H436V541" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="532" y="505" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<g class="box node">
-<rect x="0" y="542" width="264" height="75" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="132.0" y="573.64" fill="#82efc1" font-size="21" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >online_s += 1</text>
-<text x="132.0" y="598.96" fill="#a6d5ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >gap_s = 0</text>
-</g>
-<g class="box node">
-<rect x="304" y="542" width="264" height="75" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="436.0" y="573.64" fill="#ffcf78" font-size="21" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >gap_s += 1</text>
-<text x="436.0" y="598.79" fill="#f2f8ff" font-size="18.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >Update max_gap_s.</text>
-</g>
-<path d="M132 617V635H436V617" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round"/>
-<path d="M284 635V653" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="decision node">
-<path d="M89.0 700L284 654.0 479.0 700 284 746.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="284" y="695.46" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >6,000 s logged</text>
-<text x="284" y="717.46" fill="#f2f8ff" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >for each session?</text>
-</g>
-<path d="M89 700H-15V352H-1" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="37" y="688" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<text x="53" y="725" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Next second</text>
-<path d="M284 746V772" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="316" y="766" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<g class="box node">
-<rect x="0" y="773" width="568" height="86" fill="#0e2036" stroke="#6589b1" stroke-width="2" rx="3"/>
-<text x="284.0" y="799.14" fill="#82efc1" font-size="21" font-weight="700" text-anchor="middle" font-family="Space,Arial,sans-serif" >Count sessions meeting both targets</text>
-<text x="284.0" y="822.46" fill="#f2f8ff" font-size="19" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >online_s ≥ 5,400  and  max_gap_s ≤ 10</text>
-<text x="284.0" y="846.63" fill="#a6d5ff" font-size="19.5" font-weight="400" text-anchor="middle" font-family="Body,Arial,sans-serif" >P̂(pass | b) = passed / 10,000</text>
-</g>
-<path d="M194 859V876" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-go)"/>
-<g class="decision node">
-<path d="M12.0 917L194 877.0 376.0 917 194 957.0Z" fill="#233354" stroke="#99b6e2" stroke-width="2.2"/>
-<text x="194" y="912.62" fill="#f2f8ff" font-size="18" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >All 10,000</text>
-<text x="194" y="933.62" fill="#f2f8ff" font-size="18" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >sessions passed?</text>
-</g>
-<path d="M376 917H426" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<text x="401" y="905" fill="#ffcf78" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">No</text>
-<g class="box node">
-<rect x="427" y="892" width="141" height="50" fill="#1d2433" stroke="#d6a65a" stroke-width="2" rx="3"/>
-<text x="497.5" y="923.63" fill="#ffcf78" font-size="19.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >b ← b + 1</text>
-</g>
-<path d="M568 917H586V256H569" class="route" fill="none" stroke="#ffcf78" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-no)"/>
-<path d="M194 957V977" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<text x="225" y="974" fill="#82efc1" font-size="17.5" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" paint-order="stroke" stroke="#07111f" stroke-width="4" stroke-linejoin="round">Yes</text>
-<g class="box node">
-<rect x="0" y="978" width="568" height="40" fill="#0c302f" stroke="#50cda4" stroke-width="2" rx="3"/>
-<text x="284.0" y="1004.8" fill="#82efc1" font-size="20" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >5 beams per satellite  ·  100% passed</text>
-</g>
-<path d="M284 1018V1035" class="route" fill="none" stroke="#82efc1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#focus-yes)"/>
-<ellipse cx="284" cy="1054" rx="111" ry="19" fill="#82efc1"/>
-<text x="284" y="1061" fill="#062622" font-size="21" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Plot results</text>
-<path class="fc-indicator" d="M535 146h16m-6 -6l6 6 -6 6" stroke="#79e7c2" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-</svg>`];
+// Each step uses the same TE311 text in the animated view, overview and zoom.
+// Line breaks and layout change with the available space.
+const steps=[
+  {
+    title:'01   Fleet size · Discrete PMF & CDF', link:'Fleet size',
+    setup:['Count visible satellites per user.', 'n = 1   ·   Test all fixed subsets of size n'],
+    formula:'P̂(Xₙ ≥ 1) = 1 − F̂ₓₙ(0) = 1 − N₀/N',
+    check:['Zero gaps for','every user?'], retry:'n += 1',
+    result:['15 satellites','100% observed visibility']
+  },{
+    title:'02   Bernoulli process · Orbit count', link:'Orbit count',
+    test:'Compare 15 satellites in A only, B only or both.',
+    code:['uninterrupted = (max_gap_s == 0)','p_clear = uninterrupted.mean()'],
+    result:['Two orbits','97.93% outage-free sessions']
+  },{
+    title:'03   Joint PMF · Orbit split', link:'Visibility from the Joint PMF',
+    test:'Test all 32,768 ways to assign 15 satellites to A or B.',
+    check:['All users meet','both goals?'], skip:['Skip this','split'],
+    code:['regional_overlap = both_visible / checks','score = min(regional_overlap)'],
+    best:'Choose the highest score across qualifying splits.',
+    result:['Best split','8 in orbit A  +  7 in orbit B']
+  },{
+    title:'04   Normal model · Handover timing', link:'Handovers',
+    schedule:'Schedule   ·   handovers(counts, times, step=1)',
+    weights:'t = time in seconds   ·   w = users with a two-way link',
+    code:['mu = np.average(t, weights=w)','var = np.average((t - mu)**2, weights=w)','sigma = np.sqrt(var)','trigger = mu + sigma'],
+    check:['Time ≥ μ + σ','or pass over?'], keep:['Keep the current','satellite'],
+    next:['New pass','available?'], current:['Current pass','still active?'],
+    rank:['def rank(p):','Rank the new passes.','Switch to the best one.'],
+    fallback:['Try any active pass.','If none is available,','there is no radio link.'],
+    done:['6,000 checks','per region done?'],
+    result:['69 handovers','across five regions']
+  },{
+    title:'05   Conditional probability · Beam count', link:'Beam count',
+    test:'Start with one beam per satellite. Test up to five.',
+    sessions:['100 users × 100 trials = 10,000 sessions','Reset time and outage counters for each session.'],
+    assign:['Assign one beam per region when available','Each second, prioritize regions waiting longest.'],
+    valid:['Link valid now and a two-way','exchange in the last 10 s?'],
+    online:['online_s += 1','gap_s = 0'], offline:['gap_s += 1','Update the longest gap.'],
+    logged:['6,000 s logged','for each session?'],
+    count:['Count sessions that meet both targets','online_s >= 5400 and max_gap_s <= 10','pass_rate = passed / 10000'],
+    done:['All 10,000','passed?'], again:['Add 1','beam'],
+    result:['5 beams per satellite','100% passed'], end:'Plot all five results'
+  }
+];
+const context=[
+  '100 users     5 regions     100 minutes per trial',
+  'Goal for every user     ≥90% online     No outage longer than 10 s',
+  'Fleet visibility test · 100 minutes     |     Service tests · 100 trials of 6,000 seconds with different packet outcomes'
+];
+const targets=['6-0','6-1','6-2','7-0','7-1'];
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const ink={white:'#f2f8ff',pale:'#c6d8e9',line:'#a2bad6',mint:'#83edbf',ice:'#a6d3ff',ochre:'#edbd85'};
+const markers=prefix=>'<defs>'+['line','mint','ochre'].map(key=>
+  `<marker id="${prefix}-${key}" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto"><path d="M1 1L11 6 1 11Z" fill="${ink[key]}"/></marker>`
+).join('')+'</defs>';
+const row=(value,size,color='white',bold=false,face='Body')=>({value,size,color,bold,face});
+const heading=(title,size=24)=>row(title,size,'white',true,'Space');
+const code=(text,size=21)=>row(text,size,'ice');
+const answer=(text,size=22)=>row(text,size,'mint',true,'Space');
+const question=(labels,size)=>labels.map(text=>row(text,size,'white',true));
+const retry=(labels,size=19)=>labels.map(text=>row(text,size,'ochre',true));
+function textAt(x,y,{value,size,color,bold,face}){
+  return `<text x="${x}" y="${y}" fill="${ink[color]}" font-size="${size}" font-family="${face},Body,Arial,sans-serif" font-weight="${bold?700:400}" text-anchor="middle" dominant-baseline="central">${escape(value)}</text>`;
+}
+const centered=(x,y,rows,gap)=>rows.map((r,i)=>textAt(x,y+(i-(rows.length-1)/2)*gap,r)).join('');
+function figure(i,width,height,compact,draw){
+  const step=steps[i],tag='0'+(i+1),prefix=compact?'focus':'ID';
+  const parts=[];
+  function node(contents,delay,cls=''){
+    parts.push(`<g class="fc-draw node ${cls}" style="--delay:${delay}ms">${contents}</g>`);
+  }
+  function box(x,y,w,h,rows,delay=20,gap=26,style='process-node'){
+    const rx=style==='start-node'?h/2:compact?5:9;
+    node(`<rect class="${style}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`+
+      centered(x+w/2,y+h/2,rows,gap),delay,'box');
+  }
+  function diamond(x,y,w,h,labels,delay,size=21){
+    const d=`M${x} ${y-h/2}L${x+w/2} ${y} ${x} ${y+h/2} ${x-w/2} ${y}Z`;
+    node(`<path class="diamond" d="${d}"/>`+centered(x,y,question(labels,size),size+5),delay,'decision');
+  }
+  function wire(d,delay,color='line',arrow=true){
+    const end=arrow?` marker-end="url(#${prefix}-${color})"`:'';
+    parts.push(`<path class="wire" style="--delay:${delay}ms" pathLength="1" d="${d}" fill="none" stroke="${ink[color]}"${end}/>`);
+  }
+  function branch(d,x,y,yes,delay){
+    const color=yes?'mint':'ochre';
+    wire(d,delay,color);
+    node(textAt(x,y,row(yes?'Yes':'No',compact?17:19,color,true)),delay+24,'branch');
+  }
+  function finish(x,y,dx,delay=840){
+    const [title,caption]=step.result;
+    node(textAt(x-11,y,answer(title,38))+
+      `<path class="go-glyph" transform="translate(${x+dx} ${y})" d="M-12 0H12M3 -9L12 0L3 9" fill="none" stroke="${ink.mint}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`+
+      textAt(x,y+40,row(caption,23,'pale')),delay,'finish');
+  }
+  function result(y){
+    box(10,y,560,43,[answer(step.result.join(i===3?' ':'   ·   '),i===1?18.5:19.5)],820,23,'outcome');
+  }
+  draw({box,diamond,wire,branch,finish,result},step);
+  const plot=`<g class="way" role="link" tabindex="0" data-focus-step="${i}" data-plot="${tag}" data-route="${targets[i]}" aria-label="Open ${tag} · ${step.link}"><title>Open ${tag} · ${step.link}</title><rect class="hit" x="1" y="1" width="${width-2}" height="${height-2}" fill="transparent"/>${parts.join('')}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${escape(step.title)}" viewBox="0 0 ${width} ${height}" class="${compact?'focus-plot':'open-diagram'}">${markers(prefix)}${plot}</svg>`;
+}
 
+// Wide, animated chapters retain the same decisions and branches as the overview.
 export const diagrams=[
-`<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Discrete PMF &amp; CDF" viewBox="0 0 760 580" class="open-diagram">
-<defs>
-<marker id="ID-line" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--line)"/>
-</marker>
-<marker id="ID-mint" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--mint)"/>
-</marker>
-<marker id="ID-ochre" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--ochre)"/>
-</marker>
-</defs>
-<g class="way" data-plot="01" tabindex="0" role="link" aria-label="Open Discrete PMF &amp; CDF plot">
-<title>Open Discrete PMF &amp; CDF plot</title>
-<g class="fc-draw " style="--delay:30ms" data-piece="start">
-<rect x="168.0" y="12" rx="24" width="222" height="48" class="start-node"/>
-<text x="279" y="43" fill="var(--pale)" font-size="22" font-family="Space,Body,sans-serif" font-weight="500" text-anchor="middle">n = 1  ·  100 min</text>
-</g>
-<path class="wire" style="--delay:75ms" pathLength="1" fill="none" d="M279 60V99" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw " style="--delay:160ms" data-piece="process">
-<rect x="51.0" y="103.0" width="456" height="96" class="process-node" rx="9"/>
-<text x="279" y="142" fill="var(--white)" font-size="25" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Discrete PMF &amp; CDF</text>
-<text x="279" y="176" fill="var(--ice)" font-size="23" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">P̂(Xₙ ≥ 1) = 1 − F̂ₙ(0)</text>
-</g>
-<path class="wire" style="--delay:235ms" pathLength="1" fill="none" d="M279 199V247" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw " style="--delay:330ms" data-piece="decision">
-<path class="diamond" d="M279 251.0L466.0 327 279 403.0 92.0 327Z"/>
-<text x="279" y="320.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Zero visibility gaps</text>
-<text x="279" y="350.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">for every user?</text>
-</g>
-<path class="wire" style="--delay:490ms" pathLength="1" fill="none" d="M466 327H537" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<g class="fc-draw " style="--delay:540ms" data-piece="branch">
-<text x="501" y="312" fill="var(--ochre)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">No</text>
-</g>
-<g class="fc-draw " style="--delay:590ms" data-piece="loop">
-<rect x="541" y="294" width="195" height="66" rx="8" class="again"/>
-<text x="638.5" y="335" fill="var(--ochre)" font-size="23" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">n ← n + 1</text>
-<text x="639" y="393" fill="var(--pale)" font-size="18" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">14 satellites · 92 s missed</text>
-</g>
-<path class="wire" style="--delay:630ms" pathLength="1" fill="none" d="M638 294V165Q638 151 624 151H510" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<path class="wire" style="--delay:760ms" pathLength="1" fill="none" d="M279 403V465" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-<g class="fc-draw " style="--delay:785ms" data-piece="branch">
-<text x="312" y="441" fill="var(--mint)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Yes</text>
-</g>
-<g class="fc-draw finish" style="--delay:850ms" data-piece="result">
-<rect x="9" y="467" width="540" height="102" fill="transparent"/>
-<text x="266" y="515" fill="var(--mint)" font-size="42" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">15 satellites</text>
-<path class="go-glyph" transform="translate(408 501) scale(1.28)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="279" y="553" fill="var(--pale)" font-size="21" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">100% observed visibility</text>
-</g>
-</g>
-</svg>`,
-`<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Bernoulli trials" viewBox="0 0 760 580" class="open-diagram">
-<defs>
-<marker id="ID-line" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--line)"/>
-</marker>
-<marker id="ID-mint" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--mint)"/>
-</marker>
-<marker id="ID-ochre" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--ochre)"/>
-</marker>
-</defs>
-<g class="way" data-plot="02" tabindex="0" role="link" aria-label="Open Bernoulli trials plot">
-<title>Open Bernoulli trials plot</title>
-<g class="fc-draw " style="--delay:30ms" data-piece="start">
-<rect x="124.0" y="12" rx="24" width="310" height="48" class="start-node"/>
-<text x="279" y="43" fill="var(--pale)" font-size="22" font-family="Space,Body,sans-serif" font-weight="500" text-anchor="middle">15 satellites  ·  1–5 orbits</text>
-</g>
-<path class="wire" style="--delay:75ms" pathLength="1" fill="none" d="M279 60V99" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw " style="--delay:160ms" data-piece="process">
-<rect x="51.0" y="103.0" width="456" height="96" class="process-node" rx="9"/>
-<text x="279" y="142" fill="var(--white)" font-size="25" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Bernoulli trials</text>
-<text x="279" y="176" fill="var(--ice)" font-size="23" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">p̂ = outage-free sessions / 10,000</text>
-</g>
-<path class="wire" style="--delay:235ms" pathLength="1" fill="none" d="M279 199V247" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw " style="--delay:330ms" data-piece="decision">
-<path class="diamond" d="M279 251.0L466.0 327 279 403.0 92.0 327Z"/>
-<text x="279" y="320.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">All layouts</text>
-<text x="279" y="350.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">tested?</text>
-</g>
-<path class="wire" style="--delay:490ms" pathLength="1" fill="none" d="M466 327H537" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<g class="fc-draw " style="--delay:540ms" data-piece="branch">
-<text x="501" y="312" fill="var(--ochre)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">No</text>
-</g>
-<g class="fc-draw " style="--delay:590ms" data-piece="loop">
-<rect x="541" y="294" width="195" height="66" rx="8" class="again"/>
-<text x="638.5" y="335" fill="var(--ochre)" font-size="23" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Next layout</text>
-</g>
-<path class="wire" style="--delay:630ms" pathLength="1" fill="none" d="M638 294V165Q638 151 624 151H510" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<path class="wire" style="--delay:760ms" pathLength="1" fill="none" d="M279 403V465" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-<g class="fc-draw " style="--delay:785ms" data-piece="branch">
-<text x="312" y="441" fill="var(--mint)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Yes</text>
-</g>
-<g class="fc-draw finish" style="--delay:850ms" data-piece="result">
-<rect x="9" y="467" width="540" height="102" fill="transparent"/>
-<text x="266" y="515" fill="var(--mint)" font-size="42" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">2 orbits</text>
-<path class="go-glyph" transform="translate(372 501) scale(1.28)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="279" y="553" fill="var(--pale)" font-size="21" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">97.93% of sessions had no outage</text>
-</g>
-</g>
-</svg>`,
-`<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Orbit split" viewBox="0 0 760 580" class="open-diagram">
-<defs>
-<marker id="ID-line" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--line)"/>
-</marker>
-<marker id="ID-mint" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--mint)"/>
-</marker>
-<marker id="ID-ochre" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--ochre)"/>
-</marker>
-</defs>
-<g class="way" data-plot="03A" tabindex="0" role="link" aria-label="Open 03A · Visibility from the Joint PMF">
-<title>Open 03A · Visibility from the Joint PMF</title>
-<g class="fc-draw" style="--delay:30ms" data-piece="start">
-<rect x="68" y="7" rx="9" width="496" height="84" class="process-node"/>
-<text x="307" y="41" fill="var(--white)" font-size="24" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">03A  Visibility from the Joint PMF</text>
-<path class="go-glyph" transform="translate(536 33)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="316" y="72" fill="var(--ice)" font-size="22" font-family="Body,sans-serif" text-anchor="middle">1 − P̂(0, 0) = 100% at 8 + 7</text>
-</g>
-</g>
-<g class="way" data-plot="03B" tabindex="0" role="link" aria-label="Open 03B · Uninterrupted service by split">
-<title>Open 03B · Uninterrupted service by split</title>
-<path class="wire" style="--delay:115ms" pathLength="1" fill="none" d="M316 91V116" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw" style="--delay:175ms" data-piece="process">
-<rect x="96" y="119" rx="24" width="440" height="48" class="start-node"/>
-<text x="316" y="150" fill="var(--pale)" font-size="22" font-family="Space,Body,sans-serif" font-weight="500" text-anchor="middle">15 satellites · 32,766 assignments</text>
-</g>
-<path class="wire" style="--delay:215ms" pathLength="1" fill="none" d="M316 167V193" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw" style="--delay:265ms" data-piece="decision">
-<path class="diamond" d="M316 196L514 261 316 326 118 261Z"/>
-<text x="316" y="254" fill="var(--white)" font-size="23" font-family="Body,sans-serif" font-weight="700" text-anchor="middle">Uptime ≥ 90% and</text>
-<text x="316" y="282" fill="var(--white)" font-size="23" font-family="Body,sans-serif" font-weight="700" text-anchor="middle">max gap ≤ 10 s?</text>
-</g>
-<path class="wire" style="--delay:340ms" pathLength="1" fill="none" d="M514 261H592" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<g class="fc-draw" style="--delay:365ms" data-piece="branch">
-<text x="550" y="248" fill="var(--ochre)" font-size="20" font-family="Body,sans-serif" text-anchor="middle">No</text>
-<rect x="596" y="235" width="134" height="52" rx="8" class="again"/>
-<text x="663" y="269" fill="var(--ochre)" font-size="22" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Skip</text>
-</g>
-<path class="wire" style="--delay:410ms" pathLength="1" fill="none" d="M663 235V155Q663 143 651 143H540" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<path class="wire" style="--delay:470ms" pathLength="1" fill="none" d="M316 326V361" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-<g class="fc-draw" style="--delay:480ms" data-piece="branch">
-<text x="348" y="352" fill="var(--mint)" font-size="20" font-family="Body,sans-serif" text-anchor="middle">Yes</text>
-</g>
-<g class="fc-draw" style="--delay:550ms" data-piece="process">
-<rect x="68" y="365" width="496" height="105" rx="9" class="process-node"/>
-<text x="307" y="395" fill="var(--white)" font-size="24" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">03B  Uninterrupted service</text>
-<path class="go-glyph" transform="translate(536 388)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="316" y="426" fill="var(--ice)" font-size="21" font-family="Body,sans-serif" text-anchor="middle">Per split, maximize the lowest city P̂(1, 1)</text>
-<text x="316" y="454" fill="var(--pale)" font-size="21" font-family="Body,sans-serif" text-anchor="middle">14 splits · 10,000 sessions per split</text>
-</g>
-<path class="wire" style="--delay:705ms" pathLength="1" fill="none" d="M316 470V491" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-<g class="fc-draw finish" style="--delay:810ms" data-piece="result">
-<rect x="46" y="493" width="540" height="83" fill="transparent"/>
-<text x="303" y="533" fill="var(--mint)" font-size="41" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">8 + 7 satellites</text>
-<path class="go-glyph" transform="translate(465 519) scale(1.28)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="316" y="566" fill="var(--pale)" font-size="22" font-family="Body,sans-serif" text-anchor="middle">97.93% of sessions had no outage</text>
-</g>
-</g>
-</svg>`,
-`<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Handover timing" viewBox="0 0 760 580" class="open-diagram">
-<defs>
-<marker id="ID-line" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--line)"/>
-</marker>
-<marker id="ID-mint" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--mint)"/>
-</marker>
-<marker id="ID-ochre" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--ochre)"/>
-</marker>
-</defs>
-<g class="way" data-plot="04" tabindex="0" role="link" aria-label="Open Handover replay">
-<title>Open Handover replay</title>
-<g class="fc-draw " style="--delay:25ms" data-piece="process">
-<rect x="49.0" y="18.5" width="462" height="93" class="process-node" rx="9"/>
-<text x="280" y="56" fill="var(--white)" font-size="25" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Riyadh · Barq to Hilal</text>
-<text x="280" y="90" fill="var(--ice)" font-size="23" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">T = μ + σ = 552.92 s</text>
-</g>
-<path class="wire" style="--delay:95ms" pathLength="1" fill="none" d="M280 111.5V147" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw " style="--delay:175ms" data-piece="decision">
-<path class="diamond" d="M280 150.5L461.0 210 280 269.5 99.0 210Z"/>
-<text x="280" y="203.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Trigger reached</text>
-<text x="280" y="233.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">or pass ended?</text>
-</g>
-<path class="wire" style="--delay:285ms" pathLength="1" fill="none" d="M280 269.5V311" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-<g class="fc-draw " style="--delay:300ms" data-piece="branch">
-<text x="313" y="298" fill="var(--mint)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Yes</text>
-</g>
-<g class="fc-draw " style="--delay:365ms" data-piece="decision">
-<path class="diamond" d="M280 315.0L461.0 373 280 431.0 99.0 373Z"/>
-<text x="280" y="366.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Is Hilal</text>
-<text x="280" y="396.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">eligible?</text>
-</g>
-<path class="wire" style="--delay:270ms" pathLength="1" fill="none" d="M461 210H546" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<g class="fc-draw " style="--delay:255ms" data-piece="branch">
-<text x="500" y="195" fill="var(--ochre)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">No</text>
-</g>
-<g class="fc-draw " style="--delay:355ms" data-piece="loop">
-<rect x="550" y="179" width="193" height="62" rx="8" class="again"/>
-<text x="646" y="218" fill="var(--ochre)" font-size="22" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Keep Barq</text>
-</g>
-<path class="wire" style="--delay:430ms" pathLength="1" fill="none" d="M646 179V78Q646 65 633 65H515" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<path class="wire" style="--delay:510ms" pathLength="1" fill="none" d="M461 373H546" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<g class="fc-draw " style="--delay:505ms" data-piece="branch">
-<text x="500" y="358" fill="var(--ochre)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">No</text>
-</g>
-<g class="fc-draw " style="--delay:565ms" data-piece="loop">
-<rect x="550" y="331" width="193" height="84" rx="8" class="again"/>
-<text x="647" y="367" fill="var(--ochre)" font-size="21" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Check other</text>
-<text x="647" y="394" fill="var(--ochre)" font-size="21" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">active passes</text>
-</g>
-<path class="wire" style="--delay:745ms" pathLength="1" fill="none" d="M280 431V466" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-<g class="fc-draw " style="--delay:710ms" data-piece="branch">
-<text x="313" y="458" fill="var(--mint)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Yes</text>
-</g>
-<g class="fc-draw finish" style="--delay:850ms" data-piece="result">
-<rect x="10" y="467" width="540" height="102" fill="transparent"/>
-<text x="267" y="515" fill="var(--mint)" font-size="42" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Hilal at 553 s</text>
-<path class="go-glyph" transform="translate(420 501) scale(1.28)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="280" y="553" fill="var(--pale)" font-size="21" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">First check after the trigger</text>
-</g>
-</g>
-</svg>`,
-`<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Conditional probability" viewBox="0 0 760 580" class="open-diagram">
-<defs>
-<marker id="ID-line" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--line)"/>
-</marker>
-<marker id="ID-mint" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--mint)"/>
-</marker>
-<marker id="ID-ochre" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 12 12" refX="10" refY="6" orient="auto">
-<path d="M1 1L11 6 1 11Z" fill="var(--ochre)"/>
-</marker>
-</defs>
-<g class="way" data-plot="05" tabindex="0" role="link" aria-label="Open Conditional probability plot">
-<title>Open Conditional probability plot</title>
-<g class="fc-draw " style="--delay:30ms" data-piece="start">
-<rect x="189.5" y="12" rx="24" width="179" height="48" class="start-node"/>
-<text x="279" y="43" fill="var(--pale)" font-size="22" font-family="Space,Body,sans-serif" font-weight="500" text-anchor="middle">b = 1 beam</text>
-</g>
-<path class="wire" style="--delay:75ms" pathLength="1" fill="none" d="M279 60V99" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw " style="--delay:160ms" data-piece="process">
-<rect x="51.0" y="103.0" width="456" height="96" class="process-node" rx="9"/>
-<text x="279" y="142" fill="var(--white)" font-size="25" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">Conditional probability</text>
-<text x="279" y="176" fill="var(--ice)" font-size="23" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">P̂(pass | b) = passes / 10,000</text>
-</g>
-<path class="wire" style="--delay:235ms" pathLength="1" fill="none" d="M279 199V247" stroke="var(--line)" marker-end="url(#ID-line)"/>
-<g class="fc-draw " style="--delay:330ms" data-piece="decision">
-<path class="diamond" d="M279 251.0L466.0 327 279 403.0 92.0 327Z"/>
-<text x="279" y="320.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">All sessions</text>
-<text x="279" y="350.5" fill="var(--white)" font-size="23" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">meet both targets?</text>
-</g>
-<path class="wire" style="--delay:490ms" pathLength="1" fill="none" d="M466 327H537" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<g class="fc-draw " style="--delay:540ms" data-piece="branch">
-<text x="501" y="312" fill="var(--ochre)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">No</text>
-</g>
-<g class="fc-draw " style="--delay:590ms" data-piece="loop">
-<rect x="541" y="294" width="195" height="66" rx="8" class="again"/>
-<text x="638.5" y="335" fill="var(--ochre)" font-size="23" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">b ← b + 1</text>
-<text x="639" y="393" fill="var(--pale)" font-size="18" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">4 beams · 75% passed</text>
-</g>
-<path class="wire" style="--delay:630ms" pathLength="1" fill="none" d="M638 294V165Q638 151 624 151H510" stroke="var(--ochre)" marker-end="url(#ID-ochre)"/>
-<path class="wire" style="--delay:760ms" pathLength="1" fill="none" d="M279 403V465" stroke="var(--mint)" marker-end="url(#ID-mint)"/>
-<g class="fc-draw " style="--delay:785ms" data-piece="branch">
-<text x="312" y="441" fill="var(--mint)" font-size="20" font-family="Body,Body,sans-serif" font-weight="700" text-anchor="middle">Yes</text>
-</g>
-<g class="fc-draw finish" style="--delay:850ms" data-piece="result">
-<rect x="9" y="467" width="540" height="102" fill="transparent"/>
-<text x="266" y="515" fill="var(--mint)" font-size="42" font-family="Space,Body,sans-serif" font-weight="700" text-anchor="middle">5 beams</text>
-<path class="go-glyph" transform="translate(377 501) scale(1.28)" d="M-9 0H9 M2 -7L9 0L2 7" stroke="var(--mint)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="279" y="553" fill="var(--pale)" font-size="21" font-family="Body,Body,sans-serif" font-weight="400" text-anchor="middle">Per satellite · 100% of sessions passed</text>
-</g>
-</g>
-</svg>`];
+  figure(0,760,580,false,({box,diamond,wire,branch,finish},s)=>{
+    box(203,5,154,48,[row('Start',23,'pale',true)],20,24,'start-node');
+    wire('M280 53V77',70);
+    box(16,80,528,81,[heading(s.setup[0],23),row(s.setup[1],21,'pale')],120,30);
+    wire('M280 161V188',165);
+    box(16,191,528,92,[heading(s.title,24),code(s.formula,24)],215,34);
+    wire('M280 283V316',260);
+    diamond(280,383,372,128,s.check,315,22);
+    branch('M466 383H551',507,366,false,405);
+    box(554,352,180,62,retry([s.retry],25),470,24,'again');
+    wire('M644 352V252Q644 237 629 237H548',535,'ochre');
+    branch('M280 447V486',311,467,true,670);
+    finish(280,514,126,765);
+  }),
+  figure(1,760,580,false,({box,wire,finish},s)=>{
+    box(61,57,638,118,[heading(s.title,28),row(s.test,23,'pale')],40,39);
+    wire('M380 175V235',175);
+    box(88,238,584,111,s.code.map(t=>code(t,25)),295,38);
+    wire('M380 349V423',465,'mint');
+    finish(380,467,108,625);
+  }),
+  figure(2,760,580,false,({box,diamond,wire,branch,finish},s)=>{
+    box(12,13,558,94,[heading(s.title,26),row(s.test,21,'pale')],30,34);
+    wire('M291 107V145',95);
+    diamond(291,212,382,128,s.check,170,23);
+    branch('M482 212H594',540,192,false,260);
+    box(597,175,151,74,retry(s.skip,21),320,25,'again');
+    wire('M673 175V73Q673 60 660 60H574',382,'ochre');
+    branch('M291 276V314',324,295,true,430);
+    box(12,317,558,119,[...s.code.map(t=>code(t,22)),row(s.best,21)],510,32);
+    wire('M291 436V484',673,'mint');
+    finish(291,515,96);
+  }),
+  figure(3,1000,650,false,({box,diamond,wire,branch,finish},s)=>{
+    box(10,26,475,246,[heading(s.title,22),row(s.schedule,19,'pale'),row(s.weights,18,'pale'),
+      ...s.code.slice(0,3).map(t=>code(t,20)),answer(s.code[3],21)],20,30);
+    wire('M485 93H522',90);
+    diamond(653,93,256,135,s.check,165,19);
+    branch('M781 93H817',799,75,false,210);
+    box(820,55,167,76,question(s.keep,18),250,23);
+    branch('M653 161V225',679,194,true,225);
+    diamond(653,290,256,124,s.next,270,19);
+    branch('M781 290H813',797,273,false,333);
+    diamond(903,290,174,132,s.current,380,16);
+    branch('M903 224V135',930,179,true,434);
+    branch('M653 352V418',679,386,true,449);
+    branch('M903 356V418',928,389,false,480);
+    box(526,421,236,101,[code(s.rank[0],19),...s.rank.slice(1).map(t=>row(t,19))],525,25);
+    box(784,421,208,101,s.fallback.map(t=>row(t,18)),543,25);
+    wire('M644 522V568H504V430H395',604);
+    wire('M887 522V568H644',604,'line',false);
+    wire('M987 93H999V568H887',608,'line',false);
+    diamond(249,430,286,139,s.done,657,18.5);
+    branch('M106 430H35V329Q35 315 50 315H54',65,408,false,732);
+    wire('M214 315H247V276',783,'ochre');
+    box(58,295,156,40,retry(['Next second'],18),754,22,'again');
+    branch('M249 500V544',281,523,true,820);
+    finish(249,578,133,914);
+  }),
+  figure(4,1000,650,false,({box,diamond,wire,branch,finish},s)=>{
+    box(12,9,470,82,[heading(s.title,21),row(s.test,19,'pale')],22,30);
+    wire('M247 91V117',66);
+    box(12,120,470,75,[heading(s.sessions[0],20),row(s.sessions[1],18,'pale')],116,28);
+    wire('M247 195V221',157);
+    box(12,224,470,77,[heading(s.assign[0],20),row(s.assign[1],19,'pale')],193,29);
+    wire('M247 301V328',244);
+    diamond(247,405,460,148,s.valid,285,17.5);
+    branch('M137 444V512',110,481,true,350);
+    branch('M357 444V512',383,481,false,350);
+    box(12,515,223,78,s.online.map(t=>code(t,20)),394,25);
+    box(258,515,224,78,[code(s.offline[0],20),row(s.offline[1],18)],394,25);
+    wire('M122 593V620H505V111H547',462);
+    wire('M369 593V620',462,'line',false);
+    diamond(699,111,298,135,s.logged,510,19);
+    branch('M848 111H880',865,93,false,564);
+    box(883,77,103,68,retry(['Next','second'],17),609,22,'again');
+    wire('M935 77V15H519V263H486',616,'ochre');
+    branch('M699 179V213',729,196,true,575);
+    box(538,216,443,112,[heading(s.count[0],20),code(s.count[1],19),code(s.count[2],19)],631,29);
+    wire('M699 328V355',659);
+    diamond(699,416,298,116,s.done,704,20);
+    branch('M848 416H883',865,398,false,751);
+    box(886,384,93,64,retry(s.again,17),792,21,'again');
+    wire('M979 416H995V1H513V157H486',800,'ochre');
+    branch('M699 474V500',731,489,true,841);
+    finish(748,526,198,911);
+    wire('M748 585V599',951,'mint');
+    box(617,602,262,46,[answer(s.end,20)],1010,22,'start-node');
+  })
+];
+// Tall chapters are used in the three-column overview, the zoom panel and on phones.
+export const areaSvgs=[
+  figure(0,590,306,true,({box,diamond,wire,branch,result},s)=>{
+    box(10,7,115,53,[answer('Start',20)],0,22,'start-node');
+    wire('M125 33H150',0);
+    box(153,5,417,57,[heading(s.setup[0],19),code(s.setup[1],18)],0,23);
+    wire('M290 62V78',0);
+    box(10,81,560,60,[heading(s.title,21),code(s.formula,20)],0,24);
+    wire('M190 141V158',0);
+    diamond(190,197,349,73,s.check,0,17);
+    branch('M365 197H421',391,184,false,0);
+    box(424,173,146,48,retry([s.retry],19),0,21,'again');
+    wire('M497 173V144',0,'ochre');
+    branch('M190 234V254',219,244,true,0);
+    result(257);
+  }),
+  figure(1,590,178,true,({box,wire,result},s)=>{
+    box(10,5,560,103,[heading(s.title,21),row(s.test,19),...s.code.map(t=>code(t,19))],0,23);
+    wire('M290 108V127',0,'mint');
+    result(130);
+  }),
+  figure(2,590,345,true,({box,diamond,wire,branch,result},s)=>{
+    box(10,4,560,63,[heading(s.title,21),row(s.test,19)],0,25);
+    wire('M190 67V91',0);
+    diamond(190,133,347,78,s.check,0,17.5);
+    branch('M364 133H414',389,120,false,0);
+    box(417,106,153,54,retry(s.skip,18),0,21,'again');
+    wire('M493 106V70',0,'ochre');
+    branch('M190 172V195',219,184,true,0);
+    box(10,198,560,79,[...s.code.map(t=>code(t,19)),row(s.best,18)],0,23);
+    wire('M290 277V294',0,'mint');
+    result(297);
+  }),
+  figure(3,590,882,true,({box,diamond,wire,branch,result},s)=>{
+    box(10,5,560,196,[heading(s.title,22),row(s.schedule,20),row(s.weights,18,'pale'),...s.code.slice(0,3).map(t=>code(t,20)),answer(s.code[3],19.5)],0,25);
+    wire('M150 201V229',0);
+    diamond(150,291,278,118,s.check,0,18);
+    branch('M289 291H367',328,277,false,0);
+    box(370,255,200,72,question(s.keep,18),0,21);
+    branch('M150 350V389',181,369,true,0);
+    diamond(150,450,278,116,s.next,0,18);
+    branch('M289 450H353',321,437,false,0);
+    diamond(463,450,214,126,s.current,0,17);
+    branch('M463 387V330',492,360,true,0);
+    branch('M150 508V556',181,530,true,0);
+    branch('M463 513V556',490,532,false,0);
+    box(10,559,267,92,[code(s.rank[0],20),row(s.rank[1],20),row(s.rank[2],20,'mint',true)],0,24);
+    box(305,559,265,92,s.fallback.map(t=>row(t,19)),0,24);
+    wire('M570 291H584V683H290V699',0);
+    wire('M142 651V683H290',0,'line',false);
+    wire('M438 651V683',0,'line',false);
+    diamond(290,751,322,98,s.done,0,17.5);
+    branch('M129 751H96',113,733,false,0);
+    wire('M8 751H2V220H111V204',0,'ochre');
+    box(8,725,85,52,retry(['Next','second'],16),0,19,'again');
+    branch('M290 800V828',320,814,true,0);
+    result(831);
+  }),
+  figure(4,590,882,true,({box,diamond,wire,branch,result},s)=>{
+    box(10,5,560,63,[heading(s.title,21),row(s.test,19)],0,24);
+    wire('M290 68V85',0);
+    box(28,88,526,63,[heading(s.sessions[0],20),row(s.sessions[1],18.5)],0,24);
+    wire('M290 151V168',0);
+    box(28,171,526,63,[heading(s.assign[0],20),row(s.assign[1],18.5)],0,24);
+    wire('M290 234V251',0);
+    diamond(290,310,512,112,s.valid,0,16.5);
+    branch('M156 337V387',127,369,true,0);
+    branch('M424 337V387',450,369,false,0);
+    box(28,390,246,65,s.online.map(t=>code(t,19)),0,24);
+    box(306,390,248,65,[code(s.offline[0],19),row(s.offline[1],18)],0,24);
+    wire('M151 455V469H290V485',0);
+    wire('M430 455V469H290',0,'line',false);
+    diamond(290,528,323,80,s.logged,0,17);
+    branch('M129 528H107',118,510,false,0);
+    wire('M11 528H4V202H25',0,'ochre');
+    box(11,503,93,50,retry(['Next','second'],16),0,20,'again');
+    branch('M290 568V589',319,580,true,0);
+    box(28,592,526,83,[heading(s.count[0],20),code(s.count[1],19),code(s.count[2],19)],0,23);
+    wire('M184 675V692',0);
+    diamond(184,730,300,70,s.done,0,16.5);
+    branch('M334 730H416',375,718,false,0);
+    box(419,705,135,50,retry(s.again,17),0,21,'again');
+    wire('M554 730H580V120H557',0,'ochre');
+    branch('M184 765V782',213,774,true,0);
+    result(785);
+    wire('M290 828V843',0,'mint');
+    box(144,846,292,34,[answer(s.end,18)],0,20,'start-node');
+  })
+];
 
 const body=i=>areaSvgs[i].split('</defs>')[1].split('</svg>')[0].replaceAll('url(#focus-','url(#fc-');
 const phonePart=i=>areaSvgs[i].replaceAll('id="focus-', 'id="mini'+i+'-').replaceAll('url(#focus-', 'url(#mini'+i+'-');
+const action=(x,attr,label,glyph)=>`<g role="button" tabindex="0" ${attr}="" aria-label="${label}" transform="translate(${x} 5)">
+<rect width="124" height="40" rx="7" fill="#10283c" stroke="#347961"/>
+<path d="${glyph}" fill="none" stroke="#91efc9" stroke-linecap="round" stroke-width="2"/>
+${textAt(78,20,answer(label,19))}</g>`;
 export const fullFlowchart=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" class="flowchart" role="group" aria-label="FALAK enhancement algorithm">
-<defs>
-<marker id="fc-go" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#b5d4ec"/>
-</marker>
-<marker id="fc-yes" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#82efc1"/>
-</marker>
-<marker id="fc-no" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" viewBox="0 0 12 12" refX="10.4" refY="6" orient="auto">
-<path d="M0 0L11 6L0 12Z" fill="#ffcf78"/>
-</marker>
-</defs>
-<text x="42" y="32" fill="#82efc1" font-size="18" font-weight="700" text-anchor="start" font-family="Space,Arial,sans-serif" letter-spacing="3">PHASE I     /     SYSTEM DESIGN</text>
-<text x="40" y="83" fill="#f2f8ff" font-size="40" font-weight="700" text-anchor="start" font-family="Space,Arial,sans-serif" letter-spacing="-.55">FALAK ENHANCEMENT FLOWCHART</text>
-<text x="1878" y="43" fill="#f2f8ff" font-size="24" font-weight="700" text-anchor="end" font-family="Space,Arial,sans-serif" >100 users     ·     5 regions     ·     100 min     ·     1 s steps</text>
-<text x="1878" y="82" fill="#bdd7ed" font-size="21" font-weight="400" text-anchor="end" font-family="Body,Arial,sans-serif" >Targets per user     ≥ 90% uptime      ·      Longest outage ≤ 10 s</text>
-<path d="M42 102 H1878" stroke="#355265" stroke-width="2"/>
-<path d="M326 460V479" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#fc-go)"/>
-<path d="M326 622V641" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#fc-go)"/>
-<path d="M610 1036H643V159H675" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#fc-go)"/>
-<path d="M1244 1030H1277V160H1309" class="route" fill="none" stroke="#b5d4ec" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#fc-go)"/>
-<g transform="translate(42 0)">${body(0)}</g>
-<g transform="translate(42 0)">${body(1)}</g>
-<g transform="translate(42 0)">${body(2)}</g>
-<g transform="translate(676 0)">${body(3)}</g>
-<g transform="translate(1310 0)">${body(4)}</g>
-<text x="440" y="32" fill="#bdd7ed" font-size="18" font-weight="400" text-anchor="start" font-family="Body,Arial,sans-serif" >Select a step to open its plot</text>
-<g data-zoom="" role="button" aria-label="Enlarge the flowchart" tabindex="0" transform="translate(744 4)">
-<rect x="0" y="0" rx="7" width="123" height="42" fill="#10283c" stroke="#347961"/>
-<path d="M23 14v14m-7 -7h14M31 28l5 5" stroke="#91efc9" stroke-width="2"/>
-<circle cx="23" cy="21" r="10.5" stroke="#91efc9" fill="none" stroke-width="2"/>
-<text x="77" y="28" fill="#82efc1" font-size="19" font-weight="700" text-anchor="middle" font-family="Body,Arial,sans-serif" >Zoom</text>
+${markers('fc')}
+<g fill="#f2f8ff" font-family="Space,Body,sans-serif" font-weight="700">
+ <text x="42" y="33" font-size="20" fill="#82efc1" letter-spacing="3">PHASE I</text>
+ <text x="40" y="83" font-size="40">FALAK ENHANCEMENT FLOWCHART</text>
+ <text x="1878" y="42" font-size="24" text-anchor="end" xml:space="preserve">${context[0]}</text>
+ <text x="1878" y="82" font-size="22" fill="#bdd7ed" text-anchor="end" xml:space="preserve">${context[1]}</text>
 </g>
-<g role="button" tabindex="0" data-rejoin="" aria-label="Back to the current decision" transform="translate(885 4)">
-<rect x="0" y="0" rx="7" width="130" height="42" fill="#0b2525" stroke="#347961"/>
-<path d="M34 21H15M23 13L15 21L23 29" stroke="#9ef3c6" stroke-width="2.2" fill="none"/>
-<text x="79" y="28" text-anchor="middle" fill="#83edbf" font-family="Body" font-size="19" font-weight="700">Back</text>
+<path d="M42 104H1878" stroke="#355265" stroke-width="2"/>
+${textAt(960,135,row(context[2],22,'pale',true))}
+<g stroke="#a2bad6" stroke-width="2" fill="none" marker-end="url(#fc-line)">
+ <path d="M324 473V495"/>
+ <path d="M324 666V689"/>
+ <path d="M604 1006H649V219H672"/>
+ <path d="M1236 1025H1278V212H1304"/>
 </g>
+<g transform="translate(34 173)">${body(0)}</g>
+<g transform="translate(34 493)">${body(1)}</g>
+<g transform="translate(34 687)">${body(2)}</g>
+<g transform="translate(666 173)">${body(3)}</g>
+<g transform="translate(1298 173)">${body(4)}</g>
+${action(684,'data-zoom','Zoom','M24 13V27M17 20H31M36 20A12 12 0 1 1 12 20A12 12 0 1 1 36 20M33 29L40 36')}
+${action(826,'data-rejoin','Back','M36 20H14M23 11L14 20L23 29')}
 </svg>
 <div class="fc-small">
-<div class="fc-first">
-<div class="overline">Phase I &nbsp; / &nbsp; System design</div>
-<h2>FALAK Enhancement Flowchart</h2>
-<p>100 users · 5 regions · 100 min · 1 s steps<br>Uptime ≥ 90% · Longest outage ≤ 10 s</p>
-<div class="fc-suggest">Tap a step to open its plot.<button type="button" data-zoom>Zoom</button>
-<button data-rejoin>Back</button>
-</div>
-</div>
-<div class="fc-mobile-part">${phonePart(0)}</div>
-<div class="fc-separator" aria-hidden="true">↓</div>
-<div class="fc-mobile-part">${phonePart(1)}</div>
-<div class="fc-separator" aria-hidden="true">↓</div>
-<div class="fc-mobile-part">${phonePart(2)}</div>
-<div class="fc-separator" aria-hidden="true">↓</div>
-<div class="fc-mobile-part">${phonePart(3)}</div>
-<div class="fc-separator" aria-hidden="true">↓</div>
-<div class="fc-mobile-part">${phonePart(4)}</div>
+ <div class="fc-first">
+  <div class="overline">Phase I</div>
+  <h2>FALAK Enhancement Flowchart</h2>
+  <p>${context.join('<br>')}</p>
+  <div class="fc-suggest">Tap a step to open its plot.<button type="button" data-zoom>Zoom</button><button data-rejoin>Back</button></div>
+ </div>
+ ${areaSvgs.map((_,i)=>'<div class="fc-mobile-part">'+phonePart(i)+'</div>').join('<div class="fc-separator" aria-hidden="true">↓</div>')}
 </div>`;

@@ -1,4 +1,4 @@
-import {percent,orbitPercent} from './experiments.js?v=split-study-2';
+import {percent,orbitPercent} from './experiments.js?v=madinah-1';
 import {orbitMetrics,orbitInfo,orbitSVG} from './orbit-plots.js?v=split-study-2';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -56,7 +56,8 @@ function passChart({outgoing,incoming,mean,sd,trigger}){
       }).join('')}
       ${line(35,181,533,181)}
       ${curve(mean,sd,'')}${curve(+incoming.mu_s,+incoming.sigma_s,'incoming')}
-      ${trigger>=lo&&trigger<=hi?line(x(trigger),10,x(trigger),181,'target'):''}
+      ${trigger>=lo&&trigger<=hi?line(x(trigger),10,x(trigger),181,'target')+
+         `<circle cx="${x(trigger)}" cy="${181-151*Math.exp(-.5)}" r="4.5" fill="#f3c36d" stroke="#0b1720" stroke-width="1.4"/>`:''}
     `);
 }
 // The two views have different inputs: a growing fleet vs. fixed-size allocations.
