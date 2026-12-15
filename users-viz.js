@@ -63,7 +63,7 @@ function stateKey(value) {
   if (value === 'Weak' || value === 1) return 'Weak';
   return 'Outage';
 }
-function niceStep(value) {
+export function niceStep(value) {
   const power = 10 ** Math.floor(Math.log10(Math.max(value, .0001))), n = value / power;
   return (n >= 5 ? 5 : n >= 2 ? 2 : 1) * power;
 }
@@ -85,6 +85,144 @@ function styles() {
     @media(max-width:560px){.uv-states{gap:7px}.state-counts .uv-state{font-size:12px;padding:6px 8px;gap:6px}.state-counts .uv-state b{font-size:15px}.state-counts .uv-state i{width:9px;height:9px}}
   `;
   document.head.append(style);
+}
+
+// Pan offsets are fractions of the viewport, independent of playback and map data.
+export class UserMapZoom {
+  constructor() { this.reset(); }
+  reset() { this.scale=1; this.dx=0; this.dy=0; }
+  move(dx,dy) {
+    if(this.scale===1){this.reset();return;}
+    const limit=(this.scale-1)/2;
+    const clamp=value=>Math.max(-limit,Math.min(limit,value));
+    this.dx=clamp(this.dx+dx);
+    this.dy=clamp(this.dy+dy);
+  }
+  zoom(factor,x=0,y=0) {
+    const previous=this.scale;
+    const next=previous*factor;
+    this.scale=next<1.000001?1:Math.min(8,next);
+    // Keep the point under the pointer stationary.
+    const change=this.scale/previous-1;
+    this.move((this.dx-x)*change,(this.dy-y)*change);
+  }
+}
+
+// Share the live card between its sidebar and the larger view.
+export function bindUserMap({card,dialog,button,surface,redraw}) {
+  const parent=card.parentElement,view=new UserMapZoom();
+  const bar=document.createElement('div');
+  bar.className='map-zoom-tools';
+  bar.setAttribute('role','group');
+  bar.setAttribute('aria-label','User map zoom');
+  bar.innerHTML=`<button type="button" aria-label="Zoom out" title="Zoom out (−)" data-zoom="out">−</button>
+    <button type="button" aria-label="Fit all users" title="Fit all users (0)" data-zoom="fit"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg><span>100%</span></button>
+    <button type="button" aria-label="Zoom in" title="Zoom in (+)" data-zoom="in">+</button>`;
+  const [minus,fit,plus]=bar.querySelectorAll('button');
+  const percent=fit.querySelector('span');
+  const pointers=new Map();
+  let dragged=false;
+  function paint() {
+    percent.textContent=Math.round(view.scale*100)+'%';
+    fit.setAttribute('aria-label','Fit all users. Current zoom '+percent.textContent);
+    minus.disabled=view.scale===1;
+    plus.disabled=view.scale===8;
+    surface.classList.toggle('map-pannable',view.scale>1);
+    redraw();
+  }
+  function adjust(action) {
+    if(action==='fit')view.reset();
+    else view.zoom(action==='in'?Math.SQRT2:Math.SQRT1_2);
+    paint();
+  }
+  function reset() { view.reset();paint(); }
+  bar.onclick=e=>{
+    const action=e.target.closest('[data-zoom]')?.dataset.zoom;
+    if(action)adjust(action);
+  };
+  function setButton(open) {
+    button.setAttribute('aria-expanded',String(open));
+    button.title=open?'Close user map':'Expand user map';
+    button.setAttribute('aria-label',button.title);
+    button.querySelector('use').setAttribute('href',open?'#i-contract':'#i-expand');
+  }
+  button.onclick=()=>{
+    if(dialog.open){dialog.close();return}
+    dialog.append(card);
+    surface.closest('.region-visuals,.eh-user-map').after(bar);
+    setButton(true);
+    dialog.showModal();
+    button.focus({preventScroll:true});
+    reset();
+  };
+  dialog.onclose=()=>{
+    pointers.clear();dragged=false;
+    surface.classList.remove('map-dragging');
+    setButton(false);
+    bar.remove();
+    parent.append(card);
+    reset();
+    button.focus({preventScroll:true});
+  };
+  dialog.onclick=e=>{
+    if(e.target!==dialog)return;
+    const b=dialog.getBoundingClientRect();
+    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
+  };
+  dialog.onkeydown=e=>{
+    if(e.target.matches('select,input')||e.ctrlKey||e.metaKey||card.classList.contains('show-saudi'))return;
+    const action={'+':'in','=':'in','-':'out','0':'fit'}[e.key];
+    if(action){e.preventDefault();adjust(action)}
+  };
+  function location(e) {
+    const r=surface.getBoundingClientRect();
+    return {x:(e.clientX-r.left)/r.width-.5,y:(e.clientY-r.top)/r.height-.5};
+  }
+  surface.addEventListener('wheel',e=>{
+    if(!dialog.open||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    const {x,y}=location(e);
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?surface.clientHeight:1);
+    view.zoom(Math.exp(-Math.max(-300,Math.min(300,delta))*.0025),x,y);
+    paint();
+  },{passive:false});
+  function gesture() {
+    const [a,b]=pointers.values();
+    if(!b)return a;
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,
+      span:Math.hypot((a.x-b.x)*surface.clientWidth,(a.y-b.y)*surface.clientHeight)};
+  }
+  surface.addEventListener('pointerdown',e=>{
+    if(!dialog.open||e.button!==0||pointers.size>=2)return;
+    dragged=pointers.size>0;
+    const pos=location(e);
+    pointers.set(e.pointerId,{...pos,startX:e.clientX,startY:e.clientY});
+    // Capturing on the original target preserves clicks on individual SVG users.
+    e.target.setPointerCapture(e.pointerId);
+  });
+  surface.addEventListener('pointermove',e=>{
+    const point=pointers.get(e.pointerId);
+    if(!point)return;
+    if(!dragged&&Math.hypot(e.clientX-point.startX,e.clientY-point.startY)<4)return;
+    if(view.scale===1&&pointers.size===1)return;
+    dragged=true;
+    surface.classList.add('map-dragging');
+    const prev=gesture();
+    pointers.set(e.pointerId,location(e));
+    const now=gesture();
+    if(prev.span&&now.span)view.zoom(now.span/prev.span,prev.x,prev.y);
+    view.move(now.x-prev.x,now.y-prev.y);
+    paint();
+  });
+  function release(e) {
+    pointers.delete(e.pointerId);
+    if(!pointers.size)surface.classList.remove('map-dragging');
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(event,release);
+  surface.addEventListener('click',e=>{
+    if(dragged&&e.detail){e.preventDefault();e.stopImmediatePropagation();dragged=false}
+  },true);
+  return {view,reset,close:()=>{if(dialog.open)dialog.close()}};
 }
 
 export class UsersViz {
@@ -228,6 +366,7 @@ export class UsersViz {
     this.groundTracks=groundTracks;
     this.drawGroundTrails();
     this.state = {...this.state, ...state};
+    if (oldRegion !== this.state.region) this.mapZoom?.reset();
     const region = this.meta.regions[this.state.region];
     const inRegion = u => u.region_index != null ? Number(u.region_index) === Number(this.state.region) : u.region ? u.region === region.name : true;
     this.users = (snap.users || []).filter(inRegion).filter(u => finite(u.lat) && finite(u.lon));
@@ -287,15 +426,17 @@ export class UsersViz {
     const primaryCaption = `${this.region.name} · ${this.users.length} users`;
     const fullCaption = primaryCaption + (this.satelliteName ? ` · ${this.satelliteName}` : '');
     const twoLineCaption = Boolean(this.satelliteName) && ctx.measureText(fullCaption).width > w - 44;
-    const compact = h < 270 && w < 480;
+    const compact = h < 270;
+    const zoom = this.mapZoom?.view;
     this.figureScale = compact ? Math.max(.6, Math.min(.92, h / 210)) : Math.max(.85, Math.min(1.55, h / 175));
     const inset = Math.max(16, this.figureScale * 10);
     const box = {left: inset, right: w - inset, top: compact ? 10 : lineHeight * 2 + 12, bottom: h - (compact ? 14 : 35)};
     const east = this.local.map(p => p.enu[0]), north = this.local.map(p => p.enu[1]);
     const minE = Math.min(...east), maxE = Math.max(...east), minN = Math.min(...north), maxN = Math.max(...north);
-    const cx = (minE + maxE) / 2, cy = (minN + maxN) / 2;
-    const scale = Math.min((box.right - box.left) / Math.max(maxE - minE, .5), (box.bottom - box.top) / Math.max(maxN - minN, .5)) * .92;
-    const centerX = (box.left + box.right) / 2, centerY = (box.top + box.bottom) / 2;
+    const scale = Math.min((box.right - box.left) / Math.max(maxE - minE, .5), (box.bottom - box.top) / Math.max(maxN - minN, .5)) * .92 * (zoom?.scale ?? 1);
+    const cx = (minE + maxE) / 2 - (zoom?.dx ?? 0) * w / scale;
+    const cy = (minN + maxN) / 2 + (zoom?.dy ?? 0) * h / scale;
+    const centerX = (box.left + box.right) / 2, centerY = h/2;
     const project = (e, n) => [centerX + (e - cx) * scale, centerY - (n - cy) * scale];
     const step = niceStep(Math.max((box.right - box.left) / scale, (box.bottom - box.top) / scale) / 4);
     const e0 = cx + (box.left - centerX) / scale, e1 = cx + (box.right - centerX) / scale;
@@ -315,13 +456,16 @@ export class UsersViz {
     ctx.strokeStyle = '#AEC4D9'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(w - 15, 30); ctx.lineTo(w - 15, 18); ctx.moveTo(w - 18, 22); ctx.lineTo(w - 15, 18); ctx.lineTo(w - 12, 22); ctx.stroke();
     this.points = this.local.map(({user, enu}) => {const [x,y] = project(enu[0], enu[1]); return {user, x, y};});
     const ordered = [...this.points].sort((a,b) => Number(a.user.id === this.state.user || a.user.id === this.hoverId) - Number(b.user.id === this.state.user || b.user.id === this.hoverId));
+    ctx.save();
+    ctx.beginPath();ctx.rect(0,compact?0:box.top-16,w,compact?h:box.bottom-box.top+32);ctx.clip();
     for (const point of ordered) this.drawPerson(ctx, point);
+    ctx.restore();
     const scaleKm = niceStep(Math.min(compact ? 42 : 85, w * .27) / scale), scaleWidth = scaleKm * scale;
     const sx = 12, sy = h - 15;
     ctx.strokeStyle = '#A4BDD5'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(sx, sy - 3); ctx.lineTo(sx, sy); ctx.lineTo(sx + scaleWidth, sy); ctx.lineTo(sx + scaleWidth, sy - 3); ctx.stroke();
     ctx.textAlign = 'left'; ctx.fillStyle = '#A4BDD5'; ctx.font = '11px Inter, Segoe UI, sans-serif'; ctx.fillText(`${scaleKm < 1 ? Math.round(scaleKm * 1000) + ' m' : scaleKm + ' km'}`, sx, h - 3);
     const hovered = this.points.find(p => p.user.id === this.hoverId);
-    if (hovered) this.tooltip(ctx, hovered);
+    if (hovered && hovered.x>=0 && hovered.x<w && hovered.y>=0 && hovered.y<h) this.tooltip(ctx, hovered);
   }
 
   drawPerson(ctx, point) {
@@ -348,8 +492,9 @@ export class UsersViz {
     return nearest;
   }
   pointer(event) {
+    if(event.buttons && this.mapZoom?.view.scale>1){this.hoverId=null;return;}
     const p = this.hit(event), id = p?.user.id ?? null;
-    this.canvas.style.cursor = p ? 'pointer' : 'default';
+    this.canvas.style.cursor = p ? 'pointer' : '';
     if (id !== this.hoverId) {this.hoverId = id; this.drawUsers();}
   }
   key(event) {
@@ -358,7 +503,12 @@ export class UsersViz {
       event.preventDefault(); const step = ['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 1;
       const current = this.users.findIndex(u => u.id === (this.hoverId ?? this.state.user));
       const next = current < 0 ? (step > 0 ? 0 : this.users.length - 1) : (current + step + this.users.length) % this.users.length;
-      this.hoverId = this.users[next].id; this.drawUsers();
+      this.hoverId = this.users[next].id;
+      const point = this.points.find(p=>p.user.id===this.hoverId);
+      if(point && this.mapZoom?.view.scale>1){
+        this.mapZoom.view.move(.5-point.x/this.width,.5-point.y/this.height);
+      }
+      this.drawUsers();
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault(); const id = this.hoverId ?? this.state.user ?? this.users[0].id; this.handlers.user?.(id);
     } else if (event.key === 'Escape') {this.hoverId = null; this.drawUsers();}

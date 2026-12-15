@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="./receiver-panel.css?v=receiver-20261206b">
   <link rel="stylesheet" href="./markov-panel.css?v=markov-orbit-20261206c">
   <link rel="stylesheet" href="./enhancement-dashboard.css?v=sim-4">
-  <link rel="stylesheet" href="./mission-theme.css?v=globe-3">
+  <link rel="stylesheet" href="./mission-theme.css?v=map-1">
   <link rel="stylesheet" href="./phase1/study.css?v=orbit-count-2">
   <link rel="stylesheet" href="./phase2/validation.css?v=proof-1">
   <link rel="stylesheet" href="./whatif/whatif.css?v=playback-3">
@@ -102,7 +102,7 @@
           <div class="craft-position" id="satLatLon">—</div>
         </aside>
     <section class="instrument-deck mission-users" aria-label="Regional users">
-      <article id="regionalUsers" class="panel region-panel"><div class="instrument-heading"><div><h2>Users</h2></div><div class="region-tools"><button id="userDistribution" class="context-trigger" data-insight="users" aria-label="Open user distributions" title="User distributions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M8 20v-7m5 7V8m5 12V4"/></svg></button><select id="regionSelect" aria-label="Select region"><option>Riyadh</option></select><button id="toggleSaudiMap" type="button" aria-label="Show Saudi map" aria-pressed="false" title="Show Saudi map"><svg class="icon"><use href="#i-pin"/></svg></button><button id="expandUserMap" aria-label="Expand user map" aria-expanded="false" title="Expand user map"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg></button></div></div><div class="region-visuals"><div class="saudi-outline"><svg id="saudiMap" viewBox="0 0 220 190" role="img" aria-label="Saudi Arabia with five user regions"></svg></div><div class="user-map-wrap"><canvas id="userMap" aria-label="User positions in selected region"></canvas></div></div><div class="region-footer"><div id="stateCounts" class="state-counts" aria-label="Expected regional two-direction packet delivery" title="Expected regional two-direction packet delivery"><span class="good">— Strong</span><span class="weak">— Weak</span><span class="bad">— No connection</span></div></div></article>
+      <article id="regionalUsers" class="panel region-panel"><div class="instrument-heading"><div><h2>Users</h2></div><div class="region-tools"><button id="userDistribution" class="context-trigger" data-insight="users" aria-label="Open user distributions" title="User distributions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M8 20v-7m5 7V8m5 12V4"/></svg></button><select id="regionSelect" aria-label="Select region"><option>Riyadh</option></select><button id="toggleSaudiMap" type="button" aria-label="Show Saudi map" aria-pressed="false" title="Show Saudi map"><svg class="icon"><use href="#i-pin"/></svg></button><button type="button" id="expandUserMap" aria-controls="userMapDialog" aria-label="Expand user map" aria-expanded="false" title="Expand user map"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button></div></div><div class="region-visuals"><div class="saudi-outline"><svg id="saudiMap" viewBox="0 0 220 190" role="img" aria-label="Saudi Arabia with five user regions"></svg></div><div class="user-map-wrap"><canvas id="userMap" aria-label="User positions in selected region"></canvas></div></div><div class="region-footer"><div id="stateCounts" class="state-counts" aria-label="Expected regional two-direction packet delivery" title="Expected regional two-direction packet delivery"><span class="good">— Strong</span><span class="weak">— Weak</span><span class="bad">— No connection</span></div></div></article>
     </section>
       </div>
     </section>
@@ -121,7 +121,7 @@
   <div id="engineeringCredit">Engineered by <strong>Alaa Y.</strong></div>
 
   <dialog id="analysisDialog" class="analysis-dialog" aria-labelledby="analysisTitle" aria-describedby="analysisContext"><header class="analysis-dialog-header"><div><span id="analysisConcept" class="overline">PROBABILITY MODEL</span><h2 id="analysisTitle">Model results</h2><p id="analysisContext"></p></div><button id="closeAnalysis" aria-label="Close analysis">×</button></header><section id="probabilityDashboard" class="probability-dashboard" aria-label="Probability analysis"></section></dialog>
-  <dialog id="userMapDialog" aria-label="Regional users"></dialog>
+  <dialog class="users-dialog" id="userMapDialog" aria-label="Regional users"></dialog>
   <aside id="selectedPanel" class="selected-panel panel" hidden aria-label="Selected user details"><div class="selected-header"><span class="overline">USER INSPECTOR</span><button id="closeUser" class="icon-button" aria-label="Close inspector"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="selectedContent"></div></aside>
   <div id="loading" class="loading-screen">
     <!-- Size for the full width of the 640:409 image before object-fit crops it. -->
@@ -136,6 +136,6 @@
     </div>
   </div>
   <div id="toast" role="status" hidden></div>
-  <script type="module" src="./main.js?v=globe-4"></script>
+  <script type="module" src="./main.js?v=map-1"></script>
 </body>
 </html>

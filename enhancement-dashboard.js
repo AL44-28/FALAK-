@@ -1,3 +1,4 @@
+import {bindUserMap,niceStep} from './users-viz.js?v=map-1';
 import {PhaseTwo} from './phase2/validation.js?v=proof-1';
 import {bindSatellitePicker,setSatelliteTrigger} from './satellite-picker.js?v=fleet-1';
 import {PhaseOne} from './phase1/view.js?v=orbit-count-2';
@@ -66,10 +67,12 @@ export class EnhancementDashboard{
       <section class="craft-rf" aria-label="Uplink and downlink SNR" title="SNR for the selected user or highest visible user in this city">${linkPair('eh')}</section>
       <div class="eh-facts craft-facts"><div><span>Orbital speed</span><strong data-eh="velocity">—</strong></div><div><span>Inclination</span><strong data-eh="inclination">—</strong></div><div><span data-eh="elevation-label">Peak elevation</span><strong data-eh="elevation">—</strong></div></div><div class="eh-position craft-position" data-eh="position">—</div>
      </section>
-     <section class="eh-user-card mission-users"><div class="eh-card-heading"><h2>Users</h2><span data-eh="regional-count">—</span>
-       <select data-eh="region" aria-label="Enhancement region"></select></div><div data-eh="map" class="eh-user-map" aria-label="Regional user connection status across all satellites"></div><div class="eh-map-key"><span><i style="background:${GREEN}"></i><b data-eh="connected-now">—</b> Strong</span><span><i style="background:${AMBER}"></i><b data-eh="covered-now">—</b> Partial</span><span><i style="background:${RED}"></i><b data-eh="uncovered-now">—</b> No two-way service</span></div><div class="eh-user-readout" data-eh="user-readout" hidden><strong data-eh="user-heading"></strong><div>Assigned beam · <span data-eh="user-beam"></span></div><div>Two-way exchanges · <span data-eh="user-exchanges"></span></div><div>Expected two-way success · <span data-eh="user-probability"></span></div><div>Uplink · <span data-eh="user-ul"></span></div><div>Downlink · <span data-eh="user-dl"></span></div><div data-eh="user-range"></div></div></section>
+     <section class="eh-user-card mission-users" data-eh="user-card"><div class="eh-card-heading"><h2>Users</h2><span data-eh="regional-count">—</span>
+       <div class="region-tools"><select data-eh="region" aria-label="Enhancement region"></select>
+       <button type="button" data-eh="expand-map" aria-controls="enhancedUserMapDialog" aria-expanded="false" aria-label="Expand user map" title="Expand user map">${icon('expand')}</button></div></div><div data-eh="map" class="eh-user-map" aria-label="Regional user connection status across all satellites"></div><div class="eh-map-key"><span><i style="background:${GREEN}"></i><b data-eh="connected-now">—</b> Strong</span><span><i style="background:${AMBER}"></i><b data-eh="covered-now">—</b> Partial</span><span><i style="background:${RED}"></i><b data-eh="uncovered-now">—</b> No two-way service</span></div><div class="eh-user-readout" data-eh="user-readout" hidden><strong data-eh="user-heading"></strong><div>Assigned beam · <span data-eh="user-beam"></span></div><div>Two-way exchanges · <span data-eh="user-exchanges"></span></div><div>Expected two-way success · <span data-eh="user-probability"></span></div><div>Uplink · <span data-eh="user-ul"></span></div><div>Downlink · <span data-eh="user-dl"></span></div><div data-eh="user-range"></div></div></section>
     </aside>
    </div>
+   <dialog class="users-dialog" id="enhancedUserMapDialog" data-eh="map-dialog" aria-label="Regional users"></dialog>
    <div class="eh-playback mission-time" aria-label="Enhancement playback"><button data-eh="reset" title="Reset replay">${icon('reset')}</button><button data-eh="step-back" class="step-button" aria-label="Step backward">${icon('back')}</button><button data-eh="play" class="eh-play" aria-label="Play enhancement">${icon('play')}<span>Play</span></button><button data-eh="step-next" class="step-button" aria-label="Step forward">${icon('next')}</button><output data-eh="time">00:00:00</output><input data-eh="timeline" aria-label="Enhancement time" type="range" min="0" max="${this.duration}" step="1" value="0"><small data-eh="end">${clock(this.duration)}</small><select data-eh="speed" aria-label="Enhancement speed">${[1,5,10,25,50,100,200,400].map(v=>`<option value="${v}" ${v===100?'selected':''}>${v}×</option>`).join('')}</select></div>
    <span data-eh="source-day" hidden></span>
    </div>
@@ -88,6 +91,7 @@ export class EnhancementDashboard{
  }
  regionNames(){return this.manifest.regions.map(r=>typeof r==='string'?r:r.name)}
  switchView(view,step,event){
+  this.mapZoom?.close();
   this.pause();
   for(const [name,pane] of views){
    this.$(pane+'-pane').hidden=name!==view;
@@ -126,6 +130,13 @@ export class EnhancementDashboard{
    const city=e.target.closest('[data-service-region]');if(!city)return;
    this.manualSatellite=true;this.selectRegion(city.dataset.serviceRegion);
   };
+  const surface=this.$('map');
+  this.mapZoom=bindUserMap({
+   card:this.$('user-card'),dialog:this.$('map-dialog'),button:this.$('expand-map'),surface,
+   redraw:()=>this.layoutUsers()
+  });
+  this.mapObserver=new ResizeObserver(()=>this.layoutUsers());
+  this.mapObserver.observe(surface);
   const selectMapUser=e=>{const node=e.target.closest('[data-user]');if(node)this.selectUser(node.dataset.user)};
   this.$('map').onclick=selectMapUser;
   this.$('map').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-user]')){e.preventDefault();selectMapUser(e)}};
@@ -245,18 +256,49 @@ export class EnhancementDashboard{
   const regions=this.data.satelliteUsersByRegion(time,satellite.index);
   paintGauges(key=>this.$(key),this.regionGauges,regions,this.state.region,satellite);
  }
+ // Lay out the same coordinates at the current zoom. Keep the symbols legible
+ // and the distance key fixed to the edge of the viewport.
+ layoutUsers(){
+  if(!this.mapPoints?.length)return;
+  const map=this.$('map'),w=map.clientWidth,h=map.clientHeight;
+  if(!w||!h)return;
+  const svg=map.querySelector('svg'),view=this.mapZoom.view;
+  const expanded=this.$('map-dialog').open;
+  const size=expanded?Math.min(1.6,Math.max(1,h/275)):Math.min(1.1,Math.max(.72,h/155));
+  const margin=expanded?Math.max(27,16*size):16;
+  const xs=this.mapPoints.map(p=>p.x),ys=this.mapPoints.map(p=>p.y);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const scale=Math.max(1,Math.min((w-2*margin)/Math.max(x1-x0,.5),(h-2*margin)/Math.max(y1-y0,.5)))*view.scale;
+  const ox=(.5+view.dx)*w-(x0+x1)/2*scale,oy=(.5+view.dy)*h+(y0+y1)/2*scale;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const step=niceStep((expanded?120:63)/scale)*scale;
+  let grid='';
+  for(let x=(ox%step+step)%step;x<w;x+=step)grid+=`M${x} 0V${h}`;
+  for(let y=(oy%step+step)%step;y<h;y+=step)grid+=`M0 ${y}H${w}`;
+  svg.querySelector('.map-grid').setAttribute('d',grid);
+  for(const p of this.mapPoints){
+   const node=this.userMarkers.get(p.id),x=ox+p.x*scale,y=oy-p.y*scale;
+   node.setAttribute('transform',`translate(${x} ${y}) scale(${size})`);
+   node.setAttribute('tabindex',x<0||x>w||y<0||y>h?'-1':'0');
+  }
+  const km=niceStep(Math.min(expanded?94:54,w*.23)/scale);
+  svg.querySelector('.map-north').setAttribute('x',w-9);
+  svg.querySelector('.map-reference path').setAttribute('d',`M10 ${h-22}v4h${km*scale}v-4`);
+  const distance=svg.querySelector('.map-distance');
+  distance.setAttribute('y',h-4);
+  distance.textContent=km<1?Math.round(km*1000)+' m':km+' km';
+ }
  drawUsers(users){
   if(this.mapRegion!==this.state.region){
    const lat=mean(users.map(u=>u.lat)),lon=mean(users.map(u=>u.lon));
    const points=users.map(u=>({id:u.id,x:(u.lon-lon)*111.195*Math.cos(lat*Math.PI/180),y:(u.lat-lat)*111.195}));
-   const maxX=Math.max(.1,...points.map(p=>Math.abs(p.x))),maxY=Math.max(.1,...points.map(p=>Math.abs(p.y)));
-   const scale=Math.min(134/maxX,57/maxY),km=scale>50?1:2;
-   const grid=Array.from({length:5},(_,i)=>`<path d="M${44+i*68} 28V159 M44 ${28+i*32.75}H316" stroke="#8298aa15" fill="none"/>`).join('');
-   const people=points.map(p=>`<g data-user="${esc(p.id)}" role="button" tabindex="0" transform="translate(${180+p.x*scale},${95-p.y*scale})" class="eh-person"><circle class="eh-selection" r="13" fill="${BLUE}20" stroke="${BLUE}" stroke-width="1.3"/><circle cy="-7" r="2.3" fill="currentColor"/><path d="M0-3V5M-4 1L0-3 4 1M-3 10L0 5 3 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><title></title></g>`).join('');
+   this.mapPoints=points;
+   const people=points.map(p=>`<g data-user="${esc(p.id)}" role="button" tabindex="0" class="eh-person"><circle class="eh-selection" r="13" fill="${BLUE}20" stroke="${BLUE}" stroke-width="1.3"/><circle r="10" fill="transparent"/><circle cy="-7" r="2.3" fill="currentColor"/><path d="M0-3V5M-4 1L0-3 4 1M-3 10L0 5 3 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><title></title></g>`).join('');
    const map=this.$('map');
-   map.innerHTML=`<svg viewBox="0 0 360 190" role="group" aria-label="${esc(this.state.region)} users">${grid}<text x="330" y="25" fill="#8394AF" font-size="10">N ↑</text>${people}<path d="M23 165V169H${23+km*scale}V165" stroke="#8394AF" fill="none"/><text x="23" y="183" fill="#8394AF" font-size="9">${km} km</text></svg>`;
+   map.innerHTML=`<svg role="group" aria-label="${esc(this.state.region)} users"><path class="map-grid" stroke="#8298aa22" fill="none"/>${people}<g class="map-reference" pointer-events="none" fill="#98adbf" font-size="11"><text class="map-north" y="16" text-anchor="end">N ↑</text><path stroke="currentColor" fill="none"/><text class="map-distance" x="10"/></g></svg>`;
    this.userMarkers=new Map(Array.from(map.querySelectorAll('[data-user]'),node=>[node.dataset.user,node]));
    this.mapRegion=this.state.region;
+   this.mapZoom.reset();
   }
   for(const user of users){
    const node=this.userMarkers.get(user.id),selected=String(user.id===this.state.user);
@@ -288,7 +330,7 @@ export class EnhancementDashboard{
  }
  fail(error,initial=false){this.onError(error);if(initial){this.scene?.dispose();this.scope?.dispose();this.host.innerHTML=`<div class="eh-loading" role="alert"><p>${esc(error.message||error)}</p><button class="eh-primary" data-eh="retry">Retry loading</button></div>`;this.$('retry').onclick=()=>this.init()}else{this.pause();this.loading=true;this.controlsDisabled(true);this.$('loading').hidden=false;this.$('loading').innerHTML=`<p>${esc(error.message||error)}</p><button data-eh="retry">Retry</button>`;this.$('retry').onclick=()=>this.loadWindow().catch(e=>this.fail(e))}}
  show(){this.visible=true;this.host.hidden=false;requestAnimationFrame(()=>this.resize())}
- hide(){this.visible=false;this.phaseOne?.stop();this.phaseTwo?.stop();this.pause();this.host.hidden=true}
+ hide(){this.mapZoom?.close();this.visible=false;this.phaseOne?.stop();this.phaseTwo?.stop();this.pause();this.host.hidden=true}
  resize(){if(this.$('sim-pane')?.hidden)return;this.scene?.resize();this.scope?.resize()}
- dispose(){this.sequence++;this.phaseOne?.dispose();this.phaseTwo?.stop();this.pause();this.scene?.dispose();this.scope?.dispose();this.host.replaceChildren()}
+ dispose(){this.mapObserver?.disconnect();this.sequence++;this.phaseOne?.dispose();this.phaseTwo?.stop();this.pause();this.scene?.dispose();this.scope?.dispose();this.host.replaceChildren()}
 }

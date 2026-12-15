@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {GlobeScene} from '../scene.js';
+import {UserMapZoom} from '../users-viz.js';
 import {EnhancementDashboard} from '../enhancement-dashboard.js';
 import {BeamReplay, enhancementRadio, serviceAt} from '../enhancement-replay.js';
 import {makeSceneSimulation} from '../enhancement-model.js';
@@ -62,6 +63,36 @@ test('Both mission views share a starfield and omit the decision strip and overv
  assert.deepEqual([...enhanced.matchAll(/data-member="([^"]+)"/g)].map(m=>m[1]),
    manifest.regions.flatMap(r=>replay.groups.get(r.name).map(u=>u.id)));
  assert.equal((enhanced.match(/class="eh-link-reading"/g)||[]).length,2);
+});
+
+test('Both live user maps expose their own expand control and dialog',()=>{
+ const {view}=panel();view.bind=()=>{};view.build();
+ for(const [markup,id] of [[read('index.html'),'userMapDialog'],[view.host.innerHTML,'enhancedUserMapDialog']]){
+  assert.equal(markup.split('aria-label="Expand user map"').length,2);
+  assert.ok(markup.includes('aria-controls="'+id+'"'));
+  assert.match(markup,new RegExp('<dialog[^>]+id="'+id+'"'));
+ }
+});
+
+test('User zoom keeps the pointer location fixed and returns to the complete map',()=>{
+ const a=new UserMapZoom(),b=new UserMapZoom();
+ const x=.25,y=-.125;
+ a.zoom(2,x,y);
+ assert.equal(a.scale*x+a.dx,x);
+ assert.equal(a.scale*y+a.dy,y);
+ a.move(.2,.15);
+ const anchor=(x-a.dx)/a.scale;
+ a.zoom(1.5,x,y);
+ assert.ok(Math.abs(a.scale*anchor+a.dx-x)<1e-9);
+ a.zoom(100);a.move(10,-10);
+ assert.deepEqual([a.scale,a.dx,a.dy],[8,3.5,-3.5]);
+ assert.deepEqual([b.scale,b.dx,b.dy],[1,0,0]);
+ a.zoom(.01);
+ assert.deepEqual(a,b);
+ a.zoom(Math.SQRT2);a.zoom(Math.SQRT1_2);
+ assert.deepEqual(a,b);
+ a.zoom(5);a.move(.35,-.49);a.reset();
+ assert.deepEqual(a,b);
 });
 
 test('An overhead pass keeps both the satellite and city labels readable',()=>{

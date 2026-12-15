@@ -595,3 +595,88 @@ body.orbit-full #dashboardPage .mission-workspace,body.orbit-full .eh-workspace.
  }
  body.orbit-full #baselineTimeline #timeline,body.orbit-full #eh-simulation .mission-time input[type=range] {width:auto}
 }
+
+/* Live regional users, expanded from either simulation. */
+.mission-users .region-tools {display:flex;align-items:center;gap:6px}
+.mission-users .region-tools [data-eh=expand-map],#dashboardPage #expandUserMap,
+.users-dialog .region-tools [aria-expanded=true] {
+ display:grid;place-items:center;width:31px;height:31px;min-width:31px;padding:0;
+ border:1px solid #83e5b74a;color:var(--mint);background:#102823;border-radius:7px
+}
+.mission-users .region-tools [data-eh=expand-map]:hover,#dashboardPage #expandUserMap:hover,
+.users-dialog .region-tools [aria-expanded=true]:hover {background:#173c32;border-color:var(--mint)}
+.mission-users .eh-user-map {overflow:hidden}
+.mission-users .eh-user-map>svg {overflow:hidden}
+.mission-users .eh-person:hover .eh-selection {visibility:visible}
+body:has(.users-dialog[open]) {overflow:hidden}
+dialog.users-dialog:is(#userMapDialog,#enhancedUserMapDialog) {
+ width:min(1100px,94vw);height:min(825px,91dvh);max-height:96dvh;max-width:97vw;
+ padding:0;margin:auto;inset:0;overflow:hidden;border:1px solid #39525f;
+ border-radius:16px;background:#0b1720;color:#e6f2f4;box-shadow:0 24px 90px #0009
+}
+dialog.users-dialog::backdrop {background:#02070dc9;backdrop-filter:blur(5px)}
+#userMapDialog .region-panel,#enhancedUserMapDialog .eh-user-card {
+ position:static;display:flex;flex-direction:column;gap:12px;border:0;border-radius:0;
+ padding:clamp(12px,2vmin,24px);margin:0;height:100%;width:100%;min-width:0;min-height:0;
+ max-height:none;overflow:auto;background:#0b1720;color:#e6f2f4
+}
+.users-dialog .instrument-heading,.users-dialog .eh-card-heading {
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;flex:none;gap:8px;margin:0
+}
+.users-dialog :is(.instrument-heading,.eh-card-heading) h2 {font-size:clamp(18px,2vw,25px);margin:0}
+.users-dialog .eh-card-heading [data-eh=regional-count] {color:#b5cbd9;font-size:15px}
+.users-dialog .region-tools select {font-size:15px;min-height:34px}
+#userMapDialog .region-visuals,#enhancedUserMapDialog .eh-user-map {
+ position:relative;flex:1 1 auto;width:100%;height:auto;min-height:116px;
+ border-radius:11px;border:1px solid #243945;overflow:hidden;margin:0;
+ background:radial-gradient(ellipse at center,#0e202b 0%,#07111a 80%)
+}
+.users-dialog :is(.uv-canvas,.eh-user-map) {touch-action:none;user-select:none}
+.users-dialog .map-pannable {cursor:grab}
+.users-dialog .map-dragging,.users-dialog .map-dragging * {cursor:grabbing!important}
+.users-dialog .map-reference {font-size:13px;color:#98adbf}
+.users-dialog .map-zoom-tools {
+ display:flex;align-items:stretch;gap:1px;align-self:center;flex:none;
+ background:var(--outline);padding:1px;border-radius:10px;overflow:hidden
+}
+.users-dialog .show-saudi .map-zoom-tools {display:none}
+.users-dialog [data-zoom] {
+ display:flex;align-items:center;justify-content:center;gap:7px;border:0;color:var(--mint);
+ background:#10252c;width:44px;height:38px;font:500 23px/1 system-ui;padding:0;touch-action:manipulation
+}
+.users-dialog [data-zoom=fit] {font:600 14px/1 system-ui;font-variant-numeric:tabular-nums;width:94px;color:#e6f2f4}
+.users-dialog [data-zoom=fit] svg {width:16px;height:16px;color:var(--mint)}
+.users-dialog [data-zoom=out] {border-radius:9px 0 0 9px}
+.users-dialog [data-zoom=in] {border-radius:0 9px 9px 0}
+.users-dialog [data-zoom]:disabled {color:#637681;cursor:default}
+.users-dialog [data-zoom]:hover:enabled {background:#1a393e}
+.users-dialog :is(button,select):focus-visible {outline:2px solid var(--mint);outline-offset:-2px}
+#userMapDialog .state-counts,#enhancedUserMapDialog .eh-map-key {
+ display:flex;flex:none;align-items:center;justify-content:center;flex-wrap:wrap;
+ gap:6px clamp(10px,3.5vw,45px);font-size:clamp(13px,1.3vw,17px)
+}
+#userMapDialog .state-counts .uv-state {border:0;background:none;padding:0;gap:5px;font-size:inherit}
+#userMapDialog .state-counts .uv-state b,#enhancedUserMapDialog .eh-map-key b {font-size:1.1em}
+#enhancedUserMapDialog .eh-map-key i {width:8px;height:8px}
+#enhancedUserMapDialog .eh-user-readout:not([hidden]) {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:6px 14px;
+ flex:none;margin:0;max-height:min(26dvh,146px);overflow:auto;padding:10px 0 0;color:#c2d3dc;font-size:14px
+}
+#enhancedUserMapDialog .eh-user-readout strong {grid-column:1/-1;color:var(--mint)}
+#enhancedUserMapDialog .eh-user-readout div {margin:0}
+@media(max-width:560px),(max-height:500px){
+ dialog.users-dialog:is(#userMapDialog,#enhancedUserMapDialog) {width:96vw;height:96dvh;border-radius:12px}
+ #userMapDialog .region-panel,#enhancedUserMapDialog .eh-user-card {padding:10px;gap:8px}
+ .users-dialog .eh-card-heading [data-eh=regional-count] {font-size:12px}
+ .users-dialog .region-tools select {font-size:14px;padding:3px 5px}
+ #userMapDialog .state-counts,#enhancedUserMapDialog .eh-map-key {font-size:12px;gap:4px 10px}
+ #enhancedUserMapDialog .eh-user-readout:not([hidden]) {font-size:13px;line-height:1.35}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #userMapDialog .region-panel,#enhancedUserMapDialog .eh-user-card {position:relative;gap:5px;padding:6px 10px}
+ .users-dialog [data-zoom] {height:32px}
+ .users-dialog .map-zoom-tools {position:absolute;top:50%;right:18px;transform:translateY(-50%);flex-direction:column-reverse;z-index:2}
+ .users-dialog [data-zoom] {width:45px;border-radius:0}
+ .users-dialog [data-zoom=fit] {font-size:11px}
+ .users-dialog [data-zoom=fit] svg {display:none}
+}

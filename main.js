@@ -7,7 +7,7 @@ import {simulation} from './probability-simulation.js?v=original-control-1';
 import {createScene} from './scene.js?v=globe-4';
 import {OrbitPlayback,frameDelta} from './orbit-playback.js?v=saudi-shell-2';
 import {createScope} from './scope.js?v=rail-1';
-import {UsersViz,geoRings} from './users-viz.js?v=rail-1';
+import {UsersViz,geoRings,bindUserMap} from './users-viz.js?v=map-1';
 import {missionColors,serviceColors as colors} from './mission-palette.js';
 import {advancePlayback} from './playback.js?v=constant-speed-20261206';
 
@@ -198,6 +198,7 @@ addEventListener('message',e=>{
 });
 function page(name,fragment=name){
  closeOrbit();
+ usersViz?.mapZoom?.close();
  if(state.page==='presentation'&&name!=='presentation')leaveSlides();
  showHost.hidden=name!=='presentation';
  if(!ready)return;stop();enhancement?.hide();whatIf?.hide();state.page=name;
@@ -235,7 +236,7 @@ async function openEnhancement(view='simulation',step){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=globe-4');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=map-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);
@@ -284,17 +285,18 @@ function bind(){
  $('reset').onclick=()=>run(()=>{stop();setTime(0)});$('stepBack').onclick=()=>run(()=>{stop();setTime(state.time-meta.step_s)});$('stepForward').onclick=()=>run(()=>{stop();setTime(state.time+meta.step_s)});
  $('timeline').oninput=e=>{const value=Number(e.target.value);run(()=>{stop();setTime(value)})};$('speed').onchange=e=>{state.speed=Number(e.target.value);last=performance.now();playback()};
  $('openDistribution').onclick=()=>openDetail('satellite');
- const mapDialog=$('userMapDialog'),userCard=$('regionalUsers'),mapHost=userCard.parentElement,expand=$('expandUserMap');
+ const userCard=$('regionalUsers');
+ usersViz.mapZoom=bindUserMap({
+  dialog:$('userMapDialog'),card:userCard,button:$('expandUserMap'),surface:$('userMap'),
+  redraw:()=>usersViz.resize()
+ });
  const mapToggle=$('toggleSaudiMap');
  mapToggle.onclick=()=>{
   const saudi=userCard.classList.toggle('show-saudi');
   mapToggle.setAttribute('aria-pressed',String(saudi));
   mapToggle.title=saudi?'Show individual users':'Show Saudi map';mapToggle.setAttribute('aria-label',mapToggle.title);
-  usersViz.resize();
+  usersViz.mapZoom.reset();
  };
- expand.onclick=()=>{if(mapDialog.open){mapDialog.close();return}mapDialog.append(userCard);expand.textContent='×';expand.title='Close user map';expand.setAttribute('aria-label','Close user map');expand.setAttribute('aria-expanded','true');mapDialog.showModal();usersViz.resize()};
- mapDialog.onclose=()=>{mapHost.append(userCard);expand.innerHTML='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8"/></svg>';expand.title='Expand user map';expand.setAttribute('aria-label','Expand user map');expand.setAttribute('aria-expanded','false');usersViz.resize()};
- mapDialog.onclick=e=>{if(e.target===mapDialog){const r=mapDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)mapDialog.close()}};
  $('radioInfo').onclick=()=>toast(`QPSK · ${meta.radio.phy_rate_bps/1000} kbit/s · UE ${meta.radio.ue_power_dbm} dBm · EIRP ${meta.radio.eirp_density_dbw_mhz} dBW/MHz`);
  addEventListener('keydown',e=>{if(e.key==='Escape')$('selectedPanel').hidden=true});document.addEventListener('visibilitychange',()=>{last=performance.now()});
 }
