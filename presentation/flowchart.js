@@ -35,12 +35,12 @@ const steps=[
     keep:'Keep the highest-scoring group.',
     plot:'Compare splits by outage-free session rate'
   },{
-    title:'04   Normal model · Handover timing', link:'Handovers',
-    track:'Track each satellite as it passes over the region.',
-    users:'w(t) = number of users who can connect at second t',
-    time:'T = time of a randomly chosen link opportunity',
-    probability:'P(T = t) = w(t) / Σᵤ w(u)',
-    moments:'μ = E[T]   ·   σ = √(E[T²] − μ²)',
+    title:'04   Handover timing · Normal model N(μ, σ²)', link:'Handovers',
+    count:'Each second, count users who can connect.',
+    variable:'X = time of a randomly chosen link opportunity',
+    mean:'E(X) = μ = ∑ₓᵢ xᵢ P(X = xᵢ)',
+    variance:'V(X) = ∑ₓᵢ (xᵢ − E[X])² P(X = xᵢ) = E(X²) − (E(X))²',
+    deviation:'S(X) = σ = √V(X)',
     trigger:'Start looking for a new satellite at μ + σ',
     check:['Reached μ + σ','or lost the link?'], keep:['Keep the current','satellite'],
     next:['Is a new','satellite ready?'], current:['Can we keep','the current link?'],
@@ -129,8 +129,8 @@ function figure(i,width,height,compact,draw){
 
 // Text shared by the handover slide, full flowchart and zoom view.
 function passTiming(s,compact){
-  return [heading(s.title,22),row(s.track,compact?20:19,'pale'),row(s.users,18,'pale'),
-    code(s.time,compact?20:18.5),code(s.probability,20),code(s.moments,20),answer(s.trigger,compact?19.5:21)];
+  return [heading(s.title,compact?22:20),row(s.count,compact?20:19,'pale'),row(s.variable,compact?20:18.5,'pale'),
+    code(s.mean,21),code(s.variance,compact?21:19.5),code(s.deviation,21),answer(s.trigger,compact?19.5:21)];
 }
 function selectSatellite(s,compact){
   return [code(s.choose[0],compact?20:19),...s.choose.slice(1).map((t,i)=>

@@ -264,6 +264,19 @@ h2{font-size:75px}h3{font-size:55px}h4{font-size:31px}
 .graph .subtle{margin-top:20px}
 .replay{font-size:19px;color:var(--mint);margin-top:20px}
 .handoff .wrap{width:497px}
+.handoff .handoff-actions{display:flex;align-items:center;gap:27px}
+.handoff .handoff-actions .replay{min-height:36px}
+.handoff .handoff-actions [data-act="replay"]{color:var(--muted)}
+.handoff .handoff-actions [data-act="replay"]:hover{color:var(--text)}
+.handoff .stat b{transition:color .2s}
+.handoff:not([data-pass-state="switched"]) .switch-times,.handoff[data-pass-state="switched"] .pass-times{display:none}
+#stage:not(.portrait) .handoff .pass-times b{font-size:28.5px}
+.handoff .pass-times .stat:first-child b{color:var(--blue)}
+.handoff .pass-times .stat:last-child b{color:#ffd88a}
+.handoff[data-pass-state="switched"] .stat:nth-child(2) b{color:var(--mint)}
+.portrait .handoff .handoff-actions{gap:18px}
+.portrait .handoff .handoff-actions .replay{margin-top:6px}
+@media(prefers-reduced-motion:reduce){.handoff [data-act="replay"]{display:none}}
 .handoff .modes{margin-top:22px}
 .handoff .pass-label{display:block;margin-bottom:4px;font-weight:700;color:var(--text)}
 #stage:not(.portrait) .handoff .pass-label{font-size:26px}
@@ -531,8 +544,9 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <div class="reader" aria-live="polite" id="reader"></div>
 <script type="module">
 import {originalStats,evidencePlots,limitations,bindTimeline} from './original.js?v=baseline-1';
+import {handoverFrame} from './handover-frame.js?v=pass-point-1';
 import {orbitSVG} from '../phase1/orbit-plots.js?v=orbit-3d-1';
-import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=handover-words-1';
+import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=pass-point-1';
 (()=>{'use strict';
 const embedded=window.self!==window.top&&new URLSearchParams(location.search).get('host')==='falak';
 if(embedded)document.body.classList.add('embed');
@@ -1142,20 +1156,33 @@ function ending(v,t){
  sat(...pt,mobile?118:214,.12*sin(t*.18),1)
 }
 const handover=data.study[3].chart;
-function delivery(t){
- const {outgoing:a,incoming:b,trigger,second,mean,sd}=handover;
+function delivery(slot,t){
+ const {outgoing:a,incoming:b,trigger,second,mean}=handover;
+ const {time,switched,moving}=handoverFrame(handover,slot.passMode,clock-slot.passStart,reduced.matches);
+ slot.passMoving=moving;
+ const state=switched?'switched':moving?slot.passMode:'trigger';
+ if(slot.el.dataset.passState!==state){
+  slot.el.dataset.passState=state;
+  const button=slot.el.querySelector('[data-act="handover"]');
+  button.disabled=moving;
+  button.innerHTML=switched?'Back to μ + σ'+icon('reset'):'Switch to '+b.satellite+icon('forward');
+  slot.el.querySelector('[data-act="replay"]').disabled=moving;
+  const stamp=slot.el.querySelector('.reader');
+  stamp.textContent=switched?b.satellite+' took over at '+second+' seconds.':
+    moving?'':a.satellite+' at μ + σ, '+trigger.toFixed(3)+' seconds. Still serving '+a.city+'.';
+ }
  const x0=mobile?33:620,x1=mobile?403:1360,xm=(x0+x1)/2;
  const y0=mobile?H-65:561,ht=mobile?101:155,level=mobile?H-349:125;
  const lo=Math.max(0,Math.floor(+a.rise_s/200)*200),hi=Math.min(6000,Math.ceil(+b.set_excl_s/200)*200);
  const xof=s=>x0+(x1-x0)*(s-lo)/(hi-lo);
  const weight=(row,s)=>Math.exp(-.5*((s-row.mu_s)/row.sigma_s)**2);
- // Show the exact continuous trigger first, then hold at the actual decision tick.
- const time=reduced.matches?second:mix(mean,trigger,ease((t-.62)/2.2))+(second-trigger)*ease((t-3.18)/.45);
- const hold=time>=second?1:0;
- const drift=.078*(time-mean)/sd;
- const first=[x0+(x1-x0)*(.21+drift),level],next=[x0+(x1-x0)*(.71+drift),level];
- const at=[xm,level+(mobile?75:130)],craftWidth=mobile?92:190;
+ const track=xof(time),hold=switched?1:0;
+ // Keep the outgoing spacecraft vertically aligned with its position on the curve.
+ const craftWidth=mobile?82:168;
+ const first=[track,level],next=[xof(+b.mu_s)+(mobile?18:37),level];
+ const at=[x0+(x1-x0)*.35,level+(mobile?75:130)];
  ctx.save();
+ if(state==='trigger')line([[track,level+craftWidth*.22],[track,y0-ht-(mobile?43:49)]],gold+'88',1.3,[4,6]);
  for(const [pass,color,s,k] of [[a,blue,first,1-hold],[b,mint,next,hold]]){
   label(pass.satellite,s[0],s[1]-(mobile?40:77),color,mobile?17:24,'center');
   if(time>=+pass.rise_s)beam(s,at,color,t*.93,.12+.88*k,1.9);
@@ -1185,12 +1212,24 @@ function delivery(t){
  label('μ',m,y-16,blue,mobile?15:21,'center');
  label('σ',(x+m)/2,y-14,gold,mobile?15:21,'center');
  label('μ + σ',x,y-16,gold,mobile?15:21,'center');
- const track=xof(time);
+ const activePass=switched?b:a;
+ const py=y0-ht*weight(activePass,time);
+ const triggerY=y0-ht*weight(a,trigger);
  if(time<trigger)line([[track,y0-ht],[track,y0]],pale+'66',1.6);
- for(const r of [a,b]){
-  const pt=[track,y0-weight(r,time)*ht];dot(...pt,mobile?3.8:5,r===a?blue:mint);light(ctx,...pt,12,r===a?blue:mint,.8)
+ if(switched||time<trigger)dot(x,triggerY,mobile?5:7,gold,true);
+ // The marker follows the active pass. Its centre is exactly on the curve.
+ const markerColor=switched?mint:gold, size=mobile?32:49;
+ light(ctx,track,py,size*.95,markerColor,.72);
+ dot(track,py,size*.29,'#071729');
+ sat(track,py,size,.17,switched);
+ dot(track,py,size*.29,markerColor,true);
+ if(!moving){
+  const side=switched?1:-1, bend=track+side*(mobile?25:42),tagY=py+(mobile?18:28);
+  const endX=bend+side*(mobile?6:12);
+  line([[track+side*size*.24,py+size*.14],[bend,tagY],[endX,tagY]],markerColor,1.5);
+  const text=(mobile&&!switched?'':activePass.satellite+' · ')+(switched?second:trigger.toFixed(3))+' s';
+  label(text,endX+side*(mobile?4:7),tagY,markerColor,mobile?14.5:19,switched?'left':'right');
  }
- dot(x,y0-ht*weight(a,trigger),mobile?6:8,gold,true);
  label('Pass time (s)',xm,y0+(mobile?44:55),muted,scale,'center',400);
  ctx.restore();
 }
@@ -1204,7 +1243,7 @@ function artFrame(v,slot,t,amount,factor){
  if(n===4&&part===0)questionOrbits(v,t,factor);
  if(n===4&&part===1)constellation(v,t,slot);
  if(n===5&&part<5)drawOrbitDetail(v,clock,part);
- if(n===7&&part===0)delivery(t);
+ if(n===7&&part===0)delivery(slot,t);
  if(n===12)ending(v,t);
  ctx.restore()
 }
@@ -1338,11 +1377,13 @@ function graph(n,i){
  if(n===6&&i===2)return ['graph fleet-plots allocation',wrap(intro+tabs)+allocationPanel()];
  const [title,caption,formula]=phase?designCharts[k]:[chart.title,chart.caption,chart.formula];
  if(n===7&&!i){
-  const {outgoing,incoming,trigger,second}=handover;
+  const {outgoing,incoming,mean,sd,trigger,second}=handover;
   const note='<p class="sub"><span class="pass-label">'+outgoing.city+' · <span class="blue">'+outgoing.satellite+'</span> → <span class="mint">'+incoming.satellite+'</span></span>'+incoming.satellite+' ready at '+incoming.rise_s+' s · 1 s checks</p>';
   return ['graph handoff',wrap(intro+note+tabs+
-    stat([trigger.toFixed(3)+' s','Trigger · μ + σ'],[second+' s','Handover'],[Math.round(1000*(second-trigger))+' ms','Delay'])+
-    btn('replay','Replay handover','replay','reset'))];
+    '<div class="pass-times">'+stat([mean.toFixed(3)+' s','Mean · μ'],[sd.toFixed(3)+' s','Std. dev. · σ'],[trigger.toFixed(3)+' s','Trigger · μ + σ'])+'</div>'+
+    '<div class="switch-times">'+stat([trigger.toFixed(3)+' s','Trigger · μ + σ'],[second+' s','Handover'],[Math.round(1000*(second-trigger))+' ms','Delay'])+'</div>'+
+    '<div class="handoff-actions">'+btn('handover','Switch to '+incoming.satellite,'replay')+
+    btn('replay','Replay from μ','replay','reset')+'</div><span class="reader" aria-live="polite"></span>')];
  }
  const controls=n===7?stat(['100/100','Users passed'],['99.98%','Min. uptime'],['1 s','Max. gap']):'';
  const key=phase?'':('<span class="rose"><i></i>Original</span><span class="mint"><i></i>Enhanced</span>');
@@ -1513,9 +1554,9 @@ const fcData=[
   {label:allocationStep.name,subtitle:allocationStep.concept,
    desc:"A split tells us how many satellites go in each orbit. An assignment tells us which ones. Swapping one satellite in A with one in B changes the assignment but keeps the same split. Reordering the names changes neither.",
    rows:[["Total satellites","n"],["Orbit A and orbit B","k and n − k"],["Assignments per split","C(n, k) = n! / [k!(n − k)!]"],["Overlap","Both orbits visible at once"],["Compare splits","Outage-free sessions (%)"]],plot:[["Compare orbit splits",6,2]]},
-  {label:"Handovers",subtitle:"Normal model",
-   desc:"Each user who can send and receive data adds one opportunity at that second. A second with more users gets more weight. At μ + σ, look for a new satellite. If the link ends sooner, look right away. A satellite is new if the region has not used it during this pass.",
-   rows:[["μ","Mean time of a link opportunity"],["σ","Standard deviation of those times"],["Start looking","μ + σ"]],plot:[["Replay handover",7,0]]},
+  {label:"Handovers",subtitle:"Part 1B · Slides 3 and 64",
+   desc:"Each second, count one opportunity per user who can send and receive data. P(X = xᵢ) is the share of this pass’s opportunities at second xᵢ. We use the mean and variance from slide 3 to draw a Normal curve as in slide 64. We chose μ + σ to start looking for the next satellite.",
+   rows:[["Mean","E(X) = μ"],["Variance","V(X) = σ²"],["Normal approximation","N(μ, σ²)"]],plot:[["View handover",7,0]]},
   {label:"Beam count",subtitle:"Conditional probability",
    desc:"Start with one beam per satellite. For each beam count, measure the fraction of sessions that meet both service targets. Add a beam and repeat if any session fails.",
    rows:[["Sessions per beam count","100 users × 100 trials"],["Required uptime","At least 90%"],["Longest outage allowed","10 seconds"]],plot:[["Compare beam counts",7,1]]}
@@ -1623,6 +1664,7 @@ function create(n,part){
  if(n===3&&part===1)bindTimeline(el,baseline);
  layer.append(el);let box=el.querySelector('.plot');
  let obj={n,part,el,box,chart:plot,wrap:el.querySelector('.wrap'),caption:el.querySelector('.chartHead'),graphic:el.querySelector('.graphic'),strip:el.querySelector('.strip'),number:el.querySelector('.measure')};
+ if(n===7&&part===0){obj.passMode='trigger';obj.passStart=clock}
  return obj
 }
 function adjustPlot(obj){
@@ -1722,7 +1764,7 @@ function loop(at){
  clock=(at-t0)/1000;
  if((at-prevDraw)>1000/61){draw(clock);prevDraw=at}
  const age=clock-active.start;
- if(move&&(age<move*1.35||[1,2,4,12].includes(active.n)||active.n===3&&!active.part||active.n===5&&active.part<5&&!mobile||active.n===7&&active.part===0&&age<4.25))wake()
+ if(move&&(age<move*1.35||[1,2,4,12].includes(active.n)||active.n===3&&!active.part||active.n===5&&active.part<5&&!mobile||active.passMoving))wake()
 }
 function wake(){if(!manual&&!raf&&!off&&!document.hidden)raf=requestAnimationFrame(loop)}
 function resize(){if(!ready||!stage.clientHeight||!stage.clientWidth)return;setGeom();adjustPlot(active);draw(clock)}
@@ -1844,9 +1886,11 @@ stage.addEventListener('click',e=>{
  if(d.part!=null)go(active.n,+d.part);
  if(d.act==='advance')next(1);
  if(d.act==='restart')go(1);
- if(d.act==='replay'){
+ if((d.act==='replay'||d.act==='handover')&&active.n===7&&active.part===0){
   if(!manual)clock=(performance.now()-t0)/1000;
-  active.start=clock-move;wake();draw(clock)
+  active.passStart=clock;
+  active.passMode=d.act==='replay'?'replay':active.passMode==='switch'?'trigger':'switch';
+  draw(clock);wake()
  }
 });
 window.addEventListener('keydown',e=>{
