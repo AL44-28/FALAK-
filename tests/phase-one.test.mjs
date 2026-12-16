@@ -297,9 +297,7 @@ test('Every recorded handover agrees with the simulator and the Normal trigger',
 });
 test('Madinah replay stops at the first eligible one-second check, with both passes in view',()=>{
   const model=experiment('handovers',study),run=model.calculate(model.defaults);
-  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
-  const replay=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[3].chart;
-  assert.deepEqual(replay,run.chart);
+  const replay=run.chart;
   const {outgoing,incoming,mean,sd,trigger,second}=replay;
   assert.deepEqual([outgoing.city,incoming.city,outgoing.satellite,incoming.satellite],
     ['Madinah','Madinah','Afaq','Najm']);
@@ -311,6 +309,24 @@ test('Madinah replay stops at the first eligible one-second check, with both pas
   assert.equal(Math.round(1000*(second-trigger)),47);
   assert.equal(second,5588);
   assert.equal(result('handovers',study).event.takeover_s,String(second));
+});
+test('The Jeddah presentation uses the closest recorded crossing without changing the simulation',()=>{
+  const model=experiment('handovers',study);
+  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
+  const shown=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[3].chart;
+  const cases=model.events.map((_,event)=>{
+    const {chart}=model.calculate({event,...model.moments(event)});
+    const {mean,sd,incoming,trigger}=chart;
+    const crossing=mean+(+incoming.mu_s-mean)*sd/(sd+ +incoming.sigma_s);
+    return {chart,difference:Math.abs(crossing-trigger)};
+  }).sort((a,b)=>a.difference-b.difference);
+  assert.equal(cases.length,69);
+  assert.equal(cases[0].difference.toFixed(3),'11.781');
+  assert.deepEqual(shown,cases[0].chart);
+  assert.deepEqual([shown.outgoing.city,shown.outgoing.satellite,shown.incoming.satellite],
+    ['Jeddah','Badr','Jawza']);
+  assert.equal(shown.trigger.toFixed(3),'1709.042');
+  assert.equal(shown.second,1710);
 });
 test('Try it uses the same trials for every option and respects edited constraints',()=>{
   const orbit=experiment('continuity',study);

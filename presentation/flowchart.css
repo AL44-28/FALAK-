@@ -44,6 +44,11 @@
 #fc-message dt{color:#cad9e9}
 #fc-message dd{margin:0;flex-shrink:0;font-weight:700;font-variant-numeric:tabular-nums}
 #fc-message dl div:last-child dd{color:var(--mint)}
+#fc-message.timing-notes p{font-size:clamp(15px,1.18vw,20px);line-height:1.4}
+#fc-message.timing-notes dl{margin:13px 0}
+#fc-message.timing-notes dl div{padding:10px 0;gap:5px 12px;flex-wrap:wrap;font-size:clamp(15px,1.2vw,20px)}
+#fc-message.timing-notes dd{color:#a6d3ff;text-align:right;margin-left:auto;line-height:1.48}
+#fc-message.timing-notes .fc-selectplot{margin-top:9px}
 .fc-selectplot{display:flex;gap:10px 25px;flex-wrap:wrap}
 .fc-selectplot button{padding:10px 0;color:#99e8c5;white-space:nowrap}
 .fc-selectplot svg{width:19px;height:19px}
@@ -94,6 +99,12 @@
 #fc-back:hover{border-color:var(--mint);color:white;background:#102f39}
 #fc-back:before{content:"";position:absolute;inset:-5px}
 #fc-back.show{align-items:center;justify-content:center}
+/* Leave the handover title clear on short laptop screens. */
+#stage:not(.portrait):has(.handoff:not([inert])) #fc-back{top:5px;padding:5px 10px;font-size:13px}
+@media(max-height:660px){
+ #stage:not(.portrait):has(.handoff:not([inert])) #fc-back{left:38%;top:2px}
+}
+.handoff .pass-views button{transition:color .12s}
 @media(max-width:720px),(max-aspect-ratio:1/1){
  #fc-back{padding:5px 10px;min-height:26px;font-size:12px;top:2px}
  .fc-mobile-part .focus-plot{display:block}

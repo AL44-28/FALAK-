@@ -35,14 +35,15 @@ const steps=[
     keep:'Keep the highest-scoring group.',
     plot:'Compare splits by outage-free session rate'
   },{
-    title:'04   Handover timing · Normal model N(μ, σ²)', link:'Handovers',
-    count:'Each second, count users who can connect.',
-    variable:'X = time of a randomly chosen link opportunity',
-    mean:'E(X) = μ = ∑ₓᵢ xᵢ P(X = xᵢ)',
-    variance:'V(X) = ∑ₓᵢ (xᵢ − E[X])² P(X = xᵢ) = E(X²) − (E(X))²',
-    deviation:'S(X) = σ = √V(X)',
+    title:'04   Gaussian signal model', link:'Handovers',
+    signal:'S(t) = modeled signal level',
+    axes:'t = simulation time (s)   ·   A = peak level (1)',
+    curve:'S(t) = A exp[−(t − μ)² / (2σ²)]',
+    timing:'Timing from link opportunities',
+    mean:'μ = mean time (s) · the curve peaks here',
+    spread:'σ = standard deviation of these times (s)',
     trigger:'Start looking for a new satellite at μ + σ',
-    check:['Reached μ + σ','or lost the link?'], keep:['Keep the current','satellite'],
+    check:['t ≥ μ + σ','or link lost?'], keep:['Keep the current','satellite'],
     next:['Is a new','satellite ready?'], current:['Can we keep','the current link?'],
     choose:['Choose and switch','Prefer one before its μ + σ.','If tied, pick the one that','can serve more users.'],
     fallback:['Check all satellites.','If none can connect,','record a gap.'],
@@ -127,10 +128,13 @@ function figure(i,width,height,compact,draw){
   return `<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${escape(step.title)}" viewBox="0 0 ${width} ${height}" class="${compact?'focus-plot':'open-diagram'}">${markers(prefix)}${plot}</svg>`;
 }
 
-// Text shared by the handover slide, full flowchart and zoom view.
+// The illustrative curve and the timing rule are separate steps in every view.
+function passModel(s,compact){
+  return [heading(s.title,23),row(s.signal,21,'pale'),row(s.axes,compact?21:19,'pale'),code(s.curve,22)];
+}
 function passTiming(s,compact){
-  return [heading(s.title,compact?22:20),row(s.count,compact?20:19,'pale'),row(s.variable,compact?20:18.5,'pale'),
-    code(s.mean,21),code(s.variance,compact?21:19.5),code(s.deviation,21),answer(s.trigger,compact?19.5:21)];
+  return [heading(s.timing,22),row(s.mean,compact?21:20,'pale'),row(s.spread,compact?21:20,'pale'),
+    answer(s.trigger,compact?21:20.5)];
 }
 function selectSatellite(s,compact){
   return [code(s.choose[0],compact?20:19),...s.choose.slice(1).map((t,i)=>
@@ -177,16 +181,18 @@ export const diagrams=[
     finish(395,624,840,true);
   }),
   figure(3,1000,650,false,({box,diamond,wire,branch,finish},s)=>{
-    box(10,26,475,246,passTiming(s,false),20,30);
-    wire('M485 93H522',90);
-    diamond(653,93,256,135,s.check,165,19);
-    branch('M781 93H817',799,75,false,210);
-    box(820,55,167,76,question(s.keep,18),250,23);
-    branch('M653 161V225',679,194,true,225);
+    box(10,6,475,128,passModel(s,false),20,27);
+    wire('M247.5 134V155',69);
+    box(10,158,475,128,passTiming(s,false),112,27);
+    wire('M485 222H496Q504 222 504 214V110Q504 102 512 102H522',158);
+    diamond(653,102,256,135,s.check,203,20);
+    branch('M781 102H817',799,84,false,251);
+    box(820,64,167,76,question(s.keep,18),302,23);
+    branch('M653 170V225',679,198,true,256);
     diamond(653,290,256,124,s.next,270,19);
     branch('M781 290H813',797,273,false,333);
     diamond(903,290,174,132,s.current,380,16);
-    branch('M903 224V135',930,179,true,434);
+    branch('M903 224V143',930,184,true,434);
     branch('M653 352V418',679,386,true,449);
     branch('M903 356V418',928,389,false,480);
     box(526,421,236,101,selectSatellite(s,false),525,21);
@@ -195,9 +201,9 @@ export const diagrams=[
     wire('M887 522V568H644',604,'line',false);
     wire('M987 93H999V568H887',608,'line',false);
     diamond(249,430,286,139,s.done,657,18.5);
-    branch('M106 430H35V329Q35 315 50 315H54',65,408,false,732);
-    wire('M214 315H247V276',783,'ochre');
-    box(58,295,156,40,retry(['Next second'],18),754,22,'again');
+    branch('M106 430H35V338Q35 324 50 324H165',65,408,false,732);
+    box(169,304,157,40,retry(['Next second'],18),754,22,'again');
+    wire('M326 324H502Q514 324 514 312V147Q514 135 526 135H584',783,'ochre');
     branch('M249 500V544',281,523,true,820);
     finish(249,578,914);
   }),
@@ -271,18 +277,20 @@ export const areaSvgs=[
     plotLink(636,550);
   }),
   figure(3,590,882,true,({box,diamond,wire,branch,plotLink},s)=>{
-    box(10,5,560,196,passTiming(s,true),0,25);
-    wire('M150 201V229',0);
-    diamond(150,291,278,118,s.check,0,18);
-    branch('M289 291H367',328,277,false,0);
-    box(370,255,200,72,question(s.keep,18),0,21);
-    branch('M150 350V389',181,369,true,0);
-    diamond(150,450,278,116,s.next,0,18);
-    branch('M289 450H353',321,437,false,0);
-    diamond(463,450,214,126,s.current,0,17);
-    branch('M463 387V330',492,360,true,0);
-    branch('M150 508V556',181,530,true,0);
-    branch('M463 513V556',490,532,false,0);
+    box(10,5,560,113,passModel(s,true),0,25);
+    wire('M290 118V137',0);
+    box(10,140,560,113,passTiming(s,true),0,25);
+    wire('M150 253V275',0);
+    diamond(150,331,278,106,s.check,0,19);
+    branch('M289 331H367',328,317,false,0);
+    box(370,297,200,68,question(s.keep,18),0,21);
+    branch('M150 384V416',181,400,true,0);
+    diamond(150,471,278,104,s.next,0,18);
+    branch('M289 471H353',321,458,false,0);
+    diamond(463,471,214,110,s.current,0,17);
+    branch('M463 416V368',492,392,true,0);
+    branch('M150 523V556',181,539,true,0);
+    branch('M463 526V556',490,541,false,0);
     box(10,559,267,92,selectSatellite(s,true),0,20.5);
     box(305,559,265,92,s.fallback.map(t=>row(t,19)),0,24);
     wire('M570 291H584V683H290V699',0);
@@ -290,7 +298,7 @@ export const areaSvgs=[
     wire('M438 651V683',0,'line',false);
     diamond(290,751,322,98,s.done,0,17.5);
     branch('M129 751H96',113,733,false,0);
-    wire('M8 751H2V220H111V204',0,'ochre');
+    wire('M8 751H2V265H146',0,'ochre');
     box(8,725,85,52,retry(['Next','second'],16),0,19,'again');
     branch('M290 800V828',320,814,true,0);
     plotLink(831);
