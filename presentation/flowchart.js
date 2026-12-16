@@ -9,19 +9,19 @@ const steps=[
     test:'Test all fixed subsets of size n.',
     formula:fleetStep.formula,
     check:['Zero gaps for','every user?'], retry:'n += 1',
-    result:['15 satellites','100% observed visibility']
+    plot:'Visibility by fleet size'
   },{
     title:'02   Bernoulli process · Orbit count', link:'Orbit count',
-    test:'Compare 15 satellites in A only, B only or both.',
+    test:'Keep the fleet size fixed and vary the orbit count.',
     code:['uninterrupted = (max_gap_s == 0)','p_clear = uninterrupted.mean()'],
-    result:['Two orbits','97.93% outage-free sessions']
+    plot:'Outage-free sessions by orbit layout'
   },{
     title:'03   Joint PMF · Orbit split', link:'Visibility from the Joint PMF',
-    test:'Test all 32,768 ways to assign 15 satellites to A or B.',
+    test:'Test each assignment to the selected orbits.',
     check:['All users meet','both goals?'], skip:['Skip this','split'],
     code:['regional_overlap = both_visible / checks','score = min(regional_overlap)'],
     best:'Choose the highest score across qualifying splits.',
-    result:['Best split','8 in orbit A  +  7 in orbit B']
+    plot:'Visibility by orbit split'
   },{
     title:'04   Normal model · Handover timing', link:'Handovers',
     schedule:'Schedule   ·   handovers(counts, times, step=1)',
@@ -32,10 +32,10 @@ const steps=[
     rank:['def rank(p):','Rank the new passes.','Switch to the best one.'],
     fallback:['Try any active pass.','If none is available,','there is no radio link.'],
     done:['6,000 checks','per region done?'],
-    result:['69 handovers','across five regions']
+    plot:'Handover timing', action:'View replay'
   },{
     title:'05   Conditional probability · Beam count', link:'Beam count',
-    test:'Start with one beam per satellite. Test up to five.',
+    test:'Start with one beam per satellite.',
     sessions:['100 users × 100 trials = 10,000 sessions','Reset time and outage counters for each session.'],
     assign:['Assign one beam per region when available','Each second, prioritize regions waiting longest.'],
     valid:['Link valid now and a two-way','exchange in the last 10 s?'],
@@ -43,7 +43,7 @@ const steps=[
     logged:['6,000 s logged','for each session?'],
     count:['Count sessions that meet both targets','online_s >= 5400 and max_gap_s <= 10','pass_rate = passed / 10000'],
     done:['All 10,000','passed?'], again:['Add 1','beam'],
-    result:['5 beams per satellite','100% passed'], end:'Plot all five results'
+    plot:'Session pass rate by beam count', end:'End of Phase I'
   }
 ];
 const context=[
@@ -91,16 +91,17 @@ function figure(i,width,height,compact,draw){
     wire(d,delay,color);
     node(textAt(x,y,row(yes?'Yes':'No',compact?17:19,color,true)),delay+24,'branch');
   }
-  function finish(x,y,dx,delay=840){
-    const [title,caption]=step.result;
-    node(textAt(x-11,y,answer(title,38))+
+  const action=step.action??'View plot';
+  function finish(x,y,delay=840){
+    const dx=step.action?109:86;
+    node(textAt(x-14,y,answer(action,36))+
       `<path class="go-glyph" transform="translate(${x+dx} ${y})" d="M-12 0H12M3 -9L12 0L3 9" fill="none" stroke="${ink.mint}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`+
-      textAt(x,y+40,row(caption,23,'pale')),delay,'finish');
+      textAt(x,y+40,row(step.plot,23,'pale')),delay,'finish');
   }
-  function result(y){
-    box(10,y,560,43,[answer(step.result.join(i===3?' ':'   ·   '),i===1?18.5:19.5)],820,23,'outcome');
+  function plotLink(y){
+    box(10,y,560,43,[answer(action+'   ·   '+step.plot,19.5)],820,23,'outcome');
   }
-  draw({box,diamond,wire,branch,finish,result},step);
+  draw({box,diamond,wire,branch,finish,plotLink},step);
   const plot=`<g class="way" role="link" tabindex="0" data-focus-step="${i}" data-plot="${tag}" data-route="${targets[i]}" aria-label="Open ${tag} · ${step.link}"><title>Open ${tag} · ${step.link}</title><rect class="hit" x="1" y="1" width="${width-2}" height="${height-2}" fill="transparent"/>${parts.join('')}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${escape(step.title)}" viewBox="0 0 ${width} ${height}" class="${compact?'focus-plot':'open-diagram'}">${markers(prefix)}${plot}</svg>`;
 }
@@ -119,14 +120,14 @@ export const diagrams=[
     box(554,367,180,62,retry([s.retry],25),470,24,'again');
     wire('M644 367V272Q644 257 629 257H548',535,'ochre');
     branch('M280 456V486',311,470,true,670);
-    finish(280,514,126,765);
+    finish(280,514,765);
   }),
   figure(1,760,580,false,({box,wire,finish},s)=>{
     box(61,57,638,118,[heading(s.title,28),row(s.test,23,'pale')],40,39);
     wire('M380 175V235',175);
     box(88,238,584,111,s.code.map(t=>code(t,25)),295,38);
     wire('M380 349V423',465,'mint');
-    finish(380,467,108,625);
+    finish(380,467,625);
   }),
   figure(2,760,580,false,({box,diamond,wire,branch,finish},s)=>{
     box(12,13,558,94,[heading(s.title,26),row(s.test,21,'pale')],30,34);
@@ -138,7 +139,7 @@ export const diagrams=[
     branch('M291 276V314',324,295,true,430);
     box(12,317,558,119,[...s.code.map(t=>code(t,22)),row(s.best,21)],510,32);
     wire('M291 436V484',673,'mint');
-    finish(291,515,96);
+    finish(291,515);
   }),
   figure(3,1000,650,false,({box,diamond,wire,branch,finish},s)=>{
     box(10,26,475,246,[heading(s.title,22),row(s.schedule,19,'pale'),row(s.weights,18,'pale'),
@@ -164,7 +165,7 @@ export const diagrams=[
     wire('M214 315H247V276',783,'ochre');
     box(58,295,156,40,retry(['Next second'],18),754,22,'again');
     branch('M249 500V544',281,523,true,820);
-    finish(249,578,133,914);
+    finish(249,578,914);
   }),
   figure(4,1000,650,false,({box,diamond,wire,branch,finish},s)=>{
     box(12,9,470,82,[heading(s.title,21),row(s.test,19,'pale')],22,30);
@@ -192,14 +193,14 @@ export const diagrams=[
     box(886,384,93,64,retry(s.again,17),792,21,'again');
     wire('M979 416H995V1H513V157H486',800,'ochre');
     branch('M699 474V500',731,489,true,841);
-    finish(748,526,198,911);
-    wire('M748 585V599',951,'mint');
-    box(617,602,262,46,[answer(s.end,20)],1010,22,'start-node');
+    finish(699,526,911);
+    wire('M699 585V599',951,'mint');
+    box(568,602,262,46,[answer(s.end,20)],1010,22,'start-node');
   })
 ];
 // Tall chapters are used in the three-column overview, the zoom panel and on phones.
 export const areaSvgs=[
-  figure(0,590,306,true,({box,diamond,wire,branch,result},s)=>{
+  figure(0,590,306,true,({box,diamond,wire,branch,plotLink},s)=>{
     box(10,10,96,62,[answer('Start',19),row('n = 1',18,'mint')],0,22,'start-node');
     wire('M106 41H127',0);
     box(130,4,440,74,[heading(s.setup[0],19),code(s.setup[1],18),row(s.setup[2],17,'pale')],0,22);
@@ -211,14 +212,14 @@ export const areaSvgs=[
     box(424,191,146,44,retry([s.retry],19),0,21,'again');
     wire('M497 191V171',0,'ochre');
     branch('M190 240V254',222,247,true,0);
-    result(257);
+    plotLink(257);
   }),
-  figure(1,590,178,true,({box,wire,result},s)=>{
+  figure(1,590,178,true,({box,wire,plotLink},s)=>{
     box(10,5,560,103,[heading(s.title,21),row(s.test,19),...s.code.map(t=>code(t,19))],0,23);
     wire('M290 108V127',0,'mint');
-    result(130);
+    plotLink(130);
   }),
-  figure(2,590,345,true,({box,diamond,wire,branch,result},s)=>{
+  figure(2,590,345,true,({box,diamond,wire,branch,plotLink},s)=>{
     box(10,4,560,63,[heading(s.title,21),row(s.test,19)],0,25);
     wire('M190 67V91',0);
     diamond(190,133,347,78,s.check,0,17.5);
@@ -228,9 +229,9 @@ export const areaSvgs=[
     branch('M190 172V195',219,184,true,0);
     box(10,198,560,79,[...s.code.map(t=>code(t,19)),row(s.best,18)],0,23);
     wire('M290 277V294',0,'mint');
-    result(297);
+    plotLink(297);
   }),
-  figure(3,590,882,true,({box,diamond,wire,branch,result},s)=>{
+  figure(3,590,882,true,({box,diamond,wire,branch,plotLink},s)=>{
     box(10,5,560,196,[heading(s.title,22),row(s.schedule,20),row(s.weights,18,'pale'),...s.code.slice(0,3).map(t=>code(t,20)),answer(s.code[3],19.5)],0,25);
     wire('M150 201V229',0);
     diamond(150,291,278,118,s.check,0,18);
@@ -253,9 +254,9 @@ export const areaSvgs=[
     wire('M8 751H2V220H111V204',0,'ochre');
     box(8,725,85,52,retry(['Next','second'],16),0,19,'again');
     branch('M290 800V828',320,814,true,0);
-    result(831);
+    plotLink(831);
   }),
-  figure(4,590,882,true,({box,diamond,wire,branch,result},s)=>{
+  figure(4,590,882,true,({box,diamond,wire,branch,plotLink},s)=>{
     box(10,5,560,63,[heading(s.title,21),row(s.test,19)],0,24);
     wire('M290 68V85',0);
     box(28,88,526,63,[heading(s.sessions[0],20),row(s.sessions[1],18.5)],0,24);
@@ -281,7 +282,7 @@ export const areaSvgs=[
     box(419,705,135,50,retry(s.again,17),0,21,'again');
     wire('M554 730H580V120H557',0,'ochre');
     branch('M184 765V782',213,774,true,0);
-    result(785);
+    plotLink(785);
     wire('M290 828V843',0,'mint');
     box(144,846,292,34,[answer(s.end,18)],0,20,'start-node');
   })

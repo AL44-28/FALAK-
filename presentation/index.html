@@ -519,7 +519,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <script type="module">
 import {originalStats,evidencePlots,limitations,bindTimeline} from './original.js?v=baseline-1';
 import {orbitSVG,orbitInfo} from '../phase1/orbit-plots.js?v=split-study-2';
-import {areaSvgs,diagrams,fullFlowchart,fleetStep} from './flowchart.js?v=fleet-variable-1';
+import {areaSvgs,diagrams,fullFlowchart,fleetStep} from './flowchart.js?v=method-only-1';
 (()=>{'use strict';
 const embedded=window.self!==window.top&&new URLSearchParams(location.search).get('host')==='falak';
 if(embedded)document.body.classList.add('embed');
@@ -1419,12 +1419,23 @@ function drawOrbitDetail(v,t,part){
  ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=10;sat(x,y,112,.18+.03*Math.sin(t*.36),0);ctx.restore();
 }
 
+// These notes describe how to make each decision. The linked plots show the outcomes.
 const fcData=[
-  {label:"Fleet size",subtitle:fleetStep.concept,desc:"For each user, Xₙ counts visible satellites at a uniformly chosen second. N₀ counts the seconds with no satellite in view. Divide N₀ by the total number of seconds (N = 6,000) and subtract the result from 1.",rows:[["Fleet visibility test","100 minutes"],["First to reach 90% visibility","12 satellites"],["Zero gaps for every user","15 satellites"]],plot:[["Fleet size",6,0]]},
-  {label:"Orbit count",subtitle:"Bernoulli process",desc:"Compare 15 satellites in A only, B only or both.",rows:[["One orbit · A only","12.32%"],["One orbit · B only","12.24%"],["Two orbits · 9,793 successes","97.93%"]],plot:[["Orbit count",6,1]]},
-  {label:"Orbit split",subtitle:"Joint PMF",desc:"Test all 32,768 ways to assign 15 satellites to A or B. Choose the highest score across qualifying splits.",rows:[["Best split","8 in A + 7 in B"],["Lowest regional overlap","48.84%"],["Lowest user visibility","100%"]],plot:[["03 Joint PMF",6,2]]},
-  {label:handover.outgoing.satellite+" → "+handover.incoming.satellite,subtitle:"Handover timing",desc:handover.outgoing.city+" · Both passes are active at μ + σ. The switch occurs at the next one-second check.",rows:[["Weighted mean μ",handover.mean.toFixed(3)+" s"],["Standard deviation σ",handover.sd.toFixed(3)+" s"],["Trigger μ + σ",handover.trigger.toFixed(3)+" s"],["Handover",handover.second+" s"]],plot:[["Replay handover",7,0]]},
-  {label:"Beam count",subtitle:"Conditional probability",desc:"Start with one beam per satellite. Test up to five.",rows:[["1 or 2 beams","0% passed"],["3 beams","30% passed"],["4 beams","75% passed"],["5 beams","100% passed"]],plot:[["Beam count",7,1]]}
+  {label:"Fleet size",subtitle:fleetStep.concept,
+   desc:"For each user, count visible satellites at every second. Subtract the fraction of seconds with none in view from 1. Choose the smallest fixed set with no gaps for any user.",
+   rows:[["Xₙ","Visible satellites at a random second"],["N₀","Seconds with none in view"],["N","6,000 seconds per user"]],plot:[["View fleet size plot",6,0]]},
+  {label:"Orbit count",subtitle:"Bernoulli process",
+   desc:"Keep the fleet size fixed. Score each user session as 1 if service stays uninterrupted and 0 if it drops. Compare the share of uninterrupted sessions across layouts.",
+   rows:[["One trial","100 minutes"],["Sessions per layout","100 users × 100 trials"],["Selection rule","Highest uninterrupted share"]],plot:[["Compare orbit layouts",6,1]]},
+  {label:"Orbit split",subtitle:"Joint PMF",
+   desc:"Test each satellite assignment. Keep only splits that meet both service goals for every user. For each remaining split, calculate how often the orbits are visible together in each region.",
+   rows:[["Uptime target","At least 90%"],["Longest outage allowed","10 seconds"],["Selection rule","Maximize the lowest overlap"]],plot:[["View joint visibility",6,2]]},
+  {label:"Handovers",subtitle:"Normal model",
+   desc:"Weight each pass time by the number of users with a two-way link. At the trigger or the end of the current pass, check for a new satellite. Keep the current one if it is still available and no new pass is ready.",
+   rows:[["μ","Weighted mean pass time"],["σ","Weighted standard deviation"],["Trigger","μ + σ"]],plot:[["Replay handover",7,0]]},
+  {label:"Beam count",subtitle:"Conditional probability",
+   desc:"Start with one beam per satellite. For each beam count, measure the fraction of sessions that meet both service targets. Add a beam and repeat if any session fails.",
+   rows:[["Sessions per beam count","100 users × 100 trials"],["Required uptime","At least 90%"],["Longest outage allowed","10 seconds"]],plot:[["Compare beam counts",7,1]]}
 ];
 const fcModal=$('fc-detail'),fcMessage=$('fc-message'),fcFigure=$('fc-figure'),flowBack=$('fc-back');
 const navTargets=[['01',6,0],['02',6,1],['03',6,2],['04',7,0],['05',7,1]];

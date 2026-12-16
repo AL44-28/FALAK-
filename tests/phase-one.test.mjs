@@ -141,11 +141,27 @@ test('The five chapters, phone layout and overview use the same flowchart text a
   }
   assert.equal((fullFlowchart.split('<div')[0].match(/data-plot=/g)||[]).length,5);
   assert.match(fullFlowchart,/Fleet visibility test · 100 minutes/);
-  assert.match(diagrams[2],/32,768/);
+  assert.match(diagrams[2],/Test each assignment to the selected orbits/);
   assert.match(diagrams[2],/score = min\(regional_overlap\)/);
-  assert.match(diagrams[2],/8 in orbit A  \+  7 in orbit B/);
+  assert.match(diagrams[2],/Choose the highest score across qualifying splits/);
   assert.match(diagrams[3],/trigger = mu \+ sigma/);
   assert.match(diagrams[4],/pass_rate = passed \/ 10000/);
+});
+test('The five design decisions lead to plots without revealing their outcomes',()=>{
+  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
+  const notes=deck.slice(deck.indexOf('const fcData=['),deck.indexOf('const fcModal='));
+  assert.ok(notes.includes('Fleet size') && notes.includes('Beam count'));
+  const outcomes=/\b(?:12|15) satellites|100%|97\.93%|12\.3[28]%|12\.24%|9,793|Two orbits|8 in [Aa]|7 in [Bb]|48\.84%|69 handovers|5 beams per satellite|\d+% passed|handover\.(?:trigger|second|outgoing|incoming)/i;
+  for(const view of [notes,fullFlowchart,...diagrams,...areaSvgs])assert.doesNotMatch(view,outcomes);
+  for(const [i,route] of ['6-0','6-1','6-2','7-0','7-1'].entries()){
+    for(const svg of [diagrams[i],areaSvgs[i]]){
+      assert.ok(svg.includes('data-route="'+route+'"'));
+      assert.ok(svg.includes(i===3?'View replay':'View plot'));
+    }
+  }
+  assert.match(fullFlowchart,/≥90% online/);
+  assert.match(fullFlowchart,/No outage longer than 10 s/);
+  assert.match(deck,/two orbits led at 97\.93% outage-free sessions/);
 });
 test('03B compares all nonempty fixed-size splits on the same seeds as Phase II',()=>{
   const model=experiment('orbits',study),lines=records(study.split_trials);
