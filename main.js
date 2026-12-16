@@ -152,7 +152,7 @@ addEventListener('keydown',event=>{
 });
 
 let showFrame,slideIndex='1';
-const validSlide=route=>/^7\/04\/(?:overlap|recorded)$/.test(route)||/^(?:[1-9]|1[0-2])(?:\/(?:fleet|all|0[1-5]|03[AB]))?$/.test(route);
+const validSlide=route=>route==='7/04/overlap'||/^(?:[1-9]|1[0-2])(?:\/(?:fleet|all|0[1-5]|03[AB]))?$/.test(route);
 const showHost=$('presentationPage');
 const relay=(action,value)=>showFrame?.contentWindow?.postMessage({source:'falak-host',action,value},location.origin);
 const locate=()=>showHost.style.setProperty('--deck-top',document.querySelector('.app-header').getBoundingClientRect().height+'px');
@@ -175,13 +175,14 @@ async function toggleSlidesFull(){
 document.addEventListener('fullscreenchange',()=>{if(state.page==='presentation')focusMode(document.fullscreenElement===showHost)});
 function openSlides(at=slideIndex){
  if(!ready)return;
+ if(at==='7/04/recorded')at='7/04';
  slideIndex=validSlide(at)?String(at).replace(/^6\/03[AB]$/,'6/03'):'1';
  page('presentation','presentation/'+slideIndex);
  window.scrollTo({top:0});locate();
  if(!showFrame){
   showFrame=document.createElement('iframe');
   showFrame.title='TE311 · FALAK Presentation';
-  showFrame.src='./presentation/index.html?host=falak&v=pass-overlap-1#'+slideIndex;
+  showFrame.src='./presentation/index.html?host=falak&v=handover-colors-1#'+slideIndex;
   showHost.append(showFrame);
  }else relay('goto',slideIndex);
  showFrame.focus();

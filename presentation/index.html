@@ -285,7 +285,8 @@ h2{font-size:75px}h3{font-size:55px}h4{font-size:31px}
 .handoff .pass-times .stat:last-child b,.handoff .switch-times .stat:first-child b{color:#ffd88a}
 .handoff .switch-times .stat:nth-child(2) b,.handoff .train-stats .stat:last-child b{color:var(--mint)}
 .handoff .train-stats .stat:nth-child(2) b{color:var(--mint)}
-.handoff[data-spacing="3"] .train-stats .stat:nth-child(n+2) b{color:var(--rose)}
+.handoff .train-stats .stat:first-child b{color:var(--blue)}
+.handoff[data-spacing="3"] .train-stats .stat:nth-child(n+2) b{color:var(--blue)}
 .portrait .handoff .pass-views{margin:9px 0 1px;padding:3px;gap:2px}
 .portrait .handoff .pass-views button{font-size:14.5px;padding:7px 12px}
 .portrait .handoff .handoff-actions{gap:20px}
@@ -553,7 +554,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <div class="reader" aria-live="polite" id="reader"></div>
 <script type="module">
 import {originalStats,evidencePlots,limitations,bindTimeline} from './original.js?v=baseline-1';
-import {handoverFrame,signalLevel,passPair,overlapModel,passNames,exampleThreshold} from './handover-frame.js?v=pass-overlap-1';
+import {handoverFrame,signalLevel,passPair,overlapModel,passNames,exampleThreshold} from './handover-frame.js?v=handover-colors-1';
 import {orbitSVG} from '../phase1/orbit-plots.js?v=orbit-3d-1';
 import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=pass-overlap-1';
 (()=>{'use strict';
@@ -1166,25 +1167,25 @@ function ending(v,t){
 }
 const handover=data.study[3].chart;
 function selectPassView(slot,view){
- const root=slot.el, many=view==='overlap', original=view==='recorded';
+ const root=slot.el, many=view==='overlap';
  slot.passView=view;slot.passMode='trigger';slot.passStart=clock;
  root.dataset.passView=view;root.dataset.passState='';
  for(const btn of root.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',String(btn.dataset.view===view));
  for(const btn of root.querySelectorAll('.handoff-actions button'))btn.disabled=false;
  root.querySelector('.pair-title').hidden=many;
  root.querySelector('.train-title').hidden=!many;
- root.querySelector('.pass-times').hidden=many||original;
- root.querySelector('.switch-times').hidden=!original;
+ root.querySelector('.pass-times').hidden=many;
+ root.querySelector('.switch-times').hidden=true;
  root.querySelector('.train-stats').hidden=!many;
  root.querySelector('.pass-desc').textContent=many?'Illustration · A link needs '+(exampleThreshold*100)+'% of its peak':
-  original?'Recorded timing · 1 s checks':'Illustration · Equal peaks, 2σ apart';
+  'Illustration · Equal peaks, 2σ apart';
  root.querySelector('[data-act="replay"]').innerHTML=(many?'Replay passes':'Replay from μ')+icon('reset');
  if(many){
   slot.spacing=2;slot.train=overlapModel(slot.spacing);
   presentService(slot);
  }else{
   delete root.dataset.spacing;
-  slot.pair=passPair(handover,original);
+  slot.pair=passPair(handover);
  }
 }
 function presentService(slot){
@@ -1216,8 +1217,9 @@ function drawTrain(slot,t){
  const level=mobile?H-303-extra*.56:110,atCity=[xm,level+(mobile?52+extra*.16:106)];
  const y0=mobile?H-69:532,ht=mobile?84+extra*.19:146,legend=mobile?H-211-extra*.32:285;
  const xof=s=>mix(x0,x1,s/last),yof=v=>y0-v*ht;
- const colors=['#bba7ff',blue,mint,'#83e2f8','#f3acbd'];
- const col=serving<0?red:colors[serving];
+ // Match Badr (blue) and Jawza (green) in the two-satellite example.
+ const colors=passNames.map((_,i)=>i%2?blue:mint);
+ const col=serving<0?muted:colors[serving];
  ctx.save();
  for(let j=0;j<centers.length;j++){
   const ship=[xof(centers[j]),level],live=j===serving;
@@ -1228,13 +1230,13 @@ function drawTrain(slot,t){
   label(passNames[j],ship[0],level-(mobile?24:47),colors[j],mobile?13.5:19,'center')
  }
  light(ctx,...atCity,mobile?16:26,col);dot(...atCity,4,pale);dot(...atCity,8,col,true);
- label(serving<0?'Link gap':'Jeddah · '+passNames[serving],xm,atCity[1]+(mobile?17:24),serving<0?red:pale,mobile?14.5:21,'center');
+ label(serving<0?'Link gap':'Jeddah · '+passNames[serving],xm,atCity[1]+(mobile?17:24),pale,mobile?14.5:21,'center');
  const key=(x,c,s,dash)=>{
   const w=mobile?24:42;
   line([[x,legend],[x+w,legend]],c,dash?2:3.5,dash?[6,4]:[]);
   label(s,x+w+(mobile?6:9),legend,c,mobile?14:19,'left',600)
  };
- key(xm-(mobile?168:261),gold,'Sum of curves',false);
+ key(xm-(mobile?168:261),mint,'Sum of curves',false);
  key(xm+(mobile?2:10),pale,'Uniform reference',true);
  const rows=profiles.map(row=>({x:xof(row.time),...row}));
  line([[x0,y0],[x1,y0]],'#70879a');
@@ -1246,48 +1248,48 @@ function drawTrain(slot,t){
  for(let i=1;i<centers.length;i++){
   const cx=xof(centers[i]-spacing/2),cy=yof(crossLevel);
   dot(cx,cy,mobile?5:6.5,'#0a172b');
-  dot(cx,cy,mobile?3.6:5,gaps?red:mint);
+  dot(cx,cy,mobile?3.6:5,gaps?blue:mint,Boolean(gaps));
  }
- line(rows.map(row=>[row.x,yof(row.sum)]),gold,mobile?3.4:4.4);
+ const sum=rows.map(row=>[row.x,yof(row.sum)]);
+ line(sum,'#061325',mobile?6:8);
+ line(sum,mint,mobile?3.4:4.4);
  const ref=[[xof(start),yof(reference)],[xof(end),yof(reference)]];
  line(ref,'#061325cc',mobile?3:4,[9,7]);
  line(ref,pale,mobile?1.6:2,[9,7]);
  const barY=y0+(mobile?13:24),barH=mobile?8:12;
- ctx.fillStyle=red;ctx.fillRect(x0,barY,x1-x0,barH);
- for(const r of service){
-  ctx.fillStyle=colors[r.index];ctx.fillRect(xof(r.start),barY,xof(r.end)-xof(r.start),barH);
- }
- // Gaps depend on the strongest individual signal, never on the sum.
+ // An empty segment with a cross distinguishes a gap from a handover.
+ ctx.fillStyle='#071423';ctx.fillRect(x0,barY,x1-x0,barH);
  let right=0;
  for(const r of service){
+  const left=xof(r.start);
   if(r.start>right){
    const center=xof((r.start+right)/2);
-   ctx.fillStyle='#ff7979';ctx.fillRect(xof(right),barY,xof(r.start)-xof(right),barH);
-   label('×',center,barY+barH/2,'#421323',mobile?11:16,'center',800)
+   label('×',center,barY+barH/2,pale,mobile?14:18,'center',800)
   }
+  ctx.fillStyle=colors[r.index];ctx.fillRect(left,barY,xof(r.end)-left,barH);
   right=r.end;
  }
  if(slot.passMoving){
   const cx=xof(now),cy=yof(max(...levels));
   line([[cx,yof(1.34)],[cx,barY+barH+3]],'#eff8ff9e',1.4);
   dot(cx,cy,mobile?5:7,'#081222');dot(cx,cy,mobile?3.7:5.5,col);
-  dot(cx,barY+barH/2,mobile?4.5:6,pale);
+  if(serving>=0)dot(cx,barY+barH/2,mobile?4.5:6,pale);
  }
- label(gaps?'Link over time  ·  '+gaps+' gaps in red':'Link over time  ·  No gaps',xm,barY+(mobile?28:45),
-  gaps?red:mint,mobile?15:21,'center',600);
+ label(gaps?'Link over time  ·  '+gaps+' gaps':'Link over time  ·  No gaps',xm,barY+(mobile?28:45),
+  gaps?blue:mint,mobile?15:21,'center',600);
  ctx.restore()
 }
 function delivery(slot,t){
  if(slot.passView==='overlap')return drawTrain(slot,t);
  const {outgoing:a,incoming:b,trigger,second,mean}=handover;
  const {time,switched,moving}=handoverFrame(handover,slot.passMode,clock-slot.passStart,reduced.matches);
- const recorded=slot.passView==='recorded',{centers,widths,crossing}=slot.pair;
+ const {centers,widths}=slot.pair;
  slot.passMoving=moving;
  const state=switched?'switched':moving?slot.passMode:'trigger';
  if(slot.el.dataset.passState!==state){
   slot.el.dataset.passState=state;
-  slot.el.querySelector('.switch-times').hidden=!(switched||recorded);
-  slot.el.querySelector('.pass-times').hidden=switched||recorded;
+  slot.el.querySelector('.switch-times').hidden=!switched;
+  slot.el.querySelector('.pass-times').hidden=switched;
   const button=slot.el.querySelector('[data-act="handover"]');
   button.disabled=moving;
   button.innerHTML=switched?'Back to μ + σ'+icon('reset'):'Switch to '+b.satellite+icon('forward');
@@ -1295,8 +1297,7 @@ function delivery(slot,t){
   const stamp=slot.el.querySelector('.reader');
   stamp.textContent=switched?b.satellite+' took over at '+second+' seconds.':
    moving?'':a.satellite+' at μ + σ, '+trigger.toFixed(3)+' seconds. Still serving '+a.city+'. '+
-    (recorded?'With recorded timing the modeled curves cross at '+crossing.toFixed(3)+' seconds.':
-    'The two illustrated curves meet here. Both signals are at 60.65% of their peak.');
+    'The two illustrated curves meet here. Both signals are at 60.65% of their peak.';
  }
  const x0=mobile?33:620,x1=mobile?407:1360,xm=(x0+x1)/2;
  const extra=mobile?H-736:0;
@@ -1319,7 +1320,7 @@ function delivery(slot,t){
  for(let s=lo;s<=hi;s+=200){
   let x=xof(s);line([[x,y0],[x,y0+6]],'#68809b');label(s,x,y0+20,muted,scale,'center',400)
  }
- const samples=[...new Set([...Array.from({length:301},(_,i)=>mix(lo,hi,i/300)),...centers,trigger,crossing])].sort((a,b)=>a-b);
+ const samples=[...new Set([...Array.from({length:301},(_,i)=>mix(lo,hi,i/300)),...centers,trigger])].sort((a,b)=>a-b);
  for(const [j,color]of [[0,blue],[1,mint]])
   fillPass(samples.map(s=>[xof(s),y0-weight(j,s)*ht]),y0,ht,color);
  const x=xof(trigger),m=xof(mean),y=y0-ht-10;
@@ -1335,24 +1336,8 @@ function delivery(slot,t){
   dot(track,y0-ht*weight(0,time),mobile?4:6,pale)
  }
  const cy=y0-ht*weight(0,trigger);
- if(recorded){
-  const px=xof(crossing),py=y0-ht*weight(0,crossing);
-  const targetY=y0-(mobile?18:28),endX=px+(mobile?20:40);
-  line([[px,py],[endX-8,targetY],[endX,targetY]],pale,1.4);
-  const caption='Crossing · '+crossing.toFixed(3)+' s',font=mobile?13:18;
-  ctx.save();
-  ctx.font='600 '+font+'px Space,Body,Arial';
-  ctx.textAlign='left';ctx.textBaseline='middle';
-  ctx.lineJoin='round';ctx.lineWidth=mobile?4:6;ctx.strokeStyle='#061527';
-  ctx.strokeText(caption,endX+5,targetY);
-  label(caption,endX+5,targetY,pale,font,'left',600);
-  ctx.restore();
-  dot(px,py,mobile?2.6:4,pale);
-  dot(x,cy,mobile?2.5:4,gold);
- }else{
-  light(ctx,x,cy,mobile?15:24,gold,.66);
-  dot(x,cy,mobile?6:9,'#0c1c2e');dot(x,cy,mobile?6:9,gold,true);dot(x,cy,mobile?4:6,gold)
- }
+ light(ctx,x,cy,mobile?15:24,gold,.66);
+ dot(x,cy,mobile?6:9,'#0c1c2e');dot(x,cy,mobile?6:9,gold,true);dot(x,cy,mobile?4:6,gold);
  label('Pass time (s)',xm,y0+(mobile?43:55),muted,scale,'center',400);
  ctx.restore()
 }
@@ -1503,7 +1488,7 @@ function graph(n,i){
   const {outgoing,incoming,mean,sd,trigger,second}=handover;
   const note='<p class="sub"><span class="pass-label pair-title">'+outgoing.city+' · <span class="blue">'+outgoing.satellite+'</span> → <span class="mint">'+incoming.satellite+'</span></span><span class="pass-label train-title" hidden>Overlapping passes</span><span class="pass-desc"></span></p>';
   const views='<div class="pass-views" role="group" aria-label="Handover examples">'+
-    [['pair','Two satellites'],['overlap','Five satellites'],['recorded','Recorded pass']].map(([id,title])=>
+    [['pair','Two satellites'],['overlap','Five satellites']].map(([id,title])=>
       '<button type="button" data-view="'+id+'" aria-pressed="'+(id==='pair')+'">'+title+'</button>').join('')+'</div>';
   return ['graph handoff',wrap(intro+note+tabs+views+
     '<div class="pass-times">'+stat([mean.toFixed(3)+' s','Peak time · μ'],[sd.toFixed(3)+' s','Spread · σ'],[trigger.toFixed(3)+' s','Trigger · μ + σ'])+'</div>'+
@@ -1611,7 +1596,7 @@ function publishRoute(route){
  else if(!manual)try{history.replaceState(null,'','#'+route)}catch{}
 }
 function slideRoute(n,part){
- if(n===7&&!part&&active?.n===7&&active.passView&&active.passView!=='pair')return '7/04/'+active.passView;
+ if(n===7&&!part&&active?.n===7&&active.passView==='overlap')return '7/04/overlap';
  if(n===3&&part)return '3/'+pad(part);
  if(n===4&&part===1)return '4/fleet';
  if(n===5&&part)return '5/'+(part===5?'all':pad(part+1));
@@ -1634,7 +1619,7 @@ function seek(value){
  fromFlow=Boolean(hit);goBackTo=activeChapterByTag(anchor);lastLink=hit?anchor:'';
  go(n,part);
  if(n===7&&!part){
-  const name=['overlap','recorded'].includes(view)?view:'pair';
+  const name=view==='overlap'?'overlap':'pair';
   if(active.passView!==name){
    selectPassView(active,name);publishRoute(slideRoute(n,part));draw(clock);wake()
   }

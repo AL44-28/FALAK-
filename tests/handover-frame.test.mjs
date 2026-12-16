@@ -59,20 +59,22 @@ test('Only an explicit switch reaches the recorded decision tick, also with redu
   assert.equal(Math.round((chart.second-chart.trigger)*1000),958);
 });
 
-test('Only the illustrated pair meets exactly at the trigger. The two recorded profiles are preserved',()=>{
+test('The two handover views are the pair and the five-satellite example',()=>{
+  const views=deck.slice(deck.indexOf('class="pass-views"'),deck.indexOf("return ['graph handoff'"));
+  assert.match(views,/Two satellites/);
+  assert.match(views,/Five satellites/);
+  assert.doesNotMatch(deck,/Recorded pass|Recorded timing|gaps in red/i);
+});
+
+test('The illustrated pair meets exactly at the trigger and leaves the original data unchanged',()=>{
   const before=structuredClone(chart);
-  const demo=passPair(chart), recorded=passPair(chart,true);
+  const demo=passPair(chart);
   assert.equal(demo.crossing,chart.trigger);
   assert.equal(demo.widths[0],demo.widths[1]);
   assert.ok(Math.abs(demo.centers[1]-demo.widths[1]-chart.trigger)<1e-10);
-  assert.equal(recorded.crossing.toFixed(3),'1720.822');
-  assert.deepEqual(recorded.centers,[chart.mean,+chart.incoming.mu_s]);
-  assert.deepEqual(recorded.widths,[chart.sd,+chart.incoming.sigma_s]);
-  for(const pair of [demo,recorded]){
-    const levels=pair.centers.map((mu,i)=>signalLevel(pair.crossing,mu,pair.widths[i]));
-    assert.ok(Math.abs(levels[0]-levels[1])<1e-12);
-    if(pair===demo)assert.ok(Math.abs(levels[0]-Math.exp(-.5))<1e-12);
-  }
+  const levels=demo.centers.map((mu,i)=>signalLevel(demo.crossing,mu,demo.widths[i]));
+  assert.ok(Math.abs(levels[0]-levels[1])<1e-12);
+  assert.ok(Math.abs(levels[0]-Math.exp(-.5))<1e-12);
   assert.deepEqual(before,chart);
 });
 test('Five ideal passes show a nearly flat sum at 2σ and a separate service test for each link',()=>{

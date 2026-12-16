@@ -1,14 +1,9 @@
 // Equal-height Gaussian profiles are a teaching model, not measured SNR.
 export const signalLevel=(t,mu,sigma,A=1)=>A*Math.exp(-.5*((t-mu)/sigma)**2);
 
-// Between two peaks, their equal-height profiles cross when their standardized
-// distances agree. The two unchanged passes are available in the recorded view.
-export function passPair(chart,recorded=false){
-  const {mean,sd,trigger,incoming}=chart;
-  const nextMean=recorded?Number(incoming.mu_s):trigger+sd;
-  const nextSD=recorded?Number(incoming.sigma_s):sd;
-  const crossing=recorded?mean+(nextMean-mean)*sd/(sd+nextSD):trigger;
-  return {centers:[mean,nextMean],widths:[sd,nextSD],crossing};
+// Two equal-width peaks 2σ apart meet at the outgoing μ + σ.
+export function passPair({mean,sd,trigger}){
+  return {centers:[mean,trigger+sd],widths:[sd,sd],crossing:trigger};
 }
 
 // The illustration varies spacing in units of one common sigma. A link is
