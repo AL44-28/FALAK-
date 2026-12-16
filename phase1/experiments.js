@@ -29,7 +29,7 @@ function fleet(files){
   const all=series.find(row=>row.missed===0);
   const max=series.at(-1).n;
   return {
-    fields:[num('n','Satellites · n',max,1,max),num('target','Target (%)',90,0,100,'any')],
+    fields:[num('n','Satellites · n',max,1,max),num('target','Reference (%)',90,0,100,'any')],
     calculate({n,target}){
       const {checks,missed,visibility}=series[n-1];
       const first=series.find(row=>row.visibility*100>=target-1e-12);
@@ -174,17 +174,8 @@ function handovers(files){
   const events=records(files.handovers), passes=records(files.passes);
   const cities=[...new Set(events.map(e=>e.city))];
   const options=city=>events.flatMap((e,i)=>e.city===city?[[String(i),e.outgoing+' → '+e.incoming]]:[]);
-  // Use the recorded Madinah overlap closest to its outgoing μ + σ.
-  // Both passes must be available at the trigger and the first decision after it.
-  let start=0, shortest=Infinity;
-  for(const [i,e] of events.entries()){
-    if(e.city!=='Madinah')continue;
-    const t=+e.mu_s + +e.sigma_s, delay=+e.takeover_s-t;
-    if(+e.incoming_RF_start_s>t || delay<0 || delay>=1 || delay>=shortest)continue;
-    if(![e.outgoing,e.incoming].every(name=>passes.some(p=>p.city===e.city&&
-        p.satellite===name&&+p.rise_s<=t&&+e.takeover_s<+p.set_excl_s)))continue;
-    start=i;shortest=delay;
-  }
+  // Use the same pair as the slide, keeping the actual pass moments here.
+  const start=Math.max(0,events.findIndex(e=>e.city==='Jeddah'&&e.outgoing==='Badr'&&e.incoming==='Jawza'));
   function moments(index){
     const e=events[index];
     return {mu:decimal(e.mu_s),sigma:decimal(e.sigma_s)};
@@ -209,7 +200,8 @@ function handovers(files){
       const second=Math.max(0,+e.incoming_RF_start_s,+incoming.rise_s,Math.ceil(trigger));
       const eligible=second<Math.min(6000,+incoming.set_excl_s,+outgoing.set_excl_s)&&second>=+outgoing.rise_s;
       return {value:eligible?clock(second):'No overlap',title:'Takeover · mm:ss',
-        lines:[['Trigger',decimal(trigger)+' s'],['Takeover',eligible?second+' s':'Outside pass']],
+        lines:[['Trigger',decimal(trigger)+' s'],['Takeover',eligible?second+' s':'Outside pass'],
+          ['Check delay',eligible?Math.round(1000*(second-trigger))+' ms':'—']],
         chart:{type:'handovers',outgoing,incoming,trigger,mean,sd,second:eligible?second:null},
         recorded:mu===original.mu&&sigma===original.sigma?e:null,trigger,second:eligible?second:null};
     }

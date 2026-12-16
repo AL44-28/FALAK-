@@ -30,7 +30,7 @@ def fleet():
     ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     ax.set_xlabel("Number of satellites, n")
     ax.set_ylabel("Lowest user visibility")
-    ax.axhline(target, c=AMBER, ls=(0, (5, 4)), lw=1.7, label="90% target")
+    ax.axhline(target, c=AMBER, ls=(0, (5, 4)), lw=1.7, label=f"{target:.0%} reference")
     ax.plot(sizes, visibility, "-o", color=BLUE, lw=2.25, ms=6.2, zorder=3)
     ax.fill_between(sizes, visibility, color=BLUE, alpha=.09)
     ax.text(.5, 1.06, "Best fixed subset  ·  100 users  ·  100 min  ·  Elevation ≥ 10°",

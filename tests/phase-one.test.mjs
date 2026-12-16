@@ -296,7 +296,9 @@ test('Every recorded handover agrees with the simulator and the Normal trigger',
   }
 });
 test('Madinah replay stops at the first eligible one-second check, with both passes in view',()=>{
-  const model=experiment('handovers',study),run=model.calculate(model.defaults);
+  const model=experiment('handovers',study);
+  const event=model.events.findIndex(e=>e.city==='Madinah'&&e.takeover_s==='5588');
+  const run=model.calculate({event,...model.moments(event)});
   const replay=run.chart;
   const {outgoing,incoming,mean,sd,trigger,second}=replay;
   assert.deepEqual([outgoing.city,incoming.city,outgoing.satellite,incoming.satellite],
@@ -308,7 +310,7 @@ test('Madinah replay stops at the first eligible one-second check, with both pas
   assert.equal(trigger.toFixed(3),'5587.953');
   assert.equal(Math.round(1000*(second-trigger)),47);
   assert.equal(second,5588);
-  assert.equal(result('handovers',study).event.takeover_s,String(second));
+  assert.equal(run.recorded.takeover_s,String(second));
 });
 test('The Jeddah presentation uses the closest recorded crossing without changing the simulation',()=>{
   const model=experiment('handovers',study);
@@ -323,6 +325,8 @@ test('The Jeddah presentation uses the closest recorded crossing without changin
   assert.equal(cases.length,69);
   assert.equal(cases[0].difference.toFixed(3),'11.781');
   assert.deepEqual(shown,cases[0].chart);
+  assert.deepEqual(model.calculate(model.defaults).chart,shown);
+  assert.equal(result('handovers',study).event.takeover_s,String(shown.second));
   assert.deepEqual([shown.outgoing.city,shown.outgoing.satellite,shown.incoming.satellite],
     ['Jeddah','Badr','Jawza']);
   assert.equal(shown.trigger.toFixed(3),'1709.042');
@@ -388,4 +392,35 @@ test('Multi-orbit splits reproduce the recorded two-plane study and use joint ev
   }
   assert.throws(()=>score([7,7,7],1));
   assert.throws(()=>score([5,5,5],4));
+});
+
+test('Slide charts use the same fleet, orbit, beam and replay data as the interactive pages',()=>{
+  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
+  const data=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]);
+  const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)));
+  assert.deepEqual(data.report,read('data/enhancement/timing-comparison.json'));
+  assert.deepEqual(data.replay,read('phase2/replay.json'));
+  for(const index of [0,1,4]){
+    const model=experiment(steps[index].id,study);
+    assert.deepEqual(data.study[index].chart,model.calculate(model.defaults).chart);
+  }
+  const split=experiment('orbits',study);
+  const run=split.calculate(split.defaults);
+  const {tested,passing,leader,splits}=data.study[2].allocation;
+  assert.equal(tested,run.tested);
+  assert.equal(passing,run.passing);
+  assert.equal(splits.length,run.chart.evaluated);
+  assert.equal(splits.find(s=>s.a===leader).success,data.study[1].success);
+  assert.equal(splits.find(s=>s.a===leader).total,data.study[4].total);
+});
+
+test('The selected split and beam count reproduce each validation trial, including brief outages',()=>{
+  const {trials}=JSON.parse(readFileSync(new URL('../phase2/trials.json',import.meta.url)));
+  const model=experiment('orbits',study);
+  const {mask}=model.calculate(model.defaults);
+  const split=records(study.split_trials).filter(row=>+row.layout_id===mask);
+  const beams=records(study.beams).filter(row=>+row.beams===schedule.beams_per_satellite);
+  assert.deepEqual(split.map(r=>[+r.seed,+r.uninterrupted]),trials.map(r=>[r.seed,r.uninterrupted]));
+  assert.deepEqual(beams.map(r=>[+r.seed,+r.passed,+r.max_gap_s,+r.min_connected_s]),
+    trials.map(r=>[r.seed,r.passed,r.gap,r.least]));
 });

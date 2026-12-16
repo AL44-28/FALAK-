@@ -30,7 +30,7 @@ def continuity():
                     weight="bold",size=9.5,color=color,zorder=4)
     ax.set_xticks(ticks, ["A only", "B only", "2 orbits", "3 orbits", "4 orbits", "5 orbits"])
     ax.set_xlabel("15 satellites · 100 users · 100 minutes per trial", labelpad=15)
-    ax.set_ylabel(r"Estimated probability,  $\hat{P}(X=x)$")
+    ax.set_ylabel(r"Estimated probability,  $P(X=x)$")
     fig.legend(handles=[Patch(facecolor=c,label=k) for c,k in zip(colors,names)],
                ncol=2,loc="upper center",bbox_to_anchor=(.5,.878),
                columnspacing=2.5,handlelength=1.55,handletextpad=.65,fontsize=12.5)

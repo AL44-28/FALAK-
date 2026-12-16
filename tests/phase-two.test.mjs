@@ -94,3 +94,12 @@ test('All 12 figures have ordered identifiers, full numerical exports and valid 
     }
   });
 });
+
+test('The slide deck matches the validation formulas and all twelve chart definitions',()=>{
+  const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  const html=source('presentation/index.html');
+  // Chart sizes differ in the presentation. Compare the definitions before rendering.
+  for(const code of [source('phase2/analysis.js'),source('phase2/plots.js').split('const fmt=')[0]]){
+    assert.ok(html.includes(code.replaceAll('export ','').trim()));
+  }
+});

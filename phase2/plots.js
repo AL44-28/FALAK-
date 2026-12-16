@@ -25,11 +25,11 @@ export function makeCharts(d){
     {title:'Binomial',caption:'Two-way packet success rose '+from(d.rates[2],percent)+'.',
       x:link,y:'Success rate (%)',ticks:loads,top:100,values:d.rates,bars:true,
       labels:percent,format:(v,i,j)=>pct(v,4)+' · '+int([a,b][j].delivered[i]),
-      start:2,formula:'p̂ = successes / attempts',
+      start:2,formula:'p = successes / attempts',
       method:int(d.samples)+' attempts per direction. A two-way exchange needs both packets in the same second. These are measured rates for the binomial model.'},
     {title:'Geometric',caption:'Expected attempts per exchange fell '+from(d.attempts[2],v=>n(v))+'.',
       x:link,y:'Expected attempts',ticks:[0,2,4,6,8],top:8,values:d.attempts,bars:true,
-      labels:v=>n(v),format:v=>n(v,5),start:2,formula:'E[X] = 1 / p̂',
+      labels:v=>n(v),format:v=>n(v,5),start:2,formula:'E[X] = 1 / p',
       method:'The geometric model assumes independent attempts with a constant success probability. It uses the measured rate for each link.'},
     {title:'Poisson',caption:'Mean outages per user fell '+from([a.lambda,b.lambda],v=>n(v))+'.',
       x:'Outages per user',y:'Probability',ticks:[0,.25,.5,.75,1],top:1,xt:[0,5,10,15,20],domain:[-.5,22.5],
@@ -56,21 +56,21 @@ export function makeCharts(d){
       select:i=>i?'Downtime':'Uptime',format:(v,i,j)=>pct(v,4)+' · '+int([a,b][j][i?'down':'up'])+' s',
       start:0,formula:'A = E[U] / (E[U] + E[D])',
       method:'Uptime and downtime are averaged per user over this replay. A user needs an eligible link and a successful exchange in the last 10 seconds on the current assignment.'},
-    {title:'System stability',caption:'At 100 requests/s, only the enhanced system was stable.',
+    {title:'System stability',caption:'At 100 requests/s, only Enhanced has ρ < 1 in the M/M/c model.',
       x:'Arrival rate λ (requests/s)',tag:'M/M/10   vs   M/M/15',y:'Traffic intensity ρ',ticks:[0,.5,1,1.5,2],top:2,xt:loads,
       values:list(101,d.traffic),ref:1,refLabel:'ρ = 1',select:i=>i+' requests/s',start:100,
       format:v=>n(v,3)+(v<1?' · Stable':v===1?' · At limit':' · Unstable'),formula:'ρ = λ / (cμ)  ·  Stable when ρ < 1',
       method:'The M/M/c model assumes '+d.capacity[0]+' requests/s for 10 satellites at 5 each and '+d.capacity[1]+' requests/s for 15 at 25 each. Each user generates one request per second.'},
-    {title:'Little’s law by city',caption:'Estimated mean backlog fell below 0.01 in all five cities.',
-      x:'Arrival rate (requests/s)',cities:d.cities,loads:d.loads,xt:cityAxis,y:'Mean backlog',ticks:[0,5,10,15,20,25],top:26,
+    {title:'Little’s law by city',caption:'Using one wait estimate per design, Enhanced stays below 0.01 users per city.',
+      x:'Arrival rate (requests/s)',cities:d.cities,loads:d.loads,xt:cityAxis,y:'Estimated backlog',ticks:[0,5,10,15,20,25],top:26,
       values:d.cityBacklog,labels:short,markers:true,select:selectCity,format:v=>precision(v,7),
       start:4,formula:'L = λW',
-      method:'The city estimate uses each population as the arrival rate and a shared W of mean unserved users divided by 100 requests/s. It describes the 100-minute window only.'},
-    {title:'Queue backlog over time',caption:'Average unserved users fell from '+n(a.unserved)+' to below 0.01.',
+      method:'Each user contributes 1 request/s. We estimate W for all cities from the mean number of unserved users divided by 100 requests/s. This estimate describes only the 100-minute replay.'},
+    {title:'Users without service over time',caption:'Average unserved users fell from '+n(a.unserved)+' to below 0.01.',
       x:'Elapsed time (min)',y:'Unserved users',ticks:loads,top:100,xt:list(11,i=>10*i),xAt:i=>i+.5,domain:[0,100],
       values:d.backlog,area:true,ref:a.unserved,refLabel:'Original mean '+n(a.unserved),
       select:i=>i+'–'+(i+1)+' min',format:v=>n(v,4),start:0,formula:'Unserved = 100 − online users',
-      method:'Each point averages 60 one-second samples. This proxy measures users without service. It does not count buffered packets.'},
+      method:'Each point averages 60 one-second samples. The count covers users without service, averaged over each minute.'},
     {title:'Signal-to-noise ratio by city',caption:'The enhanced mean exceeded 13 dB in every city.',
       x:'City',tag:'Means   '+n(a.snrMean)+'  /  '+n(b.snrMean)+' dB',cities:d.cities,xt:cityAxis,y:'Mean downlink SNR (dB)',ticks:[0,3,6,9,12,15],top:16,
       values:d.snr,markers:true,labels:v=>n(v),ref:3,refLabel:'3 dB RF threshold',
@@ -80,8 +80,8 @@ export function makeCharts(d){
     {title:'Weibull fading model',caption:'Modeled P(SNR < 6 dB) fell '+from(below,v=>pct(v,1))+'.',
       x:'Linear SNR',y:'Probability density',ticks:[0,.05,.1,.15,.2],top:.2,xt:[0,10,20,30,40,50,60],xAt:i=>i/10,
       values:d.fading,area:true,limit:true,select:i=>'SNR < '+n(i/10,1)+' dB',start:60,max:175,
-      format:v=>pct(v,3),read:i=>d.below(i/10),formula:'F(x) = 1 − exp(−(x / λ)ᵏ)',
-      method:'Weibull fits on linear SNR. Original '+fade(a.weibull)+'. Enhanced '+fade(b.weibull)+'. The shaded area below the chosen threshold is the model probability.'}
+      format:v=>pct(v,3),read:i=>d.below(i/10),formula:'P(X ≤ x) = 1 − exp(−(x / λ)ᵏ)',
+      method:'Weibull fits on linear SNR. Original '+fade(a.weibull)+'. Enhanced '+fade(b.weibull)+'. The shaded area gives the modeled probability below the selected level. The RF check stays at 3 dB.'}
   ].map((p,i)=>({...p,id:i+1,num:String(i+1).padStart(2,'0')}));
 }
 
@@ -231,7 +231,7 @@ export function plotTable(p){
     rows.forEach(r=>r.push(p.hist.find(([v])=>r[0]>=v&&r[0]<v+p.bin)?.[1]??''));
   }
   if(p.limit){
-    headings=[p.x,...models.map(m=>m+' PDF'),...models.map(m=>m+' CDF (%)')];
+    headings=[p.x,...models.map(m=>m+' PDF'),...models.map(m=>m+' P(X ≤ x) (%)')];
     rows=rows.map(r=>r.concat(r[0]===0?[0,0]:p.read(100*Math.log10(r[0]))));
   }
   return [headings,...rows.map(r=>r.map(v=>typeof v==='number'?precision(v,8):v))];

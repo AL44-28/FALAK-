@@ -1,7 +1,7 @@
 import {bindUserMap,niceStep,SaudiMap,loadSaudiBoundary} from './users-viz.js?v=regions-1';
-import {PhaseTwo} from './phase2/validation.js?v=proof-1';
-import {bindSatellitePicker,setSatelliteTrigger} from './satellite-picker.js?v=fleet-1';
-import {PhaseOne} from './phase1/view.js?v=orbit-3d-1';
+import {PhaseTwo} from './phase2/validation.js?v=site-review-1';
+import {bindSatellitePicker,setSatelliteTrigger,orbitName} from './satellite-picker.js?v=site-review-1';
+import {PhaseOne} from './phase1/view.js?v=site-review-1';
 import {ecef,geodetic} from './simulation.js?v=saudi-shell-2';
 import {regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {snrLabel} from './directional-radio.js?v=user-packets-1';
@@ -86,7 +86,7 @@ export class EnhancementDashboard{
   this.$('legend').innerHTML=planes.map(plane=>{
    const members=this.data.satellites.filter(s=>s.plane===plane);
    const buttons=members.map(s=>`<button type="button" data-satellite="${s.index}" aria-pressed="false">${esc(s.name)}</button>`).join('');
-   return `<div class="orbit-members" style="--eh-orbit:${members[0].orbit_color}"><strong><i></i>Orbit ${plane+1} · ${members.length} satellites</strong><div>${buttons}</div></div>`;
+   return `<div class="orbit-members" style="--eh-orbit:${members[0].orbit_color}"><strong><i></i>${orbitName(plane)} · ${members.length} satellites</strong><div>${buttons}</div></div>`;
   }).join('');
   this.regionGauges=bindGauges(this.$('service-regions'));
   this.bind();

@@ -3,7 +3,7 @@ import {Board} from './board.js?v=city-anchor-1';
 import {limits,colors,duration,letters,clamp,satCount,userCount,citiesOn,clock,pct,initial,plane,
   setSatellites,setUsers,setCity,addPlane,removePlane,setPlanes,activePlanes,validDesign} from './model.js?v=globe-2';
 import {missions,starter,evaluate} from './challenges.js?v=globe-2';
-import {chartShell,updateCharts,ProbabilityPanel,deliveryHistory} from './charts.js?v=playback-3';
+import {chartShell,updateCharts,ProbabilityPanel,deliveryHistory} from './charts.js?v=site-review-1';
 
 const clone=s=>JSON.parse(JSON.stringify(s));
 const get=async path=>{
@@ -29,7 +29,7 @@ function inventory(type,name){
 }
 function shell(m){
   return `<header class="wi-heading">
-   <div class="wi-intro"><h1>What If<span>?</span></h1><span>Drag satellites to orbits and users to cities.</span></div>
+   <div class="wi-intro"><h1>What If<span>?</span></h1><span>Custom design · Drag satellites and users.</span></div>
    <div class="wi-tools">
     ${action('undo','Undo','undo')}${action('random','Shuffle','dice',true)}${action('reset','Reset','reset',true)}
     <button data-do="missions" class="wi-missions">${star(19)} Missions <b>0/3</b></button>
@@ -61,7 +61,7 @@ function shell(m){
         <div class="wi-board-header"><div class="wi-linked"><i></i><span>Calculating…</span></div>
          <div class="wi-camera"><button data-do="home" title="Earth view" aria-label="Earth view">${icon('globe',17)}</button>
          <button data-do="ksa" title="Focus on Saudi Arabia">KSA</button>${action('expand','Expand globe','expand')}</div></div>
-        <button class="wi-mobile-stat" data-do="stats" aria-label="See packet delivery"><b>—</b> <span>delivered</span> ${icon('down',14)}</button>
+        <button class="wi-mobile-stat" data-do="stats" aria-label="See packet delivery"><b>—</b> <span>expected delivery</span> ${icon('down',14)}</button>
         <div class="wi-board" id="wi-earth" aria-label="Earth and active orbits" role="group"></div>
         <div class="wi-board-footer"><div class="wi-legend" role="group" aria-label="Active orbits"></div><span class="wi-flying"></span></div>
         <div class="wi-pop" role="status" hidden></div>
@@ -386,7 +386,7 @@ export class WhatIf{
       <div><dt>Build</dt><dd>Drag a satellite to an orbit or a user to a city. Tap an orbit to tune it. Toggle the letters to change which orbits fly.</dd></div>
       <div><dt>Packet delivery</dt><dd>Expected two-way success for a random user and second. Includes beam limits and the FALAK radio model.
         ${this.result?deliveryHistory(this.result.history):''}</dd></div>
-      <div><dt>Satellites in view</dt><dd>X counts satellites at elevation ≥ 10°. PMF gives P(X = x). CDF gives P(X ≤ x). Orbit events mean at least one satellite in view.</dd></div>
+      <div><dt>Satellites in view</dt><dd>X counts satellites at elevation ≥ 10°. P(X = x) means exactly x satellites. P(X ≤ x) means at most x. Orbit events mean at least one satellite in view.</dd></div>
       <div><dt>Probability</dt><dd>Each user and second has equal weight. D means packet delivery. A dash means a result is undefined.</dd></div>
       <div><dt>Sandbox model</dt><dd>100 min · 1 s samples · SGP4 · city centers. One beam per city, up to ${this.result?.capacity??48} users per beam. Longest wait first.</dd></div>
     </dl>`);

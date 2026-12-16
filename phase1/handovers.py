@@ -49,7 +49,7 @@ def handovers(city_name=None):
         Line2D([],[], color=GREEN, lw=2.40, label="Sum of passes"),
         Line2D([],[], color=AMBER, lw=1.85, ls=(0,(5,3)), label="Uniform(0, 100 min)"),
         Line2D([],[], color=guide, marker="v", ls="none", ms=6,
-               label=r"Handover at outgoing $\mu+\sigma$"),
+               label=r"Trigger at outgoing $\mu+\sigma$"),
         Line2D([],[], color=BLUE, marker="o", mec=TEXT, mew=.85,
                ls="none", ms=5.8, label="Incoming satellite")]
     fig.legend(handles=legend, ncol=5, loc="upper center", bbox_to_anchor=(.5,.883 if focus else .938),

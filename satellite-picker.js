@@ -1,13 +1,15 @@
 // Both missions use the same five neutral camera views of Falak's spacecraft.
 const preview = index => new URL(`./assets/fleet/pose-${index % 5}.webp`, import.meta.url).href;
 
+export const orbitName = plane => `Orbit ${String.fromCharCode(65 + plane)}`;
+
 export function fleetGroups(satellites, byOrbit) {
   const groups = new Map();
   for (const sat of satellites) {
     const plane = byOrbit ? sat.plane : null;
     if (!groups.has(plane)) {
       groups.set(plane, {
-        title: byOrbit ? `Orbit ${plane + 1}` : 'Original',
+        title: byOrbit ? orbitName(plane) : 'Original',
         textColor: byOrbit ? sat.orbit_color : null,
         members: []
       });

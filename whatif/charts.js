@@ -3,7 +3,7 @@ import {duration,pct,activePlanes,letters,clamp} from './model.js?v=globe-2';
 import {icon} from './art.js?v=globe-2';
 export const chartShell=`
   <section class="wi-panel wi-success">
-    <header><h2>Packet delivery</h2><button class="wi-info" data-do="help" aria-label="How probabilities work">${icon('info',17)}</button><span class="wi-period">100 min</span></header>
+    <header><h2>Expected delivery</h2><button class="wi-info" data-do="help" aria-label="How probabilities work">${icon('info',17)}</button><span class="wi-period">100 min</span></header>
     <div class="wi-summary">
       <div class="wi-donut"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" pathLength="100"/><circle class="wi-fill" cx="50" cy="50" r="41" pathLength="100"/></svg>${icon('signal',33)}</div>
       <dl><div><dt>Delivered</dt><dd data-v="delivery">—</dd></div><div><dt>Missed</dt><dd data-v="missed">—</dd></div></dl>
@@ -13,7 +13,7 @@ export const chartShell=`
     <header>
       <select class="wi-concept" aria-label="Probability concept">
         <option value="pmf">PMF · Satellites in view</option>
-        <option value="cdf">CDF · Satellites in view</option>
+        <option value="cdf">P(X ≤ x) · Satellites in view</option>
         <option value="orbits">PMF · Orbits in view</option>
         <option value="moments">Mean &amp; variance</option>
         <option value="joint">Joint PMF</option>

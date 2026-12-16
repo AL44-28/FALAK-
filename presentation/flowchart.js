@@ -1,6 +1,6 @@
 // Each step uses the same TE311 text in the animated view, overview and zoom.
 // Line breaks and layout change with the available space.
-import {steps as studySteps} from '../phase1/study.js?v=orbit-3d-1';
+import {steps as studySteps} from '../phase1/study.js?v=site-review-1';
 export const fleetStep=studySteps.find(step=>step.id==='fleet');
 export const allocationStep=studySteps.find(step=>step.id==='orbits');
 const steps=[
@@ -24,7 +24,7 @@ const steps=[
     split:'Split · How many satellites per orbit?',
     counts:'A gets k of n satellites   ·   B gets n − k   ·   1 ≤ k < n',
     assignment:'Assignment · Which k satellites go in A?',
-    choices:'Try all C(n, k) groups. Put the rest in B.',
+    choices:'Try all C(n, k) groups for orbit A.',
     order:'Count each group once, regardless of order.',
     check:['Every user ≥ 90% online','and all gaps ≤ 10 s?'], skip:['Try the','next group'],
     overlap:'Measure overlap in each region',

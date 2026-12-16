@@ -555,8 +555,8 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <script type="module">
 import {originalStats,evidencePlots,limitations,bindTimeline} from './original.js?v=baseline-1';
 import {handoverFrame,signalLevel,passPair,overlapModel,passNames,exampleThreshold} from './handover-frame.js?v=handover-colors-1';
-import {orbitSVG} from '../phase1/orbit-plots.js?v=orbit-3d-1';
-import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=pass-overlap-1';
+import {orbitSVG} from '../phase1/orbit-plots.js?v=site-review-1';
+import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=site-review-1';
 (()=>{'use strict';
 const embedded=window.self!==window.top&&new URLSearchParams(location.search).get('host')==='falak';
 if(embedded)document.body.classList.add('embed');
@@ -665,11 +665,11 @@ function makeCharts(d){
     {title:'Binomial',caption:'Two-way packet success rose '+from(d.rates[2],percent)+'.',
       x:link,y:'Success rate (%)',ticks:loads,top:100,values:d.rates,bars:true,
       labels:percent,format:(v,i,j)=>pct(v,4)+' · '+int([a,b][j].delivered[i]),
-      start:2,formula:'p̂ = successes / attempts',
+      start:2,formula:'p = successes / attempts',
       method:int(d.samples)+' attempts per direction. A two-way exchange needs both packets in the same second. These are measured rates for the binomial model.'},
     {title:'Geometric',caption:'Expected attempts per exchange fell '+from(d.attempts[2],v=>n(v))+'.',
       x:link,y:'Expected attempts',ticks:[0,2,4,6,8],top:8,values:d.attempts,bars:true,
-      labels:v=>n(v),format:v=>n(v,5),start:2,formula:'E[X] = 1 / p̂',
+      labels:v=>n(v),format:v=>n(v,5),start:2,formula:'E[X] = 1 / p',
       method:'The geometric model assumes independent attempts with a constant success probability. It uses the measured rate for each link.'},
     {title:'Poisson',caption:'Mean outages per user fell '+from([a.lambda,b.lambda],v=>n(v))+'.',
       x:'Outages per user',y:'Probability',ticks:[0,.25,.5,.75,1],top:1,xt:[0,5,10,15,20],domain:[-.5,22.5],
@@ -696,21 +696,21 @@ function makeCharts(d){
       select:i=>i?'Downtime':'Uptime',format:(v,i,j)=>pct(v,4)+' · '+int([a,b][j][i?'down':'up'])+' s',
       start:0,formula:'A = E[U] / (E[U] + E[D])',
       method:'Uptime and downtime are averaged per user over this replay. A user needs an eligible link and a successful exchange in the last 10 seconds on the current assignment.'},
-    {title:'System stability',caption:'At 100 requests/s, only the enhanced system was stable.',
+    {title:'System stability',caption:'At 100 requests/s, only Enhanced has ρ < 1 in the M/M/c model.',
       x:'Arrival rate λ (requests/s)',tag:'M/M/10   vs   M/M/15',y:'Traffic intensity ρ',ticks:[0,.5,1,1.5,2],top:2,xt:loads,
       values:list(101,d.traffic),ref:1,refLabel:'ρ = 1',select:i=>i+' requests/s',start:100,
       format:v=>n(v,3)+(v<1?' · Stable':v===1?' · At limit':' · Unstable'),formula:'ρ = λ / (cμ)  ·  Stable when ρ < 1',
       method:'The M/M/c model assumes '+d.capacity[0]+' requests/s for 10 satellites at 5 each and '+d.capacity[1]+' requests/s for 15 at 25 each. Each user generates one request per second.'},
-    {title:'Little’s law by city',caption:'Estimated mean backlog fell below 0.01 in all five cities.',
-      x:'Arrival rate (requests/s)',cities:d.cities,loads:d.loads,xt:cityAxis,y:'Mean backlog',ticks:[0,5,10,15,20,25],top:26,
+    {title:'Little’s law by city',caption:'Using one wait estimate per design, Enhanced stays below 0.01 users per city.',
+      x:'Arrival rate (requests/s)',cities:d.cities,loads:d.loads,xt:cityAxis,y:'Estimated backlog',ticks:[0,5,10,15,20,25],top:26,
       values:d.cityBacklog,labels:short,markers:true,select:selectCity,format:v=>precision(v,7),
       start:4,formula:'L = λW',
-      method:'The city estimate uses each population as the arrival rate and a shared W of mean unserved users divided by 100 requests/s. It describes the 100-minute window only.'},
-    {title:'Queue backlog over time',caption:'Average unserved users fell from '+n(a.unserved)+' to below 0.01.',
+      method:'Each user contributes 1 request/s. We estimate W for all cities from the mean number of unserved users divided by 100 requests/s. This estimate describes only the 100-minute replay.'},
+    {title:'Users without service over time',caption:'Average unserved users fell from '+n(a.unserved)+' to below 0.01.',
       x:'Elapsed time (min)',y:'Unserved users',ticks:loads,top:100,xt:list(11,i=>10*i),xAt:i=>i+.5,domain:[0,100],
       values:d.backlog,area:true,ref:a.unserved,refLabel:'Original mean '+n(a.unserved),
       select:i=>i+'–'+(i+1)+' min',format:v=>n(v,4),start:0,formula:'Unserved = 100 − online users',
-      method:'Each point averages 60 one-second samples. This proxy measures users without service. It does not count buffered packets.'},
+      method:'Each point averages 60 one-second samples. The count covers users without service, averaged over each minute.'},
     {title:'Signal-to-noise ratio by city',caption:'The enhanced mean exceeded 13 dB in every city.',
       x:'City',tag:'Means   '+n(a.snrMean)+'  /  '+n(b.snrMean)+' dB',cities:d.cities,xt:cityAxis,y:'Mean downlink SNR (dB)',ticks:[0,3,6,9,12,15],top:16,
       values:d.snr,markers:true,labels:v=>n(v),ref:3,refLabel:'3 dB RF threshold',
@@ -720,8 +720,8 @@ function makeCharts(d){
     {title:'Weibull fading model',caption:'Modeled P(SNR < 6 dB) fell '+from(below,v=>pct(v,1))+'.',
       x:'Linear SNR',y:'Probability density',ticks:[0,.05,.1,.15,.2],top:.2,xt:[0,10,20,30,40,50,60],xAt:i=>i/10,
       values:d.fading,area:true,limit:true,select:i=>'SNR < '+n(i/10,1)+' dB',start:60,max:175,
-      format:v=>pct(v,3),read:i=>d.below(i/10),formula:'F(x) = 1 − exp(−(x / λ)ᵏ)',
-      method:'Weibull fits on linear SNR. Original '+fade(a.weibull)+'. Enhanced '+fade(b.weibull)+'. The shaded area below the chosen threshold is the model probability.'}
+      format:v=>pct(v,3),read:i=>d.below(i/10),formula:'P(X ≤ x) = 1 − exp(−(x / λ)ᵏ)',
+      method:'Weibull fits on linear SNR. Original '+fade(a.weibull)+'. Enhanced '+fade(b.weibull)+'. The shaded area gives the modeled probability below the selected level. The RF check stays at 3 dB.'}
   ].map((p,i)=>({...p,id:i+1,num:String(i+1).padStart(2,'0')}));
 }
 
@@ -871,7 +871,7 @@ function plotTable(p){
     rows.forEach(r=>r.push(p.hist.find(([v])=>r[0]>=v&&r[0]<v+p.bin)?.[1]??''));
   }
   if(p.limit){
-    headings=[p.x,...models.map(m=>m+' PDF'),...models.map(m=>m+' CDF (%)')];
+    headings=[p.x,...models.map(m=>m+' PDF'),...models.map(m=>m+' P(X ≤ x) (%)')];
     rows=rows.map(r=>r.concat(r[0]===0?[0,0]:p.read(100*Math.log10(r[0]))));
   }
   return [headings,...rows.map(r=>r.map(v=>typeof v==='number'?precision(v,8):v))];
@@ -1370,7 +1370,7 @@ const stat=(...rows)=>'<div class="numbers">'+rows.map(([a,b])=>'<div class="sta
 const btn=(action,label,cls='button',ic='forward')=>'<button data-act="'+action+'" class="'+cls+'">'+label+icon(ic)+'</button>';
 const wrap=html=>'<div class="wrap">'+html+'</div>';
 const picker=(labels,index,start=1,cls='modes')=>'<div class="'+cls+'" role="group" aria-label="Choose a topic">'+labels.map((s,i)=>'<button data-part="'+i+'" aria-pressed="'+(i===index)+'"><span class="num">'+(Array.isArray(start)?start[i]:pad(start+i))+'</span><span>'+s+'</span></button>').join('')+'</div>';
-const group={6:['Fleet size','Orbit count','Orbit allocation'],7:['Handovers','Beams'],8:['Binomial','Geometric','Poisson','Exponential'],9:['Stationarity','Autocorrelation','Availability'],10:['System stability','Little’s law','Queue backlog'],11:['SNR by city','Weibull fading']};
+const group={6:['Fleet size','Orbit count','Orbit allocation'],7:['Handovers','Beams'],8:['Binomial','Geometric','Poisson','Exponential'],9:['Stationarity','Autocorrelation','Availability'],10:['System stability','Little’s law','Unserved users'],11:['SNR by city','Weibull fading']};
 const startAt={6:1,7:4,8:1,9:5,10:8,11:11};
 const headings={6:'Fleet size<br>and orbits',7:'Handovers<br>and beams',8:'Probability<br>models',9:'Stability and<br>availability',10:'Queueing<br>validation',11:'Downlink<br>signal quality'};
 const designCharts=[
@@ -1378,7 +1378,7 @@ const designCharts=[
  ['Bernoulli trials','Of the six layouts tested with 15 satellites, two orbits led at 97.93% outage-free sessions.','P(X = 1) = 9,793 / 10,000 = 97.93%'],
  null, // Fixed-fleet allocation has its own interactive plot.
  ['','', ''],
- ['Conditional probability','Five beams per satellite met both service targets in all 10,000 sessions.','100 users × 100 trials']
+ ['Conditional probability','With five beams, every session met both targets. The longest outage lasted 1 s.','100 users × 100 trials']
 ];
 function phaseGraph(k){
  let x=75,y=257,r=725,w=r-x,h=216,s='';
@@ -1392,7 +1392,7 @@ function phaseGraph(k){
  }
  if(k===0){
   let arr=source.series,pt=arr.map(({n,visibility:p})=>[x+(n-1)*w/14,y-p*h]);
-  s+=path('M'+x+' '+(y-.9*h)+'H'+r,gold,1.5,'stroke-dasharray="6 6"')+text(x+10,y-.9*h-8,'90% target',gold,'start',16);
+  s+=path('M'+x+' '+(y-.9*h)+'H'+r,gold,1.5,'stroke-dasharray="6 6"')+text(x+10,y-.9*h-8,'90% reference',gold,'start',16);
   s+=path('M'+pt.map(p=>p.join(' ')).join('L'),blue,3.3);
   pt.forEach(([X,Y],i)=>{s+='<circle cx="'+X+'" cy="'+Y+'" r="'+(i===14?7:4.5)+'" fill="'+(i===14?mint:blue)+'"/>'+text(X,y+29,i+1,i===14?mint:muted)});
   s+=text(r,24,'100%',mint,'middle',18,700)+text((r+x)/2,326,'Satellites');
@@ -1497,9 +1497,10 @@ function graph(n,i){
     '<div class="handoff-actions">'+btn('handover','Switch to '+incoming.satellite,'replay')+
     btn('replay','Replay from μ','replay','reset')+'</div><span class="reader" aria-live="polite"></span>')];
  }
- const controls=n===7?stat(['100/100','Users passed'],['99.98%','Min. uptime'],['1 s','Max. gap']):'';
+ const beams=n===7?data.study[4].chart.stats.find(row=>row.id==='5'):null;
+ const controls=beams?stat([countText(beams.total),'Sessions'],[(beams.p*100).toFixed(0)+'%','Met both targets'],[beams.longest+' s','Max. gap']):'';
  const key=phase?'':('<span class="rose"><i></i>Original</span><span class="mint"><i></i>Enhanced</span>');
- const equation=phase?formula:[chart.formula,'E[X] = 1 / p̂','λ = outages per user','f(t) = exp(−t / μ) / μ','10-minute windows','R(τ) / R(0)','A = E[U] / (E[U] + E[D])','ρ = λ / (cμ)','L = λW','100 − online users','Assigned links only','P(SNR &lt; 6 dB)'][k];
+ const equation=phase?formula:[chart.formula,'E[X] = 1 / p','λ = outages per user','f(t) = exp(−t / μ) / μ','10-minute windows','R(τ) / R(0)','A = E[U] / (E[U] + E[D])','ρ = λ / (cμ) · 5 req/s per beam','L = λW · Estimated W','100 − online users','Assigned links only','P(SNR &lt; 6 dB)'][k];
  let html=wrap(intro+tabs+controls)+'<div class="graphic"><div class="chartHead"><h4>'+title+'</h4><p class="sub">'+caption+'</p></div><div class="plot" role="img" aria-label="'+title+'. '+caption+'">'+(phase?phaseGraph(k):'')+'</div><div class="key">'+key+'<span class="math">'+equation+'</span></div></div>';
  return ['graph'+(n===6?' fleet-plots':'')+(n===7?' beam':'')+(n===11?' signal':''),html,chart];
 }

@@ -1,6 +1,6 @@
-import {percent,orbitPercent} from './experiments.js?v=orbit-3d-1';
-import {orbitInfo,orbitSVG} from './orbit-plots.js?v=orbit-3d-1';
-import {steps} from './study.js?v=orbit-3d-1';
+import {percent,orbitPercent} from './experiments.js?v=site-review-1';
+import {orbitInfo,orbitSVG} from './orbit-plots.js?v=site-review-1';
+import {steps} from './study.js?v=site-review-1';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const optionsHtml=rows=>rows.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
@@ -13,7 +13,7 @@ function fleetChart({series,n,target,visibility}){
   const x=k=>54+(k-1)*35,y=p=>188-166*p;
   const coords=series.map(r=>x(r.n)+','+y(r.visibility)).join(' ');
   const description='Lowest user visibility by fleet size. '+series.map(r=>r.n+': '+percent(r.visibility)).join(', ');
-  return `<div class="p1-key"><span>Visibility by fleet size</span><span class="p1-target">${target}% target</span></div>`+
+  return `<div class="p1-key"><span>Visibility by fleet size</span><span class="p1-target">${target}% reference</span></div>`+
     graph(description,`
       <defs><linearGradient id="p1-fill" x1="0" y1="0" x2="0" y2="1">
         <stop stop-color="#73b3ff" stop-opacity=".24"/><stop offset="1" stop-color="#73b3ff" stop-opacity=".015"/>

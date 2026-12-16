@@ -1,7 +1,7 @@
 import {recordedGroundTrails,regionTrackingLink} from './pass-tracking.js?v=saudi-shell-2';
 import {directionalRadio,snrLabel} from './directional-radio.js?v=user-packets-1';
 import {orbitColor} from './craft-renderer.js';
-import {bindSatellitePicker,setSatelliteTrigger} from './satellite-picker.js?v=fleet-1';
+import {bindSatellitePicker,setSatelliteTrigger} from './satellite-picker.js?v=site-review-1';
 import {serviceRail,bindGauges,paintGauges,originalCoverage,linkPair,directions} from './mission-instruments.js?v=rail-1';
 import {simulation} from './probability-simulation.js?v=original-control-1';
 import {createScene} from './scene.js?v=city-anchor-1';
@@ -182,7 +182,7 @@ function openSlides(at=slideIndex){
  if(!showFrame){
   showFrame=document.createElement('iframe');
   showFrame.title='TE311 · FALAK Presentation';
-  showFrame.src='./presentation/index.html?host=falak&v=handover-colors-1#'+slideIndex;
+  showFrame.src='./presentation/index.html?host=falak&v=site-review-1#'+slideIndex;
   showHost.append(showFrame);
  }else relay('goto',slideIndex);
  showFrame.focus();
@@ -219,7 +219,7 @@ async function openWhatIf(){
  const host=$('whatIfPage');
  if(!whatIf&&!whatIfLoading){
   host.textContent='Preparing your constellation…';
-  whatIfLoading=import('./whatif/view.js?v=city-anchor-1').then(({WhatIf})=>WhatIf.load(host,meta.radio));
+  whatIfLoading=import('./whatif/view.js?v=site-review-1').then(({WhatIf})=>WhatIf.load(host,meta.radio));
  }
  try{
   whatIf??=await whatIfLoading;
@@ -238,7 +238,7 @@ async function openEnhancement(view='simulation',step){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=orbit-3d-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=site-review-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);
@@ -253,7 +253,7 @@ function openDetail(kind, origin=document.activeElement){
  run(async()=>{
   stop();
   if(!insights){
-   detailModules??=Promise.all([import('./probability-dashboard.js?v=context-only-1'),import('./context-panels.js?v=context-only-1')]);
+   detailModules??=Promise.all([import('./probability-dashboard.js?v=site-review-1'),import('./context-panels.js?v=context-only-1')]);
    let modules;
    try{modules=await detailModules}catch(error){detailModules=null;throw error}
    if(request!==detailRequest||state.page!=='dashboard')return;

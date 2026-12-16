@@ -14,7 +14,7 @@ test('The two pickers use the same neutral Falak model independently of orbit co
   assert.equal(base.textColor, null);
   const groups = fleetGroups(enhanced, true);
   assert.deepEqual(groups.map(g => [g.title, g.members.length, g.textColor]), [
-    ['Orbit 1', 8, '#72B9FF'], ['Orbit 2', 7, '#89E3B5']
+    ['Orbit A', 8, '#72B9FF'], ['Orbit B', 7, '#89E3B5']
   ]);
   const names = new Map(base.members.map(m => [m.name, m.image]));
   const views = new Set();

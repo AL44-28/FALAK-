@@ -15,7 +15,8 @@ function comparison(d){
     const item=d[key],passed=item.users_passing===d.users;
     const availability=100*item.least_connected_s/d.duration_s;
     return `<article class="p2-system ${key}">
-      <header><h3>${i?'Enhancement':'Original'}</h3><span class="${passed?'pass':'fail'}">${passed?'Pass':'Fail'}</span></header>
+      <header><h3>${i?'Enhanced':'Original'}</h3><span class="${passed?'pass':'fail'}">${passed?'Pass':'Fail'}</span></header>
+      <p>${i?'5 beams/sat · 25 kb/s':'1 beam/sat · 200 kb/s'}</p>
       <div class="p2-ring" style="--share:${item.users_passing/d.users*100}%">
         <strong>${item.users_passing}<small> / ${d.users}</small></strong></div>
       <p>Users meeting both targets</p>
@@ -24,12 +25,12 @@ function comparison(d){
     </article>`;
   }).join('');
   return `<div>${heading('System validation','Did every user meet both targets?',
-    d.users+' users · '+d.duration_s/60+' min · '+d.step_s+' s samples')}${targets(d)}</div>
+    'One replay · '+d.users+' users · '+d.duration_s/60+' min · '+d.step_s+' s samples')}${targets(d)}</div>
     <div class="p2-pair">${cards}</div>`;
 }
 function regions(d){
   return `<div>${heading('Regional results','How did each city perform?',
-    'Same users · Same '+d.duration_s/60+' minutes')}${targets(d)}</div>
+    'Same replay · '+d.users+' users · '+d.duration_s/60+' minutes')}${targets(d)}</div>
     <section class="p1-panel">
       <div class="p1-toolbar"><div class="p1-modes" role="group" aria-label="City metric">
         <button data-metric="availability">Lowest availability</button>
@@ -85,11 +86,12 @@ function trials(host,data,d){
       <div><i style="height:${count*100/max}%"><b>${count}</b></i></div><span>${k}</span></div>`);
   }
   host.innerHTML=`<div>${heading('Enhanced system · Packet trials','How often was service uninterrupted?',
-    rows.length+' trials · Fixed users and orbits')}
+    d.users+' users × '+rows.length+' trials · Fixed users and orbits')}
     <div class="p2-mean"><strong>${pct(mean)}</strong><span>Sessions with no outage</span></div>
     <dl class="p2-stats"><div><dt>95% CI for the mean</dt><dd>${pct(lower)} – ${pct(upper)}</dd></div>
     <div><dt>Standard deviation</dt><dd>${sd.toFixed(2)} pp</dd></div>
     <div><dt>Mean availability</dt><dd>${uptime.toFixed(5)}%</dd></div>
+    <div><dt>Sessions meeting both targets</dt><dd>${rows.reduce((total,r)=>total+r.passed,0).toLocaleString('en-US')} / ${(rows.length*d.users).toLocaleString('en-US')}</dd></div>
     <div><dt>All users met targets</dt><dd>${passed} / ${rows.length} trials</dd></div></dl></div>
     <section class="p1-panel p2-dist">
       <h3>Number of trials</h3><div class="p2-hist">${columns.join('')}</div>
@@ -163,6 +165,10 @@ function detailView(dialog,p,plots){
   const box=find('.p2-canvas'),input=find('input');
   const render=()=>{
     const i=input.valueAsNumber,{label,readings}=inspection(p,i);
+    if(p.limit){
+      const [a,b]=p.read(i);
+      find('header p').textContent='Modeled P('+label+') · Original '+a.toFixed(1)+'% · Enhanced '+b.toFixed(1)+'%';
+    }
     find('label').textContent=label;input.setAttribute('aria-valuetext',label);
     dialog.querySelectorAll('.p2-readings strong').forEach((el,j)=>el.textContent=readings[j]);
     drawPlot(box,p,i);
@@ -219,7 +225,7 @@ export class PhaseTwo {
   }
   async study(){
     const [analysis,plots,response]=await Promise.all([
-      import('./analysis.js?v=proof-1'),import('./plots.js?v=proof-1'),
+      import('./analysis.js?v=proof-1'),import('./plots.js?v=site-review-1'),
       fetch(new URL('./replay.json?v=proof-1',import.meta.url))
     ]);
     if(!response.ok)throw Error('Missing replay statistics.');
@@ -261,7 +267,7 @@ export class PhaseTwo {
       const {plots,charts}=await (this.studyPromise??=this.study());
       if(rev!==this.revision)return;
       const items=charts.slice(first,end),next=sections[index+1];
-      main.innerHTML=`<div class="p2-heading"><h2>${title}</h2><div><span>100 min</span>${key}</div></div>
+      main.innerHTML=`<div class="p2-heading"><h2>${title}</h2><div><span>One replay · 100 min</span>${key}</div></div>
         <div class="p2-grid p2-${id}">${items.map(plotCard).join('')}</div>
         <div class="p2-pager">
           ${index?'<button data-go="'+sections[index-1][0]+'">'+icon('back')+sections[index-1][1]+'</button>':''}

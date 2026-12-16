@@ -1,8 +1,8 @@
-import {steps, fields, result} from './study.js?v=orbit-3d-1';
-import {resource, inputs, readFiles, pythonSource} from './source.js?v=orbit-3d-1';
-import {experiment, clock, splitVisibility} from './experiments.js?v=orbit-3d-1';
-import {controls,splitControls,orbitFigure} from './controls.js?v=orbit-3d-1';
-import {orbitInfo,orbitSVG} from './orbit-plots.js?v=orbit-3d-1';
+import {steps, fields, result} from './study.js?v=site-review-1';
+import {resource, inputs, readFiles, pythonSource} from './source.js?v=site-review-1';
+import {experiment, clock, splitVisibility} from './experiments.js?v=site-review-1';
+import {controls,splitControls,orbitFigure} from './controls.js?v=site-review-1';
+import {orbitInfo,orbitSVG} from './orbit-plots.js?v=site-review-1';
 
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n=>String(n+1).padStart(2,'0');
@@ -130,7 +130,7 @@ export class PhaseOne {
     if(mode==='live'){
       settings.innerHTML='<form class="p1-controls" aria-label="'+esc(name)+' inputs" novalidate></form>';
       const context={fleet:this.step.note,continuity:'15 satellites · 100 users · 100 min',
-        orbits:'Two-orbit study · 15 satellites · 100 min',handovers:'100 min · 1 s decisions',beams:this.step.intro};
+        orbits:'Two-orbit study · 15 satellites · 100 min',handovers:'1 s checks · The trigger can differ from the crossing. Check delay is the wait until takeover.',beams:this.step.intro};
       details.innerHTML='<p class="p1-footnote">'+esc(context[id])+'</p>'+jump;
       if(['orbits','continuity'].includes(id))details.insertAdjacentHTML('beforeend',
         '<a class="p1-custom" href="#what-if">Build 1–5 orbits ↗</a>');
