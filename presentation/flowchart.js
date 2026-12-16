@@ -50,16 +50,21 @@ const steps=[
     done:['Is the 100-minute','session over?'],
     plot:'Handover timing', action:'View replay'
   },{
-    title:'05   Conditional probability · Beam count', link:'Beam count',
-    test:'Start with one beam per satellite.',
-    sessions:['100 users × 100 trials = 10,000 sessions','Reset time and outage counters for each session.'],
-    assign:['Assign one beam per region when available','Each second, prioritize regions waiting longest.'],
-    valid:['Link valid now and a two-way','exchange in the last 10 s?'],
-    online:['online_s += 1','gap_s = 0'], offline:['gap_s += 1','Update the longest gap.'],
-    logged:['6,000 s logged','for each session?'],
-    count:['Count sessions that meet both targets','online_s >= 5400 and max_gap_s <= 10','pass_rate = passed / 10000'],
-    done:['All 10,000','passed?'], again:['Add 1','beam'],
-    plot:'Session pass rate by beam count', end:'End of Phase I'
+    title:'05   Beam count · Conditional probability', link:'Beam count',
+    definition:'A beam is a radio signal focused on one area on Earth.',
+    variable:'B = number of beams per satellite',
+    start:'Start with 1 beam per satellite',
+    run:'Test this beam count',
+    sessions:'100 users × 100 trials = 10,000 sessions',
+    time:'Each session lasts 100 minutes.',
+    check:'A session passes if it meets both goals',
+    online:'Online for at least 90% of the time',
+    gap:'No outage longer than 10 seconds',
+    count:'Count the sessions that passed',
+    condition:'b = the beam count being tested',
+    formula:'P(Pass | B = b) = sessions passed ÷ 10,000',
+    done:['Did all 10,000','sessions pass?'], again:['Add 1 beam','per satellite'],
+    end:'Choose this beam count', plot:'Pass rate by beam count'
   }
 ];
 const context=[
@@ -207,35 +212,24 @@ export const diagrams=[
     branch('M249 500V544',281,523,true,820);
     finish(249,578,914);
   }),
-  figure(4,1000,650,false,({box,diamond,wire,branch,finish},s)=>{
-    box(12,9,470,82,[heading(s.title,21),row(s.test,19,'pale')],22,30);
-    wire('M247 91V117',66);
-    box(12,120,470,75,[heading(s.sessions[0],20),row(s.sessions[1],18,'pale')],116,28);
-    wire('M247 195V221',157);
-    box(12,224,470,77,[heading(s.assign[0],20),row(s.assign[1],19,'pale')],193,29);
-    wire('M247 301V328',244);
-    diamond(247,405,460,148,s.valid,285,17.5);
-    branch('M137 444V512',110,481,true,350);
-    branch('M357 444V512',383,481,false,350);
-    box(12,515,223,78,s.online.map(t=>code(t,20)),394,25);
-    box(258,515,224,78,[code(s.offline[0],20),row(s.offline[1],18)],394,25);
-    wire('M122 593V620H505V111H547',462);
-    wire('M369 593V620',462,'line',false);
-    diamond(699,111,298,135,s.logged,510,19);
-    branch('M848 111H880',865,93,false,564);
-    box(883,77,103,68,retry(['Next','second'],17),609,22,'again');
-    wire('M935 77V15H519V263H486',616,'ochre');
-    branch('M699 179V213',729,196,true,575);
-    box(538,216,443,112,[heading(s.count[0],20),code(s.count[1],19),code(s.count[2],19)],631,29);
-    wire('M699 328V355',659);
-    diamond(699,416,298,116,s.done,704,20);
-    branch('M848 416H883',865,398,false,751);
-    box(886,384,93,64,retry(s.again,17),792,21,'again');
-    wire('M979 416H995V1H513V157H486',800,'ochre');
-    branch('M699 474V500',731,489,true,841);
-    finish(699,526,911);
-    wire('M699 585V599',951,'mint');
-    box(568,602,262,46,[answer(s.end,20)],1010,22,'start-node');
+  figure(4,1000,665,false,({box,diamond,wire,branch,finish},s)=>{
+    box(13,4,767,94,[heading(s.title,24),row(s.definition,22,'pale'),code(s.variable,22)],15,27);
+    wire('M396 98V111',80);
+    box(142,114,508,42,[heading(s.start,22)],120,24,'start-node');
+    wire('M396 156V169',168);
+    box(13,172,767,83,[heading(s.run,23),row(s.sessions,21),row(s.time,20,'pale')],205,24);
+    wire('M396 255V268',263);
+    box(13,271,767,83,[heading(s.check,23),row(s.online,21),row(s.gap,21)],306,24);
+    wire('M396 354V367',365);
+    box(13,370,767,88,[heading(s.count,23),row(s.condition,20,'pale'),code(s.formula,23)],402,25);
+    wire('M396 458V471',488);
+    diamond(396,521,396,94,s.done,542,20);
+    branch('M594 521H795',694,502,false,615);
+    box(798,486,190,70,retry(s.again,21),678,26,'again');
+    wire('M893 486V229Q893 214 878 214H784',722,'ochre');
+    branch('M396 568V586',430,576,true,766);
+    box(179,589,434,36,[answer(s.end,21)],820,24,'start-node');
+    finish(396,645,880,true);
   })
 ];
 // Tall chapters are used in the three-column overview, the zoom panel and on phones.
@@ -304,34 +298,24 @@ export const areaSvgs=[
     plotLink(831);
   }),
   figure(4,590,882,true,({box,diamond,wire,branch,plotLink},s)=>{
-    box(10,5,560,63,[heading(s.title,21),row(s.test,19)],0,24);
-    wire('M290 68V85',0);
-    box(28,88,526,63,[heading(s.sessions[0],20),row(s.sessions[1],18.5)],0,24);
-    wire('M290 151V168',0);
-    box(28,171,526,63,[heading(s.assign[0],20),row(s.assign[1],18.5)],0,24);
-    wire('M290 234V251',0);
-    diamond(290,310,512,112,s.valid,0,16.5);
-    branch('M156 337V387',127,369,true,0);
-    branch('M424 337V387',450,369,false,0);
-    box(28,390,246,65,s.online.map(t=>code(t,19)),0,24);
-    box(306,390,248,65,[code(s.offline[0],19),row(s.offline[1],18)],0,24);
-    wire('M151 455V469H290V485',0);
-    wire('M430 455V469H290',0,'line',false);
-    diamond(290,528,323,80,s.logged,0,17);
-    branch('M129 528H107',118,510,false,0);
-    wire('M11 528H4V202H25',0,'ochre');
-    box(11,503,93,50,retry(['Next','second'],16),0,20,'again');
-    branch('M290 568V589',319,580,true,0);
-    box(28,592,526,83,[heading(s.count[0],20),code(s.count[1],19),code(s.count[2],19)],0,23);
-    wire('M184 675V692',0);
-    diamond(184,730,300,70,s.done,0,16.5);
-    branch('M334 730H416',375,718,false,0);
-    box(419,705,135,50,retry(s.again,17),0,21,'again');
-    wire('M554 730H580V120H557',0,'ochre');
-    branch('M184 765V782',213,774,true,0);
-    plotLink(785);
-    wire('M290 828V843',0,'mint');
-    box(144,846,292,34,[answer(s.end,18)],0,20,'start-node');
+    box(10,5,560,113,[heading(s.title,23),row(s.definition,19,'pale'),code(s.variable,22)],0,31);
+    wire('M290 118V143',0);
+    box(68,146,444,53,[heading(s.start,22)],0,23,'start-node');
+    wire('M290 199V224',0);
+    box(10,227,540,108,[heading(s.run,24),row(s.sessions,22),row(s.time,21,'pale')],0,30);
+    wire('M280 335V360',0);
+    box(10,363,540,110,[heading(s.check,23),row(s.online,22),row(s.gap,22)],0,30);
+    wire('M280 473V498',0);
+    box(10,501,540,110,[heading(s.count,23),row(s.condition,20,'pale'),code(s.formula,22)],0,30);
+    wire('M182 611V636',0);
+    diamond(182,692,326,106,s.done,0,19);
+    branch('M345 692H386',365,670,false,0);
+    box(389,658,161,68,retry(s.again,20),0,25,'again');
+    wire('M550 692H578V281H554',0,'ochre');
+    branch('M182 745V770',211,757,true,0);
+    box(10,773,344,49,[answer(s.end,22)],0,24,'start-node');
+    wire('M182 822V835',0,'mint');
+    plotLink(838);
   })
 ];
 

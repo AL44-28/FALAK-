@@ -199,7 +199,15 @@ test('The five chapters, phone layout and overview use the same flowchart text a
     assert.match(view,/Choose and switch/);
     assert.doesNotMatch(view,/def rank|Rank the new passes|np\.average|New pass<|pass over\?/);
   }
-  assert.match(diagrams[4],/pass_rate = passed \/ 10000/);
+  for(const view of [diagrams[4],areaSvgs[4],fullFlowchart]){
+    for(const label of ['A beam is a radio signal focused on one area on Earth.',
+      'B = number of beams per satellite','100 users × 100 trials = 10,000 sessions',
+      'Online for at least 90% of the time','No outage longer than 10 seconds',
+      'P(Pass | B = b) = sessions passed ÷ 10,000','Add 1 beam']){
+      assert.ok(view.includes(label),label);
+    }
+    assert.doesNotMatch(view,/online_s|gap_s|pass_rate/);
+  }
 });
 test('Orbit allocation distinguishes split size, group membership, visibility and service in each view',()=>{
   const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');

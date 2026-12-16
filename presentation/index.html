@@ -556,7 +556,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 import {originalStats,evidencePlots,limitations,bindTimeline} from './original.js?v=baseline-1';
 import {handoverFrame,signalLevel,passPair,overlapModel,passNames,exampleThreshold} from './handover-frame.js?v=handover-colors-1';
 import {orbitSVG} from '../phase1/orbit-plots.js?v=site-review-1';
-import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=site-review-1';
+import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=beams-simple-1';
 (()=>{'use strict';
 const embedded=window.self!==window.top&&new URLSearchParams(location.search).get('host')==='falak';
 if(embedded)document.body.classList.add('embed');
@@ -1686,8 +1686,8 @@ const fcData=[
    note:"We use the Gaussian shape to illustrate the signal. The model peaks at μ and its width depends on σ. We chose μ + σ to start the search. We switch only when another satellite is ready.",
    plot:[["View handover",7,0]]},
   {label:"Beam count",subtitle:"Conditional probability",
-   desc:"Start with one beam per satellite. For each beam count, measure the fraction of sessions that meet both service targets. Add a beam and repeat if any session fails.",
-   rows:[["Sessions per beam count","100 users × 100 trials"],["Required uptime","At least 90%"],["Longest outage allowed","10 seconds"]],plot:[["Compare beam counts",7,1]]}
+   desc:"A beam is a radio signal focused on one area on Earth. In FALAK, each beam can serve one region at a time. We start with one beam per satellite and add one if any session fails.",
+   rows:[["B","Number of beams per satellite"],["Pass","At least 90% online and no outage longer than 10 seconds"],["P(Pass | B = 4)","Of the sessions tested with 4 beams per satellite, what fraction passed?"],["How to calculate it","Sessions that passed with 4 beams ÷ all 10,000 sessions tested with 4 beams"]],plot:[["Compare beam counts",7,1]]}
 ];
 const fcModal=$('fc-detail'),fcMessage=$('fc-message'),fcFigure=$('fc-figure'),flowBack=$('fc-back');
 const navTargets=[['01',6,0],['02',6,1],['03',6,2],['04',7,0],['05',7,1]];
