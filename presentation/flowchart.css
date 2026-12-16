@@ -179,3 +179,13 @@
 
 .portrait .chapter-side .overline{letter-spacing:1.2px}
 .portrait .chapter-side .modes button:nth-child(4){flex:1.25}
+
+/* Let the allocation question and diagram fit alongside one another. */
+#stage:not(.portrait) .chapter.orbit-method .chapter-side h2{font-size:47px}
+.portrait .chapter.orbit-method .chapter-side h2{font-size:31px;text-wrap:balance;line-height:1.09}
+.portrait .chapter.orbit-method .chapter-art{top:219px}
+#fc-detail:has([data-plot="03"]) #fc-message dd{flex-shrink:1;text-align:right}
+.chapter.orbit-method .open-diagram .process-node{fill:#0d1d30ee;stroke:#7293b5}
+@media (min-aspect-ratio:1/1) and (min-width:721px){
+ #fc-detail:has([data-plot="03"]) .fc-inner{grid-template-columns:1.06fr 1fr}
+}

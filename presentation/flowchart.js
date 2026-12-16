@@ -21,12 +21,19 @@ const steps=[
     plot:'Choose the layout with the highest P(X = 1)'
   },{
     title:'03   Orbit allocation · '+allocationStep.concept, link:'Service by orbit allocation',
-    test:'Choose k of n satellites for A. The rest go to B.',
-    count:'Fixed n   ·   C(n, k) assignments   ·   1 ≤ k < n',
-    check:['Every user ≥ 90% online','with gaps ≤ 10 s?'], skip:['Skip this','assignment'],
-    joint:'P(A = 1, B = 1) = checks with both in view / all checks',
-    best:['For each split, keep the assignment with the','highest overlap in its weakest region.'],
-    plot:'Compare outage-free rates across splits'
+    split:'Split · How many satellites per orbit?',
+    counts:'A gets k of n satellites   ·   B gets n − k   ·   1 ≤ k < n',
+    assignment:'Assignment · Which k satellites go in A?',
+    choices:'Try all C(n, k) groups. Put the rest in B.',
+    order:'Count each group once, regardless of order.',
+    check:['Every user ≥ 90% online','and all gaps ≤ 10 s?'], skip:['Try the','next group'],
+    overlap:'Measure overlap in each region',
+    visible:'A = 1 if a user sees a satellite in A. Likewise for B.',
+    joint:'P(A = 1, B = 1) = checks with both visible / all checks',
+    best:'Keep one assignment per split',
+    score:'Score = lowest regional overlap.',
+    keep:'Keep the highest-scoring group.',
+    plot:'Compare splits by outage-free session rate'
   },{
     title:'04   Normal model · Handover timing', link:'Handovers',
     schedule:'Schedule   ·   handovers(counts, times, step=1)',
@@ -97,14 +104,20 @@ function figure(i,width,height,compact,draw){
     node(textAt(x,y,row(yes?'Yes':'No',compact?17:19,color,true)),delay+24,'branch');
   }
   const action=step.action??'View plot';
-  function finish(x,y,delay=840){
+  function finish(x,y,delay=840,inline=false){
+    if(inline){
+      node(textAt(x-260,y,answer(action,27))+
+        `<path class="go-glyph" transform="translate(${x-175} ${y})" d="M-10 0H10M2 -8L10 0L2 8" fill="none" stroke="${ink.mint}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`+
+        textAt(x+107,y,row(step.plot,22,'pale')),delay,'finish');
+      return;
+    }
     const dx=step.action?109:86;
     node(textAt(x-14,y,answer(action,36))+
       `<path class="go-glyph" transform="translate(${x+dx} ${y})" d="M-12 0H12M3 -9L12 0L3 9" fill="none" stroke="${ink.mint}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`+
       textAt(x,y+40,row(step.plot,23,'pale')),delay,'finish');
   }
-  function plotLink(y){
-    box(10,y,560,43,[answer(action+'   ·   '+step.plot,19.5)],820,23,'outcome');
+  function plotLink(y,width=560){
+    box(10,y,width,43,[answer(action+'   ·   '+step.plot,19.5)],820,23,'outcome');
   }
   draw({box,diamond,wire,branch,finish,plotLink},step);
   const plot=`<g class="way" role="link" tabindex="0" data-focus-step="${i}" data-plot="${tag}" data-route="${targets[i]}" aria-label="Open ${tag} · ${step.link}"><title>Open ${tag} · ${step.link}</title><rect class="hit" x="1" y="1" width="${width-2}" height="${height-2}" fill="transparent"/>${parts.join('')}</g>`;
@@ -134,17 +147,21 @@ export const diagrams=[
     wire('M380 349V423',465,'mint');
     finish(380,467,625);
   }),
-  figure(2,760,580,false,({box,diamond,wire,branch,finish},s)=>{
-    box(12,7,558,114,[heading(s.title,22),row(s.test,22,'pale'),code(s.count,21)],30,32);
-    wire('M291 121V145',95);
-    diamond(291,212,452,128,s.check,170,21);
-    branch('M517 212H594',555,194,false,260);
-    box(597,175,151,74,retry(s.skip,20),320,25,'again');
-    wire('M673 175V73Q673 60 660 60H574',382,'ochre');
-    branch('M291 276V314',324,295,true,430);
-    box(12,317,558,119,[code(s.joint,20),...s.best.map(t=>row(t,21))],510,31);
-    wire('M291 436V484',673,'mint');
-    finish(291,515);
+  figure(2,1000,650,false,({box,diamond,wire,branch,finish},s)=>{
+    box(13,5,765,94,[row(s.title,19,'mint',true,'Space'),heading(s.split,26),code(s.counts,23)],10,28);
+    wire('M395 99V119',85);
+    box(13,122,765,99,[heading(s.assignment,25),code(s.choices,23),row(s.order,21,'pale')],150,28);
+    wire('M395 221V241',232);
+    diamond(395,298,508,110,s.check,294,21);
+    branch('M649 298H795',721,279,false,354);
+    box(798,262,187,72,retry(s.skip,21),395,25,'again');
+    wire('M891 262V187Q891 171 875 171H782',445,'ochre');
+    branch('M395 353V382',430,367,true,502);
+    box(13,385,765,94,[heading(s.overlap,25),row(s.visible,21,'pale'),code(s.joint,23)],560,27);
+    wire('M395 479V498',652);
+    box(13,501,765,87,[heading(s.best,24),code(s.score,22),row(s.keep,21)],714,25);
+    wire('M395 588V603',785,'mint');
+    finish(395,624,840,true);
   }),
   figure(3,1000,650,false,({box,diamond,wire,branch,finish},s)=>{
     box(10,26,475,246,[heading(s.title,22),row(s.schedule,19,'pale'),row(s.weights,18,'pale'),
@@ -225,17 +242,21 @@ export const areaSvgs=[
     wire('M290 108V127',0,'mint');
     plotLink(130);
   }),
-  figure(2,590,345,true,({box,diamond,wire,branch,plotLink},s)=>{
-    box(10,4,560,75,[heading(s.title,20),row(s.test,18),code(s.count,18)],0,22);
-    wire('M190 79V91',0);
-    diamond(190,133,347,78,s.check,0,16);
-    branch('M364 133H414',389,120,false,0);
-    box(417,106,153,54,retry(s.skip,18),0,21,'again');
-    wire('M493 106V82',0,'ochre');
-    branch('M190 172V195',219,184,true,0);
-    box(10,198,560,79,[code(s.joint,18),...s.best.map(t=>row(t,18))],0,22);
-    wire('M290 277V294',0,'mint');
-    plotLink(297);
+  figure(2,570,684,true,({box,diamond,wire,branch,plotLink},s)=>{
+    box(10,4,550,100,[row(s.title,20,'mint',true,'Space'),heading(s.split,24),code(s.counts,21)],10,29);
+    wire('M285 104V125',75);
+    box(10,128,550,101,[heading(s.assignment,24),code(s.choices,22),row(s.order,22,'pale')],150,29);
+    wire('M198 229V250',226);
+    diamond(198,306,380,106,s.check,290,19);
+    branch('M388 306H423',406,285,false,355);
+    box(426,274,134,64,retry(s.skip,20),408,24,'again');
+    wire('M493 274V232',446,'ochre');
+    branch('M198 359V386',233,372,true,503);
+    box(10,389,550,100,[heading(s.overlap,24),row(s.visible,20,'pale'),code(s.joint,20)],562,29);
+    wire('M285 489V511',644);
+    box(10,514,550,98,[heading(s.best,24),code(s.score,22),row(s.keep,22)],713,28);
+    wire('M285 612V633',776,'mint');
+    plotLink(636,550);
   }),
   figure(3,590,882,true,({box,diamond,wire,branch,plotLink},s)=>{
     box(10,5,560,196,[heading(s.title,22),row(s.schedule,20),row(s.weights,18,'pale'),...s.code.slice(0,3).map(t=>code(t,20)),answer(s.code[3],19.5)],0,25);
@@ -294,7 +315,25 @@ export const areaSvgs=[
   })
 ];
 
-const body=i=>areaSvgs[i].split('</defs>')[1].split('</svg>')[0].replaceAll('url(#focus-','url(#fc-');
+// Keep the wide five-step overview compact. The chapter, zoom and phone
+// views use the same sentences with more spacing between decisions.
+const allocationOverview=figure(2,590,399,true,({box,diamond,wire,branch,plotLink},s)=>{
+  box(10,3,560,59,[heading(s.title,17),row(s.split,17,'white',true),code(s.counts,16.5)],0,17.5);
+  wire('M290 62V72',0);
+  box(10,75,560,59,[heading(s.assignment,17),code(s.choices,16.5),row(s.order,16.5,'pale')],0,17.5);
+  wire('M194 134V146',0);
+  diamond(194,181,362,64,s.check,0,15);
+  branch('M375 181H424',399,167,false,0);
+  box(427,158,143,46,retry(s.skip,16),0,19,'again');
+  wire('M498 158V137',0,'ochre');
+  branch('M194 213V226',224,220,true,0);
+  box(10,229,560,56,[heading(s.overlap,17),row(s.visible,16,'pale'),code(s.joint,16)],0,16.5);
+  wire('M290 285V296',0);
+  box(10,299,560,40,[heading(s.best,17),code(s.score+' '+s.keep,16)],0,17);
+  wire('M290 339V349',0,'mint');
+  plotLink(352);
+});
+const body=i=>(i===2?allocationOverview:areaSvgs[i]).split('</defs>')[1].split('</svg>')[0].replaceAll('url(#focus-','url(#fc-');
 const phonePart=i=>areaSvgs[i].replaceAll('id="focus-', 'id="mini'+i+'-').replaceAll('url(#focus-', 'url(#mini'+i+'-');
 const action=(x,attr,label,glyph)=>`<g role="button" tabindex="0" ${attr}="" aria-label="${label}" transform="translate(${x} 5)">
 <rect width="124" height="40" rx="7" fill="#10283c" stroke="#347961"/>
@@ -312,13 +351,13 @@ ${markers('fc')}
 ${textAt(960,135,row(context[2],22,'pale',true))}
 <g stroke="#a2bad6" stroke-width="2" fill="none" marker-end="url(#fc-line)">
  <path d="M324 473V495"/>
- <path d="M324 666V689"/>
- <path d="M604 1006H649V219H672"/>
+ <path d="M324 666V682"/>
+ <path d="M604 1054H649V219H672"/>
  <path d="M1236 1025H1278V212H1304"/>
 </g>
 <g transform="translate(34 173)">${body(0)}</g>
 <g transform="translate(34 493)">${body(1)}</g>
-<g transform="translate(34 687)">${body(2)}</g>
+<g transform="translate(34 681)">${body(2)}</g>
 <g transform="translate(666 173)">${body(3)}</g>
 <g transform="translate(1298 173)">${body(4)}</g>
 ${action(684,'data-zoom','Zoom','M24 13V27M17 20H31M36 20A12 12 0 1 1 12 20A12 12 0 1 1 36 20M33 29L40 36')}

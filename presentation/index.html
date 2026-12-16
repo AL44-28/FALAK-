@@ -261,7 +261,6 @@ h2{font-size:75px}h3{font-size:55px}h4{font-size:31px}
 .key{gap:29px;margin:19px 0 0;font-weight:700;font-size:17px;line-height:1.3}
 .key .math{color:#cfdeec;font-weight:400;margin-left:auto}
 .key.minor{margin-top:15px}
-.graph .button{padding:14px 20px;font-size:19px;margin-top:24px}
 .graph .subtle{margin-top:20px}
 .replay{font-size:19px;color:var(--mint);margin-top:20px}
 .handoff .wrap{width:497px}
@@ -274,8 +273,7 @@ h2{font-size:75px}h3{font-size:55px}h4{font-size:31px}
 .thanks .wrap{top:6%;left:10%;width:80%}.thanks .overline{justify-content:center;margin-bottom:17px}
 .thanks .overline:before{display:none}
 .thanks h2{font-size:120px}.thanks .key{justify-content:center;margin-top:22px}
-.thanks .key :is(button,a){font-size:20px;color:#dcf2ff;font-weight:400}
-.thanks .key a{color:var(--mint)}
+.thanks .key button{font-size:20px;color:#dcf2ff;font-weight:400}
 .presenters{display:flex;justify-content:center;align-items:center;gap:24px;margin:19px 0 0;font:500 30px/1.25 Space,Body,sans-serif;letter-spacing:-.025em;color:#eff8ff}
 .presenters span+span{display:flex;align-items:center;gap:24px}
 .presenters span+span:before{content:"";background:var(--mint);width:6px;height:6px;border-radius:50%}
@@ -364,13 +362,12 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 .portrait .plot svg{overflow:visible}
 .portrait .graphic .key{font-size:14px;gap:15px;flex-wrap:wrap;margin-top:15px}
 .portrait .graphic .math{font-size:15px}
-.portrait .graph .button{margin:14px 0 0}
 .portrait .beam .numbers{margin-top:14px}
 .portrait .beam .stat b{font-size:24px}
 .portrait .replay{font-size:16px}
 .portrait .thanks .wrap{top:10%;text-align:center}
 .portrait .thanks h2{font-size:70px}
-.portrait .thanks .key :is(button,a){font-size:16px}
+.portrait .thanks .key button{font-size:16px}
 
 .portrait .beam .graphic{top:39%}.portrait .graph .graphic h4{font-size:24px}
 
@@ -483,7 +480,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 }
 </style>
 <link rel="stylesheet" href="./original.css?v=baseline-1">
-<link href="./flowchart.css?v=pmf-wide-1" rel="stylesheet">
+<link href="./flowchart.css?v=orbit-method-1" rel="stylesheet">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -535,7 +532,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <script type="module">
 import {originalStats,evidencePlots,limitations,bindTimeline} from './original.js?v=baseline-1';
 import {orbitSVG} from '../phase1/orbit-plots.js?v=orbit-3d-1';
-import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=orbit-3d-1';
+import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=orbit-method-1';
 (()=>{'use strict';
 const embedded=window.self!==window.top&&new URLSearchParams(location.search).get('host')==='falak';
 if(embedded)document.body.classList.add('embed');
@@ -1223,7 +1220,6 @@ const sectionNames=['Original','Original','Original','Phase I','Phase I','Phase 
 const badge=s=>'<div class="overline">'+s+'</div>';
 const icon=k=>'<svg aria-hidden="true"><use href="#i-'+k+'"/></svg>';
 const stat=(...rows)=>'<div class="numbers">'+rows.map(([a,b])=>'<div class="stat"><b>'+a+'</b><small>'+b+'</small></div>').join('')+'</div>';
-const link=(target,label,cls='button')=>'<a class="'+cls+'" data-sim="'+target+'" href="'+(!embedded?'https://al44-28.github.io/FALAK-/':'../')+'#'+target+'" target="_blank" rel="noopener">'+label+icon('forward')+'</a>';
 const btn=(action,label,cls='button',ic='forward')=>'<button data-act="'+action+'" class="'+cls+'">'+label+icon(ic)+'</button>';
 const wrap=html=>'<div class="wrap">'+html+'</div>';
 const picker=(labels,index,start=1,cls='modes')=>'<div class="'+cls+'" role="group" aria-label="Choose a topic">'+labels.map((s,i)=>'<button data-part="'+i+'" aria-pressed="'+(i===index)+'"><span class="num">'+(Array.isArray(start)?start[i]:pad(start+i))+'</span><span>'+s+'</span></button>').join('')+'</div>';
@@ -1348,7 +1344,7 @@ function graph(n,i){
     stat([trigger.toFixed(3)+' s','Trigger · μ + σ'],[second+' s','Handover'],[Math.round(1000*(second-trigger))+' ms','Delay'])+
     btn('replay','Replay handover','replay','reset'))];
  }
- const controls= n===11?link('enhancement','Open simulation'):n===7?stat(['100/100','Users passed'],['99.98%','Min. uptime'],['1 s','Max. gap']):'';
+ const controls=n===7?stat(['100/100','Users passed'],['99.98%','Min. uptime'],['1 s','Max. gap']):'';
  const key=phase?'':('<span class="rose"><i></i>Original</span><span class="mint"><i></i>Enhanced</span>');
  const equation=phase?formula:[chart.formula,'E[X] = 1 / p̂','λ = outages per user','f(t) = exp(−t / μ) / μ','10-minute windows','R(τ) / R(0)','A = E[U] / (E[U] + E[D])','ρ = λ / (cμ)','L = λW','100 − online users','Assigned links only','P(SNR &lt; 6 dB)'][k];
  let html=wrap(intro+tabs+controls)+'<div class="graphic"><div class="chartHead"><h4>'+title+'</h4><p class="sub">'+caption+'</p></div><div class="plot" role="img" aria-label="'+title+'. '+caption+'">'+(phase?phaseGraph(k):'')+'</div><div class="key">'+key+'<span class="math">'+equation+'</span></div></div>';
@@ -1433,7 +1429,7 @@ function slide(n,i){
   case 4:if(i===0)return probabilityQuestion();
    return display('fleet',badge('Phase I &nbsp; / &nbsp; Enhancement')+'<h2>A new<br>constellation<span class="mint">.</span></h2><div class="big" aria-label="15 satellites in 2 orbits"><span class="mint measure">10</span><small>satellites</small><span class="planes"><span class="mint">2</span><small>orbits</small></span></div><div class="units"><span class="blue"><i></i>Orbit A · 8</span><span class="mint"><i></i>Orbit B · 7</span></div><div class="subtle">Target for every user</div><p class="sub">At least 90% uptime, with no outage longer than 10 seconds.</p>');
   case 5:return i<5?scientificStep(i):['technical',fullFlowchart];
-  case 12:return display('thanks',badge('FALAK &nbsp; / &nbsp; TE311')+'<h2>Thank you<span class="mint">.</span></h2><p class="presenters"><span>Alaa Aloufi</span><span>Farah Alrehaili</span></p><div class="key">'+btn('restart','Restart','','reset')+link('enhancement','Open simulation','')+'</div>');
+  case 12:return display('thanks',badge('FALAK &nbsp; / &nbsp; TE311')+'<h2>Thank you<span class="mint">.</span></h2><p class="presenters"><span>Alaa Aloufi</span><span>Farah Alrehaili</span></p><div class="key">'+btn('restart','Restart','','reset')+'</div>');
   default:return graph(n,i)
  }
 }
@@ -1469,7 +1465,7 @@ const send=(event,detail)=>{if(embedded)parent.postMessage({source:'falak-presen
 const questions=[
  ['How many<br>satellites','Fleet size','Fleet'],
  ['How many<br>orbits','Orbit count','Orbits'],
- ['How do we<br>split the fleet',allocationStep.name,'Split'],
+ ['Which satellites<br>go in each orbit',allocationStep.name,'Split'],
  ['When do we<br>switch','Handovers','Handover'],
  ['How many<br>beams','Beam count','Beams']
 ];
@@ -1481,9 +1477,9 @@ function scientificStep(n) {
  const context=n===0?'<p class="sample-time">Fleet visibility test · 100 minutes</p>':'';
  const side='<div class="chapter-side">'+badge('Phase I &nbsp; / &nbsp; System design')+'<h2>'+title+'<span class="mint">?</span></h2>'+context+'<div class="modes" role="group" aria-label="Design decisions">'+menu+'</div><button class="full-flow" data-section="5">'+allIcon+'Full flowchart</button></div>';
  const id='mark'+(++graphSerial)+'-';
- const tall=n>=3?'<div class="chapter-vertical">'+areaSvgs[n].replaceAll('id="focus-','id="'+id+'phone-').replaceAll('url(#focus-','url(#'+id+'phone-')+'</div>':'';
+ const tall=n>=2?'<div class="chapter-vertical">'+areaSvgs[n].replaceAll('id="focus-','id="'+id+'phone-').replaceAll('url(#focus-','url(#'+id+'phone-')+'</div>':'';
  const figure='<div class="chapter-art">'+diagrams[n].replaceAll('ID-',id)+tall+'</div>';
- return [n>=3?'chapter detailed':'chapter',side+figure]
+ return [n===2?'chapter detailed orbit-method':n>=3?'chapter detailed':'chapter',side+figure]
 }
 function selectChapter(j,keyboard=false){
  if(j<0||j>5||active.n!==5)return;
@@ -1515,8 +1511,8 @@ const fcData=[
    desc:"Keep the fleet size fixed. Test orbit A alone, orbit B alone, then layouts with 2, 3, 4 and 5 orbits. Each user gets one score per trial.",
    rows:[["X = 1","No outages in 100 minutes"],["X = 0","At least one outage"],["Selection rule","Highest P(X = 1)"]],plot:[["Compare orbit layouts",6,1]]},
   {label:allocationStep.name,subtitle:allocationStep.concept,
-   desc:"Keep the fleet size n fixed. Choose k satellites for A and assign the rest to B. For each split, keep the qualifying assignment with the highest overlap in its weakest region. Compare the finalists by their share of outage-free sessions.",
-   rows:[["C(n, k)","n! / [k!(n − k)!]"],["P(1, 1)","Both orbits in view"],["Selection rule","Highest outage-free rate"]],plot:[["Compare fixed splits",6,2]]},
+   desc:"A split tells us how many satellites go in each orbit. An assignment tells us which ones. Swapping one satellite in A with one in B changes the assignment but keeps the same split. Reordering the names changes neither.",
+   rows:[["Total satellites","n"],["Orbit A and orbit B","k and n − k"],["Assignments per split","C(n, k) = n! / [k!(n − k)!]"],["Overlap","Both orbits visible at once"],["Compare splits","Outage-free sessions (%)"]],plot:[["Compare orbit splits",6,2]]},
   {label:"Handovers",subtitle:"Normal model",
    desc:"Weight each pass time by the number of users with a two-way link. At the trigger or the end of the current pass, check for a new satellite. Keep the current one if it is still available and no new pass is ready.",
    rows:[["μ","Weighted mean pass time"],["σ","Weighted standard deviation"],["Trigger","μ + σ"]],plot:[["Replay handover",7,0]]},
@@ -1852,7 +1848,6 @@ stage.addEventListener('click',e=>{
   if(!manual)clock=(performance.now()-t0)/1000;
   active.start=clock-move;wake();draw(clock)
  }
- if(d.sim&&embedded){e.preventDefault();send('simulation',d.sim)}
 });
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey||drawer.open||!ready||e.repeat)return;

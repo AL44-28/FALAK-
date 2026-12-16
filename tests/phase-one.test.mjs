@@ -194,13 +194,36 @@ test('The five chapters, phone layout and overview use the same flowchart text a
   }
   assert.equal((fullFlowchart.split('<div')[0].match(/data-plot=/g)||[]).length,5);
   assert.match(fullFlowchart,/Fleet visibility test · 100 minutes/);
-  assert.match(diagrams[2],/Combinations &amp; Joint PMF/);
-  assert.match(diagrams[2],/Choose k of n satellites for A.*C\(n, k\) assignments/);
-  assert.match(diagrams[2],/≥ 90% online.*gaps ≤ 10 s/);
-  assert.match(diagrams[2],/P\(A = 1, B = 1\).*highest overlap in its weakest region/);
-  assert.match(diagrams[2],/Compare outage-free rates across splits/);
   assert.match(diagrams[3],/trigger = mu \+ sigma/);
   assert.match(diagrams[4],/pass_rate = passed \/ 10000/);
+});
+test('Orbit allocation distinguishes split size, group membership, visibility and service in each view',()=>{
+  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
+  assert.match(deck,/Which satellites<br>go in each orbit/);
+  assert.match(deck,/Swapping one satellite in A with one in B changes the assignment but keeps the same split/);
+  for(const view of [diagrams[2],areaSvgs[2],fullFlowchart.split('<div')[0],fullFlowchart.split('<div class="fc-small">')[1]]){
+    const section=view.split('data-plot="03"')[1].split('data-plot="04"')[0];
+    const phrases=[
+      'Combinations &amp; Joint PMF','How many satellites per orbit?', 'A gets k of n satellites',
+      'B gets n − k', '1 ≤ k &lt; n', 'Which k satellites go in A?', 'C(n, k) groups',
+      'Count each group once, regardless of order.', 'Every user ≥ 90% online','all gaps ≤ 10 s?',
+      '>No<', 'next group','>Yes<','Measure overlap in each region','A = 1 if a user sees a satellite in A',
+      'P(A = 1, B = 1) = checks with both visible / all checks', 'Keep one assignment per split',
+      'Score = lowest regional overlap.', 'Keep the highest-scoring group.', 'Compare splits by outage-free session rate'
+    ];
+    let index=-1;
+    for(const phrase of phrases){
+      const next=section.indexOf(phrase);
+      assert.ok(next>index,phrase);
+      index=next;
+    }
+  }
+});
+test('The presentation keeps its start and restart controls without opening the simulation',()=>{
+  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
+  assert.doesNotMatch(deck,/Open simulation|data-sim=/i);
+  assert.ok(deck.includes("btn('advance','Start presentation')"));
+  assert.ok(deck.includes("btn('restart','Restart'"));
 });
 test('The five design decisions lead to plots without revealing their outcomes',()=>{
   const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
