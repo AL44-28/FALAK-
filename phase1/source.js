@@ -1,11 +1,11 @@
 // Each script includes a snapshot of its inputs. It can run on the site or in a local Python session.
 export const inputs = {
-  fleet: ['fleet'], continuity: ['continuity'], orbits: ['visibility','split_trials','layouts','members','nodes'],
+  fleet: ['fleet'], continuity: ['continuity'], orbits: ['split_trials','layouts','members','nodes'],
   handovers: ['handovers','passes'], beams: ['beams']
 };
 export const resource = name => {
   const url = new URL('./'+name, import.meta.url);
-  if (url.protocol !== 'file:') url.searchParams.set('v',name==='fleet.py'||name==='fleet.svg'?'fleet-variable-1':'split-study-2');
+  if (url.protocol !== 'file:') url.searchParams.set('v',name==='orbits.py'||name==='orbits.svg'?'orbit-allocation-1':name==='fleet.py'||name==='fleet.svg'?'fleet-variable-1':'split-study-2');
   return url.href;
 };
 

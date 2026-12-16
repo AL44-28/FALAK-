@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {experiment,splitVisibility} from '../phase1/experiments.js';
-import {orbitMetrics,orbitInfo,orbitSVG} from '../phase1/orbit-plots.js';
+import {orbitInfo,orbitSVG} from '../phase1/orbit-plots.js';
 import {areaSvgs,diagrams,fullFlowchart} from '../presentation/flowchart.js';
 import {trialStats} from '../phase2/validation.js';
 import {steps, records, result} from '../phase1/study.js';
@@ -88,7 +88,7 @@ test('Orbit count scores one binary outcome per session and compares layouts by 
   const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
   assert.ok(deck.includes('P(X = 1) = '+count(best.success)+' / '+count(best.total)+' = '+(100*best.p).toFixed(2)+'%'));
 });
-test('Orbit assignments and plotted visibility use their respective joint events',()=>{
+test('Orbit assignments agree with the fleet records and raw joint counts',()=>{
   const r=result('orbits',study);
   assert.equal(r.value,'8 + 7 satellites');
   assert.deepEqual(r.lines.map(a=>a[1]),['32,766','4,372','14','97.93%']);
@@ -97,51 +97,71 @@ test('Orbit assignments and plotted visibility use their respective joint events
     assert.equal(row.orbit,['A','B'][schedule.satellites[i].plane]);
     assert.equal(+row.bit,1<<i);
   }
-  const v=records(study.visibility);
+  const v=records(file('visibility.csv').toString());
   assert.equal(v.length,1400);
   for(const r of v){
     assert.equal(+r.n00 + +r.n01 + +r.n10 + +r.n11,6000);
     if(r.orbit_A==='8'&&r.orbit_B==='7')assert.equal(+r.n00,0);
   }
 });
-test('03A uses the weakest user’s joint PMF at each step of a fixed sequence',()=>{
-  const {growth}=experiment('orbits',study),rows=records(study.visibility);
-  const {series}=growth.calculate(growth.defaults).chart;
-  assert.equal(series.length,14);
-  for(const [i,r] of series.entries()){
-    const n=i+2;
-    assert.deepEqual([r.a,r.b],[Math.ceil(n/2),Math.floor(n/2)]);
-    const subset=rows.filter(s=>+s.orbit_A===r.a&&+s.orbit_B===r.b);
-    assert.equal(subset.length,100);
-    const missed=Math.max(...subset.map(s=>+s.n00));
-    assert.equal(r.bins[0],missed);
-    assert.equal(r.visibility,1-missed/6000);
-    assert.deepEqual(growth.calculate({n}).lists.map(a=>a.length),[r.a,r.b]);
-  }
-  for(const [n,p] of [[2,'21.57%'],[14,'96.47%'],[15,'100%']]){
-    assert.equal(orbitInfo(growth.calculate({n}).chart,'visibility').percent,p);
-  }
-});
-test('The slides show the same visibility data as the lab, which keeps both orbit comparisons',()=>{
-  const model=experiment('orbits',study),{chart}=model.calculate(model.defaults);
+test('Only the fixed-fleet comparison appears in the allocation step, including the exported plots',()=>{
   const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
-  const snapshot=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[2].chart;
-  assert.deepEqual(snapshot,{n:chart.n,series:chart.series});
-  assert.deepEqual(orbitMetrics.map(m=>m.id),['visibility','service']);
+  const model=experiment('orbits',study),{chart}=model.calculate(model.defaults);
+  const snapshot=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[2];
+  assert.deepEqual(Object.keys(snapshot),['allocation']);
+  assert.equal(chart.evaluated,14);
   assert.deepEqual(chart.comparison.map(r=>[r.a,r.b,r.success]),[
     [6,9,7305],[7,8,8512],[8,7,9793],[9,6,7278],[10,5,5395]
   ]);
-  assert.equal(orbitInfo(chart,'visibility').percent,'100%');
-  assert.equal(orbitInfo(chart,'service').percent,'97.93%');
-  assert.equal(chart.evaluated,14);
-  for(const {id,title} of orbitMetrics){
-    const svg=orbitSVG(chart,id,true);
-    assert.ok(svg.includes(title)&&svg.includes('100%'));
-    assert.equal(svg.match(/data-split=/g).length,id==='visibility'?14:5);
-    assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
-    if(id==='service')assert.match(svg,/85\.12%.*97\.93%/);
+  assert.match(deck,/\['03',6,2\]/);
+  assert.doesNotMatch(deck.slice(deck.indexOf('<body')),/03A|03B|Visibility from the Joint PMF|View joint visibility/);
+  assert.doesNotMatch(file('orbits.py').toString(),/joint_visibility|bar3d/);
+  assert.equal(orbitInfo(chart).percent,'97.93%');
+  assert.equal(file('orbits.svg').toString().replace(/>\s+</g,'><').trim(),orbitSVG(chart,true));
+});
+test('Every split and export uses a zero baseline, fixed percentage grid and exact bar labels',()=>{
+  const model=experiment('orbits',study);
+  for(let a=1;a<=14;a++){
+    const {chart}=model.calculate({...model.defaults,split:String(a)});
+    for(const exportFile of [true,false]){
+      const svg=orbitSVG(chart,exportFile);
+      assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
+      assert.ok(svg.includes('Outage-free sessions (%)') && svg.includes('Satellites in orbit A + orbit B'));
+      for(let t=0;t<=100;t+=20)assert.ok(svg.includes('>'+t+'%</text>'));
+      const bars=[...svg.matchAll(/<g data-split="(\d+)\+(\d+)"[^>]*><title>[^<]*<\/title><rect [^>]*y="([\d.]+)" [^>]*height="([\d.]+)"/g)];
+      assert.equal(bars.length,chart.comparison.length);
+      for(const [i,[,left,right,y,h]] of bars.entries()){
+        const r=chart.comparison[i];
+        assert.deepEqual([+left,+right],[r.a,r.b]);
+        assert.ok(Math.abs(+y + +h - 310)<.01);
+        assert.ok(Math.abs(+h - 241*r.service)<.006);
+        assert.ok(svg.includes('>'+(100*r.service).toFixed(2)+'%</text>'));
+      }
+    }
   }
-  assert.doesNotMatch(deck,/Service by split|14 satellites · 92 s missed/);
+});
+test('Combinations count assignments and the presentation ranks one qualifying assignment per split',()=>{
+  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
+  const {allocation}=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[2];
+  const model=experiment('orbits',study),best=model.calculate(model.defaults);
+  const n=records(study.members).length;
+  assert.equal(allocation.tested,2**n-2);
+  assert.equal(allocation.passing,best.passing);
+  assert.equal(allocation.splits.length,n-1);
+  assert.equal(allocation.leader,best.chart.leader);
+  let combinations=1,total=0;
+  for(const [i,row] of allocation.splits.entries()){
+    const k=i+1;
+    combinations=combinations*(n-k+1)/k;
+    const run=model.calculate({...model.defaults,split:String(k)});
+    const {a,b,joint,success,total:sessions,service}=run.chart.comparison.find(r=>r.a===k);
+    assert.deepEqual(row,{a,b,joint,success,total:sessions,service,assignments:combinations});
+    assert.equal(run.tested,combinations);
+    total+=row.assignments;
+  }
+  assert.equal(total,allocation.tested);
+  assert.equal(allocation.splits[7].assignments,6435);
+  assert.equal(allocation.splits[7].success,9793);
 });
 test('The five chapters, phone layout and overview use the same flowchart text and links',()=>{
   const words=svg=>[...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)]
@@ -157,9 +177,11 @@ test('The five chapters, phone layout and overview use the same flowchart text a
   }
   assert.equal((fullFlowchart.split('<div')[0].match(/data-plot=/g)||[]).length,5);
   assert.match(fullFlowchart,/Fleet visibility test · 100 minutes/);
-  assert.match(diagrams[2],/Test each assignment to the selected orbits/);
-  assert.match(diagrams[2],/score = min\(regional_overlap\)/);
-  assert.match(diagrams[2],/Choose the highest score across qualifying splits/);
+  assert.match(diagrams[2],/Combinations &amp; Joint PMF/);
+  assert.match(diagrams[2],/Choose k of n satellites for A.*C\(n, k\) assignments/);
+  assert.match(diagrams[2],/≥ 90% online.*gaps ≤ 10 s/);
+  assert.match(diagrams[2],/P\(A = 1, B = 1\).*highest overlap in its weakest region/);
+  assert.match(diagrams[2],/Compare outage-free rates across splits/);
   assert.match(diagrams[3],/trigger = mu \+ sigma/);
   assert.match(diagrams[4],/pass_rate = passed \/ 10000/);
 });
@@ -169,6 +191,7 @@ test('The five design decisions lead to plots without revealing their outcomes',
   assert.ok(notes.includes('Fleet size') && notes.includes('Beam count'));
   const outcomes=/\b(?:12|15) satellites|100%|97\.93%|12\.3[28]%|12\.24%|9,793|Two orbits|8 in [Aa]|7 in [Bb]|48\.84%|69 handovers|5 beams per satellite|\d+% passed|handover\.(?:trigger|second|outgoing|incoming)/i;
   for(const view of [notes,fullFlowchart,...diagrams,...areaSvgs])assert.doesNotMatch(view,outcomes);
+  for(const view of [notes,fullFlowchart,...diagrams,...areaSvgs])assert.doesNotMatch(view,/32,766|6,435|4,372|8 \+ 7/);
   for(const [i,route] of ['6-0','6-1','6-2','7-0','7-1'].entries()){
     for(const svg of [diagrams[i],areaSvgs[i]]){
       assert.ok(svg.includes('data-route="'+route+'"'));
@@ -179,7 +202,7 @@ test('The five design decisions lead to plots without revealing their outcomes',
   assert.match(fullFlowchart,/No outage longer than 10 s/);
   assert.match(deck,/two orbits led at 97\.93% outage-free sessions/);
 });
-test('03B compares all nonempty fixed-size splits on the same seeds as Phase II',()=>{
+test('Orbit allocation compares all nonempty fixed-size splits on the same seeds as Phase II',()=>{
   const model=experiment('orbits',study),lines=records(study.split_trials);
   const reference=records(study.continuity).filter(r=>r.layout==='A+B');
   const counts=[];
@@ -288,7 +311,7 @@ test('Phase II statistics reproduce the matching 100 enhanced packet trials',()=
 
 test('Multi-orbit splits reproduce the recorded two-plane study and use joint events',()=>{
   const score=splitVisibility(study);
-  const original=records(study.visibility).filter(r=>r.orbit_A==='8'&&r.orbit_B==='7');
+  const original=records(file('visibility.csv').toString()).filter(r=>r.orbit_A==='8'&&r.orbit_B==='7');
   const baseline=score([8,7],2);
   assert.equal(baseline.successes,original.reduce((a,r)=>a+Number(r.n11),0));
   for(const group of [[5,5,5],[4,4,4,3],[3,3,3,3,3],[1,2,3,4,5]]){

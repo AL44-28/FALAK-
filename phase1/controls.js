@@ -1,5 +1,6 @@
-import {percent,orbitPercent} from './experiments.js?v=madinah-1';
-import {orbitMetrics,orbitInfo,orbitSVG} from './orbit-plots.js?v=split-study-2';
+import {percent,orbitPercent} from './experiments.js?v=orbit-allocation-1';
+import {orbitInfo,orbitSVG} from './orbit-plots.js?v=orbit-allocation-1';
+import {steps} from './study.js?v=orbit-allocation-1';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const optionsHtml=rows=>rows.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
@@ -60,29 +61,10 @@ function passChart({outgoing,incoming,mean,sd,trigger}){
          `<circle cx="${x(trigger)}" cy="${181-151*Math.exp(-.5)}" r="4.5" fill="#f3c36d" stroke="#0b1720" stroke-width="1.4"/>`:''}
     `);
 }
-// The two views have different inputs: a growing fleet vs. fixed-size allocations.
-export function orbitPair(host,{trial,math},render){
-  host.innerHTML='<div class="p1-orbit-tabs" role="group" aria-label="Orbit split plots">'+
-    orbitMetrics.map(m=>'<button type="button" data-metric="'+m.id+'"><span>'+m.tag+'</span>'+m.title+'</button>').join('')+
-    '</div><div class="p1-orbit-body"></div>';
-  const tabs=host.querySelectorAll('[data-metric]');
-  function show(id){
-    const meta=orbitMetrics.find(m=>m.id===id);
-    trial.metric=id;
-    for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.metric===id));
-    math.textContent=meta.formula;
-    math.parentElement.querySelector('.p1-concept').textContent=id==='visibility'?'Joint PMF':'Uninterrupted service';
-    history.replaceState(null,'','#phase1/orbits'+(id==='service'?'/03B':''));
-    render(id,host.querySelector('.p1-orbit-body'));
-  }
-  for(const tab of tabs)tab.onclick=()=>show(tab.dataset.metric);
-  show(trial.metric??'visibility');
-}
-
-export function orbitFigure(chart,id){
-  const info=orbitInfo(chart,id);
+export function orbitFigure(chart){
+  const info=orbitInfo(chart);
   return '<p class="p1-orbit-caption" aria-live="polite">'+esc(info.caption)+'</p>'+
-    '<button type="button" class="p1-figure" aria-label="Open full plot">'+orbitSVG(chart,id)+'</button>';
+    '<button type="button" class="p1-figure" aria-label="Open full plot">'+orbitSVG(chart)+'</button>';
 }
 function assignments(run){
   if(!run.lists)return '';
@@ -99,26 +81,17 @@ function draw(output,run){
   const visual=!chart?'':chart.type==='fleet'?fleetChart(chart):chart.type==='bars'?bars(chart):passChart(chart);
   output.innerHTML=summary(run)+visual+assignments(run);
 }
-function drawOrbit(output,run,id,expand){
+function drawOrbit(output,run,expand){
   const {chart}=run;
   if(!chart){output.innerHTML=summary(run);return}
-  let detail;
-  if(id==='visibility'){
-    const {current}=orbitInfo(chart,id);
-    const states=['Neither','B only','A only','Both'];
-    const rows=current.bins.map((value,i)=>'<div><span>'+states[i]+'</span><b>'+orbitPercent(value/current.checks)+'</b></div>').join('');
-    detail='<details class="p1-members"><summary>Joint PMF · least-covered user</summary>'+
-      '<div class="p1-states">'+rows+'</div></details>';
-  }else{
-    const weakest=chart.stats.reduce((x,y)=>x.p<=y.p?x:y);
-    detail='<details class="p1-members p1-cities"><summary>Outage-free sessions by city</summary>'+
-      bars({stats:chart.stats,active:weakest.id},orbitPercent)+'</details>'+
-      '<details class="p1-members"><summary>How we chose the split</summary><p>'+
-      run.passing.toLocaleString('en-US')+' of '+run.tested.toLocaleString('en-US')+' assignments met the limits for this selection. '+
-      'For each split, we kept the assignment with the highest simultaneous visibility in its weakest city. We then compared outage-free sessions.</p></details>';
-  }
-  output.innerHTML=summary(run)+orbitFigure(chart,id)+detail+assignments(run);
-  output.querySelector('.p1-figure').onclick=()=>expand(chart,id);
+  const weakest=chart.stats.reduce((x,y)=>x.p<=y.p?x:y);
+  const detail='<details class="p1-members p1-cities"><summary>Outage-free sessions by city</summary>'+
+    bars({stats:chart.stats,active:weakest.id},orbitPercent)+'</details>'+
+    '<details class="p1-members"><summary>How we chose the split</summary><p>'+
+    run.passing.toLocaleString('en-US')+' of '+run.tested.toLocaleString('en-US')+' assignments met the limits for this selection. '+
+    'For each split, we kept the assignment with the highest share of checks with both orbits visible in its weakest city. We then compared the percentage of outage-free sessions.</p></details>';
+  output.innerHTML=summary(run)+orbitFigure(chart)+detail+assignments(run);
+  output.querySelector('.p1-figure').onclick=()=>expand(chart);
 }
 
 function field(f){
@@ -191,13 +164,15 @@ export function splitControls({form,output,reset,model,state,score,trial,math,no
     trial.n=n;
     for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.splitCount===n));
     if(n===2){
-      orbitPair(output,{trial,math},(id,body)=>{
-        const growth=id==='visibility';
-        trial.growthState??={...model.growth.defaults};
-        note.textContent=growth?'Fixed order · 100 users · 100 min':'15 satellites · 100 users × 100 trials';
-        controls({form,output:body,reset,model:growth?model.growth:model,
-          state:growth?trial.growthState:state,onResult:run=>drawOrbit(body,run,id,expand)});
-      });
+      concept.textContent=steps.find(s=>s.id==='orbits').concept;
+      note.textContent='Choose k satellites for A and put the rest in B. Compare one qualifying assignment per split over 100 users × 100 trials.';
+      output.innerHTML='<div class="p1-orbit-body"></div>';
+      const body=output.firstElementChild;
+      controls({form,output:body,reset,model,state,onResult:run=>{
+        const count=state.split==='auto'?'2¹⁵ − 2':'C(15, '+state.split+')';
+        math.textContent=count+' = '+run.tested.toLocaleString('en-US')+' assignments';
+        drawOrbit(body,run,expand);
+      }});
       return;
     }
     concept.textContent='Joint PMF';

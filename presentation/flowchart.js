@@ -1,7 +1,8 @@
 // Each step uses the same TE311 text in the animated view, overview and zoom.
 // Line breaks and layout change with the available space.
-import {steps as studySteps} from '../phase1/study.js?v=fleet-variable-1';
+import {steps as studySteps} from '../phase1/study.js?v=orbit-allocation-1';
 export const fleetStep=studySteps.find(step=>step.id==='fleet');
+export const allocationStep=studySteps.find(step=>step.id==='orbits');
 const steps=[
   {
     title:'01   Fleet size · '+fleetStep.concept, link:'Fleet size',
@@ -19,12 +20,13 @@ const steps=[
     formula:'P(X = 1) = outage-free sessions / 10,000',
     plot:'Choose the layout with the highest P(X = 1)'
   },{
-    title:'03   Joint PMF · Orbit split', link:'Visibility from the Joint PMF',
-    test:'Test each assignment to the selected orbits.',
-    check:['All users meet','both goals?'], skip:['Skip this','split'],
-    code:['regional_overlap = both_visible / checks','score = min(regional_overlap)'],
-    best:'Choose the highest score across qualifying splits.',
-    plot:'Visibility by orbit split'
+    title:'03   Orbit allocation · '+allocationStep.concept, link:'Service by orbit allocation',
+    test:'Choose k of n satellites for A. The rest go to B.',
+    count:'Fixed n   ·   C(n, k) assignments   ·   1 ≤ k < n',
+    check:['Every user ≥ 90% online','with gaps ≤ 10 s?'], skip:['Skip this','assignment'],
+    joint:'P(A = 1, B = 1) = checks with both in view / all checks',
+    best:['For each split, keep the assignment with the','highest overlap in its weakest region.'],
+    plot:'Compare outage-free rates across splits'
   },{
     title:'04   Normal model · Handover timing', link:'Handovers',
     schedule:'Schedule   ·   handovers(counts, times, step=1)',
@@ -133,14 +135,14 @@ export const diagrams=[
     finish(380,467,625);
   }),
   figure(2,760,580,false,({box,diamond,wire,branch,finish},s)=>{
-    box(12,13,558,94,[heading(s.title,26),row(s.test,21,'pale')],30,34);
-    wire('M291 107V145',95);
-    diamond(291,212,382,128,s.check,170,23);
-    branch('M482 212H594',540,192,false,260);
-    box(597,175,151,74,retry(s.skip,21),320,25,'again');
+    box(12,7,558,114,[heading(s.title,22),row(s.test,22,'pale'),code(s.count,21)],30,32);
+    wire('M291 121V145',95);
+    diamond(291,212,452,128,s.check,170,21);
+    branch('M517 212H594',555,194,false,260);
+    box(597,175,151,74,retry(s.skip,20),320,25,'again');
     wire('M673 175V73Q673 60 660 60H574',382,'ochre');
     branch('M291 276V314',324,295,true,430);
-    box(12,317,558,119,[...s.code.map(t=>code(t,22)),row(s.best,21)],510,32);
+    box(12,317,558,119,[code(s.joint,20),...s.best.map(t=>row(t,21))],510,31);
     wire('M291 436V484',673,'mint');
     finish(291,515);
   }),
@@ -224,14 +226,14 @@ export const areaSvgs=[
     plotLink(130);
   }),
   figure(2,590,345,true,({box,diamond,wire,branch,plotLink},s)=>{
-    box(10,4,560,63,[heading(s.title,21),row(s.test,19)],0,25);
-    wire('M190 67V91',0);
-    diamond(190,133,347,78,s.check,0,17.5);
+    box(10,4,560,75,[heading(s.title,20),row(s.test,18),code(s.count,18)],0,22);
+    wire('M190 79V91',0);
+    diamond(190,133,347,78,s.check,0,16);
     branch('M364 133H414',389,120,false,0);
     box(417,106,153,54,retry(s.skip,18),0,21,'again');
-    wire('M493 106V70',0,'ochre');
+    wire('M493 106V82',0,'ochre');
     branch('M190 172V195',219,184,true,0);
-    box(10,198,560,79,[...s.code.map(t=>code(t,19)),row(s.best,18)],0,23);
+    box(10,198,560,79,[code(s.joint,18),...s.best.map(t=>row(t,18))],0,22);
     wire('M290 277V294',0,'mint');
     plotLink(297);
   }),

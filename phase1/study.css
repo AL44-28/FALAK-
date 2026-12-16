@@ -212,35 +212,19 @@
 .p1-alloc output{min-width:32px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
 .p1-plane-count+.p1-controls{margin-top:14px}
 
-/* Separate the growing visibility sequence from the fixed fleet comparison. */
+/* Fixed-fleet allocation comparison. */
 .p1-orbit-body>.p1-results {padding:13px 0 10px}
 .p1-orbit-body .p1-members {margin-top:10px}
 .p1-orbit-body .p1-members p {line-height:1.55;margin:8px 0;color:var(--p1-muted)}
-.p1-states {display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.p1-states b,.p1-states span {display:block}
-.p1-output>.p1-orbit-tabs {margin-top:-9px}
-.p1-pair {container-type:inline-size}
-.p1-pair.p1-reference {padding:6px clamp(16px,2vw,30px) 18px}
-.p1-orbit-tabs {display:flex;gap:clamp(14px,3cqw,32px);border-bottom:1px solid var(--p1-edge)}
-.p1-root .p1-orbit-tabs button {
-  padding:15px 0 12px;border:0;border-radius:0;text-align:left;
-  gap:9px;justify-content:flex-start;line-height:1.2;font-size:clamp(14px,2.15cqw,20px);
-  font-weight:600;letter-spacing:-.022em;margin-bottom:-1px;border-bottom:2px solid transparent
-}
-.p1-root .p1-orbit-tabs button:hover {background:none;color:#fff}
-.p1-root .p1-orbit-tabs button[aria-pressed=true] {border-color:var(--mint);color:var(--mint)}
-.p1-orbit-tabs span {font-size:.72em;font-weight:600;letter-spacing:.045em}
+.p1-orbit-body {container-type:inline-size}
+.p1-orbit-body.p1-reference {padding:6px clamp(16px,2vw,30px) 18px}
 .p1-orbit-caption {margin:11px 0 3px;color:#fff;font-size:clamp(13px,1.65cqw,16px);line-height:1.45}
-.p1-pair .orbit-3d {width:100%;max-height:clamp(260px,36svh,450px);display:block;margin:auto}
-.p1-reference .orbit-3d {max-height:clamp(320px,48svh,550px)}
-.p1-root .p1-pair .p1-figure {border-radius:0}
+.p1-orbit-body .orbit-service {width:100%;max-height:clamp(260px,36svh,450px);display:block;margin:auto}
+.p1-reference .orbit-service {max-height:clamp(320px,48svh,550px)}
+.p1-root .p1-orbit-body .p1-figure {border-radius:0}
 .p1-cities {margin-top:6px}
 .p1-cities+.p1-members {margin-top:10px}
 .p1-cities .p1-bars {padding:8px 0;gap:9px}
 @container(max-width:485px) {
- .p1-orbit-tabs {display:grid;grid-template-columns:1fr 1fr;gap:10px}
- .p1-states {grid-template-columns:1fr 1fr}
- .p1-root .p1-orbit-tabs button {font-size:14px;gap:5px;padding:10px 0}
- .p1-orbit-tabs span {align-self:start;margin-top:2px}
- .p1-pair .p1-figure {margin-top:8px}
+ .p1-orbit-body .p1-figure {margin-top:8px}
 }

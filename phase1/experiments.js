@@ -82,40 +82,6 @@ function trials(files,orbit){
   };
 }
 
-// 03A follows one growing sequence. Each row in visibility.csv is the joint
-// frequency table of one user, with A and B indicating visibility of each orbit.
-function visibilityPath(files,members){
-  const groups=new Map();
-  for(const r of records(files.visibility)){
-    const a=+r.orbit_A,b=+r.orbit_B,n=a+b;
-    const bins=['n00','n01','n10','n11'].map(k=>+r[k]);
-    const checks=bins.reduce((s,v)=>s+v,0);
-    if(checks!==6000||bins.some(v=>v<0))throw Error('Invalid visibility samples.');
-    const group=groups.get(n)??{a,b,users:new Set(),checks,worst:-1};
-    if(group.a!==a||group.b!==b||group.users.has(r.user_index))throw Error('Ambiguous growth step.');
-    group.users.add(r.user_index);
-    if(bins[0]>group.worst)Object.assign(group,{worst:bins[0],user:+r.user_index,bins});
-    groups.set(n,group);
-  }
-  const series=Array.from(groups.values()).sort((a,b)=>(a.a+a.b)-(b.a+b.b))
-    .map(({a,b,users,checks,worst,user,bins},i)=>{
-      if(users.size!==100||a+b!==i+2)throw Error('Incomplete visibility sequence.');
-      return {a,b,checks,user,bins,visibility:1-worst/checks};
-    });
-  if(series.length!==members.length-1)throw Error('Missing visibility step.');
-  const names=['A','B'].map(orbit=>members.filter(r=>r.orbit===orbit).map(r=>r.satellite));
-  return {
-    fields:[num('n','Satellites · n',members.length,2,members.length)],
-    defaults:{n:members.length},
-    calculate({n}){
-      const current=series[n-2],{a,b,bins,visibility}=current;
-      return {value:a+' + '+b,title:'Orbit A + Orbit B',
-        lines:[['Lowest user visibility',orbitPercent(visibility)],['Neither in view',fmt(bins[0])+' s']],
-        chart:{series,n},lists:[names[0].slice(0,a),names[1].slice(0,b)]};
-    }
-  };
-}
-
 // All recorded representatives use the same 100 packet seeds and 100 users.
 // Keep integer counts until the final division. City columns are successes.
 function readSplitTrials(csv,cities,users){
@@ -139,7 +105,7 @@ function readSplitTrials(csv,cities,users){
 }
 
 function orbits(files){
-  const members=records(files.members),growth=visibilityPath(files,members);
+  const members=records(files.members);
   const cities=['Riyadh','Jeddah','Madinah','Dammam','Abha'], users=[30,25,15,20,10];
   const checks=6000,size=members.length,trials=readSplitTrials(files.split_trials,cities,users);
   const layouts=files.layouts.trimEnd().split(/\r?\n/).slice(1);
@@ -164,7 +130,6 @@ function orbits(files){
   const reference=members.reduce((mask,r)=>r.orbit==='A'?mask|+r.bit:mask,0);
   const swapMask=members.filter(r=>['Shihab','Najm'].includes(r.satellite)).reduce((mask,r)=>mask^+r.bit,reference);
   return {
-    growth,
     fields:[choice('split','Orbit A + B','auto',splits),
             num('uptime','Min. uptime (%)',90,90,100,'any'),num('gap','Max. gap (s)',10,0,10)],
     calculate({split,uptime,gap}){
@@ -200,7 +165,7 @@ function orbits(files){
       const swap=mask===reference&&swapEligible?trials.get(swapMask):null;
       return {value:a+' + '+(size-a),title:split==='auto'?'Best tested split':'Orbit A + Orbit B',lists,
         lines:[['Outage-free sessions',fmt(success)+' / '+fmt(total)],['Uninterrupted service',orbitPercent(service)]],
-        chart:{...growth.calculate(growth.defaults).chart,comparison,selected:a,leader:ranked[0].a,
+        chart:{comparison,selected:a,leader:ranked[0].a,
           evaluated:ranked.length,stats},passing,tested,mask,score:service,
         swap:swap?swap.success/swap.total:null};
     }
