@@ -11,10 +11,13 @@ const steps=[
     check:['Zero gaps for','every user?'], retry:'n += 1',
     plot:'Visibility by fleet size'
   },{
-    title:'02   Bernoulli process · Orbit count', link:'Orbit count',
-    test:'Keep the fleet size fixed and vary the orbit count.',
-    code:['uninterrupted = (max_gap_s == 0)','p_clear = uninterrupted.mean()'],
-    plot:'Outage-free sessions by orbit layout'
+    title:'02   Orbit count · Bernoulli PMF', link:'Orbit count',
+    session:'One session tracks one user for 100 minutes',
+    outcome:'X = 1 for no outages   ·   X = 0 for any outage',
+    layouts:'Fixed fleet size   ·   6 orbit layouts',
+    sample:'100 users × 100 trials = 10,000 sessions per layout',
+    formula:'P(X = 1) = outage-free sessions / 10,000',
+    plot:'Choose the layout with the highest P(X = 1)'
   },{
     title:'03   Joint PMF · Orbit split', link:'Visibility from the Joint PMF',
     test:'Test each assignment to the selected orbits.',
@@ -123,9 +126,9 @@ export const diagrams=[
     finish(280,514,765);
   }),
   figure(1,760,580,false,({box,wire,finish},s)=>{
-    box(61,57,638,118,[heading(s.title,28),row(s.test,23,'pale')],40,39);
+    box(61,57,638,118,[heading(s.title,26),row(s.session,23,'pale'),code(s.outcome,24)],40,33);
     wire('M380 175V235',175);
-    box(88,238,584,111,s.code.map(t=>code(t,25)),295,38);
+    box(88,238,584,111,[heading(s.layouts,23),row(s.sample,22,'pale'),code(s.formula,24)],295,31);
     wire('M380 349V423',465,'mint');
     finish(380,467,625);
   }),
@@ -215,7 +218,8 @@ export const areaSvgs=[
     plotLink(257);
   }),
   figure(1,590,178,true,({box,wire,plotLink},s)=>{
-    box(10,5,560,103,[heading(s.title,21),row(s.test,19),...s.code.map(t=>code(t,19))],0,23);
+    box(10,5,560,103,[heading(s.title+'   ·   '+s.layouts,17),row(s.session,18,'pale'),
+      code(s.outcome,18),row(s.sample,18,'pale'),code(s.formula,18)],0,19.5);
     wire('M290 108V127',0,'mint');
     plotLink(130);
   }),

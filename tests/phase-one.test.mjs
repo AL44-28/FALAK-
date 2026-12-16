@@ -72,6 +72,22 @@ test('Continuity and passing both targets are distinct outcomes over equal trial
   assert.deepEqual(result('beams',study).lines.map(r=>r[1]),['0%','0%','30%','75%','100%']);
   assert.equal(result('beams',study).value,schedule.beams_per_satellite+' beams');
 });
+test('Orbit count scores one binary outcome per session and compares layouts by their observed rates',()=>{
+  const model=experiment('continuity',study);
+  const {stats}=model.calculate(model.defaults).chart;
+  const best=stats.reduce((a,b)=>a.p>b.p?a:b);
+  const count=n=>n.toLocaleString('en-US');
+  for(const view of [diagrams[1],areaSvgs[1]]){
+    assert.match(view,/one user for 100 minutes.*X = 1 for no outages.*X = 0 for any outage.*P\(X = 1\)/);
+    assert.ok(view.includes(stats.length+' orbit layouts'));
+    assert.ok(view.includes('100 users × 100 trials = '+count(best.total)+' sessions per layout'));
+    assert.ok(view.includes('P(X = 1) = outage-free sessions / '+count(best.total)));
+    assert.match(view,/Choose the layout with the highest P\(X = 1\)/);
+    assert.doesNotMatch(view,/uninterrupted\.mean|p_clear|max_gap_s/);
+  }
+  const deck=readFileSync(new URL('../presentation/index.html',import.meta.url),'utf8');
+  assert.ok(deck.includes('P(X = 1) = '+count(best.success)+' / '+count(best.total)+' = '+(100*best.p).toFixed(2)+'%'));
+});
 test('Orbit assignments and plotted visibility use their respective joint events',()=>{
   const r=result('orbits',study);
   assert.equal(r.value,'8 + 7 satellites');
