@@ -480,7 +480,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 }
 </style>
 <link rel="stylesheet" href="./original.css?v=baseline-1">
-<link href="./flowchart.css?v=orbit-method-1" rel="stylesheet">
+<link href="./flowchart.css?v=handover-words-1" rel="stylesheet">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -532,7 +532,7 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <script type="module">
 import {originalStats,evidencePlots,limitations,bindTimeline} from './original.js?v=baseline-1';
 import {orbitSVG} from '../phase1/orbit-plots.js?v=orbit-3d-1';
-import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=orbit-method-1';
+import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=handover-words-1';
 (()=>{'use strict';
 const embedded=window.self!==window.top&&new URLSearchParams(location.search).get('host')==='falak';
 if(embedded)document.body.classList.add('embed');
@@ -1514,8 +1514,8 @@ const fcData=[
    desc:"A split tells us how many satellites go in each orbit. An assignment tells us which ones. Swapping one satellite in A with one in B changes the assignment but keeps the same split. Reordering the names changes neither.",
    rows:[["Total satellites","n"],["Orbit A and orbit B","k and n − k"],["Assignments per split","C(n, k) = n! / [k!(n − k)!]"],["Overlap","Both orbits visible at once"],["Compare splits","Outage-free sessions (%)"]],plot:[["Compare orbit splits",6,2]]},
   {label:"Handovers",subtitle:"Normal model",
-   desc:"Weight each pass time by the number of users with a two-way link. At the trigger or the end of the current pass, check for a new satellite. Keep the current one if it is still available and no new pass is ready.",
-   rows:[["μ","Weighted mean pass time"],["σ","Weighted standard deviation"],["Trigger","μ + σ"]],plot:[["Replay handover",7,0]]},
+   desc:"Each user who can send and receive data adds one opportunity at that second. A second with more users gets more weight. At μ + σ, look for a new satellite. If the link ends sooner, look right away. A satellite is new if the region has not used it during this pass.",
+   rows:[["μ","Mean time of a link opportunity"],["σ","Standard deviation of those times"],["Start looking","μ + σ"]],plot:[["Replay handover",7,0]]},
   {label:"Beam count",subtitle:"Conditional probability",
    desc:"Start with one beam per satellite. For each beam count, measure the fraction of sessions that meet both service targets. Add a beam and repeat if any session fails.",
    rows:[["Sessions per beam count","100 users × 100 trials"],["Required uptime","At least 90%"],["Longest outage allowed","10 seconds"]],plot:[["Compare beam counts",7,1]]}

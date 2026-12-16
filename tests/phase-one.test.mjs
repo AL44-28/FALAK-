@@ -194,7 +194,11 @@ test('The five chapters, phone layout and overview use the same flowchart text a
   }
   assert.equal((fullFlowchart.split('<div')[0].match(/data-plot=/g)||[]).length,5);
   assert.match(fullFlowchart,/Fleet visibility test · 100 minutes/);
-  assert.match(diagrams[3],/trigger = mu \+ sigma/);
+  for(const view of [diagrams[3],areaSvgs[3],fullFlowchart]){
+    assert.match(view,/Start looking for a new satellite at μ \+ σ/);
+    assert.match(view,/Choose and switch/);
+    assert.doesNotMatch(view,/def rank|Rank the new passes|np\.average|New pass<|pass over\?/);
+  }
   assert.match(diagrams[4],/pass_rate = passed \/ 10000/);
 });
 test('Orbit allocation distinguishes split size, group membership, visibility and service in each view',()=>{

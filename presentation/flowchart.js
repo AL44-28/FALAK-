@@ -36,14 +36,17 @@ const steps=[
     plot:'Compare splits by outage-free session rate'
   },{
     title:'04   Normal model · Handover timing', link:'Handovers',
-    schedule:'Schedule   ·   handovers(counts, times, step=1)',
-    weights:'t = time in seconds   ·   w = users with a two-way link',
-    code:['mu = np.average(t, weights=w)','var = np.average((t - mu)**2, weights=w)','sigma = np.sqrt(var)','trigger = mu + sigma'],
-    check:['Time ≥ μ + σ','or pass over?'], keep:['Keep the current','satellite'],
-    next:['New pass','available?'], current:['Current pass','still active?'],
-    rank:['def rank(p):','Rank the new passes.','Switch to the best one.'],
-    fallback:['Try any active pass.','If none is available,','there is no radio link.'],
-    done:['6,000 checks','per region done?'],
+    track:'Track each satellite as it passes over the region.',
+    users:'w(t) = number of users who can connect at second t',
+    time:'T = time of a randomly chosen link opportunity',
+    probability:'P(T = t) = w(t) / Σᵤ w(u)',
+    moments:'μ = E[T]   ·   σ = √(E[T²] − μ²)',
+    trigger:'Start looking for a new satellite at μ + σ',
+    check:['Reached μ + σ','or lost the link?'], keep:['Keep the current','satellite'],
+    next:['Is a new','satellite ready?'], current:['Can we keep','the current link?'],
+    choose:['Choose and switch','Prefer one before its μ + σ.','If tied, pick the one that','can serve more users.'],
+    fallback:['Check all satellites.','If none can connect,','record a gap.'],
+    done:['Is the 100-minute','session over?'],
     plot:'Handover timing', action:'View replay'
   },{
     title:'05   Conditional probability · Beam count', link:'Beam count',
@@ -124,6 +127,16 @@ function figure(i,width,height,compact,draw){
   return `<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${escape(step.title)}" viewBox="0 0 ${width} ${height}" class="${compact?'focus-plot':'open-diagram'}">${markers(prefix)}${plot}</svg>`;
 }
 
+// Text shared by the handover slide, full flowchart and zoom view.
+function passTiming(s,compact){
+  return [heading(s.title,22),row(s.track,compact?20:19,'pale'),row(s.users,18,'pale'),
+    code(s.time,compact?20:18.5),code(s.probability,20),code(s.moments,20),answer(s.trigger,compact?19.5:21)];
+}
+function selectSatellite(s,compact){
+  return [code(s.choose[0],compact?20:19),...s.choose.slice(1).map((t,i)=>
+    row(t,compact?18.5:17.5,compact&&i===2?'mint':'white',compact&&i===2))];
+}
+
 // Wide, animated chapters retain the same decisions and branches as the overview.
 export const diagrams=[
   figure(0,760,580,false,({box,diamond,wire,branch,finish},s)=>{
@@ -164,8 +177,7 @@ export const diagrams=[
     finish(395,624,840,true);
   }),
   figure(3,1000,650,false,({box,diamond,wire,branch,finish},s)=>{
-    box(10,26,475,246,[heading(s.title,22),row(s.schedule,19,'pale'),row(s.weights,18,'pale'),
-      ...s.code.slice(0,3).map(t=>code(t,20)),answer(s.code[3],21)],20,30);
+    box(10,26,475,246,passTiming(s,false),20,30);
     wire('M485 93H522',90);
     diamond(653,93,256,135,s.check,165,19);
     branch('M781 93H817',799,75,false,210);
@@ -177,7 +189,7 @@ export const diagrams=[
     branch('M903 224V135',930,179,true,434);
     branch('M653 352V418',679,386,true,449);
     branch('M903 356V418',928,389,false,480);
-    box(526,421,236,101,[code(s.rank[0],19),...s.rank.slice(1).map(t=>row(t,19))],525,25);
+    box(526,421,236,101,selectSatellite(s,false),525,21);
     box(784,421,208,101,s.fallback.map(t=>row(t,18)),543,25);
     wire('M644 522V568H504V430H395',604);
     wire('M887 522V568H644',604,'line',false);
@@ -259,7 +271,7 @@ export const areaSvgs=[
     plotLink(636,550);
   }),
   figure(3,590,882,true,({box,diamond,wire,branch,plotLink},s)=>{
-    box(10,5,560,196,[heading(s.title,22),row(s.schedule,20),row(s.weights,18,'pale'),...s.code.slice(0,3).map(t=>code(t,20)),answer(s.code[3],19.5)],0,25);
+    box(10,5,560,196,passTiming(s,true),0,25);
     wire('M150 201V229',0);
     diamond(150,291,278,118,s.check,0,18);
     branch('M289 291H367',328,277,false,0);
@@ -271,7 +283,7 @@ export const areaSvgs=[
     branch('M463 387V330',492,360,true,0);
     branch('M150 508V556',181,530,true,0);
     branch('M463 513V556',490,532,false,0);
-    box(10,559,267,92,[code(s.rank[0],20),row(s.rank[1],20),row(s.rank[2],20,'mint',true)],0,24);
+    box(10,559,267,92,selectSatellite(s,true),0,20.5);
     box(305,559,265,92,s.fallback.map(t=>row(t,19)),0,24);
     wire('M570 291H584V683H290V699',0);
     wire('M142 651V683H290',0,'line',false);
