@@ -181,7 +181,7 @@ function openSlides(at=slideIndex){
  if(!showFrame){
   showFrame=document.createElement('iframe');
   showFrame.title='TE311 · FALAK Presentation';
-  showFrame.src='./presentation/index.html?host=falak&v=orbit-allocation-1#'+slideIndex;
+  showFrame.src='./presentation/index.html?host=falak&v=orbit-3d-1#'+slideIndex;
   showHost.append(showFrame);
  }else relay('goto',slideIndex);
  showFrame.focus();
@@ -237,7 +237,7 @@ async function openEnhancement(view='simulation',step){
  const host=$('enhancementPage');
  if(!enhancementLoading&&!enhancement){
   host.innerHTML='<div class="enh-loading" role="status">Loading Enhancement FALAK…</div>';host.setAttribute('aria-busy','true');
-  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=orbit-allocation-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
+  enhancementLoading=(async()=>{const {EnhancementDashboard}=await import('./enhancement-dashboard.js?v=orbit-3d-1');const view=new EnhancementDashboard(host,{duration:orbitPlayback.duration,onError:error});enhancement=view;await view.init();return view})();
  }
  try{if(enhancementLoading)await enhancementLoading;host.setAttribute('aria-busy','false');if(state.page==='enhancement'){
    enhancement.show();await enhancement.switchView(view,step);

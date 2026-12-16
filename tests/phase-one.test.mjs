@@ -110,32 +110,49 @@ test('Only the fixed-fleet comparison appears in the allocation step, including 
   const snapshot=JSON.parse(deck.match(/const assets=.*?,data=(.*);\n/)[1]).study[2];
   assert.deepEqual(Object.keys(snapshot),['allocation']);
   assert.equal(chart.evaluated,14);
-  assert.deepEqual(chart.comparison.map(r=>[r.a,r.b,r.success]),[
-    [6,9,7305],[7,8,8512],[8,7,9793],[9,6,7278],[10,5,5395]
-  ]);
+  assert.equal(chart.comparison.length,14);
+  assert.deepEqual(chart.comparison.map(({mask,...r})=>r),snapshot.allocation.splits);
+  assert.doesNotMatch(deck,/data-step-split|choices-row|5 of 14 splits shown/);
   assert.match(deck,/\['03',6,2\]/);
   assert.doesNotMatch(deck.slice(deck.indexOf('<body')),/03A|03B|Visibility from the Joint PMF|View joint visibility/);
-  assert.doesNotMatch(file('orbits.py').toString(),/joint_visibility|bar3d/);
+  const python=file('orbits.py').toString();
+  assert.doesNotMatch(python,/joint_visibility|\[:5\]/);
+  assert.match(python,/projection="3d"/);
+  assert.match(python,/for a, p in sorted\(service.items\(\)\):[\s\S]*ax\.bar3d/);
   assert.equal(orbitInfo(chart).percent,'97.93%');
   assert.equal(file('orbits.svg').toString().replace(/>\s+</g,'><').trim(),orbitSVG(chart,true));
 });
-test('Every split and export uses a zero baseline, fixed percentage grid and exact bar labels',()=>{
+test('3D columns share a 0–100% scale and expose all 14 rates on every screen and export',()=>{
   const model=experiment('orbits',study);
   for(let a=1;a<=14;a++){
     const {chart}=model.calculate({...model.defaults,split:String(a)});
-    for(const exportFile of [true,false]){
-      const svg=orbitSVG(chart,exportFile);
+    for(const [download,compact] of [[true,false],[false,false],[false,true]]){
+      const svg=orbitSVG(chart,download,compact);
       assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
-      assert.ok(svg.includes('Outage-free sessions (%)') && svg.includes('Satellites in orbit A + orbit B'));
+      for(const label of ['Outage-free sessions (%)','Satellites in orbit A','Satellites in orbit B','A + B = 15']){
+        assert.ok(svg.includes(label));
+      }
       for(let t=0;t<=100;t+=20)assert.ok(svg.includes('>'+t+'%</text>'));
-      const bars=[...svg.matchAll(/<g data-split="(\d+)\+(\d+)"[^>]*><title>[^<]*<\/title><rect [^>]*y="([\d.]+)" [^>]*height="([\d.]+)"/g)];
-      assert.equal(bars.length,chart.comparison.length);
-      for(const [i,[,left,right,y,h]] of bars.entries()){
+      const bars=svg.split('<g data-split="').slice(1);
+      assert.equal(bars.length,14);
+      for(const [i,bar] of bars.entries()){
         const r=chart.comparison[i];
-        assert.deepEqual([+left,+right],[r.a,r.b]);
-        assert.ok(Math.abs(+y + +h - 310)<.01);
-        assert.ok(Math.abs(+h - 241*r.service)<.006);
-        assert.ok(svg.includes('>'+(100*r.service).toFixed(2)+'%</text>'));
+        assert.equal(r.a,i+1);
+        assert.equal(r.a+r.b,15);
+        assert.ok(bar.startsWith(r.a+'+'+r.b+'"'));
+        const faces=[...bar.matchAll(/<polygon points="([^"]+)"/g)];
+        assert.equal(faces.length,3);
+        const points=faces[0][1].split(' ').map(pair=>pair.split(',').map(Number));
+        const [[x0,bottom],[x1,front],[x2,peak],[x3,top]]=points;
+        assert.equal(bottom,compact?288:310);
+        assert.equal(x0,x3);
+        assert.equal(x1,x2);
+        assert.ok(front>bottom && x1>x0);
+        for(const height of [bottom-top,front-peak]){
+          assert.ok(Math.abs(height - (compact?202:245)*r.service)<.011);
+        }
+        assert.ok(bar.includes('>'+(100*r.service).toFixed(2)+'%</text>'));
+        assert.ok(bar.includes('>'+r.a+'+'+r.b+'</text>'));
       }
     }
   }

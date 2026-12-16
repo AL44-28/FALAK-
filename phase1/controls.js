@@ -1,6 +1,6 @@
-import {percent,orbitPercent} from './experiments.js?v=orbit-allocation-1';
-import {orbitInfo,orbitSVG} from './orbit-plots.js?v=orbit-allocation-1';
-import {steps} from './study.js?v=orbit-allocation-1';
+import {percent,orbitPercent} from './experiments.js?v=orbit-3d-1';
+import {orbitInfo,orbitSVG} from './orbit-plots.js?v=orbit-3d-1';
+import {steps} from './study.js?v=orbit-3d-1';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const optionsHtml=rows=>rows.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('');
@@ -64,7 +64,7 @@ function passChart({outgoing,incoming,mean,sd,trigger}){
 export function orbitFigure(chart){
   const info=orbitInfo(chart);
   return '<p class="p1-orbit-caption" aria-live="polite">'+esc(info.caption)+'</p>'+
-    '<button type="button" class="p1-figure" aria-label="Open full plot">'+orbitSVG(chart)+'</button>';
+    '<button type="button" class="p1-figure" aria-label="Open full plot">'+orbitSVG(chart,false,window.matchMedia('(max-width: 700px)').matches)+'</button>';
 }
 function assignments(run){
   if(!run.lists)return '';

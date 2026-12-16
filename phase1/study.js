@@ -1,5 +1,5 @@
-import {experiment,percent} from './experiments.js?v=orbit-allocation-1';
-export {records} from './experiments.js?v=orbit-allocation-1';
+import {experiment,percent} from './experiments.js?v=orbit-3d-1';
+export {records} from './experiments.js?v=orbit-3d-1';
 
 export const steps = [
   {id:'fleet', name:'Fleet size', concept:'Discrete PMF & Complement Rule', question:'How many satellites do we need?',

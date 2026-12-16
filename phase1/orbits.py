@@ -51,26 +51,47 @@ print("B:", ", ".join(s["satellite"] for s in members if not best & int(s["bit"]
 
 # --- Chart ---
 def plot_splits():
-    fig = plt.figure(figsize=(12, 6.75))
+    fig = plt.figure(figsize=(14, 7.5))
     heading(fig, "Uninterrupted service by split")
-    # The same five splits shown initially in the presentation.
-    shown = sorted(sorted(winners, key=lambda a: (abs(a-best_a), a))[:5])
-    caption = (f"{best_a} + {N-best_a} led {len(winners)} splits with "
-               f"{service[best_a]:.2%} outage-free sessions. {len(shown)} splits shown.")
-    fig.text(.5, .859, caption, color=TEXT, ha="center", size=14)
-    ax = basic_axes(fig, top=.756, bottom=.17, arrows=False)
-    ax.set_ylim(0, 1)
-    ax.set_yticks(np.arange(6)/5)
-    ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
-    ax.set_ylabel("Outage-free sessions (%)")
-    ax.set_xlabel("Satellites in orbit A + orbit B")
-    ax.set_xticks(range(len(shown)))
-    ax.set_xticklabels([f"{a} + {N-a}" for a in shown])
-    for x, a in enumerate(shown):
-        color = GREEN if a == best_a else BLUE
-        ax.bar(x, service[a], width=.55, color=color)
-        ax.text(x, service[a]+.022, f"{service[a]:.2%}", ha="center",
-                color=TEXT, weight="bold", size=14, clip_on=False)
+    caption = (f"With {N} satellites fixed, {best_a} + {N-best_a} led {len(winners)} splits "
+               f"with {service[best_a]:.2%} outage-free sessions.")
+    fig.text(.5, .87, caption, color=TEXT, ha="center", size=14)
+    # Looking along the A + B diagonal gives all columns the same baseline.
+    ax = fig.add_axes([.04, .14, .92, .7], projection="3d", computed_zorder=False)
+    ax.set_proj_type("ortho")
+    ax.view_init(elev=13, azim=-45)
+    ax.set_box_aspect((1, 1, .44), zoom=2.14)
+    ax.set(xlim=(0, N), ylim=(N, 0), zlim=(0, 1))
+    ax.set_axis_off()
+    def segment(start, end, color=GRID, **kwargs):
+        ax.plot(*zip(start, end), color=color, lw=.9, clip_on=False, **kwargs)
+    def label(x, y, z, s, color=LABEL, size=11, **kwargs):
+        ax.text(x, y, z, s, color=color, size=size, ha="center",
+                va="center", clip_on=False, zorder=5, **kwargs)
+    for k in range(N+1):
+        segment((0, k, 0), (N, k, 0))
+        segment((k, 0, 0), (k, N, 0))
+        if 0 < k < N:
+            label(k, N+.38, -.049, str(k), GREEN if k == best_a else TICK)
+            label(N+.38, k, -.049, str(k), GREEN if k == N-best_a else TICK)
+    for t in range(0, 101, 20):
+        segment((0, N, t/100), (N, 0, t/100), AXIS if t == 0 else GRID)
+        label(-.48, N+.48, t/100, f"{t}%")
+    segment((0, N, 0), (0, N, 1), AXIS)
+    label(N/2, N+1.25, -.18, "Satellites in orbit A", size=13)
+    label(N+1.25, N/2, -.18, "Satellites in orbit B", size=13)
+    label(1.2, N-1.2, 1.13, "Outage-free sessions (%)", size=13)
+    label(N-1, 1, 1.13, f"A + B = {N}", size=13)
+    segment((best_a, N-best_a, 0), (best_a, N, 0), GREEN, ls="--")
+    segment((best_a, N-best_a, 0), (N, N-best_a, 0), GREEN, ls="--")
+    for a, p in sorted(service.items()):
+        b = N - a
+        light, dark, cap = (("#48d099", "#198363", "#a1ffda") if a == best_a else
+                            ("#629ee9", "#325f9e", "#abd5ff"))
+        ax.bar3d(a-.37, b-.37, 0, .74, .74, p, zorder=3, clip_on=False,
+                 color=[dark, cap, dark, light, light, dark], shade=False)
+        label(a, b, p+.065, f"{p:.2%}", GREEN if a == best_a else TEXT, weight="bold")
+        label(a, b, .055, f"{a}+{b}", TEXT, weight="bold", size=10)
     return fig
 
 with plt.rc_context(STYLE):

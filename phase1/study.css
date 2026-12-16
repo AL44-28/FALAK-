@@ -219,7 +219,7 @@
 .p1-orbit-body {container-type:inline-size}
 .p1-orbit-body.p1-reference {padding:6px clamp(16px,2vw,30px) 18px}
 .p1-orbit-caption {margin:11px 0 3px;color:#fff;font-size:clamp(13px,1.65cqw,16px);line-height:1.45}
-.p1-orbit-body .orbit-service {width:100%;max-height:clamp(260px,36svh,450px);display:block;margin:auto}
+.p1-orbit-body .orbit-service {width:100%;max-height:clamp(290px,44svh,510px);display:block;margin:auto}
 .p1-reference .orbit-service {max-height:clamp(320px,48svh,550px)}
 .p1-root .p1-orbit-body .p1-figure {border-radius:0}
 .p1-cities {margin-top:6px}

@@ -124,7 +124,7 @@ function orbits(files){
   function measure({a,mask,joint}){
     const t=trials.get(mask);
     if(!t)throw Error('No recorded trials for assignment '+mask+'.');
-    return {a,b:size-a,mask,joint,success:t.success,total:t.total,service:t.success/t.total};
+    return {a,b:size-a,mask,joint,assignments:totals[a],success:t.success,total:t.total,service:t.success/t.total};
   }
   const splits=[['auto','Best tested split'],...Array.from({length:size-1},(_,i)=>[String(i+1),(i+1)+' + '+(size-i-1)])];
   const reference=members.reduce((mask,r)=>r.orbit==='A'?mask|+r.bit:mask,0);
@@ -152,14 +152,8 @@ function orbits(files){
       const {mask,a,success,total,service}=current;
       const t=trials.get(mask);
       const stats=cities.map((label,i)=>({id:label,label,p:t.byCity[i]/(users[i]*t.seeds.size)}));
-      // Keep the five central splits in order. Include the chosen and leading
-      // representatives even when the limits or the selected split change.
-      const show=new Set([ranked[0],current]);
-      for(const r of ranked.slice().sort((x,y)=>Math.abs(x.a-8)-Math.abs(y.a-8)||x.a-y.a)){
-        if(show.size>=5)break;
-        show.add(r);
-      }
-      const comparison=Array.from(show).sort((x,y)=>x.a-y.a);
+      // Display every qualifying split at its actual A and B coordinates.
+      const comparison=ranked.slice().sort((x,y)=>x.a-y.a);
       const lists=[[],[]];
       for(const r of members)lists[mask & +r.bit?0:1].push(r.satellite);
       const swap=mask===reference&&swapEligible?trials.get(swapMask):null;

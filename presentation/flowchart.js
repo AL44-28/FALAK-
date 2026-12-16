@@ -1,6 +1,6 @@
 // Each step uses the same TE311 text in the animated view, overview and zoom.
 // Line breaks and layout change with the available space.
-import {steps as studySteps} from '../phase1/study.js?v=orbit-allocation-1';
+import {steps as studySteps} from '../phase1/study.js?v=orbit-3d-1';
 export const fleetStep=studySteps.find(step=>step.id==='fleet');
 export const allocationStep=studySteps.find(step=>step.id==='orbits');
 const steps=[

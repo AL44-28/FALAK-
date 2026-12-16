@@ -1,8 +1,8 @@
-import {steps, fields, result} from './study.js?v=orbit-allocation-1';
-import {resource, inputs, readFiles, pythonSource} from './source.js?v=orbit-allocation-1';
-import {experiment, clock, splitVisibility} from './experiments.js?v=orbit-allocation-1';
-import {controls,splitControls,orbitFigure} from './controls.js?v=orbit-allocation-1';
-import {orbitInfo,orbitSVG} from './orbit-plots.js?v=orbit-allocation-1';
+import {steps, fields, result} from './study.js?v=orbit-3d-1';
+import {resource, inputs, readFiles, pythonSource} from './source.js?v=orbit-3d-1';
+import {experiment, clock, splitVisibility} from './experiments.js?v=orbit-3d-1';
+import {controls,splitControls,orbitFigure} from './controls.js?v=orbit-3d-1';
+import {orbitInfo,orbitSVG} from './orbit-plots.js?v=orbit-3d-1';
 
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n=>String(n+1).padStart(2,'0');

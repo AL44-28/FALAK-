@@ -390,32 +390,23 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 .allocation .counts b{font-size:21px;color:#e0efff}
 .allocation .counts sup{font-size:.68em;line-height:0}
 .allocation .counts i{font-style:normal;color:var(--mint)}
-.graph.allocation .plot{height:414px;margin-top:14px;pointer-events:auto}
+#stage:not(.portrait) .allocation .graphic{left:379px;right:28px}
+.graph.allocation .plot{height:450px;margin-top:20px;pointer-events:auto}
 .allocation .plot [data-split]{cursor:pointer}
-.allocation .plot [data-split]:hover{filter:brightness(1.22)}
-.allocation .plot [data-split] text{paint-order:stroke;stroke:#071120;stroke-width:4px;stroke-linejoin:round}
-.allocation .summary{display:grid;grid-template-columns:auto 1.25fr 1fr 1fr;align-items:center;gap:20px;padding-top:14px;border-top:1px solid var(--line)}
-.allocation .summary>div+div{padding-left:20px;border-left:1px solid var(--line)}
-.allocation .summary span{display:block;font-size:16px;color:#b8cde2;line-height:1.4}
-.allocation .summary b{display:block;font:700 23px/1.35 Space,Body,sans-serif;white-space:nowrap}
-.allocation .choices-row{display:flex;align-items:center;gap:6px;font-size:22px;color:var(--mint)}
-.allocation .choices-row button{justify-content:center;width:42px;height:44px;border:1px solid #599e9359;border-radius:8px;background:#163f452b}
-.allocation .choices-row button:hover{border-color:var(--mint)}
-.allocation .choices-row select{pointer-events:auto;cursor:pointer;font:700 23px Space,Body,sans-serif;border:0;background:#081625;color:var(--mint);padding:7px 4px;border-radius:6px}
-.allocation .choices-row select:focus-visible{outline:2px solid var(--mint)}
+.allocation .plot [data-split][aria-pressed=true]{filter:brightness(1.2)}
+.allocation .plot [data-split]:focus-visible{outline:2px solid white;outline-offset:2px}
+.allocation .counts .active-split{color:var(--mint)}
+#stage:not(.portrait) .allocation .counts:has(.active-split){gap:9px;font-size:18px}
+.allocation .counts .separator{color:#678198}
+.allocation .counts span{white-space:nowrap}
+.portrait .allocation .counts .separator{display:none}
+.portrait .allocation .counts:has(.active-split){justify-content:space-between}
 .portrait .fleet-plots .modes button{font-size:15px}
 .portrait .graph.allocation .graphic{top:29%}
 .portrait .allocation .graphic .sub{font-size:16px;margin:7px 0 12px}
 .portrait .allocation .counts{font-size:13px;gap:7px;line-height:1.28}
 .portrait .allocation .counts b{font-size:15px;display:block}
-.portrait .graph.allocation .plot{margin-top:0;height:220px;width:calc(100% + 24px);margin-left:-12px}
-.portrait .allocation .summary{grid-template-columns:1fr 1fr;gap:11px 12px;padding-top:10px}
-.portrait .allocation .summary>div+div{padding-left:0;border:0}
-.portrait .allocation .summary b{font-size:18px}
-.portrait .allocation .summary span{font-size:14px}
-.portrait .allocation .choices-row{gap:3px;font-size:18px}
-.portrait .allocation .choices-row button{height:40px;width:40px}
-.portrait .allocation .choices-row select{font-size:18px}
+.portrait .graph.allocation .plot{margin-top:14px;height:358px;width:calc(100% + 24px);margin-left:-12px}
 .portrait .handoff .overline{margin-bottom:14px}
 .portrait .handoff .sub{font-size:17px;margin-top:7px}
 .portrait .handoff .modes{margin-top:8px}
@@ -543,8 +534,8 @@ dialog::backdrop{background:#010510bc;backdrop-filter:blur(6px)}
 <div class="reader" aria-live="polite" id="reader"></div>
 <script type="module">
 import {originalStats,evidencePlots,limitations,bindTimeline} from './original.js?v=baseline-1';
-import {orbitSVG} from '../phase1/orbit-plots.js?v=orbit-allocation-1';
-import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=orbit-allocation-1';
+import {orbitSVG} from '../phase1/orbit-plots.js?v=orbit-3d-1';
+import {areaSvgs,diagrams,fullFlowchart,fleetStep,allocationStep} from './flowchart.js?v=orbit-3d-1';
 (()=>{'use strict';
 const embedded=window.self!==window.top&&new URLSearchParams(location.search).get('host')==='falak';
 if(embedded)document.body.classList.add('embed');
@@ -1274,44 +1265,75 @@ function phaseGraph(k){
  return '<svg viewBox="0 0 760 337" width="100%" height="100%" aria-hidden="true">'+s+'</svg>'
 }
 // The fixed-fleet comparison uses the same qualifying assignments as the
-// simulator. Keep five bars in view while allowing every split to be selected.
+// simulator. Show the entire fixed-fleet diagonal at once.
 const countText=n=>n.toLocaleString('en-US');
 const pctText=new Intl.NumberFormat('en-US',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
 function allocationPanel(){
  const {tested,passing,splits,leader}=data.study[2].allocation;
  const best=splits.find(r=>r.a===leader);
- const options=splits.map(r=>'<option value="'+r.a+'"'+(r===best?' selected':'')+'>'+r.a+' + '+r.b+'</option>').join('');
  return '<div class="graphic"><div class="chartHead"><h4>Uninterrupted service by split</h4>'+
   '<p class="sub">With 15 satellites fixed, <b class="mint">'+best.a+' in A and '+best.b+' in B</b> led with '+pctText.format(best.service)+' outage-free sessions.</p>'+
-  '<div class="counts"><span><b>2<sup>15</sup> − 2 = '+countText(tested)+'</b> assignments</span><i>→</i>'+
+  '<div class="counts" data-summary><span><b>2<sup>15</sup> − 2 = '+countText(tested)+'</b> assignments</span><i>→</i>'+
   '<span><b>'+countText(passing)+'</b> met both goals</span><i>→</i><span><b>'+splits.length+'</b> splits compared</span></div></div>'+
-  '<div class="plot"></div><div class="summary">'+
-  '<div class="choices-row"><button data-step-split="-1" aria-label="Previous split">'+icon('prev')+'</button>'+
-  '<select aria-label="Satellites in orbit A and orbit B">'+options+'</select>'+
-  '<button data-step-split="1" aria-label="Next split">'+icon('next')+'</button></div>'+
-  '<div><span>Possible assignments</span><b data-choices></b></div>'+
-  '<div><span>Lowest regional overlap</span><b data-overlap></b></div>'+
-  '<div><span>Outage-free sessions</span><b class="mint" data-success aria-live="polite"></b></div></div></div>';
+  '<div class="plot"></div></div>';
 }
-function bindAllocation(el){
+function renderAllocation(obj){
+ const plot=obj.box;
  const {splits,leader}=data.study[2].allocation;
- const get=s=>el.querySelector(s),select=get('select'),plot=get('.plot');
- function show(a){
-  const i=splits.findIndex(r=>r.a===a);
-  if(i<0)return;
-  const r=splits[i],start=Math.max(0,Math.min(i-2,splits.length-5));
-  const chart={comparison:splits.slice(start,start+5),selected:a,leader,evaluated:splits.length};
-  select.value=String(a);
-  for(const b of el.querySelectorAll('[data-step-split]'))b.disabled=!splits[i+Number(b.dataset.stepSplit)];
-  get('[data-choices]').textContent='C('+(a+r.b)+', '+a+') = '+countText(r.assignments);
-  get('[data-overlap]').textContent=pctText.format(r.joint);
-  get('[data-success]').textContent=countText(r.success)+' / '+countText(r.total);
-  plot.innerHTML=orbitSVG(chart);
+ const size=mobile?'compact':'wide';
+ if(plot.dataset.size===size)return;
+ const counts=plot.parentNode.querySelector('[data-summary]');
+ if(!counts.dataset.overview)counts.dataset.overview=counts.innerHTML;
+ counts.innerHTML=counts.dataset.overview;
+ plot.dataset.size=size;
+ plot.innerHTML=orbitSVG({comparison:splits,selected:leader,leader,evaluated:splits.length},false,mobile,true);
+ const svg=plot.querySelector('svg');
+ svg.setAttribute('role','group');
+ svg.setAttribute('aria-label','Outage-free sessions for each orbit split. Select a column for assignment and session counts.');
+ let activeBar=null;
+ obj.dismissSplit=()=>{
+  if(!activeBar)return false;
+  inspect(null);return true;
+ };
+ const guide=bar=>svg.querySelector('[data-guide="'+bar.dataset.split+'"]');
+ const bestGuide=svg.querySelector('[data-guide="'+leader+'+'+(15-leader)+'"]');
+ function inspect(bar){
+  if(bar===activeBar)return;
+  if(activeBar){
+   activeBar.setAttribute('aria-pressed','false');
+   guide(activeBar).setAttribute('opacity','0');
+  }
+  (bar?guide(bar):bestGuide).setAttribute('opacity','1');
+  if(bar&&guide(bar)!==bestGuide)bestGuide.setAttribute('opacity','.3');
+  activeBar=bar;
+  if(!bar){counts.innerHTML=counts.dataset.overview;return}
+  bar.setAttribute('aria-pressed','true');
+  const r=splits.find(row=>row.a===parseInt(bar.dataset.split,10));
+  const sep='<i class="separator">│</i>';
+  counts.innerHTML='<span><b class="active-split">'+r.a+' + '+r.b+'</b> '+pctText.format(r.service)+'</span>'+sep+
+   '<span><b>C(15, '+r.a+')</b> = '+countText(r.assignments)+'</span>'+sep+
+   '<span><b>'+pctText.format(r.joint)+'</b> '+(mobile?'min. overlap':'min. regional overlap')+'</span>'+sep+
+   '<span><b>'+countText(r.success)+' / '+countText(r.total)+'</b> '+(mobile?'outage-free':'outage-free sessions')+'</span>';
  }
- for(const b of el.querySelectorAll('[data-step-split]'))b.onclick=()=>show(+select.value+Number(b.dataset.stepSplit));
- select.onchange=()=>show(+select.value);
- plot.onclick=e=>{const bar=e.target.closest('[data-split]');if(bar)show(parseInt(bar.dataset.split,10))};
- show(leader);
+ for(const bar of svg.querySelectorAll('[data-split]')){
+  const title=bar.querySelector('title');
+  bar.setAttribute('aria-label',title.textContent);
+  title.remove();
+  bar.setAttribute('tabindex','0');
+  bar.setAttribute('role','button');
+  bar.setAttribute('aria-pressed','false');
+  bar.onpointermove=e=>{if(e.pointerType==='mouse')inspect(bar)};
+  bar.onpointerleave=e=>{if(e.pointerType==='mouse')inspect(null)};
+  bar.onfocus=()=>{if(bar.matches(':focus-visible'))inspect(bar)};
+  bar.onblur=()=>{if(activeBar===bar)inspect(null)};
+  bar.onclick=e=>{inspect(e.pointerType==='touch'&&bar===activeBar?null:bar)};
+  bar.onkeydown=e=>{
+   if(!['Enter',' '].includes(e.key))return;
+   e.stopPropagation();e.preventDefault();
+   inspect(activeBar===bar?null:bar);
+  };
+ }
+ plot.onclick=e=>{if(!e.target.closest('[data-split]'))inspect(null)};
 }
 function graph(n,i){
  const k=startAt[n]+i-1,phase=n<8,chart=phase?null:charts[k];
@@ -1562,6 +1584,9 @@ function fcEvent(e){
 stage.addEventListener('click',fcEvent);
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||drawer.open||!ready||e.repeat)return;
+ if(e.key==='Escape'&&active?.dismissSplit?.()){
+  e.preventDefault();e.stopImmediatePropagation();return
+ }
  if(fromFlow&&['Escape','Backspace'].includes(e.key)&&!document.fullscreenElement){
   e.preventDefault();e.stopImmediatePropagation();backToDiagram(true);return
  }
@@ -1600,12 +1625,12 @@ function create(n,part){
  const el=document.createElement('section');
  el.setAttribute('aria-roledescription','slide');el.setAttribute('aria-label',n+' of 12 · '+titles[n-1]);el.className='slide '+kind;el.innerHTML=content.replaceAll('<br>',' <br>');
  if(n===3&&part===1)bindTimeline(el,baseline);
- if(n===6&&part===2)bindAllocation(el);
  layer.append(el);let box=el.querySelector('.plot');
  let obj={n,part,el,box,chart:plot,wrap:el.querySelector('.wrap'),caption:el.querySelector('.chartHead'),graphic:el.querySelector('.graphic'),strip:el.querySelector('.strip'),number:el.querySelector('.measure')};
  return obj
 }
 function adjustPlot(obj){
+ if(obj?.n===6&&obj.part===2)return renderAllocation(obj);
  if(!obj?.chart)return;
  const box=obj.box;
  if(mobile){
@@ -1831,7 +1856,6 @@ stage.addEventListener('click',e=>{
 });
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey||drawer.open||!ready||e.repeat)return;
- if(e.target.closest('select'))return;
  if(active?.n===3){
   if(active.part&&['Escape','Backspace'].includes(e.key)){
    e.preventDefault();openEvidence(0,true);return;
@@ -1850,7 +1874,7 @@ window.addEventListener('keydown',e=>{
  }else if(Object.hasOwn(handlers,e.key)){e.preventDefault();handlers[e.key]()}
 });
 let startTouch;
-stage.addEventListener('touchstart',e=>{startTouch=e.touches.length===1&&!e.target.closest('input,select')?e.touches[0]:null},{passive:true});
+stage.addEventListener('touchstart',e=>{startTouch=e.touches.length===1&&!e.target.closest('input')?e.touches[0]:null},{passive:true});
 stage.addEventListener('touchend',e=>{if(!startTouch)return;let q=e.changedTouches[0],dx=q.clientX-startTouch.clientX,dy=q.clientY-startTouch.clientY;
  if(abs(dx)>52&&abs(dx)>abs(dy)*1.6)next(dx<0?1:-1);startTouch=null},{passive:true});
 async function init(){
